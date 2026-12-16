@@ -1,0 +1,1 @@
+﻿{"schemaVersion":1,"id":"football-manager","title":"Football Manager","description":"Classic 1982 text-based football management. Pick a team, build a squad, win promotion.","version":"1.0","launchPath":"./","image":"cover.svg","standalone":true,"hubs":{"switch":true,"benny":true}}

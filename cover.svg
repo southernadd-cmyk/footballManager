@@ -1,0 +1,29 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <!-- Background -->
+  <rect width="400" height="300" fill="#0a0a0f"/>
+
+  <!-- Football (circle with pentagon patches) -->
+  <circle cx="200" cy="68" r="40" fill="white" stroke="#cccccc" stroke-width="1"/>
+  <!-- Central pentagon patch -->
+  <polygon points="200,52 213,61 208,76 192,76 187,61" fill="#333333"/>
+  <!-- Surrounding patches -->
+  <polygon points="200,28 213,37 213,52 200,52 187,52 187,37" fill="#333333"/>
+  <polygon points="225,44 238,53 235,68 221,72 213,61 213,52" fill="#333333"/>
+  <polygon points="225,92 213,99 208,76 221,72 235,68" fill="#333333"/>
+  <polygon points="175,92 187,76 192,76 179,99" fill="#333333"/>
+  <polygon points="162,68 165,53 175,44 187,52 187,61 174,72" fill="#333333"/>
+  <!-- Stitch lines on football -->
+  <circle cx="200" cy="68" r="40" fill="none" stroke="#aaaaaa" stroke-width="1.5"/>
+
+  <!-- Large retro FM text -->
+  <text x="200" y="175" font-family="Georgia, 'Times New Roman', serif" font-size="80" font-weight="bold"
+        fill="#5bb0ff" text-anchor="middle" letter-spacing="8">FM</text>
+
+  <!-- Subtitle -->
+  <text x="200" y="210" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="normal"
+        fill="#e8f0ff" text-anchor="middle" letter-spacing="4">Football Manager</text>
+
+  <!-- Year -->
+  <text x="200" y="250" font-family="'Courier New', Courier, monospace" font-size="14"
+        fill="#ffb703" text-anchor="middle" letter-spacing="3">1982</text>
+</svg>
