@@ -971,12 +971,12 @@ function showPreMatch() {
   const choices=[playBtn,changeBtn,tacticsBtn,classic,backBtn];
   // Research-only launch: requires locally built worker and explicit URL opt-in.
   if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('spatial')==='research'&&typeof Worker!=='undefined'){
-   const trial=btn('Experimental match preview (no career result)',()=>showSpatialPreview(opp));controls.insertBefore(trial,backBtn);choices.splice(3,0,trial);
+   const trial=btn('Experimental match preview (no career result)',()=>showSpatialPreview(opp));controls.insertBefore(trial,backBtn);choices.splice(4,0,trial);
   }
   startScan(choices);
 }
 
-// Opt-in research preview uses the real match screen, never mutates career or commits results.
+// Graphical match uses isolated match state; only a completed career match commits.
 function showSpatialPreview(opp,career=false){
  const squad=ST.players.map(p=>({...p})),tactics={...ST.tactics},ledger=new Map(),removed=new Set();
  let used=0,applied=false;
@@ -1000,7 +1000,7 @@ function showSpatialPreview(opp,career=false){
  function cleanup(){closed=true;view?.stop();sizer?.disconnect();client?.close();inMatch=false;pitch.hidden=true;document.body.classList.remove('match-view','match-words');}
  function leave(){cleanup();showPreMatch();}
  function classicFallback(){cleanup();showMatch(opp);}
- function commit(){if(!career||applied||gate!=='ended')return;applied=true;ST.players=squad;ST.tactics={...tactics};const result=applyResult(scores.myG,scores.oppG,opp,ledger);cleanup();if(opp.competition){const t=CUP_NAMES[opp.competition]+' '+opp.round+'. '+result.winner+' wins'+(result.penalties?' on penalties':'')+'. '+(result.winner===ST.teamName?'You progress.':'You are eliminated.');showHub();speak(t);}else showHub();}
+ function commit(){if(closed||!career||applied||gate!=='ended')return;applied=true;ST.players=squad;ST.tactics={...tactics};const result=applyResult(scores.myG,scores.oppG,opp,ledger);if(opp.competition){const t=CUP_NAMES[opp.competition]+' '+opp.round+'. '+result.winner+' wins'+(result.penalties?' on penalties':'')+'. '+(result.winner===ST.teamName?'You progress.':'You are eliminated.');status(t);controls([['Return to club',()=>{cleanup();showHub();}],['Read cup result',()=>speak(t)]]);}else{cleanup();showHub();}}
  function fail(e){if(closed)return;view?.stop();paused=true;client?.close();status('Graphical match unavailable. '+e.message+'. No result recorded.');controls([...(career?[['Restart with classic text match',classicFallback]]:[]),['Return to pre-match',leave]]);}
  function schedule(){if(closed)return;if(paused)view.pause();else view.play();}
  function playControls(){
