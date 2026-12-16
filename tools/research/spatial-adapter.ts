@@ -53,6 +53,7 @@ export class SpatialSession{
  private duration:number;
  private retainHistory:boolean;
  private substitutionRequested=false;
+ private managed=false;
  private gate:'running'|'halftime'|'substitution'|'ended'='running';
  constructor(seed:number,homeSkill=12,awaySkill=12,length=5400,fixture?:EraFixture,retainHistory=false){
   this.retainHistory=retainHistory;this.duration=length;
@@ -63,6 +64,7 @@ export class SpatialSession{
   const h=fixture?mapSide(fixture.home,true):null,a=fixture?mapSide(fixture.away,false):null;
   this.engine=new RealTimeEngine(h?.team??team(true,homeSkill),a?.team??team(false,awaySkill),{random,matchLengthSeconds:length,homeTactics:h?.tactics,awayTactics:a?.tactics});
   if(h&&a){
+   this.managed=true;
    for(const side of ['home','away'] as const){
     const ordered=side==='home'?h.ordered:a.ordered;
     this.engine.state.players.filter(p=>p.side===side).forEach((p,i)=>{this.ids.set(p.id,ordered[i].id);p.stamina=ordered[i].energy*5;});
@@ -87,7 +89,7 @@ export class SpatialSession{
    const slice=this.engine.tick();steps++;this.total++;
    if(slice.snapshot.phase==='half_time'){this.firstHalfAdded=Math.max(0,slice.snapshot.time-this.duration/2);this.gate='halftime';}
    if(slice.snapshot.period==='ended')this.gate='ended';
-   if(this.gate==='running'&&this.substitutionRequested&&this.engine.state.restart&&!this.engine.state.activeBallAction){this.gate='substitution';}
+   if(this.gate==='running'&&(this.substitutionRequested||(this.managed&&this.engine.state.players.some(p=>p.injurySeverity==='forced')))&&this.engine.state.restart&&!this.engine.state.activeBallAction){this.gate='substitution';}
    if(this.gate!=='running')this.substitutionRequested=false;
    if(slice.events.length||this.total%8===0||steps===count||this.gate!=='running')frames.push(this.translate(frame(slice.snapshot)));
    this.trim();
@@ -97,8 +99,8 @@ export class SpatialSession{
  substitutions(side:'home'|'away'){
   if(!['home','away'].includes(side)||!['halftime','substitution'].includes(this.gate))throw Error('Substitutions require a stoppage');
   const remaining=2-this.used[side];
-  const players=this.engine.state.players.filter(p=>p.side===side&&!p.redCard).map(p=>({id:this.ids.get(p.id)??p.id,name:p.player.info.name,role:this.roles.get(side+':'+(this.ids.get(p.id)??p.id)),stamina:p.stamina}));
-  return {remaining,players:players.filter(p=>remaining&&this.reserves[side].some(q=>q.role===p.role)),reserves:remaining?this.reserves[side].map(p=>({...p})):[]};
+  const players=this.engine.state.players.filter(p=>p.side===side&&!p.redCard).map(p=>({id:this.ids.get(p.id)??p.id,name:p.player.info.name,role:this.roles.get(side+':'+(this.ids.get(p.id)??p.id)),stamina:p.stamina,forced:p.injurySeverity==='forced'}));
+  return {remaining,forced:players.filter(p=>p.forced),players:players.filter(p=>remaining&&this.reserves[side].some(q=>q.role===p.role)).sort((a,b)=>Number(b.forced)-Number(a.forced)),reserves:remaining?this.reserves[side].map(p=>({...p})):[]};
  }
  substitute(side:'home'|'away',outId:string,inId:string){
   const options=this.substitutions(side);
@@ -120,11 +122,23 @@ export class SpatialSession{
   this.used[side]++;state.substitutionsUsed[side]++;
   return {kind:'substitution',time:state.time,side,actorId:inId,targetId:outId,position:point(replacement),score:{...state.score},outcome:this.gate==='halftime'?'manager_halftime':'manager_stoppage',remaining:2-this.used[side],incomingName:incoming.name,outgoingName:out.name};
  }
+ private withdrawForced(){
+  if(!this.managed)return;
+  const state=this.engine.state;
+  const injured=state.players.filter(p=>p.injurySeverity==='forced');
+  for(const p of injured){
+   // Keep at least one player per team to preserve the pinned engine's restart invariants.
+   if(state.players.filter(q=>q.side===p.side).length<=1)continue;
+   p.onPitch=false;state.players=state.players.filter(q=>q!==p);
+   if(state.ball.owner===p){const replacement=state.players.filter(q=>q.side===p.side).sort((a,b)=>Math.hypot(a.x-state.ball.x,a.y-state.ball.y)-Math.hypot(b.x-state.ball.x,b.y-state.ball.y))[0];state.ball.owner=replacement;if(replacement){replacement.x=state.ball.x;replacement.y=state.ball.y;state.ball.lastTouchPlayerId=replacement.id;}}
+  }
+ }
  resume(mentality:'defensive'|'balanced'|'attacking'='balanced',side:'home'|'away'='home'){
   if(!['home','away'].includes(side))throw Error('Invalid side');
-  if(this.gate==='substitution'){this.gate='running';return null;}
+  if(this.gate==='substitution'){this.withdrawForced();this.gate='running';return null;}
   if(this.gate!=='halftime')throw Error('Not at halftime');
   if(!['defensive','balanced','attacking'].includes(mentality))throw Error('Invalid mentality');
+  this.withdrawForced();
   const e=event(this.engine.applyTacticalChange(side,{mentality}));this.trim();this.gate='running';return {...e,actorId:e.actorId===null?null:this.ids.get(e.actorId)??e.actorId,targetId:e.targetId===null?null:this.ids.get(e.targetId)??e.targetId};
  }
 }
