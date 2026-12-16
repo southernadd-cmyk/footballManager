@@ -55,6 +55,13 @@ jobs:
           if [ "${{ matrix.engine }}" = bleckert ]; then entry=RealTimeEngine.ts; else entry=src/engine.ts; fi
           node_modules/.bin/esbuild "$entry" --bundle --platform=browser --format=esm --outfile="../${{ matrix.engine }}-browser.mjs"
           wc -c "../${{ matrix.engine }}-browser.mjs"
+      - name: Spatial adapter tests and worker bundle
+        if: matrix.engine == 'bleckert'
+        working-directory: candidate
+        run: |
+          cp ../tools/research/spatial-*.ts .
+          node_modules/.bin/tsx spatial-adapter.test.ts
+          node_modules/.bin/esbuild spatial-worker.ts --bundle --platform=browser --format=esm --outfile=../spatial-worker.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -62,4 +69,5 @@ jobs:
           path: |
             *-results.log
             *-browser.mjs
+            spatial-worker.mjs
           if-no-files-found: warn
