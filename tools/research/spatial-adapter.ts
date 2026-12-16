@@ -49,10 +49,12 @@ export class SpatialSession{
  private roles=new Map<string,EraPlayer['role']>();
  private used:Record<'home'|'away',number>={home:0,away:0};
  private total=0;
+ private firstHalfAdded=0;
+ private duration:number;
  private retainHistory:boolean;
  private gate:'running'|'halftime'|'ended'='running';
  constructor(seed:number,homeSkill=12,awaySkill=12,length=5400,fixture?:EraFixture,retainHistory=false){
-  this.retainHistory=retainHistory;
+  this.retainHistory=retainHistory;this.duration=length;
   if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Invalid seed');
   if(![homeSkill,awaySkill].every(s=>Number.isFinite(s)&&s>=1&&s<=20))throw Error('Invalid skill');
   if(!Number.isInteger(length)||length<60||length>5400)throw Error('Invalid duration');
@@ -73,7 +75,7 @@ export class SpatialSession{
   }
  }
  private trim(){if(!this.retainHistory){this.engine.snapshots.length=0;this.engine.events.length=0;}}
- private translate(f:ReturnType<typeof frame>){const id=(x:string|null)=>x===null?null:this.ids.get(x)??x;return {...f,ball:{...f.ball,ownerId:id(f.ball.ownerId)},players:f.players.map(p=>({...p,id:id(p.id)!})),events:f.events.map(e=>({...e,actorId:id(e.actorId),targetId:id(e.targetId)}))};}
+ private translate(f:ReturnType<typeof frame>){const offset=f.period===1?0:this.firstHalfAdded;const id=(x:string|null)=>x===null?null:this.ids.get(x)??x;return {...f,clockTime:f.time-offset,ball:{...f.ball,ownerId:id(f.ball.ownerId)},players:f.players.map(p=>({...p,id:id(p.id)!})),events:f.events.map(e=>({...e,clockTime:e.time-(e.kind==='half_time'?0:offset),actorId:id(e.actorId),targetId:id(e.targetId)}))};}
  start(){const f=this.translate(frame(this.engine.start()));this.trim();return f;}
  step(count:number){
   if(!Number.isInteger(count)||count<1||count>MAX_TICKS)throw Error('Invalid tick budget');
@@ -81,7 +83,7 @@ export class SpatialSession{
   while(this.gate==='running'&&steps<count){
    if(this.total>=MAX_TOTAL_TICKS)throw Error('Match tick budget exceeded');
    const slice=this.engine.tick();steps++;this.total++;
-   if(slice.snapshot.phase==='half_time')this.gate='halftime';
+   if(slice.snapshot.phase==='half_time'){this.firstHalfAdded=Math.max(0,slice.snapshot.time-this.duration/2);this.gate='halftime';}
    if(slice.snapshot.period==='ended')this.gate='ended';
    if(slice.events.length||this.total%8===0||steps===count||this.gate!=='running')frames.push(this.translate(frame(slice.snapshot)));
    this.trim();
