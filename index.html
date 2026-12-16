@@ -110,6 +110,7 @@
     font-weight: 700;
     flex-shrink: 0;
   }
+  .role-GK { background: #53350d; color: #ffcf6b; }
   .role-D { background: #1a3a6a; color: #5bb0ff; }
   .role-M { background: #2a2a0a; color: #d4ff4c; }
   .role-A { background: #3a0a0a; color: #ff7c5b; }
@@ -311,7 +312,7 @@
   <div id="s-start" class="screen">
     <div class="logo">
       <span class="logo-t">⚽ Football Manager</span>
-      <span class="logo-s">Classic Edition</span>
+      <span class="logo-s">1990–91 Edition</span>
     </div>
     <div id="s1-btns"></div>
     <div class="hint">Space = next option &nbsp;·&nbsp; Enter = select</div>
@@ -321,7 +322,7 @@
   <div id="s-teams" class="screen">
     <h2>Choose Your Club</h2>
     <p style="color:var(--dim);font-size:0.9rem;margin-bottom:14px">
-      You begin as manager of a <span style="color:var(--highlight)">Division 4</span> club. Other divisions shown for reference.
+      1990–91 league membership. Squads and ratings are provisional game data; academy reserves are fictional.
     </p>
     <div id="s2-grid"></div>
   </div>
@@ -384,35 +385,14 @@
 
 </div>
 
+<script src="fm-data.js"></script>
+<script src="fm-era.js"></script>
 <script>
 'use strict';
 
 // ───────────────────────────────────────────────────────────
 // CONSTANTS
 // ───────────────────────────────────────────────────────────
-
-const DIVS = {
-  1: ['Arsenal','Aston V.','Brighton','Coventry','Everton','Ipswich','Liverpool','Luton',
-      'Man.City','Man.Utd','Norwich','Notts.F.','Swansea','Spurs','Watford','West Ham'],
-  2: ['Blackburn','Bolton','Cambridge','Charlton','Chelsea','Crystal P.','Derby Co.','Fulham',
-      'Grimsby','Leeds','Middlesbro','Newcastle','Oldham','Q.P.R.','Rotherham','Sheff.Wed'],
-  3: ['Bradford','Brentford','Bristol R.','Cardiff','Doncaster','Exeter','Lincoln','Millwall',
-      'Newport','Orient','Oxford','Plymouth','Preston','Reading','Southend','Walsall'],
-  4: ['Blackpool','Bury','Colchester','Crewe','Darlington','Halifax','Hartlepool','Hereford',
-      'Hull','Mansfield','Port Vale','Rochdale','Scunthorpe','Stockport','Torquay','York City']
-};
-
-const PNAMES = [
-  'P.Parkes','D.Watson','P.Neal','A.Martin','K.Sansom','M.Mills','R.Osman','S.Foster',
-  'B.Robson','G.Hoddle','G.Rix','S.Hunt','G.Owen','R.Moses','B.Talbot','S.McCall',
-  'C.Regis','P.Withe','T.Morley','P.Barnes','E.Gates','K.Reeves','K.Keegan','G.Shaw'
-];
-
-const TNAMES = [
-  'J.Barnes','I.Rush','T.Butcher','P.Shilton','G.Lineker','T.Francis','M.Hateley',
-  'S.Souness','T.McDermott','A.Currie','T.Cherry','M.Thomas','D.Mills','P.Mariner',
-  'T.Coppell','R.Wilkins','V.Anderson','L.Blissett','T.Heaton','A.Kennedy'
-];
 
 const NEUTRAL_EVENTS = [
   'Corner kick', 'Free kick awarded', 'Ball over the bar', 'Shot blocked',
@@ -428,7 +408,7 @@ const MISS_EVENTS = [
   'Over the crossbar!', 'Chance wasted!'
 ];
 
-const SAVE_KEY = 'football-manager-save';
+const SAVE_KEY = 'football-manager-1990-save';
 
 // ───────────────────────────────────────────────────────────
 // SCAN ENGINE
@@ -503,6 +483,7 @@ function rnd(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
 function money(n) {
+  if(n<0)return '-'+money(-n);
   if (n >= 1000000) return '£' + (n / 1000000).toFixed(2) + 'm';
   if (n >= 1000)    return '£' + (n / 1000).toFixed(0) + 'k';
   return '£' + n;
@@ -535,18 +516,14 @@ function showScreen(id) {
 let ST = null;
 
 function freshState(teamName) {
-  const players = PNAMES.map((name, i) => {
-    const role  = i < 8 ? 'D' : i < 16 ? 'M' : 'A';
-    const skill = rnd(5, 15);
-    return { name, role, skill, energy: rnd(10, 20), value: skill * 2000, selected: i < 11 };
-  });
-  const leagueTable = DIVS[4].map(name => ({ name, p:0, w:0, d:0, l:0, f:0, a:0, pts:0 }));
-  return {
-    teamName, division: 4, season: 1, matchDay: 0,
-    balance: 50000, morale: 10,
-    players, leagueTable, currentOpponent: null
-  };
+  const division=Number(Object.keys(DIVS).find(d=>DIVS[d].includes(teamName)));
+  if(!division)throw Error('Unknown club');
+  const divisions=JSON.parse(JSON.stringify(DIVS));
+  return {teamName,division,divisions,season:1,matchDay:0,balance:STARTING_BALANCE[division],morale:10,
+    players:makeSquad(teamName,division),leagueTable:leagueRows(divisions[division]),currentOpponent:null};
 }
+function seasonLength(){return ST.divisions[ST.division].length-1;}
+function currentRound(){return fixtures(ST.divisions[ST.division])[ST.matchDay]||[];}
 
 function save() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(ST)); } catch(_) {}
@@ -568,13 +545,14 @@ function hasSave() { return !!localStorage.getItem(SAVE_KEY); }
 
 function selPlayers() { return ST.players.filter(p => p.selected); }
 
-function atk() { return selPlayers().filter(p => p.role === 'A').reduce((s,p) => s + p.skill, 0); }
-function mid() { return selPlayers().filter(p => p.role === 'M').reduce((s,p) => s + p.skill, 0); }
-function def() { return selPlayers().filter(p => p.role === 'D').reduce((s,p) => s + p.skill, 0); }
-
-function mkOpponent() {
-  const pool = DIVS[ST.division].filter(t => t !== ST.teamName);
-  return { name: pick(pool), attack: rnd(5,15), midfield: rnd(5,15), defence: rnd(5,15) };
+function atk(){return Math.round(strength(ST.players,'A'));}
+function mid(){return Math.round(strength(ST.players,'M'));}
+function def(){return Math.round(strength(ST.players,'D')+strength(ST.players,'GK'));}
+function mkOpponent(){
+  const pair=currentRound().find(p=>p.includes(ST.teamName));
+  if(!pair)throw Error('Season complete');
+  const name=pair.find(t=>t!==ST.teamName),p=makeSquad(name,ST.division);
+  return {name,attack:Math.round(strength(p,'A')),midfield:Math.round(strength(p,'M')),defence:Math.round(strength(p,'D')+strength(p,'GK'))};
 }
 
 function getOpp() {
@@ -592,8 +570,8 @@ function simMatch(opp) {
   const myStr  = atk() + mid() * 0.4;
   const myDStr = def() + mid() * 0.4;
 
-  const myExp  = Math.max(0, (myStr  / (myStr  + opp.defence  + 0.1)) * 4 + morMod * 0.5);
-  const oppExp = Math.max(0, (opp.attack / (opp.attack + myDStr + 0.1)) * 4);
+  const myExp  = Math.max(0, (myStr  / (myStr  + opp.defence + opp.midfield*0.4 + 0.1)) * 4 + morMod * 0.5);
+  const oppExp = Math.max(0, ((opp.attack+opp.midfield*0.4) / (opp.attack+opp.midfield*0.4 + myDStr + 0.1)) * 4);
 
   const myG  = Math.min(5, Math.round(myExp  * (0.4 + Math.random() * 0.9)));
   const oppG = Math.min(5, Math.round(oppExp * (0.4 + Math.random() * 0.9)));
@@ -644,42 +622,19 @@ function applyResult(myG, oppG, opp) {
   else if (myG === oppG) ST.morale = Math.min(20, ST.morale + 1);
   else                 ST.morale = Math.max(1,  ST.morale - 2);
 
-  // My row
-  let myRow = ST.leagueTable.find(t => t.name === ST.teamName);
-  if (!myRow) { myRow = { name: ST.teamName, p:0, w:0, d:0, l:0, f:0, a:0, pts:0 }; ST.leagueTable.push(myRow); }
-  myRow.p++; myRow.f += myG; myRow.a += oppG;
-  if (myG > oppG)      { myRow.w++; myRow.pts += 3; }
-  else if (myG === oppG) myRow.d++;
-  else                   myRow.l++;
-
-  // Opponent row
-  let oppRow = ST.leagueTable.find(t => t.name === opp.name);
-  if (!oppRow) { oppRow = { name: opp.name, p:0, w:0, d:0, l:0, f:0, a:0, pts:0 }; ST.leagueTable.push(oppRow); }
-  oppRow.p++; oppRow.f += oppG; oppRow.a += myG;
-  if (oppG > myG)      { oppRow.w++; oppRow.pts += 3; }
-  else if (oppG === myG) oppRow.d++;
-  else                   oppRow.l++;
-
-  // Sim other teams
-  const others = DIVS[ST.division].filter(t => t !== ST.teamName && t !== opp.name);
-  others.forEach(name => {
-    let r = ST.leagueTable.find(t => t.name === name);
-    if (!r) { r = { name, p:0, w:0, d:0, l:0, f:0, a:0, pts:0 }; ST.leagueTable.push(r); }
-    if (r.p < ST.matchDay + 1) {
-      const gf = rnd(0,4), ga = rnd(0,4);
-      r.p++; r.f += gf; r.a += ga;
-      if (gf > ga) { r.w++; r.pts += 3; }
-      else if (gf === ga) r.d++;
-      else r.l++;
-    }
-  });
-
-  // Drain energy
-  selPlayers().forEach(p => { p.energy = Math.max(0, p.energy - rnd(1,3)); });
-
-  // Wages & rent
-  const wages = ST.players.reduce((s,p) => s + p.skill * 100, 0);
-  ST.balance -= (wages + 500);
+  const rows=new Map(ST.leagueTable.map(r=>[r.name,r]));
+  const round=currentRound();
+  const playerPair=round.find(p=>p.includes(ST.teamName));
+  if(!playerPair||!playerPair.includes(opp.name))throw Error('Result does not match fixture');
+  updateLeagueRow(rows.get(ST.teamName),myG,oppG);
+  updateLeagueRow(rows.get(opp.name),oppG,myG);
+  for(const [home,away] of round){
+    if(home===ST.teamName||away===ST.teamName)continue;
+    const h=rnd(0,3),a=rnd(0,3);
+    updateLeagueRow(rows.get(home),h,a);updateLeagueRow(rows.get(away),a,h);
+  }
+  ST.players.forEach(p=>{p.energy=p.selected?Math.max(0,p.energy-rnd(1,2)):Math.min(20,p.energy+rnd(2,4));p.injured=p.energy===0;if(p.injured)p.selected=false;});
+  ST.balance+=clubFinance(ST.players,ST.division).net;
 
   ST.matchDay++;
   ST.currentOpponent = null;
@@ -713,47 +668,26 @@ function showStart() {
 }
 
 // S2: Team Select
-function showTeamSelect() {
+function showTeamSelect(division=null,page=0) {
   showScreen('s-teams');
-  const grid = document.getElementById('s2-grid');
-  grid.innerHTML = '';
-  const items = [];
-
-  for (let d = 1; d <= 4; d++) {
-    const grp = document.createElement('div');
-    grp.className = 'div-group';
-    const lbl = document.createElement('div');
-    lbl.className = 'div-lbl';
-    lbl.textContent = `Division ${d}`;
-    grp.appendChild(lbl);
-
-    const tgrid = document.createElement('div');
-    tgrid.className = 'team-grid';
-
-    DIVS[d].forEach(team => {
-      const b = document.createElement('button');
-      b.className = 'btn tbtn' + (d === 4 ? ' tbtn-d4' : '');
-      b.textContent = team;
-
-      if (d !== 4) {
-        b.classList.add('disabled');
-        b.dataset.speak = `${team}, Division ${d}, not available`;
-      } else {
-        b.dataset.speak = `${team}, Division 4`;
-        b.addEventListener('click', () => {
-          ST = freshState(team);
-          save();
-          showHub();
-        });
-        items.push(b);
-      }
-      tgrid.appendChild(b);
-    });
-
-    grp.appendChild(tgrid);
-    grid.appendChild(grp);
+  const grid=document.getElementById('s2-grid');
+  grid.innerHTML='';
+  const intro=document.createElement('p');
+  intro.textContent=division?'Choose a club in Division '+division:'Choose a division. Start in Division 4 for the classic promotion challenge.';
+  grid.appendChild(intro);
+  const items=[];
+  const add=(label,action)=>{const b=btn(label,action);grid.appendChild(b);items.push(b);return b;};
+  if(!division){for(let d=1;d<=4;d++)add('Division '+d,()=>showTeamSelect(d,0));add('Back',showStart);}
+  else{
+    const clubs=DIVS[division],size=6,offset=page*size;
+    for(const team of clubs.slice(offset,offset+size)){
+      const b=add(team,()=>{ST=freshState(team);save();showHub();});
+      b.dataset.speak=team+', Division '+division+(SQUAD_TEMPLATES[team]?'':', provisional academy squad');
+    }
+    if(page>0)add('Previous clubs',()=>showTeamSelect(division,page-1));
+    if(offset+size<clubs.length)add('Next clubs',()=>showTeamSelect(division,page+1));
+    add('Back to divisions',()=>showTeamSelect());
   }
-
   startScan(items);
 }
 
@@ -763,8 +697,7 @@ function showSquad(fromHub) {
 
   function selCount() { return ST.players.filter(p => p.selected).length; }
   function validSquad() {
-    const s = ST.players.filter(p => p.selected);
-    return s.length === 11 && s.some(p => p.role==='D') && s.some(p => p.role==='M') && s.some(p => p.role==='A');
+    return validXI(ST.players);
   }
 
   function render() {
@@ -775,12 +708,12 @@ function showSquad(fromHub) {
     actionsEl.innerHTML = '';
 
     statusEl.innerHTML = `<span>Selected: <strong>${selCount()} / 11</strong></span>
-      <span style="color:var(--dim);font-size:0.88rem">Need 1D + 1M + 1A minimum</span>`;
+      <span style="color:var(--dim);font-size:0.88rem">Need 1 GK and at least 1 D, M, A</span>`;
 
-    const roleLabel = { D: 'Defenders', M: 'Midfielders', A: 'Attackers' };
+    const roleLabel = { GK:'Goalkeepers', D: 'Defenders', M: 'Midfielders', A: 'Attackers' };
     const allCards = [];
 
-    ['D','M','A'].forEach(role => {
+    ['GK','D','M','A'].forEach(role => {
       const h = document.createElement('h3');
       h.textContent = roleLabel[role];
       playersEl.appendChild(h);
@@ -790,12 +723,12 @@ function showSquad(fromHub) {
         const card = document.createElement('button');
         card.className = 'player-card' +
           (player.selected ? ' sel' : '') +
-          (injured ? ' injured disabled' : '');
+          (injured ? ' injured' : '') + (injured && !player.selected ? ' disabled' : '');
         card.dataset.speak = `${player.name}, ${roleLabel[role]}, skill ${player.skill}, energy ${player.energy}` +
-          (player.selected ? ', selected' : '') + (injured ? ', injured' : '');
+          (player.selected ? ', selected' : '') + (injured ? ', injured' : '') + (player.source==='fictional reserve'?', fictional academy reserve':'');
         card.innerHTML = `
           <span class="dot"></span>
-          <span class="pname">${player.name}</span>
+          <span class="pname">${player.name}${player.source==='fictional reserve'?' (reserve)':''}</span>
           <span class="prole role-${role}">${role}</span>
           <span class="pstats">
             <span>Skill <span class="sv">${player.skill}</span></span>
@@ -803,7 +736,7 @@ function showSquad(fromHub) {
             <span>${money(player.value)}</span>
           </span>`;
 
-        if (!injured) {
+        if (!injured || player.selected) {
           card.addEventListener('click', () => {
             if (!player.selected && selCount() >= 11) {
               speak('Squad full. Deselect someone first.');
@@ -819,12 +752,15 @@ function showSquad(fromHub) {
     });
 
     const confirmBtn = btn('✅ Confirm Squad', () => {
-      if (!validSquad()) { speak('Select exactly 11 with at least one defender, midfielder, and attacker'); return; }
+      if (!validSquad()) { speak('Select exactly 11 fit players, including one goalkeeper and at least one defender, midfielder and attacker'); return; }
       showPreMatch();
     }, validSquad() ? '' : 'disabled');
 
     const backBtn = btn('← Back to Hub', () => showHub());
 
+    const autoBtn=btn('Auto pick starting eleven',()=>{autoPickXI(ST.players);render();});
+    actionsEl.appendChild(autoBtn);
+    allCards.push(autoBtn);
     actionsEl.appendChild(confirmBtn);
     actionsEl.appendChild(backBtn);
 
@@ -876,7 +812,7 @@ function showPreMatch() {
     </div>
     <div class="box">
       <div class="row"><span class="lbl">Morale</span><span class="val ${ST.morale>=12?'ok':ST.morale>=7?'acc':'bad'}">${ST.morale}/20</span></div>
-      <div class="row"><span class="lbl">Match</span><span class="val">${ST.matchDay + 1} of 15</span></div>
+      <div class="row"><span class="lbl">Match</span><span class="val">${ST.matchDay + 1} of ${seasonLength()}</span></div>
       <div class="row"><span class="lbl">Balance</span><span class="val ${ST.balance<0?'bad':'ok'}">${money(ST.balance)}</span></div>
     </div>`;
 
@@ -951,7 +887,7 @@ function showMatch(opp) {
 
     const contBtn = btn('→ Continue', () => {
       applyResult(myG, oppG, opp);
-      if (ST.matchDay >= 15) showSeasonEnd();
+      if (ST.matchDay >= seasonLength()) showSeasonEnd();
       else showHub();
     });
     ctrlEl.appendChild(contBtn);
@@ -1005,6 +941,7 @@ function showTable() {
 
 // S7: Management Hub
 function showHub() {
+  if(ST.matchDay>=seasonLength()){showSeasonEnd();return;}
   showScreen('s-hub');
   const hdr  = document.getElementById('s7-header');
   const btns = document.getElementById('s7-btns');
@@ -1019,7 +956,7 @@ function showHub() {
       <div class="hub-meta">
         <div class="hub-stat">
           <div class="hub-stat-l">Match Day</div>
-          <div class="hub-stat-v">${ST.matchDay + 1} / 15</div>
+          <div class="hub-stat-v">${Math.min(ST.matchDay+1,seasonLength())} / ${seasonLength()}</div>
         </div>
         <div class="hub-stat">
           <div class="hub-stat-l">Balance</div>
@@ -1068,17 +1005,14 @@ function showTransfers() {
   const contentEl = document.getElementById('s8-content');
   const actEl     = document.getElementById('s8-actions');
 
-  const taken = new Set(ST.players.map(p => p.name));
-  const pool  = TNAMES.filter(n => !taken.has(n));
-  const name  = pool.length > 0 ? pick(pool) : 'Free Agent ' + rnd(1,99);
-  const role  = pick(['D','M','A']);
-  const skill = rnd(5, 18);
-  const energy = rnd(8, 20);
-  const value  = skill * 2000;
-  const bid    = Math.round(value * (0.8 + Math.random() * 0.5));
-  const rFull  = role === 'D' ? 'Defender' : role === 'M' ? 'Midfielder' : 'Attacker';
-
-  const player = { name, role, skill, energy, value, selected: false };
+  const taken=new Set(ST.players.map(p=>p.name.toLowerCase()));
+  const candidates=ST.divisions[ST.division].filter(t=>t!==ST.teamName).flatMap(t=>(SQUAD_TEMPLATES[t]||[]).filter(p=>!taken.has(p.name.toLowerCase())).map(p=>({...p,fromClub:t})));
+  const candidate=candidates.length?pick(candidates):{name:'Academy trialist '+rnd(100,999),role:pick(['GK','D','M','A']),skill:rnd(5,10),energy:18};
+  const {name,role,skill,energy}=candidate;
+  const value=candidate.value||marketValue(role,skill,ST.division);
+  const bid=Math.round(value*(0.8+Math.random()*0.5)/100)*100;
+  const rFull=ROLE_NAMES[role];
+  const player={name,role,skill,energy,value,selected:false,injured:false,source:candidate.fromClub?'recovered':'fictional reserve',id:'transfer:'+ST.season+':'+ST.matchDay+':'+name};
 
   contentEl.innerHTML = `
     <div class="box" style="padding:18px">
@@ -1101,8 +1035,10 @@ function showTransfers() {
     ST.balance -= bid;
     if (ST.players.length >= 24) {
       // drop lowest-energy player (prefer energy 0, then lowest skill)
-      const sorted = [...ST.players].sort((a,b) => a.energy - b.energy || a.skill - b.skill);
-      ST.players.splice(ST.players.indexOf(sorted[0]), 1);
+      const counts=Object.fromEntries(Object.keys(XI_FORMATION).map(role=>[role,ST.players.filter(p=>p.role===role).length]));
+      const sorted=ST.players.filter(p=>p.role===role||counts[p.role]>XI_FORMATION[p.role]).sort((a,b)=>Number(a.selected)-Number(b.selected)||a.energy-b.energy||a.skill-b.skill);
+      if(!sorted.length){ST.balance+=bid;speak('No squad space');return;}
+      ST.players.splice(ST.players.indexOf(sorted[0]),1);
     }
     ST.players.push(player);
     save();
@@ -1120,21 +1056,21 @@ function showTransfers() {
 // S9: Finances
 function showFinances() {
   showScreen('s-finances');
-  const wages  = ST.players.reduce((s,p) => s + p.skill * 100, 0);
-  const rent   = 500;
-  const weekly = wages + rent;
+  const {wages,rent,income,net}=clubFinance(ST.players,ST.division);
+  const projected=ST.balance+net*(seasonLength()-ST.matchDay);
 
   document.getElementById('s9-content').innerHTML = `
     <div class="box">
       <div class="row"><span class="lbl">Balance</span>           <span class="val ${ST.balance<0?'bad':'ok'}">${money(ST.balance)}</span></div>
       <div class="row"><span class="lbl">Weekly Wages</span>      <span class="val bad">-${money(wages)}</span></div>
       <div class="row"><span class="lbl">Ground Rent</span>       <span class="val bad">-${money(rent)}</span></div>
-      <div class="row"><span class="lbl">Total per Match</span>   <span class="val bad">-${money(weekly)}</span></div>
+      <div class="row"><span class="lbl">Match-week income</span><span class="val ok">${money(income)}</span></div>
+      <div class="row"><span class="lbl">Net per match week</span><span class="val ${net<0?'bad':'ok'}">${money(net)}</span></div>
       <div class="row"><span class="lbl">Squad Size</span>        <span class="val">${ST.players.length} players</span></div>
-      <div class="row"><span class="lbl">Remaining (15 games)</span><span class="val ${ST.balance - weekly*(15-ST.matchDay)<0?'bad':'ok'}">${money(ST.balance - weekly*(15-ST.matchDay))}</span></div>
+      <div class="row"><span class="lbl">Projected season balance</span><span class="val ${projected<0?'bad':'ok'}">${money(projected)}</span></div>
     </div>
     <div class="box" style="font-size:0.9rem;color:var(--dim);text-align:center">
-      Wages and rent are deducted automatically after each match.
+      Income, wages and rent are applied after every match. Figures are balanced estimates for this game.
     </div>`;
 
   const actEl = document.getElementById('s9-actions');
@@ -1186,9 +1122,11 @@ function showSeasonEnd() {
   const nb = btn(`→ Start Season ${ST.season + 1}`, () => {
     ST.season++;
     ST.matchDay = 0;
-    ST.division = Math.max(1, Math.min(4, ST.division + divDelta));
+    const nextDivision=Math.max(1,Math.min(4,ST.division+divDelta));
+    swapDivisionClub(ST.divisions,ST.teamName,ST.division,nextDivision);
+    ST.division=nextDivision;
     ST.currentOpponent = null;
-    ST.leagueTable = DIVS[ST.division].map(name => ({ name, p:0, w:0, d:0, l:0, f:0, a:0, pts:0 }));
+    ST.leagueTable=leagueRows(ST.divisions[ST.division]);
     ST.players.forEach(p => { p.energy = Math.min(20, p.energy + rnd(5,10)); });
     save();
     showHub();
