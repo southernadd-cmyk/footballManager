@@ -646,14 +646,14 @@ function recordHalf(ledger,players,tactics){
 // When no formation can be filled, the whole squad rests just long enough to fill one.
 function restExhaustedSquad(){
  const cover=disciplinaryCover(ST.players,ST.teamName,ST.division);if(cover)ST.coverNotice=cover;
- ST.players.forEach(p=>{if(p.suspension>0)p.selected=false;});
+ ST.players.forEach(p=>{if(p.suspension>0||p.injuryMatches>0)p.selected=false;});
  let days=0;
- while(days<20&&!Object.keys(FORMATIONS).some(f=>formationAvailable(ST.players,f))){ST.players.forEach(p=>{p.energy=Math.min(20,p.energy+2);p.injured=false;});days++;}
+ while(days<20&&!Object.keys(FORMATIONS).some(f=>formationAvailable(ST.players,f))){ST.players.forEach(p=>{p.energy=Math.min(20,p.energy+2);p.injured=p.injuryMatches>0;});days++;}
  if(days)ST.restNotice=true;
  return days;
 }
 function applyMatchFatigue(ledger){
-  ST.players.forEach(p=>{p.energy=ledger?(ledger.has(p.id)?Math.max(0,p.energy-Math.ceil(ledger.get(p.id))):Math.min(20,p.energy+rnd(2,4))):p.selected?Math.max(0,p.energy-rnd(1,2)-(normalizeTactics(ST.tactics).marking==='man'?1:0)):Math.min(20,p.energy+rnd(2,4));p.injured=p.energy===0;if(p.injured)p.selected=false;});
+  ST.players.forEach(p=>{p.energy=ledger?(ledger.has(p.id)?Math.max(0,p.energy-Math.ceil(ledger.get(p.id))):Math.min(20,p.energy+rnd(2,4))):p.selected?Math.max(0,p.energy-rnd(1,2)-(normalizeTactics(ST.tactics).marking==='man'?1:0)):Math.min(20,p.energy+rnd(2,4));p.injured=p.energy===0||p.injuryMatches>0;if(p.injured)p.selected=false;});
   restExhaustedSquad();
 }
 function applyCupResult(myG,oppG,opp,ledger,discipline=[]){
@@ -662,6 +662,7 @@ function applyCupResult(myG,oppG,opp,ledger,discipline=[]){
  const result=advanceCup(cup,ST.teamName,myG,oppG),won=result.winner===ST.teamName;
  ST.morale=Math.max(1,Math.min(20,ST.morale+(won?2:-2)));
  settleDiscipline(ST.players,discipline);
+ settleInjuries(ST.players,discipline);
  applyMatchFatigue(ledger);
  // Extra cup receipts, not a second weekly wage/rent charge. Provisional balance estimate.
  ST.balance+=Math.round(clubFinance(ST.players,ST.division).income*(opp.home?.55:.25));
@@ -686,6 +687,7 @@ function applyResult(myG, oppG, opp, ledger=null,discipline=[]) {
     updateLeagueRow(rows.get(home),h,a);updateLeagueRow(rows.get(away),a,h);
   }
   settleDiscipline(ST.players,discipline);
+ settleInjuries(ST.players,discipline);
  applyMatchFatigue(ledger);
   ST.balance+=clubFinance(ST.players,ST.division).net;
 
@@ -840,17 +842,17 @@ function showSquad(fromHub) {
     const view=pageSlice(ordered,page,compactPageSize(5,3));page=view.index;
     const label=document.createElement('p');label.className='page-label';label.textContent='Players — page '+(page+1)+' of '+view.pages;playersEl.appendChild(label);
     view.items.forEach(player=>{const role=player.role;
-        const injured = player.energy <= 0 || player.injured;
+        const injured = player.energy <= 0 || player.injured || player.injuryMatches>0;
         const suspended=player.suspension>0;
         const card = document.createElement('button');
         card.className = 'player-card' +
           (player.selected ? ' sel' : '') +
           (injured||suspended ? ' injured' : '') + ((injured||suspended) && !player.selected ? ' disabled' : '');
         card.dataset.speak = `${player.name}, ${roleLabel[role]}, skill ${player.skill}, energy ${player.energy}` +
-          (player.selected ? ', selected' : '') + (injured ? ', injured' : '') + (suspended?', suspended for '+player.suspension+' matches':'') + ', '+(player.yellowCards||0)+' yellow cards, '+(player.redCards||0)+' red cards' + (player.source==='fictional reserve'?', fictional academy reserve':'');
+          (player.selected ? ', selected' : '') + (injured ? ', injured'+(player.injuryMatches>0?', out for '+player.injuryMatches+' matches':'') : '') + (suspended?', suspended for '+player.suspension+' matches':'') + ', '+(player.yellowCards||0)+' yellow cards, '+(player.redCards||0)+' red cards' + (player.source==='fictional reserve'?', fictional academy reserve':'');
         card.innerHTML = `
           <span class="dot"></span>
-          <span class="pname">${player.name}${player.source==='fictional reserve'?' (reserve)':''}${suspended?' · Ban '+player.suspension:''}</span>
+          <span class="pname">${player.name}${player.source==='fictional reserve'?' (reserve)':''}${suspended?' · Ban '+player.suspension:''}${player.injuryMatches>0?' · Inj '+player.injuryMatches:''}</span>
           <span class="prole role-${role}">${role}</span>
           <span class="pstats">
             <span>Skill <span class="sv">${player.skill}</span></span>
@@ -1075,7 +1077,7 @@ function showSpatialPreview(opp,career=false){
   bridge=spatialPlayback(ownSide,first);
   view=matchPresentation({canvas,teams,ownSide,prefs,step:count=>client.request('step',{count}),convert:f=>bridge.consume(f),
    voice:{speak:t=>{speak(t);if(scanPrefs.wait&&speaking)stopTimer();},isSpeaking:()=>speaking,scanMark:()=>scanPrefs.mode==='auto'&&!parked&&!braked?loops+':'+scanIdx:null},
-   onScore:e=>{if(career&&e.side==='my'&&['yellow_card','red_card'].includes(e.kind))discipline.push(e);if(e.ms!==scores.myG||e.os!==scores.oppG){scores={myG:e.ms,oppG:e.os};draw();}},
+   onScore:e=>{if(career&&e.side==='my'&&['yellow_card','red_card','injury'].includes(e.kind))discipline.push(e);if(e.ms!==scores.myG||e.os!==scores.oppG){scores={myG:e.ms,oppG:e.os};draw();}},
    onClock:(t,period)=>{ep.textContent=t+' · '+(period===1?'First half':period===2?'Second half':'Full time')+' · '+mode;},
    onText:(lines,ball,fresh)=>{if(lines[0])latest=lines[0];if(prefs.view!=='text'){ev.textContent=fresh?lines[0]:ball;return;}ev.replaceChildren(...[ball,...lines].filter(Boolean).map(t=>{const p=document.createElement('p');p.textContent=t;return p;}));while(ev.scrollHeight>ev.clientHeight&&ev.children.length>1)ev.lastChild.remove();},
    onBoundary:g=>{gate=g;advance();},onError:fail});
@@ -1256,7 +1258,7 @@ function showHub() {
   const cups=btn('Cup competitions',showCups);
   [b1,b2,b3,b4,cups,b5,b6].forEach(b => btns.appendChild(b));
   startScan([b1,b2,b3,b4,cups,b5,b6]);
-  if(ST.coverNotice){const note=ST.coverNotice+' emergency academy players added because of suspensions. Use Auto pick to select an eligible team.';delete ST.coverNotice;save();scanStatus(note);speak(note);}else if(ST.restNotice){delete ST.restNotice;save();const note='Your squad was exhausted, so every player has been given extra rest. Use Auto pick to choose a fit team.';scanStatus(note);speak(note);}
+  if(ST.coverNotice){const note=ST.coverNotice+' emergency academy players added because of injuries or suspensions. Use Auto pick to select an eligible team.';delete ST.coverNotice;save();scanStatus(note);speak(note);}else if(ST.restNotice){delete ST.restNotice;save();const note='Your squad was exhausted, so every player has been given extra rest. Use Auto pick to choose a fit team.';scanStatus(note);speak(note);}
 }
 
 function cupStatus(key){
@@ -1410,7 +1412,7 @@ function showSeasonEnd() {
     ST.currentOpponent = null;
     ST.leagueTable=leagueRows(ST.divisions[ST.division]);
     ST.cups=newCups(ST.divisions);
-    ST.players.forEach(p => { p.energy = Math.min(20, p.energy + rnd(5,10)); p.injured = false; });
+    ST.players.forEach(p => { p.energy = Math.min(20, p.energy + rnd(5,10)); p.injuryMatches=0; p.injured = false; });
     save();
     showHub();
   });
