@@ -94,3 +94,10 @@ test('normal weekly starters recover while congestion and man marking reward rot
  assert.equal(g("ST=freshState('Liverpool');var starter=ST.players.find(p=>p.selected);starter.energy=18;for(let i=0;i<30;i++){const l=new Map([[starter.id,2]]);applyMatchFatigue(l);}starter.energy===18"),true);
  assert.equal(g("starter.injuryMatches=3;starter.injured=true;applyMatchFatigue(new Map());starter.injured&&!eligiblePlayer(starter)&&starter.injuryMatches===3"),true);
 });
+
+test('background results favour stronger squads and home sides without guaranteeing victory',()=>{
+ const g=game();
+ assert.equal(g("(()=>{const strong={attack:17,defence:17},weak={attack:8,defence:8};const x=computerExpectedGoals(strong,weak),y=computerExpectedGoals(weak,strong),z=computerExpectedGoals(strong,strong);return x.home>x.away&&y.away>y.home&&z.home>z.away&&x.home<=4.5&&x.away>=.15})()"),true);
+ assert.equal(g("(()=>{let seed=42;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};let w=0,l=0,draw=0;const x=computerExpectedGoals({attack:17,defence:17},{attack:8,defence:8});for(let i=0;i<2000;i++){const h=poissonGoals(x.home,rng),a=poissonGoals(x.away,rng);if(h>a)w++;else if(h<a)l++;else draw++;}return w>l*3&&l>0&&draw>0})()"),true);
+ assert.equal(g("Object.values(DIVS).flat().every(t=>{const p=computerProfile(t);return Number.isFinite(p.attack)&&Number.isFinite(p.defence)&&p.attack>0&&p.defence>0})"),true);
+});
