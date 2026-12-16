@@ -64,3 +64,15 @@ test('FR07 table order uses goals scored then a stable tie-break',()=>{const g=g
 test('a damaged save is refused without leaving a partial career',()=>{const g=game();assert.equal(g("localStorage.setItem(SAVE_KEY,'{\"teamName\":\"Exeter\"}');load()===false&&ST===null"),true);});
 test('save reports storage failure',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');const ok=save();localStorage.setItem=()=>{throw Error('full')};ok===true&&save()===false"),true);});
 test('FR09 player leaving a full squad is identified and role cover is kept',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');['GK','D','M','A'].every(role=>{const p=releaseCandidate(role);return p&&!p.selected&&(p.role!=='GK'||role==='GK'||ST.players.filter(q=>q.role==='GK').length>MIN_KEEPERS)})"),true);});
+
+test('career disciplinary records count once, survive saving, and expire by completed fixture',()=>{
+ const g=game();
+ assert.equal(g("ST=freshState('Liverpool'); var p=ST.players.find(p=>p.selected); var id=p.id; var opp=getOpp(); var ev={id:'card1',side:'my',kind:'red_card',actorId:id,outcome:'serious_foul_play'}; applyResult(1,0,opp,null,[ev,ev]); p.redCards===1&&p.suspension===3&&!p.selected"),true);
+ assert.equal(g("save();load();p=ST.players.find(p=>p.id===id);p.suspension===3&&p.redCards===1&&!p.selected"),true);
+ assert.equal(g("for(let i=0;i<3;i++){pickFormation(ST.players,ST.formation);applyResult(1,0,getOpp());} p.suspension===0&&p.redCards===1"),true);
+});
+test('fifth yellow, opposing cards ignored, and emergency academy cover avoids a lock',()=>{
+ const g=game();
+ assert.equal(g("ST=freshState('Liverpool'); var p=ST.players[0]; p.yellowCards=4;settleDiscipline(ST.players,[{id:'y',kind:'yellow_card',side:'my',actorId:p.id},{id:'o',kind:'red_card',side:'opp',actorId:p.id}]);p.yellowCards===5&&p.redCards===0&&p.suspension===1&&!eligiblePlayer(p)"),true);
+ assert.equal(g("ST.players.filter(p=>p.role==='GK').forEach(p=>{p.suspension=2;p.selected=false});restExhaustedSquad();pickFormation(ST.players,'4-4-2')&&ST.players.some(p=>p.disciplinaryCover&&p.selected)&&ST.players.filter(p=>p.selected).every(eligiblePlayer)"),true);
+});
