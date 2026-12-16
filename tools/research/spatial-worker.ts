@@ -6,7 +6,7 @@ self.onmessage=(message:MessageEvent)=>{
   if(!Number.isSafeInteger(id))throw Error('Invalid request id');
   let result;
   switch(data.type){
-   case 'init':session=new SpatialSession(data.seed,data.homeSkill,data.awaySkill,data.length);result=session.start();break;
+   case 'init':session=new SpatialSession(data.seed,data.homeSkill,data.awaySkill,data.length,data.fixture);result=session.start();break;
    case 'step':if(!session)throw Error('Initialize first');result=session.step(data.count);break;
    case 'resume':if(!session)throw Error('Initialize first');result=session.resume(data.mentality);break;
    case 'dispose':session=null;result=null;break;
