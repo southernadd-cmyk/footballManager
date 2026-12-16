@@ -99,9 +99,9 @@ Use shared Narbe messages per hub protocol; profile opt-in only after verified i
 | FM04A–D | GK depth, formations, tactics, halftime | FR01–03,06; US06–09 | merged; balance/real UI checks outstanding |
 | FM05A–B | Full league and cups | FR07–08; US10–11 | merged simplified formats |
 | FM06A | Event-driven simulation, deterministic event model | FR04; US08–09 | merged; balance provisional |
-| FM06A.1 | External engine source audit and licence review | FR04; NFR09–10 | in review |
-| FM06A.2 | Adapt versus extend decision; browser prototype and comparison | FR04; NFR06–10 | next |
-| FM06A.3 | Spatial simulation, formation shape, individual positioning, movement, possession and player decisions | FR04, FR03; US07–09 | planned |
+| FM06A.1 | External engine source audit and licence review | FR04; NFR09–10 | initial review merged |
+| FM06A.2 | Adapt versus extend decision; browser prototype and comparison | FR04; NFR06–10 | headless trials passed; conditional spatial candidate selected |
+| FM06A.3 | Spatial simulation adapter spike, formation shape, individual positioning, movement, possession and player decisions | FR04, FR03; US07–09 | next; retain baseline fallback |
 | FM06A.4 | Rules, fouls, cards, offside, set pieces and goalkeeper outcomes | FR04; US08–09 | planned |
 | FM06A.5 | Statistical calibration, tactical sensitivity, performance and replay validation | FR04; NFR06,09 | planned |
 | FM06B/C | Original graphical highlights, animation for event types | FR05; US08 | planned |
