@@ -607,7 +607,7 @@ function nextCupOpponent(){
     const name=pair.find(t=>t!==ST.teamName),division=Number(Object.keys(ST.divisions).find(d=>ST.divisions[d].includes(name))),p=makeSquad(name,division);
     return {name,division,home:pair[0]===ST.teamName,competition:key,round:cup.round.label,attack:Math.round(strength(p,'A')),midfield:Math.round(strength(p,'M')),defence:Math.round(strength(p,'D')+strength(p,'GK'))};
    }
-   advanceCup(cup,ST.teamName);save();
+   advanceCup(cup,ST.teamName,undefined,undefined,Math.random,ST.divisions);save();
   }
  }
  return null;
@@ -664,7 +664,7 @@ function applyMatchFatigue(ledger,congested=false){
 function applyCupResult(myG,oppG,opp,ledger,discipline=[]){
  const cup=ST.cups?.[opp.competition],pair=cup?.round?.pairs.find(p=>p.includes(ST.teamName));
  if(!pair||!pair.includes(opp.name)||cup.round.label!==opp.round)throw Error('Result does not match cup fixture');
- const result=advanceCup(cup,ST.teamName,myG,oppG),won=result.winner===ST.teamName;
+ const result=advanceCup(cup,ST.teamName,myG,oppG,Math.random,ST.divisions),won=result.winner===ST.teamName;
  ST.morale=Math.max(1,Math.min(20,ST.morale+(won?2:-2)));
  if(!ledger){ledger=new Map();recordHalf(ledger,ST.players,ST.tactics);recordHalf(ledger,ST.players,ST.tactics);}
  settleDiscipline(ST.players,discipline);
@@ -689,7 +689,7 @@ function applyResult(myG, oppG, opp, ledger=null,discipline=[]) {
   updateLeagueRow(rows.get(opp.name),oppG,myG);
   for(const [home,away] of round){
     if(home===ST.teamName||away===ST.teamName)continue;
-    const h=rnd(0,3),a=rnd(0,3);
+    const {home:h,away:a}=computerResult(home,away,ST.divisions);
     updateLeagueRow(rows.get(home),h,a);updateLeagueRow(rows.get(away),a,h);
   }
   settleDiscipline(ST.players,discipline);
