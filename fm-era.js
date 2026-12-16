@@ -1,0 +1,69 @@
+'use strict';
+// Circa-1990 scenario. Original recovered database is preserved byte-for-byte in fm-data.js.
+// Club membership: 1990/91 final tables (not the archive's mixed 1989/90 list).
+// https://whywebother.com/seasons/1990-91/
+// The historical names and ratings in the archive are provisional, not a verified census.
+const DIVS = {
+  1: ['Arsenal','Aston Villa','Chelsea','Coventry','Crystal Palace','Derby','Everton','Leeds','Liverpool','Luton','Man City','Man Utd','Norwich','Nottm Forest','QPR','Sheffield Utd','Southampton','Sunderland','Tottenham','Wimbledon'],
+  2: ['Barnsley','Blackburn','Brighton','Bristol City','Bristol Rovers','Charlton','Hull','Ipswich','Leicester','Middlesbrough','Millwall','Newcastle','Notts County','Oldham','Oxford','Plymouth','Port Vale','Portsmouth','Sheffield Wed','Swindon','Watford','West Brom','West Ham','Wolves'],
+  3: ['Birmingham','Bolton','Bournemouth','Bradford City','Brentford','Bury','Cambridge','Chester','Crewe','Exeter','Fulham','Grimsby','Huddersfield','Leyton Orient','Mansfield','Preston','Reading','Rotherham','Shrewsbury','Southend','Stoke','Swansea','Tranmere','Wigan'],
+  4: ['Aldershot','Blackpool','Burnley','Cardiff','Carlisle','Chesterfield','Darlington','Doncaster','Gillingham','Halifax','Hartlepool','Hereford','Lincoln','Maidstone','Northampton','Peterborough','Rochdale','Scarborough','Scunthorpe','Stockport','Torquay','Walsall','Wrexham','York']
+};
+const ROLE_NAMES={GK:'Goalkeeper',D:'Defender',M:'Midfielder',A:'Attacker'};
+const XI_FORMATION={GK:1,D:4,M:4,A:2};
+const SQUAD_TARGET={GK:2,D:6,M:6,A:6};
+const ERA_INCOME={1:85000,2:34000,3:12000,4:4200}; // abstract match-week receipts (gate share and other income), game-balance estimates
+const ERA_RENT={1:5000,2:2000,3:750,4:300};
+function marketValue(role,skill,division){return Math.max(1000,Math.round(VALUE_SCALE[role][division]*skill/20/100)*100);}
+function weeklyWage(player,division){const r=WAGES_PER_WEEK[division];return Math.round((r.min+(r.max-r.min)*(Math.max(1,Math.min(20,player.skill))-1)/19)/10)*10;}
+function clubFinance(players,division){const wages=players.reduce((s,p)=>s+weeklyWage(p,division),0),rent=ERA_RENT[division],income=ERA_INCOME[division];return {wages,rent,income,net:income-wages-rent};}
+function makeSquad(team,division){
+  const seen=new Set(), players=[];
+  for(const p of SQUAD_TEMPLATES[team]||[]){
+    const key=p.name.trim().toLowerCase();
+    if(seen.has(key)||!ROLE_NAMES[p.role])continue;
+    seen.add(key);
+    players.push({...p,selected:false,source:'recovered',id:team+':'+players.length});
+  }
+  // Do not invent historical identities. Missing or duplicate slots get labelled fictional reserves.
+  const reserve=(role)=>{
+    const count=players.filter(p=>p.role===role).length+1, skill=division===1?11:division===2?9:division===3?7:6;
+    players.push({name:'Academy '+ROLE_NAMES[role].toLowerCase()+' '+count,role,skill,energy:18,value:marketValue(role,skill,division),selected:false,injured:false,source:'fictional reserve',id:team+':'+players.length});
+  };
+  for(const [role,count] of Object.entries(XI_FORMATION))while(players.filter(p=>p.role===role).length<count)reserve(role);
+  while(players.length<20){const role=Object.keys(SQUAD_TARGET).find(r=>players.filter(p=>p.role===r).length<SQUAD_TARGET[r])||'M';reserve(role);}
+  autoPickXI(players);
+  return players;
+}
+function autoPickXI(players){
+  players.forEach(p=>p.selected=false);
+  const fit=players.filter(p=>p.energy>0).sort((a,b)=>(b.skill*b.energy-a.skill*a.energy)||b.skill-a.skill);
+  for(const [role,count] of Object.entries(XI_FORMATION))fit.filter(p=>p.role===role).slice(0,count).forEach(p=>p.selected=true);
+  for(const p of fit)if(players.filter(q=>q.selected).length<11&&!p.selected&&p.role!=='GK')p.selected=true;
+  return validXI(players);
+}
+function validXI(players){
+  const xi=players.filter(p=>p.selected);
+  return xi.length===11&&xi.every(p=>p.energy>0)&&xi.filter(p=>p.role==='GK').length===1&&['D','M','A'].every(r=>xi.some(p=>p.role===r));
+}
+function strength(players,role){return players.filter(p=>p.selected&&p.role===role).reduce((s,p)=>s+p.skill*(0.5+p.energy/40),0);}
+function leagueRows(teams){return teams.map(name=>({name,p:0,w:0,d:0,l:0,f:0,a:0,pts:0}));}
+function fixtures(teams){
+  if(teams.length%2)throw Error('Even club count required');
+  const ring=teams.slice(),rounds=[];
+  for(let day=0;day<teams.length-1;day++){
+    const pairs=[];
+    for(let i=0;i<ring.length/2;i++)pairs.push([ring[i],ring[ring.length-1-i]]);
+    rounds.push(pairs);
+    ring.splice(1,0,ring.pop());
+  }
+  return rounds;
+}
+function updateLeagueRow(row,gf,ga){row.p++;row.f+=gf;row.a+=ga;if(gf>ga){row.w++;row.pts+=3;}else if(gf===ga){row.d++;row.pts++;}else row.l++;}
+function swapDivisionClub(divisions,team,from,to){
+  if(from===to)return;
+  const index=divisions[from].indexOf(team),other=divisions[to][divisions[to].length-1];
+  if(index<0||!other)throw Error('Invalid division membership');
+  divisions[from][index]=other;
+  divisions[to][divisions[to].length-1]=team;
+}
