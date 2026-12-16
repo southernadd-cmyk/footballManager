@@ -77,3 +77,42 @@ for(const side of ['home','away'] as const){
  assert.ok(done);
 }
 console.log('Manager halftime substitutions: both sides, two-change cap, no reentry, stable IDs passed');
+
+ // Kick-off legality at start, half-time and after goals, across every formation.
+ function legalKickoff(f:ReturnType<SpatialSession['start']>){
+  const owner=f.players.find(p=>p.id===f.ball.ownerId);assert.ok(owner);
+  assert.equal(f.ball.x,0.5);assert.equal(f.ball.y,0.5);
+  for(const p of f.players){
+   const forward=(p.side==='home')===(f.period===1);
+   assert.ok(forward?p.x<=0.5:p.x>=0.5,'player outside own half: '+p.name);
+   if(p.side!==owner.side)assert.ok(Math.hypot((p.x-.5)*105,(p.y-.5)*68)>=9.15-1e-7,'opponent within centre circle');
+  }
+ }
+ for(const fixture of fixtures){
+  const session=new SpatialSession(42,12,12,120,fixture);
+  legalKickoff(session.start());
+  for(let i=0;i<400;i++){
+   const batch=session.step(128);
+   for(const f of batch.frames)if(f.events.some(e=>e.kind==='kickoff'))legalKickoff(f);
+   if(batch.gate==='halftime')session.resume();
+   if(batch.gate==='ended')break;
+  }
+ }
+ // Force exact goal-line exits: the left goal line must not resolve to the right.
+ for(const period of [1,2] as const){
+  for(const x of [0,105]){
+   for(const lastTouch of ['home','away'] as const){
+    const session=new SpatialSession(42,12,12,120);
+    session.start();
+    const engine=(session as any).engine;
+    engine.state.period=period;
+    engine.state.ball.x=x;engine.state.ball.y=12;
+    const attacker=(x===105)===(period===1)?'home':'away';
+    const e=engine.prepareGoalLineRestart(lastTouch);
+    assert.equal(e.type,lastTouch===attacker?'goal_kick':'corner');
+    assert.equal(e.teamSide,lastTouch==='home'?'away':'home');
+    assert.ok(x===0?engine.state.restart.position.x<=6:engine.state.restart.position.x>=99);
+   }
+  }
+ }
+ console.log('Era kick-off positions and exact goal-line restarts passed');

@@ -10,6 +10,7 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fm-spatial-'));
 const run=(cmd,cwd=dir)=>execSync(cmd,{cwd,stdio:'inherit'});
 try{
  run('git init -q && git fetch -q --depth 1 https://github.com/'+pin[1]+'.git '+pin[2]+' && git checkout -q FETCH_HEAD');
+ run('node '+JSON.stringify(path.join(root,'tools/research/patch-era-engine.cjs'))+' .');
  fs.rmSync(path.join(dir,'package.json'));fs.rmSync(path.join(dir,'package-lock.json'),{force:true});
  run('npm init -y --silent > '+(process.platform==='win32'?'NUL':'/dev/null')+' && npm install --ignore-scripts --no-audit --no-fund events@3.3.0 esbuild@0.25.12');
  for(const f of ['spatial-adapter.ts','spatial-worker.ts'])fs.copyFileSync(path.join(root,'tools/research',f),path.join(dir,f));

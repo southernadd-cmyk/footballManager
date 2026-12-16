@@ -62,6 +62,7 @@ jobs:
         if: matrix.engine == 'bleckert'
         working-directory: candidate
         run: |
+          node ../tools/research/patch-era-engine.cjs .
           cp ../tools/research/spatial-*.ts .
           node_modules/.bin/tsx spatial-adapter.test.ts
           node_modules/.bin/tsx spatial-playback.test.ts
