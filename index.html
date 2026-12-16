@@ -970,8 +970,30 @@ function showSpatialPreview(opp){
   paused=true;
   if(gate==='ended'){ep.textContent='Full time · research preview';status('Full time. No career result recorded.');client.close();controls([['Return to match preview',leave],['Read final score',()=>speak(scoreEl.textContent)]]);return;}
   ep.textContent='Half time · research preview';
-  status('Half time. Choose mentality or continue. No substitutions in this experiment.');
-  controls([['Start second half',async()=>{if(busy)return;busy=true;try{await client.request('resume',{mentality,side:ownSide});if(closed)return;gate='running';paused=false;playControls();schedule();}catch(e){fail(e);}finally{busy=false;}}],['Mentality: '+mentality,()=>{mentality=mentality==='balanced'?'attacking':mentality==='attacking'?'defensive':'balanced';boundary();}],['Read half time score',()=>speak(scoreEl.textContent)],['Exit experimental preview',leave]]);
+  status('Half time. Choose mentality, substitutions or continue.');
+  controls([['Start second half',async()=>{if(busy)return;busy=true;try{await client.request('resume',{mentality,side:ownSide});if(closed)return;gate='running';paused=false;playControls();schedule();}catch(e){fail(e);}finally{busy=false;}}],['Mentality: '+mentality,()=>{mentality=mentality==='balanced'?'attacking':mentality==='attacking'?'defensive':'balanced';boundary();}],['Substitutions',()=>subMenu()],['Read half time score',()=>speak(scoreEl.textContent)],['Exit experimental preview',leave]]);
+ }
+ async function subMenu(outId=null,page=0){
+  if(busy||closed)return;busy=true;
+  try{
+   const opts=await client.request('substitutions',{side:ownSide});if(closed)return;
+   const out=opts.players.find(p=>p.id===outId);
+   const list=out?opts.reserves.filter(p=>p.role===out.role):opts.players;
+   const view=pageSlice(list,page,3);
+   status((out?'Replace '+out.name:'Choose player to replace')+' · '+opts.remaining+' substitutions remaining · page '+(view.index+1)+' of '+view.pages);
+   const choices=view.items.map(p=>[p.name+' · '+ROLE_NAMES[p.role],out?()=>makeSub(out.id,p.id):()=>subMenu(p.id)]);
+   if(view.index>0)choices.push(['Previous page',()=>subMenu(outId,view.index-1)]);
+   if(view.index+1<view.pages)choices.push(['Next page',()=>subMenu(outId,view.index+1)]);
+   choices.push([out?'Back to players':'Back to half time',out?()=>subMenu():boundary]);
+   controls(choices);
+  }catch(e){fail(e);}finally{busy=false;}
+ }
+ async function makeSub(outId,inId){
+  if(busy||closed)return;busy=true;
+  try{
+   const result=await client.request('substitute',{side:ownSide,outId,inId});if(closed)return;
+   boundary();status(result.outgoingName+' replaced by '+result.incomingName+'. '+result.remaining+' substitutions remaining.');
+  }catch(e){fail(e);}finally{busy=false;}
  }
  async function advance(){
   if(closed||paused||busy)return;
