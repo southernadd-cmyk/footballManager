@@ -172,11 +172,11 @@ console.log('Manager halftime substitutions: both sides, two-change cap, no reen
   assert.ok(!engine.eraCanHandle(sender,{x:x(5),y:34}));
   engine.random=()=>0;
   keeper.x=x(5);keeper.y=34;
-  const action={targetPlayer:keeper,from:sender,teamSide:side,quality:1,receiveDifficulty:0,route:'open_play',offsideCandidateIds:[]};
+  const action={targetPlayer:keeper,from:sender,teamSide:side,quality:1,receiveDifficulty:0,route:'open_play',offsideCandidateIds:[],target:{x:keeper.x,y:keeper.y},origin:{x:sender.x,y:sender.y},type:'pass',passSpeed:18};
   const result=engine.resolveFirstTouch(action);
   assert.equal(result[0].outcome,'era_backpass_collected');
   assert.equal(engine.state.ball.owner,keeper);
-  keeper.x=x(18);
+  keeper.x=x(18);action.target={x:keeper.x,y:keeper.y};
   const outside=engine.resolveFirstTouch(action);
   assert.notEqual(outside[0].outcome,'era_backpass_collected');
  }
