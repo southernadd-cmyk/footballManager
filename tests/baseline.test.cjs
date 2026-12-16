@@ -9,6 +9,7 @@ function game(){
  const ctx=vm.createContext({setTimeout:()=>1,clearTimeout(){},document:{addEventListener(){},getElementById(){return null}},localStorage:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)??null}});
  vm.runInContext(fs.readFileSync('fm-data.js','utf8'),ctx);
  vm.runInContext(fs.readFileSync('fm-era.js','utf8'),ctx);
+ vm.runInContext(fs.readFileSync('fm-match.js','utf8'),ctx);
  vm.runInContext(script.replace(/showStart\(\);\s*$/,''),ctx);
  return code=>vm.runInContext(code,ctx);
 }
@@ -52,3 +53,7 @@ test('new careers play 38 or 46 league matches',()=>{const g=game();assert.equal
 
 test('both cups have 92 entrants, 91 knockout ties and one winner',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');Object.values(ST.cups).every(c=>{let count=0;while(c.round){const r=c.round;const entrants=r.pairs.flat().concat(r.byes);if(new Set(entrants).size!==entrants.length)return false;count+=r.pairs.length;advanceCup(c,ST.teamName,2,1,()=>.4);}return count===91&&c.history.length===7&&c.winner==='Exeter'})"),true);});
 test('cup result advances only cup and leaves league standings untouched',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');ST.matchDay=seasonLength();const before=JSON.stringify(ST.leagueTable),day=ST.matchDay;const opp=nextCupOpponent();const result=applyResult(2,1,opp);result.winner===ST.teamName&&ST.matchDay===day&&JSON.stringify(ST.leagueTable)===before"),true);});
+
+test('FR04 seeded halves reproduce the exact event stream',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');JSON.stringify(simulateHalf(getOpp(),1,0,0,12345))===JSON.stringify(simulateHalf(getOpp(),1,0,0,12345))"),true);});
+test('FR04 goals require shots, outcomes carry score and events identify actors and coordinates',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');Array.from({length:100},(_,seed)=>{const r=simulateHalf(getOpp(),1,0,0,seed);let m=0,o=0;return r.events.every((e,i)=>{if(e.kind==='goal'){if(e.side==='my')m++;else o++;}const shotOutcome=['goal','save','miss'].includes(e.kind);return e.ms===m&&e.os===o&&e.actorId&&e.actorName&&[e.from,e.to].every(p=>p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1)&&(!shotOutcome||(i>0&&r.events[i-1].kind==='shot'&&r.events[i-1].min===e.min))})&&m===r.myG&&o===r.oppG}).every(Boolean)"),true);});
+test('US09 second half uses changed tactics and lineup rather than precomputed scores',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');const opp=getOpp(),first=simulateHalf(opp,1,0,0,25);const before=simulateHalf(opp,2,first.myG,first.oppG,26);ST.tactics={style:'attacking',height:'high',length:'long',marking:'man'};const after=simulateHalf(opp,2,first.myG,first.oppG,26);JSON.stringify(before)!==JSON.stringify(after)&&after.events.every(e=>e.min>=46&&e.ms>=first.myG&&e.os>=first.oppG)"),true);});
