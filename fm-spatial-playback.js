@@ -15,11 +15,13 @@ function spatialPlayback(ownSide,initial){
    ms=my;os=opp;
    if(e.kind==='half_time')half=2;
    const min=Math.max(clock,Math.min(90,Math.ceil(e.time/60)));clock=min;
+   const display=e.clockTime??e.time,limit=(half===1||e.kind==='half_time')?45:90;
+   const minuteLabel=display>limit*60?limit+'+'+Math.ceil((display-limit*60)/60):String(Math.ceil(display/60));
    const actor=names.get(e.actorId)||'A player',target=names.get(e.targetId)||'another player';
    const side=e.side===ownSide?'my':e.side?'opp':null;
    const phrases={match_start:'Match starts.',kickoff:'Kick off.',half_time:'Half time.',full_time:'Full time.',pass:actor+' passes to '+target+'.',receive:actor+' receives the ball.',shot:actor+' shoots.',goal:'GOAL! '+actor+' scores.',save:actor+' saves.',miss:actor+' misses.',interception:actor+' intercepts.',tackle:actor+' tackles.',foul:actor+' commits a foul.',offside:actor+' is offside.',yellow_card:'Yellow card for '+actor+'.',red_card:'Red card for '+actor+'.',corner:'Corner kick.',throw_in:'Throw in.',goal_kick:'Goal kick.',free_kick:'Free kick.',penalty:'Penalty.',tactical_change:'Tactics changed.'};
    const text=phrases[e.kind]|| (e.actorId?actor+': ':'')+e.kind.replaceAll('_',' ')+'.';
-   out.push({id:'spatial:'+ ++seq,min,sequence:seq,kind:e.kind,type:e.kind==='goal'?(side==='my'?'goal':'opp-goal'):'n',side,actorId:e.actorId,targetId:e.targetId,text,ms,os,position:e.position});
+   out.push({id:'spatial:'+ ++seq,min,minuteLabel,sequence:seq,kind:e.kind,type:e.kind==='goal'?(side==='my'?'goal':'opp-goal'):'n',side,actorId:e.actorId,targetId:e.targetId,text,ms,os,position:e.position});
   }
   const [my,opp]=score(f.score);if(my!==ms||opp!==os)throw Error('Frame score mismatch');
   return out;
