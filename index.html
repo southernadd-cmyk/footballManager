@@ -36,15 +36,6 @@
     min-height: 100vh;
   }
 
-  h1 {
-    font-size: 2.2rem;
-    color: var(--accent);
-    text-align: center;
-    margin-bottom: 8px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-  }
-
   h2 {
     font-size: 1.5rem;
     color: var(--accent);
@@ -54,14 +45,15 @@
   }
 
   h3 {
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     color: var(--highlight);
-    margin-bottom: 8px;
+    margin: 16px 0 8px;
   }
 
   .screen { display: none; }
   .screen.active { display: block; }
 
+  /* ---- Buttons ---- */
   .btn {
     display: block;
     width: 100%;
@@ -69,900 +61,457 @@
     margin: 8px 0;
     background: var(--surface2);
     color: var(--text);
-    border: 2px solid var(--surface2);
+    border: 2px solid transparent;
     border-radius: 8px;
     font-size: 1.1rem;
     cursor: pointer;
     text-align: left;
-    transition: border-color 0.1s, background 0.1s;
     font-family: inherit;
+    transition: border-color 0.1s;
   }
-
-  .btn:hover {
-    border-color: var(--accent);
-  }
-
-  .btn:focus {
-    outline: none;
-  }
-
-  .btn.scan-focus {
-    outline: 4px solid var(--highlight) !important;
+  .btn:focus { outline: none; }
+  .btn.scan-hi {
+    outline: 4px solid #ffb703 !important;
     background: rgba(255,183,3,0.15) !important;
   }
+  .btn.selected-btn { border-color: var(--success); }
+  .btn.disabled { opacity: 0.4; cursor: default; }
 
-  .btn.selected {
-    border-color: var(--success);
-    color: var(--success);
+  /* ---- Player cards ---- */
+  .player-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    margin: 5px 0;
+    background: var(--surface);
+    border: 2px solid transparent;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--text);
+    width: 100%;
+    text-align: left;
   }
-
-  .btn.disabled {
-    opacity: 0.4;
-    pointer-events: none;
+  .player-card:focus { outline: none; }
+  .player-card.scan-hi {
+    outline: 4px solid #ffb703 !important;
+    background: rgba(255,183,3,0.15) !important;
   }
+  .player-card.sel { border-color: var(--success); }
+  .player-card.injured { opacity: 0.38; cursor: default; }
 
-  .info-box {
+  .pname { font-weight: 700; min-width: 85px; flex-shrink: 0; }
+  .prole {
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .role-D { background: #1a3a6a; color: #5bb0ff; }
+  .role-M { background: #2a2a0a; color: #d4ff4c; }
+  .role-A { background: #3a0a0a; color: #ff7c5b; }
+  .pstats { display: flex; gap: 10px; color: var(--dim); font-size: 0.88rem; flex-wrap: wrap; }
+  .sv { color: var(--text); font-weight: 600; }
+
+  .dot {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--dim);
+    flex-shrink: 0;
+  }
+  .sel .dot { background: var(--success); border-color: var(--success); }
+
+  /* ---- Info boxes ---- */
+  .box {
     background: var(--surface);
     border: 1px solid var(--surface2);
     border-radius: 8px;
-    padding: 16px;
-    margin-bottom: 16px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
   }
-
-  .info-row {
+  .row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 6px 0;
     border-bottom: 1px solid var(--surface2);
-    font-size: 1rem;
+    font-size: 0.98rem;
   }
+  .row:last-child { border-bottom: none; }
+  .lbl { color: var(--dim); }
+  .val { font-weight: 600; }
+  .acc { color: var(--accent); }
+  .hi  { color: var(--highlight); }
+  .ok  { color: var(--success); }
+  .bad { color: var(--danger); }
 
-  .info-row:last-child { border-bottom: none; }
-
-  .info-label { color: var(--dim); }
-  .info-value { color: var(--text); font-weight: 600; }
-  .info-value.accent { color: var(--accent); }
-  .info-value.highlight { color: var(--highlight); }
-  .info-value.success { color: var(--success); }
-  .info-value.danger { color: var(--danger); }
-
+  /* ---- Logo ---- */
   .logo {
     text-align: center;
-    padding: 32px 0 24px;
+    padding: 40px 0 28px;
   }
-
-  .logo-title {
-    font-size: 2.8rem;
+  .logo-t {
+    display: block;
+    font-size: 2.6rem;
     font-weight: 900;
     color: var(--accent);
     text-transform: uppercase;
     letter-spacing: 4px;
-    display: block;
   }
-
-  .logo-subtitle {
-    font-size: 1.1rem;
-    color: var(--dim);
+  .logo-s {
     display: block;
+    font-size: 1rem;
+    color: var(--dim);
     margin-top: 4px;
   }
 
-  .division-group { margin-bottom: 20px; }
-  .division-label {
-    font-size: 0.9rem;
+  /* ---- Team select ---- */
+  .div-group { margin-bottom: 20px; }
+  .div-lbl {
+    font-size: 0.85rem;
     color: var(--highlight);
     text-transform: uppercase;
     letter-spacing: 1px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     font-weight: 700;
   }
-
   .team-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
+    gap: 5px;
   }
-
-  @media (min-width: 500px) {
+  @media(min-width:500px) {
     .team-grid { grid-template-columns: repeat(4, 1fr); }
   }
-
-  .team-btn {
-    padding: 10px 8px;
-    font-size: 0.95rem;
+  .tbtn {
+    padding: 9px 6px;
+    font-size: 0.9rem;
     text-align: center;
   }
+  .tbtn-d4 { border-color: var(--accent) !important; }
 
-  .div4-btn {
-    border-color: var(--accent);
-  }
-
-  .player-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 12px 16px;
-    margin: 6px 0;
-    background: var(--surface);
-    border: 2px solid var(--surface2);
-    border-radius: 8px;
-    font-size: 1rem;
-    cursor: pointer;
-    font-family: inherit;
-    color: var(--text);
-    width: 100%;
-    text-align: left;
-  }
-
-  .player-card.scan-focus {
-    outline: 4px solid var(--highlight) !important;
-    background: rgba(255,183,3,0.15) !important;
-  }
-
-  .player-card.selected {
-    border-color: var(--success);
-  }
-
-  .player-card.injured {
-    opacity: 0.4;
-    pointer-events: none;
-  }
-
-  .player-name { font-weight: 700; min-width: 90px; }
-  .player-role {
-    font-size: 0.85rem;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-weight: 700;
-  }
-
-  .role-D { background: #1a3a6a; color: #5bb0ff; }
-  .role-M { background: #2a2a0a; color: #d4ff4c; }
-  .role-A { background: #3a0a0a; color: #ff7c5b; }
-
-  .player-stats {
-    display: flex;
-    gap: 12px;
-    font-size: 0.9rem;
-    color: var(--dim);
-  }
-
-  .stat-val { color: var(--text); font-weight: 600; }
-
-  .squad-status {
+  /* ---- Squad status bar ---- */
+  .squad-bar {
     background: var(--surface);
     border-radius: 8px;
-    padding: 12px 16px;
-    margin-bottom: 16px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
     display: flex;
     justify-content: space-between;
-    align-items: center;
     font-size: 0.95rem;
   }
 
-  .match-event {
-    padding: 12px 16px;
-    margin: 6px 0;
+  /* ---- Match events ---- */
+  .ev-wrap {
+    min-height: 80px;
+    max-height: 380px;
+    overflow-y: auto;
+    margin-bottom: 12px;
+  }
+  .ev {
+    padding: 10px 14px;
+    margin: 5px 0;
     background: var(--surface);
     border-radius: 8px;
-    font-size: 1.05rem;
+    font-size: 1rem;
     border-left: 4px solid var(--surface2);
-    animation: fadeIn 0.3s ease;
+    animation: fadeIn 0.25s ease;
   }
-
-  .match-event.goal {
-    border-left-color: var(--success);
-    color: var(--success);
-    font-weight: 700;
-    font-size: 1.15rem;
-  }
-
-  .match-event.opp-goal {
-    border-left-color: var(--danger);
-    color: var(--danger);
-    font-weight: 700;
-    font-size: 1.15rem;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+  .ev.goal     { border-left-color: var(--success); color: var(--success); font-weight: 700; font-size: 1.1rem; }
+  .ev.opp-goal { border-left-color: var(--danger);  color: var(--danger);  font-weight: 700; font-size: 1.1rem; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
 
   .scoreboard {
     background: var(--surface);
     border-radius: 12px;
-    padding: 24px;
+    padding: 20px;
     text-align: center;
-    margin: 16px 0;
+    margin-bottom: 12px;
     border: 2px solid var(--surface2);
   }
+  .score-teams { display: flex; justify-content: space-between; color: var(--dim); font-size: 0.95rem; margin-bottom: 4px; }
+  .score-num   { font-size: 2.8rem; font-weight: 900; color: var(--highlight); }
 
-  .score-display {
-    font-size: 3rem;
-    font-weight: 900;
-    color: var(--highlight);
-    margin: 8px 0;
-  }
+  /* ---- League table ---- */
+  .table-wrap { overflow-x: auto; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th { color: var(--dim); text-transform: uppercase; font-size: 0.75rem; padding: 7px 5px; text-align: center; border-bottom: 1px solid var(--surface2); }
+  th:first-child, th:nth-child(2) { text-align: left; }
+  td { padding: 7px 5px; text-align: center; border-bottom: 1px solid var(--surface2); }
+  td:first-child { width: 28px; }
+  td:nth-child(2) { text-align: left; }
+  tr.me td { color: var(--accent); font-weight: 700; background: rgba(91,176,255,0.07); }
 
-  .score-teams {
-    display: flex;
-    justify-content: space-between;
-    font-size: 1rem;
-    color: var(--dim);
-    margin-bottom: 8px;
-  }
-
-  .table-wrap {
-    overflow-x: auto;
-    margin-bottom: 16px;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.95rem;
-  }
-
-  th {
-    color: var(--dim);
-    text-transform: uppercase;
-    font-size: 0.8rem;
-    padding: 8px 6px;
-    text-align: center;
-    border-bottom: 1px solid var(--surface2);
-  }
-
-  th:first-child { text-align: left; }
-
-  td {
-    padding: 8px 6px;
-    text-align: center;
-    border-bottom: 1px solid var(--surface2);
-  }
-
-  td:first-child { text-align: left; }
-
-  tr.player-row { background: rgba(91,176,255,0.08); }
-  tr.player-row td { color: var(--accent); font-weight: 700; }
-
-  .morale-bar {
-    height: 8px;
-    background: var(--surface2);
-    border-radius: 4px;
-    overflow: hidden;
-    margin-top: 4px;
-  }
-
-  .morale-fill {
-    height: 100%;
-    border-radius: 4px;
-    background: var(--success);
-    transition: width 0.5s;
-  }
-
-  .hub-header {
+  /* ---- Hub ---- */
+  .hub-card {
     background: var(--surface);
     border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 20px;
+    padding: 18px;
+    margin-bottom: 18px;
     border: 1px solid var(--surface2);
   }
+  .hub-team { font-size: 1.7rem; font-weight: 900; color: var(--accent); margin-bottom: 4px; }
+  .hub-meta { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; margin-top: 12px; }
+  .hub-stat { background: var(--surface2); border-radius: 6px; padding: 9px 12px; }
+  .hub-stat-l { font-size: 0.75rem; color: var(--dim); }
+  .hub-stat-v { font-size: 1.15rem; font-weight: 700; }
+  .mor-bar { height: 7px; background: var(--surface2); border-radius: 4px; overflow: hidden; margin-top: 10px; }
+  .mor-fill { height: 100%; border-radius: 4px; transition: width 0.4s; }
 
-  .hub-team {
-    font-size: 1.8rem;
-    font-weight: 900;
-    color: var(--accent);
-    margin-bottom: 4px;
-  }
+  /* ---- Versus layout ---- */
+  .vs-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .vs-team { background: var(--surface); border-radius: 8px; padding: 12px; text-align: center; }
+  .vs-tn { font-weight: 700; font-size: 1.05rem; }
+  .vs-div { font-size: 0.82rem; color: var(--dim); }
+  .vs-mid { font-size: 1.4rem; color: var(--dim); font-weight: 700; text-align: center; }
 
-  .hub-meta {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    margin-top: 12px;
-  }
+  .cmp-row { display: grid; grid-template-columns: 1fr 80px 1fr; gap: 6px; align-items: center; padding: 5px 0; }
+  .cmp-you { text-align: right; font-weight: 700; }
+  .cmp-opp { text-align: left; font-weight: 700; }
+  .cmp-lbl { text-align: center; color: var(--dim); font-size: 0.85rem; }
+  .better { color: var(--success); }
+  .worse  { color: var(--danger); }
 
-  .hub-stat {
-    background: var(--surface2);
-    border-radius: 6px;
-    padding: 10px 12px;
-  }
-
-  .hub-stat-label { font-size: 0.8rem; color: var(--dim); }
-  .hub-stat-value { font-size: 1.2rem; font-weight: 700; color: var(--text); }
-
-  .season-result {
+  /* ---- Season end ---- */
+  .season-card {
     text-align: center;
     padding: 24px;
     background: var(--surface);
     border-radius: 12px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
+    border: 2px solid var(--surface2);
   }
-
-  .season-result.promoted { border: 2px solid var(--success); }
-  .season-result.relegated { border: 2px solid var(--danger); }
-
-  .season-result h2 {
-    font-size: 2rem;
-    border: none;
-    margin-bottom: 8px;
-  }
-
-  .promoted h2 { color: var(--success); }
-  .relegated h2 { color: var(--danger); }
+  .season-card.promoted { border-color: var(--success); }
+  .season-card.relegated { border-color: var(--danger); }
+  .season-card h2 { border: none; margin-bottom: 8px; }
+  .season-card.promoted h2 { color: var(--success); }
+  .season-card.relegated h2 { color: var(--danger); }
 
   .hint {
     text-align: center;
     color: var(--dim);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     margin-top: 20px;
-    padding: 12px;
+    padding: 10px;
     border: 1px dashed var(--surface2);
-    border-radius: 8px;
+    border-radius: 6px;
   }
 
-  .transfer-card {
-    background: var(--surface);
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 20px;
-    border: 1px solid var(--surface2);
-  }
-
-  .transfer-name {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--text);
-    margin-bottom: 4px;
-  }
-
-  .finances-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--surface2);
-    font-size: 1rem;
-  }
-
-  .finances-row:last-child { border-bottom: none; }
-
-  #match-events-container {
-    min-height: 100px;
-    max-height: 400px;
-    overflow-y: auto;
-    margin-bottom: 16px;
-  }
-
-  .event-progress {
-    text-align: center;
-    color: var(--dim);
-    font-size: 0.9rem;
-    margin-bottom: 8px;
-  }
-
-  .hidden { display: none !important; }
-
-  .pill {
-    display: inline-block;
-    padding: 2px 10px;
-    border-radius: 20px;
-    font-size: 0.85rem;
-    font-weight: 700;
-  }
-
-  .pill-promo { background: rgba(76,255,136,0.2); color: var(--success); }
-  .pill-rel { background: rgba(255,76,76,0.2); color: var(--danger); }
-
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-
-  .stat-box {
-    background: var(--surface2);
-    border-radius: 8px;
-    padding: 12px;
-    text-align: center;
-  }
-
-  .stat-box-label { font-size: 0.8rem; color: var(--dim); }
-  .stat-box-value { font-size: 1.5rem; font-weight: 700; color: var(--text); }
-
-  .vs-row {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    gap: 10px;
-    align-items: center;
-    margin-bottom: 16px;
-  }
-
-  .vs-label {
-    font-size: 1.5rem;
-    color: var(--dim);
-    text-align: center;
-    font-weight: 700;
-  }
-
-  .vs-team {
-    background: var(--surface);
-    border-radius: 8px;
-    padding: 12px;
-    text-align: center;
-  }
-
-  .vs-team-name { font-weight: 700; font-size: 1.1rem; }
-  .vs-team-div { font-size: 0.85rem; color: var(--dim); }
-
-  .compare-row {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    gap: 8px;
-    align-items: center;
-    padding: 6px 0;
-    font-size: 0.95rem;
-  }
-
-  .compare-you { text-align: right; font-weight: 700; }
-  .compare-opp { text-align: left; font-weight: 700; }
-  .compare-label { text-align: center; color: var(--dim); font-size: 0.85rem; }
-
-  .compare-you.better { color: var(--success); }
-  .compare-you.worse { color: var(--danger); }
-  .compare-opp.better { color: var(--success); }
-  .compare-opp.worse { color: var(--danger); }
-
-  .select-indicator {
-    display: inline-block;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    border: 2px solid var(--dim);
-    margin-right: 8px;
-    vertical-align: middle;
-    flex-shrink: 0;
-  }
-
-  .selected .select-indicator {
-    background: var(--success);
-    border-color: var(--success);
-  }
+  .ep { text-align: center; color: var(--dim); font-size: 0.88rem; margin-bottom: 8px; }
 </style>
 </head>
 <body>
 <div id="app">
 
-  <!-- SCREEN 1: Start -->
-  <div id="screen-start" class="screen">
+  <!-- S1 Start -->
+  <div id="s-start" class="screen">
     <div class="logo">
-      <span class="logo-title">⚽ Football Manager</span>
-      <span class="logo-subtitle">Classic Edition</span>
+      <span class="logo-t">⚽ Football Manager</span>
+      <span class="logo-s">Classic Edition</span>
     </div>
-    <div id="start-buttons"></div>
-    <div class="hint">Space = next option &nbsp;|&nbsp; Enter = select</div>
+    <div id="s1-btns"></div>
+    <div class="hint">Space = next option &nbsp;·&nbsp; Enter = select</div>
   </div>
 
-  <!-- SCREEN 2: Team Select -->
-  <div id="screen-teamselect" class="screen">
+  <!-- S2 Team Select -->
+  <div id="s-teams" class="screen">
     <h2>Choose Your Club</h2>
-    <p style="color:var(--dim);font-size:0.95rem;margin-bottom:16px;">You will start as manager of a Division 4 club. <span style="color:var(--highlight)">Div 4 teams highlighted.</span></p>
-    <div id="team-grid-container"></div>
+    <p style="color:var(--dim);font-size:0.9rem;margin-bottom:14px">
+      You begin as manager of a <span style="color:var(--highlight)">Division 4</span> club. Other divisions shown for reference.
+    </p>
+    <div id="s2-grid"></div>
   </div>
 
-  <!-- SCREEN 3: Squad Picker -->
-  <div id="screen-squad" class="screen">
+  <!-- S3 Squad -->
+  <div id="s-squad" class="screen">
     <h2>Pick Your Squad</h2>
-    <div id="squad-status" class="squad-status"></div>
-    <div id="player-list"></div>
-    <div id="squad-actions"></div>
+    <div id="s3-status" class="squad-bar"></div>
+    <div id="s3-players"></div>
+    <div id="s3-actions"></div>
   </div>
 
-  <!-- SCREEN 4: Pre-match -->
-  <div id="screen-prematch" class="screen">
+  <!-- S4 Pre-Match -->
+  <div id="s-prematch" class="screen">
     <h2>Pre-Match</h2>
-    <div id="prematch-content"></div>
+    <div id="s4-content"></div>
   </div>
 
-  <!-- SCREEN 5: Match -->
-  <div id="screen-match" class="screen">
+  <!-- S5 Match -->
+  <div id="s-match" class="screen">
     <h2>Match Day</h2>
-    <div id="match-scoreboard"></div>
-    <div class="event-progress" id="event-progress"></div>
-    <div id="match-events-container"></div>
-    <div id="match-controls"></div>
+    <div id="s5-score"></div>
+    <div class="ep" id="s5-ep"></div>
+    <div class="ev-wrap" id="s5-events"></div>
+    <div id="s5-ctrl"></div>
   </div>
 
-  <!-- SCREEN 6: League Table -->
-  <div id="screen-table" class="screen">
-    <h2>League Table — Division <span id="table-division"></span></h2>
-    <div class="table-wrap" id="table-container"></div>
-    <div id="table-actions"></div>
+  <!-- S6 League Table -->
+  <div id="s-table" class="screen">
+    <h2>League Table — Division <span id="s6-div"></span></h2>
+    <div class="table-wrap" id="s6-table"></div>
+    <div id="s6-actions"></div>
   </div>
 
-  <!-- SCREEN 7: Management Hub -->
-  <div id="screen-hub" class="screen">
-    <div id="hub-header-content"></div>
-    <div id="hub-buttons"></div>
+  <!-- S7 Hub -->
+  <div id="s-hub" class="screen">
+    <div id="s7-header"></div>
+    <div id="s7-btns"></div>
   </div>
 
-  <!-- SCREEN 8: Transfers -->
-  <div id="screen-transfers" class="screen">
+  <!-- S8 Transfers -->
+  <div id="s-transfers" class="screen">
     <h2>Transfer Market</h2>
-    <div id="transfer-content"></div>
-    <div id="transfer-actions"></div>
+    <div id="s8-content"></div>
+    <div id="s8-actions"></div>
   </div>
 
-  <!-- SCREEN 9: Finances -->
-  <div id="screen-finances" class="screen">
+  <!-- S9 Finances -->
+  <div id="s-finances" class="screen">
     <h2>Club Finances</h2>
-    <div id="finances-content"></div>
-    <div id="finances-actions"></div>
+    <div id="s9-content"></div>
+    <div id="s9-actions"></div>
   </div>
 
   <!-- Season End -->
-  <div id="screen-seasonend" class="screen">
-    <div id="seasonend-content"></div>
-    <div id="seasonend-actions"></div>
+  <div id="s-season" class="screen">
+    <div id="ss-content"></div>
+    <div id="ss-actions"></div>
   </div>
 
 </div>
 
 <script>
-// =====================================================================
-// CONSTANTS
-// =====================================================================
+'use strict';
 
-const DIVISIONS = {
-  1: ['Arsenal','Aston V.','Brighton','Coventry','Everton','Ipswich','Liverpool','Luton','Man.City','Man.Utd','Norwich','Notts.F.','Swansea','Spurs','Watford','West Ham'],
-  2: ['Blackburn','Bolton','Cambridge','Charlton','Chelsea','Crystal P.','Derby Co.','Fulham','Grimsby','Leeds','Middlesbro','Newcastle','Oldham','Q.P.R.','Rotherham','Sheff.Wed'],
-  3: ['Bradford','Brentford','Bristol R.','Cardiff','Doncaster','Exeter','Lincoln','Millwall','Newport','Orient','Oxford','Plymouth','Preston','Reading','Southend','Walsall'],
-  4: ['Blackpool','Bury','Colchester','Crewe','Darlington','Halifax','Hartlepool','Hereford','Hull','Mansfield','Port Vale','Rochdale','Scunthorpe','Stockport','Torquay','York City']
+// ───────────────────────────────────────────────────────────
+// CONSTANTS
+// ───────────────────────────────────────────────────────────
+
+const DIVS = {
+  1: ['Arsenal','Aston V.','Brighton','Coventry','Everton','Ipswich','Liverpool','Luton',
+      'Man.City','Man.Utd','Norwich','Notts.F.','Swansea','Spurs','Watford','West Ham'],
+  2: ['Blackburn','Bolton','Cambridge','Charlton','Chelsea','Crystal P.','Derby Co.','Fulham',
+      'Grimsby','Leeds','Middlesbro','Newcastle','Oldham','Q.P.R.','Rotherham','Sheff.Wed'],
+  3: ['Bradford','Brentford','Bristol R.','Cardiff','Doncaster','Exeter','Lincoln','Millwall',
+      'Newport','Orient','Oxford','Plymouth','Preston','Reading','Southend','Walsall'],
+  4: ['Blackpool','Bury','Colchester','Crewe','Darlington','Halifax','Hartlepool','Hereford',
+      'Hull','Mansfield','Port Vale','Rochdale','Scunthorpe','Stockport','Torquay','York City']
 };
 
-const PLAYER_NAMES = [
+const PNAMES = [
   'P.Parkes','D.Watson','P.Neal','A.Martin','K.Sansom','M.Mills','R.Osman','S.Foster',
   'B.Robson','G.Hoddle','G.Rix','S.Hunt','G.Owen','R.Moses','B.Talbot','S.McCall',
   'C.Regis','P.Withe','T.Morley','P.Barnes','E.Gates','K.Reeves','K.Keegan','G.Shaw'
 ];
 
-const TRANSFER_NAMES = [
+const TNAMES = [
   'J.Barnes','I.Rush','T.Butcher','P.Shilton','G.Lineker','T.Francis','M.Hateley',
   'S.Souness','T.McDermott','A.Currie','T.Cherry','M.Thomas','D.Mills','P.Mariner',
   'T.Coppell','R.Wilkins','V.Anderson','L.Blissett','T.Heaton','A.Kennedy'
 ];
 
+const NEUTRAL_EVENTS = [
+  'Corner kick', 'Free kick awarded', 'Ball over the bar', 'Shot blocked',
+  'Shot wide of the post', 'Foul! Free kick', 'Yellow card shown', 'Offside!',
+  'Header cleared', 'Long ball upfield', 'Throw in', 'Goal kick'
+];
+const SAVE_EVENTS = [
+  'Shot saved by the keeper!', 'Great save! Keeps it out!',
+  'The keeper tips it over!', 'Denied! Keeper at full stretch!'
+];
+const MISS_EVENTS = [
+  'So close! Hits the post!', 'Wide of the mark!',
+  'Over the crossbar!', 'Chance wasted!'
+];
+
 const SAVE_KEY = 'football-manager-save';
 
-const EVENT_TEMPLATES = {
-  neutral: ['Corner kick', 'Free kick awarded', 'Ball over the bar', 'Shot blocked', 'Shot wide', 'Foul! Free kick', 'Yellow card shown', 'Offside!', 'Header cleared', 'Long ball upfield'],
-  goal: (player, team) => [
-    `GOAL! ${player} scores for ${team}!`,
-    `GOAL! ${player} puts ${team} ahead!`,
-    `GOAL! Brilliant strike from ${player}!`,
-    `GOAL! ${player} makes it count for ${team}!`
-  ],
-  save: ['Shot saved by the keeper!', 'Great save! Keeps it out!', 'The keeper tips it over!', 'Denied! Keeper at full stretch!'],
-  miss: ['So close! Hits the post!', 'Wide of the mark!', 'Over the crossbar!', 'Chance wasted!']
-};
-
-// =====================================================================
+// ───────────────────────────────────────────────────────────
 // SCAN ENGINE
-// =====================================================================
+// ───────────────────────────────────────────────────────────
 
 let scanItems = [];
-let scanIndex = 0;
+let scanIdx   = 0;
+let inMatch   = false;         // suppresses scan advance during match auto-play
+let onMatchKey = null;         // callback for Space during match
 
 function startScan(items) {
   scanItems = Array.from(items).filter(el => !el.classList.contains('disabled'));
-  scanIndex = 0;
-  if (scanItems.length > 0) highlightCurrent();
+  scanIdx = 0;
+  if (scanItems.length > 0) hilite();
 }
 
-function highlightCurrent() {
+function hilite() {
   scanItems.forEach((el, i) => {
-    el.classList.toggle('scan-focus', i === scanIndex);
+    const on = i === scanIdx;
+    el.classList.toggle('scan-hi', on);
   });
-  const el = scanItems[scanIndex];
-  if (el) {
-    const text = el.dataset.speak || el.textContent.trim().replace(/\s+/g, ' ');
-    speak(text);
-    el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }
+  const el = scanItems[scanIdx];
+  if (!el) return;
+  const txt = el.dataset.speak || el.textContent.trim().replace(/\s+/g, ' ');
+  speak(txt);
+  el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
-function advance() {
+function scanAdvance() {
   if (scanItems.length === 0) return;
-  scanIndex = (scanIndex + 1) % scanItems.length;
-  highlightCurrent();
+  scanIdx = (scanIdx + 1) % scanItems.length;
+  hilite();
 }
 
-function selectCurrent() {
-  const el = scanItems[scanIndex];
+function scanSelect() {
+  const el = scanItems[scanIdx];
   if (el && !el.classList.contains('disabled')) el.click();
 }
 
-function speak(text) {
-  if (!text || !window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.rate = 1.0;
-  window.speechSynthesis.speak(u);
+function speak(txt) {
+  if (!txt || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt);
+  speechSynthesis.speak(u);
 }
 
 document.addEventListener('keydown', e => {
-  if (e.code === 'Space') { e.preventDefault(); advance(); }
-  if (e.code === 'Enter') { e.preventDefault(); selectCurrent(); }
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (inMatch && onMatchKey) onMatchKey();
+    else scanAdvance();
+  }
+  if (e.code === 'Enter') {
+    e.preventDefault();
+    if (!inMatch) scanSelect();
+  }
 });
 
-// =====================================================================
-// STATE
-// =====================================================================
-
-let state = null;
-
-function newState(teamName) {
-  const players = PLAYER_NAMES.map((name, i) => {
-    const role = i < 8 ? 'D' : i < 16 ? 'M' : 'A';
-    const skill = rnd(5, 15);
-    return {
-      name,
-      role,
-      skill,
-      energy: rnd(10, 20),
-      value: skill * 2000,
-      selected: i < 11
-    };
-  });
-
-  const leagueTeams = DIVISIONS[4].map(name => ({
-    name, p:0, w:0, d:0, l:0, f:0, a:0, pts:0
-  }));
-
-  return {
-    teamName,
-    division: 4,
-    season: 1,
-    matchDay: 0,
-    balance: 50000,
-    morale: 10,
-    players,
-    leagueTable: leagueTeams,
-    currentOpponent: null
-  };
-}
-
-function saveGame() {
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-  } catch(e) {}
-}
-
-function loadGame() {
-  try {
-    const s = localStorage.getItem(SAVE_KEY);
-    if (s) { state = JSON.parse(s); return true; }
-  } catch(e) {}
-  return false;
-}
-
-function hasSave() {
-  return !!localStorage.getItem(SAVE_KEY);
-}
-
-// =====================================================================
+// ───────────────────────────────────────────────────────────
 // UTILITIES
-// =====================================================================
+// ───────────────────────────────────────────────────────────
 
-function rnd(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
+function rnd(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
-function pick(arr) {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-
-function formatMoney(n) {
-  if (n >= 1000000) return '£' + (n/1000000).toFixed(2) + 'm';
-  if (n >= 1000) return '£' + (n/1000).toFixed(0) + 'k';
+function money(n) {
+  if (n >= 1000000) return '£' + (n / 1000000).toFixed(2) + 'm';
+  if (n >= 1000)    return '£' + (n / 1000).toFixed(0) + 'k';
   return '£' + n;
 }
 
-function divName(d) {
-  return 'Division ' + d;
+function ordinal(n) {
+  const v = n % 100;
+  const s = ['th','st','nd','rd'];
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
 
-function selectedPlayers() {
-  return state.players.filter(p => p.selected);
+function btn(label, onClick, extra) {
+  const b = document.createElement('button');
+  b.className = 'btn' + (extra ? ' ' + extra : '');
+  b.textContent = label;
+  if (onClick) b.addEventListener('click', onClick);
+  return b;
 }
-
-function teamAttack() {
-  return selectedPlayers().filter(p => p.role === 'A').reduce((s,p) => s + p.skill, 0);
-}
-
-function teamMidfield() {
-  return selectedPlayers().filter(p => p.role === 'M').reduce((s,p) => s + p.skill, 0);
-}
-
-function teamDefence() {
-  return selectedPlayers().filter(p => p.role === 'D').reduce((s,p) => s + p.skill, 0);
-}
-
-function makeOpponent() {
-  const divTeams = DIVISIONS[state.division].filter(t => t !== state.teamName);
-  const played = state.leagueTable.filter(t => t.name !== state.teamName && t.p > 0).map(t => t.name);
-  // prefer unplayed teams
-  const unplayed = divTeams.filter(t => !played.includes(t));
-  const pool = unplayed.length > 0 ? unplayed : divTeams;
-  const name = pick(pool);
-  return {
-    name,
-    attack: rnd(5, 15),
-    midfield: rnd(5, 15),
-    defence: rnd(5, 15)
-  };
-}
-
-function getOrCreateOpponent() {
-  if (!state.currentOpponent) {
-    state.currentOpponent = makeOpponent();
-  }
-  return state.currentOpponent;
-}
-
-function moraleColor(m) {
-  if (m >= 15) return 'success';
-  if (m >= 8) return 'accent';
-  return 'danger';
-}
-
-// =====================================================================
-// MATCH ENGINE
-// =====================================================================
-
-function simulateMatch(opp) {
-  const myAtk = teamAttack();
-  const myMid = teamMidfield();
-  const myDef = teamDefence();
-  const moraleMod = (state.morale - 10) / 20; // -0.5 to +0.5
-
-  // Expected goals: base on attack vs opponent defence, mid dominance, morale
-  const attackStr = myAtk + myMid * 0.5;
-  const defStr = opp.defence + opp.midfield * 0.5;
-  const attackRatio = attackStr / (attackStr + defStr + 0.1);
-  const myExpected = (attackRatio * 4 + moraleMod * 0.5);
-  const oppAttackStr = opp.attack + opp.midfield * 0.5;
-  const oppDefStr = myDef + myMid * 0.5;
-  const oppRatio = oppAttackStr / (oppAttackStr + oppDefStr + 0.1);
-  const oppExpected = (oppRatio * 4);
-
-  // Poisson-ish with some variance
-  const myGoals = Math.max(0, Math.min(5, Math.round(myExpected * (0.5 + Math.random()))));
-  const oppGoals = Math.max(0, Math.min(5, Math.round(oppExpected * (0.5 + Math.random()))));
-
-  // Build scorers lists from selected players
-  const myAttackers = selectedPlayers().filter(p => p.role === 'A');
-  const myMidfielders = selectedPlayers().filter(p => p.role === 'M');
-  const myScorers = [...myAttackers, ...myMidfielders];
-
-  const events = [];
-  let myScore = 0, oppScore = 0;
-
-  // Schedule goal minutes
-  const myGoalMinutes = [];
-  const oppGoalMinutes = [];
-  for (let g = 0; g < myGoals; g++) myGoalMinutes.push(rnd(1, 90));
-  for (let g = 0; g < oppGoals; g++) oppGoalMinutes.push(rnd(1, 90));
-  myGoalMinutes.sort((a,b) => a-b);
-  oppGoalMinutes.sort((a,b) => a-b);
-
-  // Interleave neutrals and goals
-  const allTimes = [];
-  myGoalMinutes.forEach(m => allTimes.push({ min: m, type: 'my-goal' }));
-  oppGoalMinutes.forEach(m => allTimes.push({ min: m, type: 'opp-goal' }));
-  for (let i = 0; i < 6; i++) allTimes.push({ min: rnd(1, 90), type: 'neutral' });
-  allTimes.sort((a,b) => a.min - b.min);
-
-  for (const ev of allTimes) {
-    if (ev.type === 'my-goal') {
-      myScore++;
-      const scorer = pick(myScorers.length > 0 ? myScorers : selectedPlayers());
-      const opts = EVENT_TEMPLATES.goal(scorer.name, state.teamName);
-      events.push({ text: pick(opts), type: 'goal', minute: ev.min, score: `${myScore}-${oppScore}` });
-    } else if (ev.type === 'opp-goal') {
-      oppScore++;
-      events.push({ text: `GOAL! ${opp.name} score!`, type: 'opp-goal', minute: ev.min, score: `${myScore}-${oppScore}` });
-    } else {
-      const r = Math.random();
-      let text;
-      if (r < 0.25) text = pick(EVENT_TEMPLATES.save);
-      else if (r < 0.4) text = pick(EVENT_TEMPLATES.miss);
-      else text = pick(EVENT_TEMPLATES.neutral);
-      events.push({ text, type: 'neutral', minute: ev.min });
-    }
-  }
-
-  events.sort((a,b) => a.minute - b.minute);
-
-  return { events, myGoals, oppGoals };
-}
-
-function applyMatchResult(myGoals, oppGoals, opp) {
-  // Update morale
-  if (myGoals > oppGoals) {
-    state.morale = Math.min(20, state.morale + 2);
-  } else if (myGoals === oppGoals) {
-    state.morale = Math.min(20, state.morale + 1);
-  } else {
-    state.morale = Math.max(1, state.morale - 2);
-  }
-
-  // Update league table - my team
-  let myRow = state.leagueTable.find(t => t.name === state.teamName);
-  if (!myRow) {
-    myRow = { name: state.teamName, p:0, w:0, d:0, l:0, f:0, a:0, pts:0 };
-    state.leagueTable.push(myRow);
-  }
-  myRow.p++;
-  myRow.f += myGoals;
-  myRow.a += oppGoals;
-  if (myGoals > oppGoals) { myRow.w++; myRow.pts += 3; }
-  else if (myGoals === oppGoals) { myRow.d++; myRow.pts += 1; }
-  else { myRow.l++; }
-
-  // Update opponent's row
-  let oppRow = state.leagueTable.find(t => t.name === opp.name);
-  if (!oppRow) {
-    oppRow = { name: opp.name, p:0, w:0, d:0, l:0, f:0, a:0, pts:0 };
-    state.leagueTable.push(oppRow);
-  }
-  oppRow.p++;
-  oppRow.f += oppGoals;
-  oppRow.a += myGoals;
-  if (oppGoals > myGoals) { oppRow.w++; oppRow.pts += 3; }
-  else if (oppGoals === myGoals) { oppRow.d++; oppRow.pts += 1; }
-  else { oppRow.l++; }
-
-  // Simulate results for other teams not yet played
-  const otherTeams = DIVISIONS[state.division].filter(t => t !== state.teamName && t !== opp.name);
-  otherTeams.forEach(t => {
-    let row = state.leagueTable.find(r => r.name === t);
-    if (!row) {
-      row = { name: t, p:0, w:0, d:0, l:0, f:0, a:0, pts:0 };
-      state.leagueTable.push(row);
-    }
-    if (row.p < state.matchDay + 1) {
-      // sim a match
-      const gf = rnd(0, 4), ga = rnd(0, 4);
-      row.p++; row.f += gf; row.a += ga;
-      if (gf > ga) { row.w++; row.pts += 3; }
-      else if (gf === ga) { row.d++; row.pts += 1; }
-      else { row.l++; }
-    }
-  });
-
-  // Drain player energy
-  selectedPlayers().forEach(p => {
-    p.energy = Math.max(0, p.energy - rnd(1, 3));
-  });
-
-  // Weekly finances
-  const wages = state.players.reduce((s, p) => s + p.skill * 100, 0);
-  const rent = 500;
-  state.balance -= (wages + rent);
-
-  state.matchDay++;
-  state.currentOpponent = null;
-
-  saveGame();
-}
-
-// =====================================================================
-// RENDER FUNCTIONS
-// =====================================================================
 
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -970,152 +519,300 @@ function showScreen(id) {
   window.scrollTo(0, 0);
 }
 
-// --- SCREEN 1: Start ---
-function renderStart() {
-  showScreen('screen-start');
-  const container = document.getElementById('start-buttons');
-  container.innerHTML = '';
+// ───────────────────────────────────────────────────────────
+// STATE
+// ───────────────────────────────────────────────────────────
 
-  const newBtn = makeBtn('🆕 New Game', () => renderTeamSelect());
-  container.appendChild(newBtn);
+let ST = null;
 
-  const items = [newBtn];
+function freshState(teamName) {
+  const players = PNAMES.map((name, i) => {
+    const role  = i < 8 ? 'D' : i < 16 ? 'M' : 'A';
+    const skill = rnd(5, 15);
+    return { name, role, skill, energy: rnd(10, 20), value: skill * 2000, selected: i < 11 };
+  });
+  const leagueTable = DIVS[4].map(name => ({ name, p:0, w:0, d:0, l:0, f:0, a:0, pts:0 }));
+  return {
+    teamName, division: 4, season: 1, matchDay: 0,
+    balance: 50000, morale: 10,
+    players, leagueTable, currentOpponent: null
+  };
+}
+
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(ST)); } catch(_) {}
+}
+
+function load() {
+  try {
+    const s = localStorage.getItem(SAVE_KEY);
+    if (s) { ST = JSON.parse(s); return true; }
+  } catch(_) {}
+  return false;
+}
+
+function hasSave() { return !!localStorage.getItem(SAVE_KEY); }
+
+// ───────────────────────────────────────────────────────────
+// DERIVED STATE HELPERS
+// ───────────────────────────────────────────────────────────
+
+function selPlayers() { return ST.players.filter(p => p.selected); }
+
+function atk() { return selPlayers().filter(p => p.role === 'A').reduce((s,p) => s + p.skill, 0); }
+function mid() { return selPlayers().filter(p => p.role === 'M').reduce((s,p) => s + p.skill, 0); }
+function def() { return selPlayers().filter(p => p.role === 'D').reduce((s,p) => s + p.skill, 0); }
+
+function mkOpponent() {
+  const pool = DIVS[ST.division].filter(t => t !== ST.teamName);
+  return { name: pick(pool), attack: rnd(5,15), midfield: rnd(5,15), defence: rnd(5,15) };
+}
+
+function getOpp() {
+  if (!ST.currentOpponent) ST.currentOpponent = mkOpponent();
+  return ST.currentOpponent;
+}
+
+// ───────────────────────────────────────────────────────────
+// MATCH ENGINE
+// ───────────────────────────────────────────────────────────
+
+function simMatch(opp) {
+  const morMod = (ST.morale - 10) / 20;
+
+  const myStr  = atk() + mid() * 0.4;
+  const myDStr = def() + mid() * 0.4;
+
+  const myExp  = Math.max(0, (myStr  / (myStr  + opp.defence  + 0.1)) * 4 + morMod * 0.5);
+  const oppExp = Math.max(0, (opp.attack / (opp.attack + myDStr + 0.1)) * 4);
+
+  const myG  = Math.min(5, Math.round(myExp  * (0.4 + Math.random() * 0.9)));
+  const oppG = Math.min(5, Math.round(oppExp * (0.4 + Math.random() * 0.9)));
+
+  const scorers = [...selPlayers().filter(p => p.role === 'A'), ...selPlayers().filter(p => p.role === 'M')];
+  if (scorers.length === 0) scorers.push(...selPlayers());
+
+  // Build timeline
+  const tl = [];
+  let ms = 0, os = 0;
+
+  const myMins  = Array.from({length: myG},  () => rnd(1,90)).sort((a,b)=>a-b);
+  const oppMins = Array.from({length: oppG}, () => rnd(1,90)).sort((a,b)=>a-b);
+  const neut    = Array.from({length: rnd(4,8)}, () => ({ min: rnd(1,90), t: 'n' }));
+
+  myMins.forEach(m  => tl.push({ min: m, t: 'g' }));
+  oppMins.forEach(m => tl.push({ min: m, t: 'o' }));
+  neut.forEach(x    => tl.push(x));
+  tl.sort((a,b) => a.min - b.min);
+
+  const events = tl.map(x => {
+    if (x.t === 'g') {
+      ms++;
+      const p = pick(scorers);
+      const opts = [
+        `GOAL! ${p.name} scores for ${ST.teamName}!`,
+        `GOAL! ${p.name} puts ${ST.teamName} ahead!`,
+        `GOAL! Brilliant finish from ${p.name}!`,
+        `GOAL! ${p.name} makes it ${ms}-${os}!`
+      ];
+      return { min: x.min, text: pick(opts), type: 'goal', ms, os };
+    }
+    if (x.t === 'o') {
+      os++;
+      return { min: x.min, text: `GOAL! ${opp.name} score! It's ${ms}-${os}!`, type: 'opp-goal', ms, os };
+    }
+    const r = Math.random();
+    const text = r < 0.2 ? pick(SAVE_EVENTS) : r < 0.35 ? pick(MISS_EVENTS) : pick(NEUTRAL_EVENTS);
+    return { min: x.min, text, type: 'n', ms, os };
+  });
+
+  return { events, myG, oppG };
+}
+
+function applyResult(myG, oppG, opp) {
+  // Morale
+  if (myG > oppG)      ST.morale = Math.min(20, ST.morale + 2);
+  else if (myG === oppG) ST.morale = Math.min(20, ST.morale + 1);
+  else                 ST.morale = Math.max(1,  ST.morale - 2);
+
+  // My row
+  let myRow = ST.leagueTable.find(t => t.name === ST.teamName);
+  if (!myRow) { myRow = { name: ST.teamName, p:0, w:0, d:0, l:0, f:0, a:0, pts:0 }; ST.leagueTable.push(myRow); }
+  myRow.p++; myRow.f += myG; myRow.a += oppG;
+  if (myG > oppG)      { myRow.w++; myRow.pts += 3; }
+  else if (myG === oppG) myRow.d++;
+  else                   myRow.l++;
+
+  // Opponent row
+  let oppRow = ST.leagueTable.find(t => t.name === opp.name);
+  if (!oppRow) { oppRow = { name: opp.name, p:0, w:0, d:0, l:0, f:0, a:0, pts:0 }; ST.leagueTable.push(oppRow); }
+  oppRow.p++; oppRow.f += oppG; oppRow.a += myG;
+  if (oppG > myG)      { oppRow.w++; oppRow.pts += 3; }
+  else if (oppG === myG) oppRow.d++;
+  else                   oppRow.l++;
+
+  // Sim other teams
+  const others = DIVS[ST.division].filter(t => t !== ST.teamName && t !== opp.name);
+  others.forEach(name => {
+    let r = ST.leagueTable.find(t => t.name === name);
+    if (!r) { r = { name, p:0, w:0, d:0, l:0, f:0, a:0, pts:0 }; ST.leagueTable.push(r); }
+    if (r.p < ST.matchDay + 1) {
+      const gf = rnd(0,4), ga = rnd(0,4);
+      r.p++; r.f += gf; r.a += ga;
+      if (gf > ga) { r.w++; r.pts += 3; }
+      else if (gf === ga) r.d++;
+      else r.l++;
+    }
+  });
+
+  // Drain energy
+  selPlayers().forEach(p => { p.energy = Math.max(0, p.energy - rnd(1,3)); });
+
+  // Wages & rent
+  const wages = ST.players.reduce((s,p) => s + p.skill * 100, 0);
+  ST.balance -= (wages + 500);
+
+  ST.matchDay++;
+  ST.currentOpponent = null;
+  save();
+}
+
+// ───────────────────────────────────────────────────────────
+// SCREENS
+// ───────────────────────────────────────────────────────────
+
+// S1: Start
+function showStart() {
+  showScreen('s-start');
+  const el = document.getElementById('s1-btns');
+  el.innerHTML = '';
+  const items = [];
+
+  const ng = btn('🆕 New Game', () => showTeamSelect());
+  el.appendChild(ng);
+  items.push(ng);
 
   if (hasSave()) {
-    const contBtn = makeBtn('▶️ Continue', () => {
-      if (loadGame()) renderHub();
-    });
-    container.appendChild(contBtn);
-    items.push(contBtn);
+    const co = btn('▶️ Continue', () => { if (load()) showHub(); });
+    el.appendChild(co);
+    items.push(co);
   }
 
   startScan(items);
 }
 
-// --- SCREEN 2: Team Select ---
-function renderTeamSelect() {
-  showScreen('screen-teamselect');
-  const container = document.getElementById('team-grid-container');
-  container.innerHTML = '';
-  const allBtns = [];
+// S2: Team Select
+function showTeamSelect() {
+  showScreen('s-teams');
+  const grid = document.getElementById('s2-grid');
+  grid.innerHTML = '';
+  const items = [];
 
-  for (let div = 1; div <= 4; div++) {
-    const group = document.createElement('div');
-    group.className = 'division-group';
+  for (let d = 1; d <= 4; d++) {
+    const grp = document.createElement('div');
+    grp.className = 'div-group';
+    const lbl = document.createElement('div');
+    lbl.className = 'div-lbl';
+    lbl.textContent = `Division ${d}`;
+    grp.appendChild(lbl);
 
-    const label = document.createElement('div');
-    label.className = 'division-label';
-    label.textContent = `Division ${div}`;
-    group.appendChild(label);
+    const tgrid = document.createElement('div');
+    tgrid.className = 'team-grid';
 
-    const grid = document.createElement('div');
-    grid.className = 'team-grid';
+    DIVS[d].forEach(team => {
+      const b = document.createElement('button');
+      b.className = 'btn tbtn' + (d === 4 ? ' tbtn-d4' : '');
+      b.textContent = team;
 
-    DIVISIONS[div].forEach(team => {
-      const btn = document.createElement('button');
-      btn.className = 'btn team-btn';
-      if (div === 4) btn.classList.add('div4-btn');
-      btn.textContent = team;
-      btn.dataset.speak = `${team}, Division ${div}${div !== 4 ? ', not available' : ''}`;
-
-      if (div !== 4) {
-        btn.classList.add('disabled');
-        btn.style.opacity = '0.35';
-        btn.dataset.speak = `${team}, Division ${div}, not available, you must start in Division 4`;
+      if (d !== 4) {
+        b.classList.add('disabled');
+        b.dataset.speak = `${team}, Division ${d}, not available`;
       } else {
-        btn.addEventListener('click', () => {
-          state = newState(team);
-          saveGame();
-          renderHub();
+        b.dataset.speak = `${team}, Division 4`;
+        b.addEventListener('click', () => {
+          ST = freshState(team);
+          save();
+          showHub();
         });
-        allBtns.push(btn);
+        items.push(b);
       }
-      grid.appendChild(btn);
+      tgrid.appendChild(b);
     });
 
-    group.appendChild(grid);
-    container.appendChild(group);
+    grp.appendChild(tgrid);
+    grid.appendChild(grp);
   }
 
-  startScan(allBtns);
+  startScan(items);
 }
 
-// --- SCREEN 3: Squad Picker ---
-function renderSquadPicker(fromHub) {
-  showScreen('screen-squad');
-  const statusEl = document.getElementById('squad-status');
-  const listEl = document.getElementById('player-list');
-  const actionsEl = document.getElementById('squad-actions');
+// S3: Squad Picker
+function showSquad(fromHub) {
+  showScreen('s-squad');
 
-  function countSelected() { return state.players.filter(p => p.selected).length; }
-  function hasMin() {
-    const sel = state.players.filter(p => p.selected);
-    return sel.some(p => p.role === 'D') &&
-           sel.some(p => p.role === 'M') &&
-           sel.some(p => p.role === 'A');
+  function selCount() { return ST.players.filter(p => p.selected).length; }
+  function validSquad() {
+    const s = ST.players.filter(p => p.selected);
+    return s.length === 11 && s.some(p => p.role==='D') && s.some(p => p.role==='M') && s.some(p => p.role==='A');
   }
 
-  function refresh() {
-    const selCount = countSelected();
-    statusEl.innerHTML = `
-      <span>Selected: <strong>${selCount} / 11</strong></span>
-      <span style="color:var(--dim);font-size:0.9rem">Need 1D, 1M, 1A minimum</span>
-    `;
-
-    listEl.innerHTML = '';
+  function render() {
+    const statusEl  = document.getElementById('s3-status');
+    const playersEl = document.getElementById('s3-players');
+    const actionsEl = document.getElementById('s3-actions');
+    playersEl.innerHTML = '';
     actionsEl.innerHTML = '';
 
-    const roleGroups = { D: [], M: [], A: [] };
-    state.players.forEach(p => roleGroups[p.role].push(p));
+    statusEl.innerHTML = `<span>Selected: <strong>${selCount()} / 11</strong></span>
+      <span style="color:var(--dim);font-size:0.88rem">Need 1D + 1M + 1A minimum</span>`;
 
-    const roleName = { D: 'Defenders', M: 'Midfielders', A: 'Attackers' };
+    const roleLabel = { D: 'Defenders', M: 'Midfielders', A: 'Attackers' };
     const allCards = [];
 
     ['D','M','A'].forEach(role => {
       const h = document.createElement('h3');
-      h.textContent = roleName[role];
-      listEl.appendChild(h);
+      h.textContent = roleLabel[role];
+      playersEl.appendChild(h);
 
-      roleGroups[role].forEach(player => {
+      ST.players.filter(p => p.role === role).forEach(player => {
+        const injured = player.energy <= 0;
         const card = document.createElement('button');
-        card.className = 'player-card' + (player.selected ? ' selected' : '') + (player.energy <= 0 ? ' injured' : '');
-        card.dataset.speak = `${player.name}, ${roleName[role]}, skill ${player.skill}, energy ${player.energy}${player.selected ? ', selected' : ''}${player.energy <= 0 ? ', injured' : ''}`;
-
+        card.className = 'player-card' +
+          (player.selected ? ' sel' : '') +
+          (injured ? ' injured disabled' : '');
+        card.dataset.speak = `${player.name}, ${roleLabel[role]}, skill ${player.skill}, energy ${player.energy}` +
+          (player.selected ? ', selected' : '') + (injured ? ', injured' : '');
         card.innerHTML = `
-          <span class="select-indicator"></span>
-          <span class="player-name">${player.name}</span>
-          <span class="player-role role-${role}">${role}</span>
-          <span class="player-stats">
-            <span>Skill <span class="stat-val">${player.skill}</span></span>
-            <span>Energy <span class="stat-val ${player.energy <= 0 ? 'danger' : ''}">${player.energy}</span></span>
-            <span>${formatMoney(player.value)}</span>
-          </span>
-        `;
+          <span class="dot"></span>
+          <span class="pname">${player.name}</span>
+          <span class="prole role-${role}">${role}</span>
+          <span class="pstats">
+            <span>Skill <span class="sv">${player.skill}</span></span>
+            <span>Energy <span class="sv${player.energy <= 3 ? ' bad' : ''}">${player.energy}</span></span>
+            <span>${money(player.value)}</span>
+          </span>`;
 
-        if (player.energy > 0) {
+        if (!injured) {
           card.addEventListener('click', () => {
-            if (!player.selected && selCount >= 11) return;
+            if (!player.selected && selCount() >= 11) {
+              speak('Squad full. Deselect someone first.');
+              return;
+            }
             player.selected = !player.selected;
-            refresh();
+            render();
           });
           allCards.push(card);
         }
-        listEl.appendChild(card);
+        playersEl.appendChild(card);
       });
     });
 
-    const confirmBtn = makeBtn('✅ Confirm Squad', () => {
-      if (countSelected() !== 11) { speak('Select exactly 11 players'); return; }
-      if (!hasMin()) { speak('Need at least one defender, midfielder, and attacker'); return; }
-      renderPreMatch();
-    });
+    const confirmBtn = btn('✅ Confirm Squad', () => {
+      if (!validSquad()) { speak('Select exactly 11 with at least one defender, midfielder, and attacker'); return; }
+      showPreMatch();
+    }, validSquad() ? '' : 'disabled');
 
-    if (countSelected() !== 11 || !hasMin()) confirmBtn.classList.add('disabled');
-
-    const backBtn = makeBtn('← Back', () => {
-      if (fromHub) renderHub();
-      else renderHub();
-    });
+    const backBtn = btn('← Back to Hub', () => showHub());
 
     actionsEl.appendChild(confirmBtn);
     actionsEl.appendChild(backBtn);
@@ -1125,662 +822,375 @@ function renderSquadPicker(fromHub) {
     startScan(allCards);
   }
 
-  refresh();
+  render();
 }
 
-// --- SCREEN 4: Pre-Match ---
-function renderPreMatch() {
-  showScreen('screen-prematch');
-  const content = document.getElementById('prematch-content');
-  const opp = getOrCreateOpponent();
+// S4: Pre-Match
+function showPreMatch() {
+  showScreen('s-prematch');
+  const opp = getOpp();
+  const el = document.getElementById('s4-content');
 
-  const myAtk = teamAttack(), myMid = teamMidfield(), myDef = teamDefence();
-  const youWinAtk = myAtk > opp.defence;
-  const youWinMid = myMid > opp.midfield;
-  const youWinDef = myDef > opp.attack;
+  const myA = atk(), myM = mid(), myD = def();
 
-  content.innerHTML = `
+  el.innerHTML = `
     <div class="vs-row">
       <div class="vs-team">
-        <div class="vs-team-name">${state.teamName}</div>
-        <div class="vs-team-div">${divName(state.division)}</div>
+        <div class="vs-tn">${ST.teamName}</div>
+        <div class="vs-div">Division ${ST.division}</div>
       </div>
-      <div class="vs-label">VS</div>
+      <div class="vs-mid">VS</div>
       <div class="vs-team">
-        <div class="vs-team-name">${opp.name}</div>
-        <div class="vs-team-div">${divName(state.division)}</div>
+        <div class="vs-tn">${opp.name}</div>
+        <div class="vs-div">Division ${ST.division}</div>
       </div>
     </div>
-
-    <div class="info-box">
-      <div style="text-align:center;margin-bottom:12px;color:var(--dim);font-size:0.9rem">TEAM COMPARISON</div>
-      <div class="compare-row">
-        <div class="compare-you ${youWinAtk ? 'better' : 'worse'}">${myAtk}</div>
-        <div class="compare-label">Attack</div>
-        <div class="compare-opp ${!youWinAtk ? 'better' : 'worse'}">${opp.defence}</div>
+    <div class="box">
+      <div style="text-align:center;color:var(--dim);font-size:0.85rem;margin-bottom:10px">TEAM COMPARISON (your stat vs their stat)</div>
+      <div class="cmp-row">
+        <div class="cmp-you ${myA >= opp.defence ? 'better' : 'worse'}">${myA}</div>
+        <div class="cmp-lbl">Attack vs Def</div>
+        <div class="cmp-opp ${opp.defence >= myA ? 'better' : 'worse'}">${opp.defence}</div>
       </div>
-      <div class="compare-row">
-        <div class="compare-you ${youWinMid ? 'better' : 'worse'}">${myMid}</div>
-        <div class="compare-label">Midfield</div>
-        <div class="compare-opp ${!youWinMid ? 'better' : 'worse'}">${opp.midfield}</div>
+      <div class="cmp-row">
+        <div class="cmp-you ${myM >= opp.midfield ? 'better' : 'worse'}">${myM}</div>
+        <div class="cmp-lbl">Midfield</div>
+        <div class="cmp-opp ${opp.midfield >= myM ? 'better' : 'worse'}">${opp.midfield}</div>
       </div>
-      <div class="compare-row">
-        <div class="compare-you ${youWinDef ? 'better' : 'worse'}">${myDef}</div>
-        <div class="compare-label">Defence</div>
-        <div class="compare-opp ${!youWinDef ? 'better' : 'worse'}">${opp.attack}</div>
-      </div>
-    </div>
-
-    <div class="info-box">
-      <div class="info-row">
-        <span class="info-label">Morale</span>
-        <span class="info-value ${moraleColor(state.morale)}">${state.morale}/20</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">Match</span>
-        <span class="info-value">${state.matchDay + 1} of 15</span>
+      <div class="cmp-row">
+        <div class="cmp-you ${myD >= opp.attack ? 'better' : 'worse'}">${myD}</div>
+        <div class="cmp-lbl">Def vs Attack</div>
+        <div class="cmp-opp ${opp.attack >= myD ? 'better' : 'worse'}">${opp.attack}</div>
       </div>
     </div>
-  `;
+    <div class="box">
+      <div class="row"><span class="lbl">Morale</span><span class="val ${ST.morale>=12?'ok':ST.morale>=7?'acc':'bad'}">${ST.morale}/20</span></div>
+      <div class="row"><span class="lbl">Match</span><span class="val">${ST.matchDay + 1} of 15</span></div>
+      <div class="row"><span class="lbl">Balance</span><span class="val ${ST.balance<0?'bad':'ok'}">${money(ST.balance)}</span></div>
+    </div>`;
 
-  const playBtn = makeBtn('⚽ Play Match', () => runMatch(opp));
-  const changeBtn = makeBtn('👕 Change Squad', () => renderSquadPicker(true));
-
-  content.appendChild(playBtn);
-  content.appendChild(changeBtn);
-
+  const playBtn   = btn('⚽ Play Match',    () => showMatch(opp));
+  const changeBtn = btn('👕 Change Squad', () => showSquad(true));
+  el.appendChild(playBtn);
+  el.appendChild(changeBtn);
   startScan([playBtn, changeBtn]);
 }
 
-// --- SCREEN 5: Match ---
-function runMatch(opp) {
-  showScreen('screen-match');
-  const scoreboardEl = document.getElementById('match-scoreboard');
-  const eventsEl = document.getElementById('match-events-container');
-  const controlsEl = document.getElementById('match-controls');
-  const progressEl = document.getElementById('event-progress');
+// S5: Match
+function showMatch(opp) {
+  showScreen('s-match');
+  const scoreEl  = document.getElementById('s5-score');
+  const epEl     = document.getElementById('s5-ep');
+  const eventsEl = document.getElementById('s5-events');
+  const ctrlEl   = document.getElementById('s5-ctrl');
 
-  const result = simulateMatch(opp);
-  const events = result.events;
-  let eventIndex = 0;
-  let myScore = 0, oppScore = 0;
-  let matchDone = false;
-  let autoTimer = null;
-
-  function updateScoreboard() {
-    scoreboardEl.innerHTML = `
-      <div class="scoreboard">
-        <div class="score-teams">
-          <span>${state.teamName}</span>
-          <span>${opp.name}</span>
-        </div>
-        <div class="score-display">${myScore} – ${oppScore}</div>
-      </div>
-    `;
-  }
-
-  function showNextEvent() {
-    if (eventIndex >= events.length) {
-      finishMatch();
-      return;
-    }
-
-    const ev = events[eventIndex];
-    eventIndex++;
-
-    const div = document.createElement('div');
-    div.className = 'match-event' + (ev.type === 'goal' ? ' goal' : ev.type === 'opp-goal' ? ' opp-goal' : '');
-    div.textContent = `${ev.minute}' — ${ev.text}`;
-    eventsEl.appendChild(div);
-    eventsEl.scrollTop = eventsEl.scrollHeight;
-
-    if (ev.type === 'goal') myScore = parseInt(ev.score.split('-')[0]);
-    if (ev.type === 'opp-goal') oppScore = parseInt(ev.score.split('-')[1]);
-
-    updateScoreboard();
-    speak(ev.text);
-
-    progressEl.textContent = `${eventIndex} / ${events.length} events`;
-
-    if (eventIndex < events.length) {
-      autoTimer = setTimeout(showNextEvent, 1500);
-    } else {
-      finishMatch();
-    }
-  }
-
-  function finishMatch() {
-    if (matchDone) return;
-    matchDone = true;
-    clearTimeout(autoTimer);
-    autoTimer = null;
-
-    const resultText = myScore > oppScore
-      ? `${state.teamName} win ${myScore}-${oppScore}!`
-      : myScore === oppScore
-        ? `Draw! ${myScore}-${oppScore}`
-        : `Defeat! ${state.teamName} lose ${myScore}-${oppScore}`;
-
-    speak(resultText);
-    progressEl.textContent = 'Full time!';
-
-    const continueBtn = makeBtn('→ Continue', () => {
-      applyMatchResult(myScore, oppScore, opp);
-      if (state.matchDay >= 15) {
-        renderSeasonEnd();
-      } else {
-        renderHub();
-      }
-    });
-
-    controlsEl.innerHTML = '';
-    controlsEl.appendChild(continueBtn);
-    startScan([continueBtn]);
-  }
-
-  // Spacebar can skip to next event manually
-  const origAdvance = window._matchAdvance = () => {
-    clearTimeout(autoTimer);
-    if (!matchDone) showNextEvent();
-  };
-
-  // Temporarily override scan advance for match screen
-  const prevScanItems = scanItems;
-  scanItems = [];
-
-  const matchKeyHandler = (e) => {
-    if (e.code === 'Space') {
-      e.preventDefault();
-      if (matchDone) {
-        selectCurrent();
-      } else {
-        origAdvance();
-      }
-    }
-    if (e.code === 'Enter') {
-      e.preventDefault();
-      if (matchDone) selectCurrent();
-    }
-  };
-
-  document.removeEventListener('keydown', arguments.callee);
-  // Replace keydown handler temporarily
-  document.addEventListener('keydown', matchKeyHandler);
-
-  // Restore normal handler on continue
-  const cleanup = () => document.removeEventListener('keydown', matchKeyHandler);
-  window._matchCleanup = cleanup;
-
-  updateScoreboard();
-  eventsEl.innerHTML = '';
-  controlsEl.innerHTML = '';
-  progressEl.textContent = 'Match starting...';
-
-  setTimeout(showNextEvent, 500);
-}
-
-// Override approach: use a flag instead of removing listener
-let matchMode = false;
-let matchAdvanceFn = null;
-let matchDoneFn = null;
-
-// Re-implement runMatch properly
-function runMatchV2(opp) {
-  showScreen('screen-match');
-  const scoreboardEl = document.getElementById('match-scoreboard');
-  const eventsEl = document.getElementById('match-events-container');
-  const controlsEl = document.getElementById('match-controls');
-  const progressEl = document.getElementById('event-progress');
-
-  const result = simulateMatch(opp);
-  const events = result.events;
-  let eventIndex = 0;
-  let myScore = 0, oppScore = 0;
-  let done = false;
+  const { events, myG, oppG } = simMatch(opp);
+  let idx = 0, curMyS = 0, curOppS = 0, done = false;
   let timer = null;
 
-  matchMode = true;
+  inMatch = true;
+  eventsEl.innerHTML = '';
+  ctrlEl.innerHTML = '';
+  startScan([]);  // empty — space handled by onMatchKey
 
-  function updateScoreboard() {
-    scoreboardEl.innerHTML = `
-      <div class="scoreboard">
-        <div class="score-teams">
-          <span>${state.teamName}</span>
-          <span>${opp.name}</span>
-        </div>
-        <div class="score-display">${myScore} – ${oppScore}</div>
-      </div>
-    `;
+  function drawScore() {
+    scoreEl.innerHTML = `<div class="scoreboard">
+      <div class="score-teams"><span>${ST.teamName}</span><span>${opp.name}</span></div>
+      <div class="score-num">${curMyS} – ${curOppS}</div>
+    </div>`;
   }
 
-  function showEvent() {
+  function nextEv() {
     if (done) return;
     clearTimeout(timer);
+    if (idx >= events.length) { finish(); return; }
 
-    if (eventIndex >= events.length) {
-      finish();
-      return;
-    }
+    const ev = events[idx++];
+    curMyS  = ev.ms;
+    curOppS = ev.os;
 
-    const ev = events[eventIndex++];
     const div = document.createElement('div');
-    div.className = 'match-event' + (ev.type === 'goal' ? ' goal' : ev.type === 'opp-goal' ? ' opp-goal' : '');
-    div.textContent = `${ev.minute}' — ${ev.text}`;
+    div.className = 'ev' + (ev.type === 'goal' ? ' goal' : ev.type === 'opp-goal' ? ' opp-goal' : '');
+    div.textContent = `${ev.min}' — ${ev.text}`;
     eventsEl.appendChild(div);
     eventsEl.scrollTop = eventsEl.scrollHeight;
 
-    if (ev.score) {
-      const parts = ev.score.split('-');
-      myScore = parseInt(parts[0]);
-      oppScore = parseInt(parts[1]);
-    }
-
-    updateScoreboard();
+    drawScore();
     speak(ev.text);
-    progressEl.textContent = `Event ${eventIndex} of ${events.length}`;
+    epEl.textContent = `Event ${idx} of ${events.length} — press Space to advance`;
 
-    timer = setTimeout(showEvent, 1500);
+    if (idx < events.length) timer = setTimeout(nextEv, 1500);
+    else timer = setTimeout(finish, 1800);
   }
 
   function finish() {
     if (done) return;
     done = true;
+    inMatch = false;
     clearTimeout(timer);
-    matchMode = false;
 
-    const resultText = myScore > oppScore
-      ? `Full time! ${state.teamName} win ${myScore} to ${oppScore}!`
-      : myScore === oppScore
-        ? `Full time! Draw, ${myScore} all!`
-        : `Full time! Defeat, ${myScore} to ${oppScore}!`;
+    const res = myG > oppG
+      ? `Full time! ${ST.teamName} win ${myG} to ${oppG}!`
+      : myG === oppG
+        ? `Full time! Draw! ${myG} all!`
+        : `Full time! ${opp.name} win ${oppG} to ${myG}!`;
 
-    speak(resultText);
-    progressEl.textContent = 'Full Time!';
+    speak(res);
+    epEl.textContent = 'Full Time!';
 
-    const continueBtn = makeBtn('→ Continue to Hub', () => {
-      applyMatchResult(myScore, oppScore, opp);
-      if (state.matchDay >= 15) {
-        renderSeasonEnd();
-      } else {
-        renderHub();
-      }
+    const contBtn = btn('→ Continue', () => {
+      applyResult(myG, oppG, opp);
+      if (ST.matchDay >= 15) showSeasonEnd();
+      else showHub();
     });
-    controlsEl.innerHTML = '';
-    controlsEl.appendChild(continueBtn);
-    startScan([continueBtn]);
+    ctrlEl.appendChild(contBtn);
+    startScan([contBtn]);
   }
 
-  matchAdvanceFn = showEvent;
-  matchDoneFn = finish;
-
-  updateScoreboard();
-  eventsEl.innerHTML = '';
-  controlsEl.innerHTML = '';
-  progressEl.textContent = 'Kick off!';
-  startScan([]);
-
-  setTimeout(showEvent, 600);
+  onMatchKey = nextEv;
+  drawScore();
+  epEl.textContent = 'Kick off!';
+  timer = setTimeout(nextEv, 600);
 }
 
-// --- SCREEN 6: League Table ---
-function renderLeagueTable() {
-  showScreen('screen-table');
-  document.getElementById('table-division').textContent = state.division;
+// S6: League Table
+function showTable() {
+  showScreen('s-table');
+  document.getElementById('s6-div').textContent = ST.division;
 
-  const sorted = [...state.leagueTable].sort((a,b) => {
+  const sorted = [...ST.leagueTable].sort((a,b) => {
     if (b.pts !== a.pts) return b.pts - a.pts;
     return (b.f - b.a) - (a.f - a.a);
   });
 
-  let html = '<table><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>F</th><th>A</th><th>GD</th><th>Pts</th></tr></thead><tbody>';
+  let html = `<table><thead><tr>
+    <th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th>
+    <th>F</th><th>A</th><th>GD</th><th>Pts</th>
+  </tr></thead><tbody>`;
 
-  sorted.forEach((team, i) => {
-    const isPlayer = team.name === state.teamName;
-    const gd = team.f - team.a;
-    const promoClass = i < 2 ? 'style="border-left:3px solid var(--success)"' : i >= sorted.length - 2 ? 'style="border-left:3px solid var(--danger)"' : '';
-    html += `<tr class="${isPlayer ? 'player-row' : ''}" ${promoClass}>
+  sorted.forEach((t, i) => {
+    const me = t.name === ST.teamName;
+    const gd = t.f - t.a;
+    const pStyle = i < 2 ? 'border-left:3px solid var(--success)' : i >= sorted.length - 2 ? 'border-left:3px solid var(--danger)' : '';
+    html += `<tr class="${me ? 'me' : ''}" style="${pStyle}">
       <td>${i+1}</td>
-      <td>${team.name}${isPlayer ? ' ★' : ''}</td>
-      <td>${team.p}</td>
-      <td>${team.w}</td>
-      <td>${team.d}</td>
-      <td>${team.l}</td>
-      <td>${team.f}</td>
-      <td>${team.a}</td>
+      <td>${t.name}${me ? ' ★' : ''}</td>
+      <td>${t.p}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td>
+      <td>${t.f}</td><td>${t.a}</td>
       <td>${gd > 0 ? '+' : ''}${gd}</td>
-      <td><strong>${team.pts}</strong></td>
+      <td><strong>${t.pts}</strong></td>
     </tr>`;
   });
 
   html += '</tbody></table>';
-  document.getElementById('table-container').innerHTML = html;
+  document.getElementById('s6-table').innerHTML = html;
 
-  const actionsEl = document.getElementById('table-actions');
-  const backBtn = makeBtn('← Back to Hub', () => renderHub());
-  actionsEl.innerHTML = '';
-  actionsEl.appendChild(backBtn);
-  startScan([backBtn]);
+  const actEl = document.getElementById('s6-actions');
+  actEl.innerHTML = '';
+  const b = btn('← Back to Hub', () => showHub());
+  actEl.appendChild(b);
+  startScan([b]);
 }
 
-// --- SCREEN 7: Management Hub ---
-function renderHub() {
-  showScreen('screen-hub');
-  const headerEl = document.getElementById('hub-header-content');
-  const buttonsEl = document.getElementById('hub-buttons');
+// S7: Management Hub
+function showHub() {
+  showScreen('s-hub');
+  const hdr  = document.getElementById('s7-header');
+  const btns = document.getElementById('s7-btns');
 
-  const morPct = (state.morale / 20) * 100;
-  const morCol = state.morale >= 15 ? '#4cff88' : state.morale >= 8 ? '#5bb0ff' : '#ff4c4c';
+  const morPct = (ST.morale / 20) * 100;
+  const morCol = ST.morale >= 15 ? '#4cff88' : ST.morale >= 8 ? '#5bb0ff' : '#ff4c4c';
 
-  headerEl.innerHTML = `
-    <div class="hub-header">
-      <div class="hub-team">⚽ ${state.teamName}</div>
-      <div style="color:var(--dim);font-size:0.9rem">${divName(state.division)} · Season ${state.season}</div>
+  hdr.innerHTML = `
+    <div class="hub-card">
+      <div class="hub-team">⚽ ${ST.teamName}</div>
+      <div style="color:var(--dim);font-size:0.88rem">Division ${ST.division} · Season ${ST.season}</div>
       <div class="hub-meta">
         <div class="hub-stat">
-          <div class="hub-stat-label">Match Day</div>
-          <div class="hub-stat-value">${state.matchDay + 1} / 15</div>
+          <div class="hub-stat-l">Match Day</div>
+          <div class="hub-stat-v">${ST.matchDay + 1} / 15</div>
         </div>
         <div class="hub-stat">
-          <div class="hub-stat-label">Balance</div>
-          <div class="hub-stat-value" style="color:${state.balance < 0 ? 'var(--danger)' : 'var(--success)'}">${formatMoney(state.balance)}</div>
+          <div class="hub-stat-l">Balance</div>
+          <div class="hub-stat-v" style="color:${ST.balance<0?'var(--danger)':'var(--success)'}">${money(ST.balance)}</div>
         </div>
         <div class="hub-stat">
-          <div class="hub-stat-label">Morale</div>
-          <div class="hub-stat-value" style="color:${morCol}">${state.morale}/20</div>
+          <div class="hub-stat-l">Morale</div>
+          <div class="hub-stat-v" style="color:${morCol}">${ST.morale}/20</div>
         </div>
         <div class="hub-stat">
-          <div class="hub-stat-label">Players</div>
-          <div class="hub-stat-value">${state.players.length}</div>
+          <div class="hub-stat-l">Squad</div>
+          <div class="hub-stat-v">${ST.players.length} players</div>
         </div>
       </div>
-      <div style="margin-top:12px">
-        <div style="font-size:0.8rem;color:var(--dim);margin-bottom:4px">Morale</div>
-        <div class="morale-bar"><div class="morale-fill" style="width:${morPct}%;background:${morCol}"></div></div>
+      <div style="margin-top:10px">
+        <div style="font-size:0.75rem;color:var(--dim);margin-bottom:3px">Morale</div>
+        <div class="mor-bar"><div class="mor-fill" style="width:${morPct}%;background:${morCol}"></div></div>
       </div>
-    </div>
-  `;
+    </div>`;
 
-  buttonsEl.innerHTML = '';
+  btns.innerHTML = '';
 
-  const pickBtn = makeBtn('👕 Pick squad & play next match', () => renderSquadPicker(true));
-  const tableBtn = makeBtn('📊 View league table', () => renderLeagueTable());
-  const transferBtn = makeBtn('💰 Transfer market', () => renderTransfers());
-  const financeBtn = makeBtn('💷 Finances', () => renderFinances());
-  const saveBtn = makeBtn('💾 Save game', () => { saveGame(); speak('Game saved'); saveBtn.textContent = '✅ Game saved!'; setTimeout(() => { saveBtn.textContent = '💾 Save game'; }, 1500); });
-  const exitBtn = makeBtn('🚪 Return to hub', () => {
+  const b1 = btn('👕 Pick squad & play next match', () => showSquad(true));
+  const b2 = btn('📊 View league table',           () => showTable());
+  const b3 = btn('💰 Transfer market',             () => showTransfers());
+  const b4 = btn('💷 Finances',                    () => showFinances());
+  let saved = false;
+  const b5 = btn('💾 Save game', () => {
+    save();
+    if (!saved) { saved = true; b5.textContent = '✅ Saved!'; setTimeout(() => { b5.textContent = '💾 Save game'; saved = false; }, 1800); }
+    speak('Game saved');
+  });
+  const b6 = btn('🚪 Return to hub', () => {
     window.parent.postMessage({ type: 'hub:exit' }, '*');
     window.postMessage({ type: 'hub:exit' }, '*');
     speak('Returning to hub');
   });
 
-  [pickBtn, tableBtn, transferBtn, financeBtn, saveBtn, exitBtn].forEach(btn => buttonsEl.appendChild(btn));
-  startScan([pickBtn, tableBtn, transferBtn, financeBtn, saveBtn, exitBtn]);
+  [b1,b2,b3,b4,b5,b6].forEach(b => btns.appendChild(b));
+  startScan([b1,b2,b3,b4,b5,b6]);
 }
 
-// --- SCREEN 8: Transfers ---
-function renderTransfers() {
-  showScreen('screen-transfers');
-  const contentEl = document.getElementById('transfer-content');
-  const actionsEl = document.getElementById('transfer-actions');
+// S8: Transfers
+function showTransfers() {
+  showScreen('s-transfers');
+  const contentEl = document.getElementById('s8-content');
+  const actEl     = document.getElementById('s8-actions');
 
-  const name = pick(TRANSFER_NAMES.filter(n => !state.players.some(p => p.name === n)));
-  const role = pick(['D','M','A']);
+  const taken = new Set(ST.players.map(p => p.name));
+  const pool  = TNAMES.filter(n => !taken.has(n));
+  const name  = pool.length > 0 ? pick(pool) : 'Free Agent ' + rnd(1,99);
+  const role  = pick(['D','M','A']);
   const skill = rnd(5, 18);
   const energy = rnd(8, 20);
-  const value = skill * 2000;
-  const bidAmount = Math.round(value * (0.8 + Math.random() * 0.5));
-  const roleFull = role === 'D' ? 'Defender' : role === 'M' ? 'Midfielder' : 'Attacker';
+  const value  = skill * 2000;
+  const bid    = Math.round(value * (0.8 + Math.random() * 0.5));
+  const rFull  = role === 'D' ? 'Defender' : role === 'M' ? 'Midfielder' : 'Attacker';
 
-  const player = { name: name || 'Free Agent', role, skill, energy, value, selected: false };
+  const player = { name, role, skill, energy, value, selected: false };
 
   contentEl.innerHTML = `
-    <div class="transfer-card">
-      <div class="transfer-name">${player.name}</div>
-      <div style="margin-bottom:12px">
-        <span class="player-role role-${role}">${role}</span>
-        <span style="color:var(--dim);font-size:0.9rem;margin-left:8px">${roleFull}</span>
+    <div class="box" style="padding:18px">
+      <div style="font-size:1.4rem;font-weight:700;margin-bottom:6px">${name}</div>
+      <span class="prole role-${role}" style="margin-bottom:12px;display:inline-block">${role}</span>
+      <span style="color:var(--dim);font-size:0.88rem;margin-left:6px">${rFull}</span>
+      <div class="box" style="margin-top:12px">
+        <div class="row"><span class="lbl">Skill</span>  <span class="val">${skill}/20</span></div>
+        <div class="row"><span class="lbl">Energy</span> <span class="val">${energy}/20</span></div>
+        <div class="row"><span class="lbl">Value</span>  <span class="val acc">${money(value)}</span></div>
+        <div class="row"><span class="lbl">Bid</span>    <span class="val hi">${money(bid)}</span></div>
+        <div class="row"><span class="lbl">Balance</span><span class="val ${ST.balance>=bid?'ok':'bad'}">${money(ST.balance)}</span></div>
       </div>
-      <div class="info-box">
-        <div class="info-row">
-          <span class="info-label">Skill</span>
-          <span class="info-value">${skill}/20</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Energy</span>
-          <span class="info-value">${energy}/20</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Market Value</span>
-          <span class="info-value accent">${formatMoney(value)}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Bid Required</span>
-          <span class="info-value highlight">${formatMoney(bidAmount)}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Your Balance</span>
-          <span class="info-value ${state.balance >= bidAmount ? 'success' : 'danger'}">${formatMoney(state.balance)}</span>
-        </div>
-      </div>
-    </div>
-  `;
+    </div>`;
 
-  actionsEl.innerHTML = '';
+  actEl.innerHTML = '';
 
-  const bidBtn = makeBtn(`💰 Bid ${formatMoney(bidAmount)}`, () => {
-    if (state.balance < bidAmount) {
-      speak('Insufficient funds');
-      bidBtn.textContent = '❌ Insufficient funds';
-      setTimeout(() => { bidBtn.textContent = `💰 Bid ${formatMoney(bidAmount)}`; }, 2000);
-      return;
+  const bidBtn = btn(`💰 Bid ${money(bid)}`, () => {
+    if (ST.balance < bid) { speak('Insufficient funds'); return; }
+    ST.balance -= bid;
+    if (ST.players.length >= 24) {
+      // drop lowest-energy player (prefer energy 0, then lowest skill)
+      const sorted = [...ST.players].sort((a,b) => a.energy - b.energy || a.skill - b.skill);
+      ST.players.splice(ST.players.indexOf(sorted[0]), 1);
     }
-    state.balance -= bidAmount;
-    if (state.players.length >= 24) {
-      // Replace lowest skill injured or lowest energy player
-      const sorted = [...state.players].sort((a,b) => a.energy === 0 ? -1 : b.energy === 0 ? 1 : a.skill - b.skill);
-      state.players.splice(state.players.indexOf(sorted[0]), 1);
-    }
-    state.players.push(player);
-    saveGame();
-    speak(`${player.name} signed for ${formatMoney(bidAmount)}`);
-    renderHub();
+    ST.players.push(player);
+    save();
+    speak(`${name} signed for ${money(bid)}`);
+    showHub();
   });
+  if (ST.balance < bid) bidBtn.classList.add('disabled');
 
-  if (state.balance < bidAmount) {
-    bidBtn.dataset.speak = `Bid ${formatMoney(bidAmount)}, insufficient funds`;
-  }
-
-  const passBtn = makeBtn('→ Pass', () => renderHub());
-
-  actionsEl.appendChild(bidBtn);
-  actionsEl.appendChild(passBtn);
+  const passBtn = btn('→ Pass', () => showHub());
+  actEl.appendChild(bidBtn);
+  actEl.appendChild(passBtn);
   startScan([bidBtn, passBtn]);
 }
 
-// --- SCREEN 9: Finances ---
-function renderFinances() {
-  showScreen('screen-finances');
-  const contentEl = document.getElementById('finances-content');
-  const actionsEl = document.getElementById('finances-actions');
+// S9: Finances
+function showFinances() {
+  showScreen('s-finances');
+  const wages  = ST.players.reduce((s,p) => s + p.skill * 100, 0);
+  const rent   = 500;
+  const weekly = wages + rent;
 
-  const wages = state.players.reduce((s, p) => s + p.skill * 100, 0);
-  const rent = 500;
-  const totalOut = wages + rent;
-
-  contentEl.innerHTML = `
-    <div class="info-box">
-      <div class="info-row">
-        <span class="info-label">Current Balance</span>
-        <span class="info-value ${state.balance < 0 ? 'danger' : 'success'}">${formatMoney(state.balance)}</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">Weekly Wages</span>
-        <span class="info-value danger">-${formatMoney(wages)}</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">Ground Rent</span>
-        <span class="info-value danger">-${formatMoney(rent)}</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">Total Weekly Outgoings</span>
-        <span class="info-value danger">-${formatMoney(totalOut)}</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">Squad Size</span>
-        <span class="info-value">${state.players.length} players</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">Highest Earner Potential</span>
-        <span class="info-value dim">${formatMoney(Math.max(...state.players.map(p=>p.skill))*100)}/week</span>
-      </div>
+  document.getElementById('s9-content').innerHTML = `
+    <div class="box">
+      <div class="row"><span class="lbl">Balance</span>           <span class="val ${ST.balance<0?'bad':'ok'}">${money(ST.balance)}</span></div>
+      <div class="row"><span class="lbl">Weekly Wages</span>      <span class="val bad">-${money(wages)}</span></div>
+      <div class="row"><span class="lbl">Ground Rent</span>       <span class="val bad">-${money(rent)}</span></div>
+      <div class="row"><span class="lbl">Total per Match</span>   <span class="val bad">-${money(weekly)}</span></div>
+      <div class="row"><span class="lbl">Squad Size</span>        <span class="val">${ST.players.length} players</span></div>
+      <div class="row"><span class="lbl">Remaining (15 games)</span><span class="val ${ST.balance - weekly*(15-ST.matchDay)<0?'bad':'ok'}">${money(ST.balance - weekly*(15-ST.matchDay))}</span></div>
     </div>
+    <div class="box" style="font-size:0.9rem;color:var(--dim);text-align:center">
+      Wages and rent are deducted automatically after each match.
+    </div>`;
 
-    <div class="info-box">
-      <div style="color:var(--dim);font-size:0.9rem;text-align:center">
-        Wages are deducted after each match (${formatMoney(totalOut)} per match).
-      </div>
-    </div>
-  `;
-
-  actionsEl.innerHTML = '';
-  const backBtn = makeBtn('← Back to Hub', () => renderHub());
-  actionsEl.appendChild(backBtn);
-  startScan([backBtn]);
+  const actEl = document.getElementById('s9-actions');
+  actEl.innerHTML = '';
+  const b = btn('← Back to Hub', () => showHub());
+  actEl.appendChild(b);
+  startScan([b]);
 }
 
-// --- Season End ---
-function renderSeasonEnd() {
-  showScreen('screen-seasonend');
-  const contentEl = document.getElementById('seasonend-content');
-  const actionsEl = document.getElementById('seasonend-actions');
+// Season End
+function showSeasonEnd() {
+  showScreen('s-season');
 
-  const sorted = [...state.leagueTable].sort((a,b) => {
+  const sorted = [...ST.leagueTable].sort((a,b) => {
     if (b.pts !== a.pts) return b.pts - a.pts;
     return (b.f - b.a) - (a.f - a.a);
   });
 
-  const myPos = sorted.findIndex(t => t.name === state.teamName) + 1;
-  const totalTeams = sorted.length;
+  const pos   = sorted.findIndex(t => t.name === ST.teamName) + 1;
+  const total = sorted.length;
+  const myRow = sorted.find(t => t.name === ST.teamName);
 
-  let outcome = 'mid';
-  let outcomeText = '';
-  let outcomeClass = '';
-  let divChange = 0;
-
-  if (myPos <= 2 && state.division > 1) {
-    outcome = 'promoted';
-    outcomeText = `🎉 Promoted to Division ${state.division - 1}!`;
-    outcomeClass = 'promoted';
-    divChange = -1;
-    speak(`Promoted to Division ${state.division - 1}! Congratulations!`);
-  } else if (myPos >= totalTeams - 1 && state.division < 4) {
-    outcome = 'relegated';
-    outcomeText = `😞 Relegated to Division ${state.division + 1}`;
-    outcomeClass = 'relegated';
-    divChange = 1;
-    speak(`Relegated to Division ${state.division + 1}. Better luck next season.`);
+  let cls = '', headline = '', divDelta = 0;
+  if (pos <= 2 && ST.division > 1) {
+    cls = 'promoted';
+    headline = `🎉 Promoted to Division ${ST.division - 1}!`;
+    divDelta = -1;
+    speak(`Promoted to Division ${ST.division - 1}! Congratulations!`);
+  } else if (pos >= total - 1 && ST.division < 4) {
+    cls = 'relegated';
+    headline = `😞 Relegated to Division ${ST.division + 1}`;
+    divDelta = 1;
+    speak(`Relegated to Division ${ST.division + 1}. Better luck next season.`);
   } else {
-    outcomeText = `Season ${state.season} complete. Finished ${myPos}${ordinal(myPos)}.`;
-    speak(outcomeText);
+    headline = `Season ${ST.season} complete — finished ${ordinal(pos)}`;
+    speak(headline);
   }
 
-  const myRow = state.leagueTable.find(t => t.name === state.teamName);
+  document.getElementById('ss-content').innerHTML = `
+    <div class="season-card ${cls}">
+      <h2>Season ${ST.season} Complete</h2>
+      <div style="font-size:1.3rem;margin:10px 0">${headline}</div>
+      <div style="color:var(--dim)">Final position: ${ordinal(pos)} of ${total}</div>
+      ${myRow ? `<div style="margin-top:10px">P${myRow.p} W${myRow.w} D${myRow.d} L${myRow.l} — ${myRow.pts} pts</div>` : ''}
+    </div>`;
 
-  contentEl.innerHTML = `
-    <div class="season-result ${outcomeClass}">
-      <h2>Season ${state.season} Complete</h2>
-      <div style="font-size:1.3rem;margin:12px 0">${outcomeText}</div>
-      <div style="color:var(--dim)">Final Position: ${myPos}${ordinal(myPos)} of ${totalTeams}</div>
-      ${myRow ? `<div style="margin-top:12px;font-size:1rem">P${myRow.p} W${myRow.w} D${myRow.d} L${myRow.l} — ${myRow.pts} pts</div>` : ''}
-    </div>
-  `;
-
-  actionsEl.innerHTML = '';
-
-  const nextBtn = makeBtn('→ Start Season ' + (state.season + 1), () => {
-    state.season++;
-    state.matchDay = 0;
-    state.division = Math.max(1, Math.min(4, state.division + divChange));
-    state.currentOpponent = null;
-
-    // Reset league table for new division
-    state.leagueTable = DIVISIONS[state.division].map(name => ({
-      name, p:0, w:0, d:0, l:0, f:0, a:0, pts:0
-    }));
-
-    // Restore some player energy
-    state.players.forEach(p => {
-      p.energy = Math.min(20, p.energy + rnd(5, 10));
-    });
-
-    saveGame();
-    renderHub();
+  const actEl = document.getElementById('ss-actions');
+  actEl.innerHTML = '';
+  const nb = btn(`→ Start Season ${ST.season + 1}`, () => {
+    ST.season++;
+    ST.matchDay = 0;
+    ST.division = Math.max(1, Math.min(4, ST.division + divDelta));
+    ST.currentOpponent = null;
+    ST.leagueTable = DIVS[ST.division].map(name => ({ name, p:0, w:0, d:0, l:0, f:0, a:0, pts:0 }));
+    ST.players.forEach(p => { p.energy = Math.min(20, p.energy + rnd(5,10)); });
+    save();
+    showHub();
   });
-
-  actionsEl.appendChild(nextBtn);
-  startScan([nextBtn]);
+  actEl.appendChild(nb);
+  startScan([nb]);
 }
 
-// =====================================================================
-// HELPERS
-// =====================================================================
-
-function makeBtn(text, onClick) {
-  const btn = document.createElement('button');
-  btn.className = 'btn';
-  btn.textContent = text;
-  if (onClick) btn.addEventListener('click', onClick);
-  return btn;
-}
-
-function ordinal(n) {
-  const s = ['th','st','nd','rd'];
-  const v = n % 100;
-  return s[(v-20)%10] || s[v] || s[0];
-}
-
-// =====================================================================
-// MAIN KEYDOWN (re-registered cleanly)
-// =====================================================================
-
-// Remove the stub at top and re-register with match-mode awareness
-document.removeEventListener('keydown', null);
-
-document.addEventListener('keydown', e => {
-  if (e.code === 'Space') {
-    e.preventDefault();
-    if (matchMode && matchAdvanceFn) {
-      matchAdvanceFn();
-    } else {
-      advance();
-    }
-  }
-  if (e.code === 'Enter') {
-    e.preventDefault();
-    if (matchMode) {
-      // enter does nothing during match auto-play; handled after finish
-    } else {
-      selectCurrent();
-    }
-  }
-});
-
-// =====================================================================
+// ───────────────────────────────────────────────────────────
 // BOOT
-// =====================================================================
+// ───────────────────────────────────────────────────────────
 
-// Replace runMatch reference in renderPreMatch to use V2
-// (patch in-place since renderPreMatch references runMatch directly)
-window.runMatch = runMatchV2;
-
-// Also patch renderPreMatch to use window.runMatch
-// The renderPreMatch function already calls runMatch(opp) which will call window.runMatch
-// since JS functions in the same scope resolve at call time for `window.runMatch`.
-
-// Actually renderPreMatch calls `runMatch(opp)` via closure. We need to redirect.
-// Easiest: just reassign - the function below is a wrapper.
-
-renderStart();
+showStart();
 </script>
 </body>
 </html>
