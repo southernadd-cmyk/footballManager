@@ -76,3 +76,25 @@ function swapDivisionClub(divisions,team,from,to){
   divisions[from][index]=other;
   divisions[to][divisions[to].length-1]=team;
 }
+
+const TACTIC_OPTIONS={
+ style:{label:'Playing style',choices:{balanced:['Balanced','No extra risk or protection'],attacking:['Attacking','More attacking threat, less defensive cover'],defensive:['Defensive','More defensive cover, less attacking threat']}},
+ length:{label:'Passing length',choices:{mixed:['Mixed','Balanced distribution'],short:['Short','Uses midfield strength to build attacks; vulnerable against stronger midfields'],long:['Long','Bypasses midfield pressure; relies more on forwards']}},
+ height:{label:'Passing height',choices:{mixed:['Mixed','Balanced delivery'],ground:['Ground','Rewards skilful midfielders; less effective with weak midfield play'],high:['High','Rewards a strong forward line; less effective with weak forwards']}},
+ marking:{label:'Marking',choices:{zonal:['Zonal','Maintains defensive shape without extra fatigue'],man:['Man-to-man','More defensive pressure with extra energy cost']}}
+};
+const DEFAULT_TACTICS={style:'balanced',length:'mixed',height:'mixed',marking:'zonal'};
+function normalizeTactics(input){const out={...DEFAULT_TACTICS};for(const k of Object.keys(out))if(typeof input?.[k]==='string'&&Object.hasOwn(TACTIC_OPTIONS[k].choices,input[k]))out[k]=input[k];return out;}
+function tacticalStrength(attack,midfield,defence,opp,input){
+ const t=normalizeTactics(input);
+ const ratio=(a,b)=>(a-b)/Math.max(1,a+b);
+ let a=attack+midfield*.4,d=defence+midfield*.4;
+ if(t.style==='attacking'){a*=1.18;d*=.85;}else if(t.style==='defensive'){a*=.85;d*=1.18;}
+ if(t.length==='short')a*=1+.22*ratio(midfield,opp.midfield);
+ else if(t.length==='long')a*=1+.22*ratio(opp.midfield,midfield)+.12*ratio(attack,opp.defence);
+ if(t.height==='ground')a*=1+.14*ratio(midfield,opp.midfield);
+ else if(t.height==='high')a*=1+.14*ratio(attack,opp.defence);
+ if(t.marking==='man')d*=1.12;
+ return {attack:a,defence:d,extraEnergy:t.marking==='man'?1:0};
+}
+function tacticalSummary(input){const t=normalizeTactics(input);return Object.keys(TACTIC_OPTIONS).map(k=>TACTIC_OPTIONS[k].choices[t[k]][0]).join(' · ');}
