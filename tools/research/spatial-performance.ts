@@ -12,23 +12,25 @@ function run(seed:number,skill:number,retain:boolean,real=false){
  const s=new SpatialSession(seed,skill,12,5400,real?fixture:undefined,retain);
  const digest=createHash('sha256'),initial=s.start();digest.update(JSON.stringify(initial));
  let last=initial,steps=0,frames=0,shots=0,goals=0,half=false,done=false,maxBytes=0,maxHistory=0,maxEvents=0;
- const times:number[]=[];const begin=performance.now();
+ const counts:Record<string,number>={};const times:number[]=[];const begin=performance.now();
  while(steps<40000){
   const start=performance.now(),b=s.step(MAX_TICKS);times.push(performance.now()-start);
   steps+=b.steps;const json=JSON.stringify(b.frames);digest.update(json);maxBytes=Math.max(maxBytes,Buffer.byteLength(json));
   maxHistory=Math.max(maxHistory,b.retainedSnapshots);maxEvents=Math.max(maxEvents,b.retainedEvents);
-  for(const f of b.frames){last=f;frames++;shots+=f.events.filter(e=>e.kind==='shot').length;goals+=f.events.filter(e=>e.kind==='goal').length;}
+  for(const f of b.frames){last=f;frames++;for(const e of f.events)counts[e.kind]=(counts[e.kind]||0)+1;shots+=f.events.filter(e=>e.kind==='shot').length;goals+=f.events.filter(e=>e.kind==='goal').length;}
   const m=process.memoryUsage();peak=Math.max(peak,m.heapUsed);peakRss=Math.max(peakRss,m.rss);
+  if(b.gate==='substitution'){digest.update(JSON.stringify(s.resume()));}
   if(b.gate==='halftime'){assert.equal(s.step(1).steps,0);digest.update(JSON.stringify(s.resume('attacking')));half=true;}
   if(b.gate==='ended'){done=true;break;}
  }
  assert.ok(done&&half);assert.equal(goals,last.score.home+last.score.away);if(!retain)assert.equal(maxHistory+maxEvents,0);
  const elapsedMs=performance.now()-begin;times.sort((a,b)=>a-b);
- const result={seed,skill,real,retain,steps,frames,shots,score:last.score,elapsedMs,batchP95Ms:times[Math.ceil(times.length*.95)-1],batchMaxMs:times.at(-1),maxBytes,maxHistory,maxEvents,peakHeapIncreaseBytes:peak-before.heapUsed,peakRssIncreaseBytes:peakRss-before.rss,hash:digest.digest('hex')};
+ const result={seed,skill,real,retain,steps,frames,shots,counts,score:last.score,elapsedMs,batchP95Ms:times[Math.ceil(times.length*.95)-1],batchMaxMs:times.at(-1),maxBytes,maxHistory,maxEvents,peakHeapIncreaseBytes:peak-before.heapUsed,peakRssIncreaseBytes:peakRss-before.rss,hash:digest.digest('hex')};
  console.log(JSON.stringify(result));return result;
 }
 const pruned=run(42,12,false),retained=run(42,12,true);
 assert.equal(pruned.hash,retained.hash,'pruning changes emitted match stream');
-for(const seed of [1,7,23,42,99,123]){run(seed,12,false);run(seed,16,false);}
+const samples=[];for(const seed of [1,7,23,42,99,123]){samples.push(run(seed,12,false),run(seed,16,false));}
+for(const skill of [12,16]){const group=samples.filter(r=>r.skill===skill);const mean=(f:(r:typeof group[number])=>number)=>group.reduce((a,r)=>a+f(r),0)/group.length;console.log(JSON.stringify({statisticalBaseline:true,homeSkill:skill,awaySkill:12,matches:group.length,goalsPerMatch:mean(r=>r.score.home+r.score.away),homeGoals:mean(r=>r.score.home),awayGoals:mean(r=>r.score.away),shotsPerMatch:mean(r=>r.shots),goallessRate:mean(r=>Number(r.score.home+r.score.away===0)),foulsPerMatch:mean(r=>r.counts.foul||0),yellowCardsPerMatch:mean(r=>r.counts.yellow_card||0),redCardsPerMatch:mean(r=>r.counts.red_card||0),injuriesPerMatch:mean(r=>r.counts.injury||0)}));}
 run(42,12,false,true);
 console.log('Full match equivalence and bounded history passed; timings are diagnostic, not device certification.');
