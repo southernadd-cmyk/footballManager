@@ -87,3 +87,10 @@ test('injuries and bans together cannot lock squad selection',()=>{
  const g=game();
  assert.equal(g("ST=freshState('Liverpool');ST.players.filter(p=>p.role==='GK').forEach((p,i)=>{if(i===0)p.suspension=2;else{p.injuryMatches=4;p.injured=true;}p.selected=false;});restExhaustedSquad();pickFormation(ST.players,'4-4-2')&&ST.players.filter(p=>p.selected).every(eligiblePlayer)"),true);
 });
+
+test('normal weekly starters recover while congestion and man marking reward rotation',()=>{
+ const g=game();
+ assert.equal(g("recoverFitness({energy:18},2,false)===18&&recoverFitness({energy:18},2,true)===16&&recoverFitness({energy:18},3,false)===16&&recoverFitness({energy:10},0,false)===16"),true);
+ assert.equal(g("ST=freshState('Liverpool');var starter=ST.players.find(p=>p.selected);starter.energy=18;for(let i=0;i<30;i++){const l=new Map([[starter.id,2]]);applyMatchFatigue(l);}starter.energy===18"),true);
+ assert.equal(g("starter.injuryMatches=3;starter.injured=true;applyMatchFatigue(new Map());starter.injured&&!eligiblePlayer(starter)&&starter.injuryMatches===3"),true);
+});

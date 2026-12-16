@@ -652,18 +652,24 @@ function restExhaustedSquad(){
  if(days)ST.restNotice=true;
  return days;
 }
-function applyMatchFatigue(ledger){
-  ST.players.forEach(p=>{p.energy=ledger?(ledger.has(p.id)?Math.max(0,p.energy-Math.ceil(ledger.get(p.id))):Math.min(20,p.energy+rnd(2,4))):p.selected?Math.max(0,p.energy-rnd(1,2)-(normalizeTactics(ST.tactics).marking==='man'?1:0)):Math.min(20,p.energy+rnd(2,4));p.injured=p.energy===0||p.injuryMatches>0;if(p.injured)p.selected=false;});
-  restExhaustedSquad();
+function applyMatchFatigue(ledger,congested=false){
+ const normalLoad=2+(normalizeTactics(ST.tactics).marking==='man'?1:0);
+ ST.players.forEach(p=>{
+  const workload=ledger?(ledger.get(p.id)||0):(p.selected?normalLoad:0);
+  p.energy=recoverFitness(p,workload,congested);
+  p.injured=p.energy===0||p.injuryMatches>0;if(p.injured)p.selected=false;
+ });
+ restExhaustedSquad();
 }
 function applyCupResult(myG,oppG,opp,ledger,discipline=[]){
  const cup=ST.cups?.[opp.competition],pair=cup?.round?.pairs.find(p=>p.includes(ST.teamName));
  if(!pair||!pair.includes(opp.name)||cup.round.label!==opp.round)throw Error('Result does not match cup fixture');
  const result=advanceCup(cup,ST.teamName,myG,oppG),won=result.winner===ST.teamName;
  ST.morale=Math.max(1,Math.min(20,ST.morale+(won?2:-2)));
+ if(!ledger){ledger=new Map();recordHalf(ledger,ST.players,ST.tactics);recordHalf(ledger,ST.players,ST.tactics);}
  settleDiscipline(ST.players,discipline);
  settleInjuries(ST.players,discipline);
- applyMatchFatigue(ledger);
+ applyMatchFatigue(ledger,true);
  // Extra cup receipts, not a second weekly wage/rent charge. Provisional balance estimate.
  ST.balance+=Math.round(clubFinance(ST.players,ST.division).income*(opp.home?.55:.25));
  save();return result;
