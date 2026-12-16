@@ -52,7 +52,8 @@ export class SpatialSession{
  private firstHalfAdded=0;
  private duration:number;
  private retainHistory:boolean;
- private gate:'running'|'halftime'|'ended'='running';
+ private substitutionRequested=false;
+ private gate:'running'|'halftime'|'substitution'|'ended'='running';
  constructor(seed:number,homeSkill=12,awaySkill=12,length=5400,fixture?:EraFixture,retainHistory=false){
   this.retainHistory=retainHistory;this.duration=length;
   if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Invalid seed');
@@ -77,6 +78,7 @@ export class SpatialSession{
  private trim(){if(!this.retainHistory){this.engine.snapshots.length=0;this.engine.events.length=0;}}
  private translate(f:ReturnType<typeof frame>){const offset=f.period===1?0:this.firstHalfAdded;const id=(x:string|null)=>x===null?null:this.ids.get(x)??x;return {...f,clockTime:f.time-offset,ball:{...f.ball,ownerId:id(f.ball.ownerId)},players:f.players.map(p=>({...p,id:id(p.id)!})),events:f.events.map(e=>({...e,clockTime:e.time-(e.kind==='half_time'?0:offset),actorId:id(e.actorId),targetId:id(e.targetId)}))};}
  start(){const f=this.translate(frame(this.engine.start()));this.trim();return f;}
+ requestSubstitution(){if(this.gate==='ended')throw Error('Match ended');this.substitutionRequested=this.gate==='running';return this.gate;}
  step(count:number){
   if(!Number.isInteger(count)||count<1||count>MAX_TICKS)throw Error('Invalid tick budget');
   const frames:ReturnType<typeof frame>[]=[];let steps=0;
@@ -85,13 +87,15 @@ export class SpatialSession{
    const slice=this.engine.tick();steps++;this.total++;
    if(slice.snapshot.phase==='half_time'){this.firstHalfAdded=Math.max(0,slice.snapshot.time-this.duration/2);this.gate='halftime';}
    if(slice.snapshot.period==='ended')this.gate='ended';
+   if(this.gate==='running'&&this.substitutionRequested&&this.engine.state.restart&&!this.engine.state.activeBallAction){this.gate='substitution';}
+   if(this.gate!=='running')this.substitutionRequested=false;
    if(slice.events.length||this.total%8===0||steps===count||this.gate!=='running')frames.push(this.translate(frame(slice.snapshot)));
    this.trim();
   }
   return {frames,steps,total:this.total,gate:this.gate,retainedSnapshots:this.engine.snapshots.length,retainedEvents:this.engine.events.length};
  }
  substitutions(side:'home'|'away'){
-  if(!['home','away'].includes(side)||this.gate!=='halftime')throw Error('Substitutions only at halftime');
+  if(!['home','away'].includes(side)||!['halftime','substitution'].includes(this.gate))throw Error('Substitutions require a stoppage');
   const remaining=2-this.used[side];
   const players=this.engine.state.players.filter(p=>p.side===side&&!p.redCard).map(p=>({id:this.ids.get(p.id)??p.id,name:p.player.info.name,role:this.roles.get(side+':'+(this.ids.get(p.id)??p.id)),stamina:p.stamina}));
   return {remaining,players:players.filter(p=>remaining&&this.reserves[side].some(q=>q.role===p.role)),reserves:remaining?this.reserves[side].map(p=>({...p})):[]};
@@ -103,7 +107,7 @@ export class SpatialSession{
   const state=this.engine.state;
   const index=state.players.findIndex(p=>p.side===side&&this.ids.get(p.id)===outId);
   const old=state.players[index];
-  if(!old||old.redCard||!old.onPitch||state.activeBallAction||state.restart)throw Error('Unsafe substitution state');
+  if(!old||old.redCard||!old.onPitch||state.activeBallAction||(state.restart&&this.gate!=='substitution'))throw Error('Unsafe substitution state');
   const attributes=Object.fromEntries(keys.map(k=>[k,incoming.skill])) as unknown as PlayerAttributes;
   const player=new Player({name:incoming.name,number:90+this.used[side]},{height:180,weight:75},attributes,old.role);
   const id=side+'-manual-'+this.used[side];
@@ -114,10 +118,11 @@ export class SpatialSession{
   this.ids.set(id,inId);this.roles.set(side+':'+inId,incoming.role);
   this.reserves[side]=this.reserves[side].filter(p=>p.id!==inId);
   this.used[side]++;state.substitutionsUsed[side]++;
-  return {kind:'substitution',time:state.time,side,actorId:inId,targetId:outId,position:point(replacement),score:{...state.score},outcome:'manager_halftime',remaining:2-this.used[side],incomingName:incoming.name,outgoingName:out.name};
+  return {kind:'substitution',time:state.time,side,actorId:inId,targetId:outId,position:point(replacement),score:{...state.score},outcome:this.gate==='halftime'?'manager_halftime':'manager_stoppage',remaining:2-this.used[side],incomingName:incoming.name,outgoingName:out.name};
  }
  resume(mentality:'defensive'|'balanced'|'attacking'='balanced',side:'home'|'away'='home'){
   if(!['home','away'].includes(side))throw Error('Invalid side');
+  if(this.gate==='substitution'){this.gate='running';return null;}
   if(this.gate!=='halftime')throw Error('Not at halftime');
   if(!['defensive','balanced','attacking'].includes(mentality))throw Error('Invalid mentality');
   const e=event(this.engine.applyTacticalChange(side,{mentality}));this.trim();this.gate='running';return {...e,actorId:e.actorId===null?null:this.ids.get(e.actorId)??e.actorId,targetId:e.targetId===null?null:this.ids.get(e.targetId)??e.targetId};
