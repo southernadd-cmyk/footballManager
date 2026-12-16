@@ -57,16 +57,16 @@ function validXI(players){
 }
 function strength(players,role){return players.filter(p=>p.selected&&p.role===role).reduce((s,p)=>s+p.skill*(0.5+p.energy/40),0);}
 function leagueRows(teams){return teams.map(name=>({name,p:0,w:0,d:0,l:0,f:0,a:0,pts:0}));}
-function fixtures(teams){
+function fixtures(teams,legs=2){
   if(teams.length%2)throw Error('Even club count required');
   const ring=teams.slice(),rounds=[];
   for(let day=0;day<teams.length-1;day++){
     const pairs=[];
-    for(let i=0;i<ring.length/2;i++)pairs.push([ring[i],ring[ring.length-1-i]]);
+    for(let i=0;i<ring.length/2;i++){const pair=[ring[i],ring[ring.length-1-i]];if(legs!==1&&(i===0?day%2:i%2))pair.reverse();pairs.push(pair);}
     rounds.push(pairs);
     ring.splice(1,0,ring.pop());
   }
-  return rounds;
+  return legs===1?rounds:rounds.concat(rounds.map(round=>round.map(([home,away])=>[away,home])));
 }
 function updateLeagueRow(row,gf,ga){row.p++;row.f+=gf;row.a+=ga;if(gf>ga){row.w++;row.pts+=3;}else if(gf===ga){row.d++;row.pts++;}else row.l++;}
 function swapDivisionClub(divisions,team,from,to){
