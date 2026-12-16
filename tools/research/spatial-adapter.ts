@@ -8,7 +8,7 @@ const keys='aggression anticipation bravery composure concentration decisions de
 export const MAX_TICKS=128;
 export const MAX_TOTAL_TICKS=40000;
 function team(home:boolean,skill:number){return new Team(home,home?'Home':'Away',roles.map((role,i)=>new Player({name:(home?'H':'A')+i,number:i+1},{height:180,weight:75},Object.fromEntries(keys.map(k=>[k,skill])) as unknown as PlayerAttributes,role)));}
-export type EraPlayer={id:string,name:string,role:'GK'|'D'|'M'|'A',skill:number,energy:number,selected:boolean,injured?:boolean,source?:string};
+export type EraPlayer={id:string,name:string,role:'GK'|'D'|'M'|'A',skill:number,energy:number,selected:boolean,injured?:boolean,suspension?:number,source?:string};
 export type EraSide={name:string,formation:string,players:EraPlayer[],tactics?:{style?:string,length?:string,height?:string,marking?:string}};
 export type EraFixture={home:EraSide,away:EraSide};
 const slots:Record<string,Position[][]>={
@@ -29,7 +29,7 @@ export function mapTactics(side:EraSide){
 export function mapSide(side:EraSide,home:boolean){
  if(!side||typeof side.name!=='string'||!side.name.trim()||!Array.isArray(side.players)||!Object.hasOwn(slots,side.formation))throw Error('Invalid squad or formation');
  const xi=side.players.filter(p=>p.selected);
- if(xi.length!==11||new Set(xi.map(p=>p.id)).size!==11||xi.some(p=>typeof p.id!=='string'||!p.id||typeof p.name!=='string'||!p.name.trim()||!Number.isFinite(p.skill)||p.skill<1||p.skill>20||!Number.isFinite(p.energy)||p.energy<=0||p.energy>20||p.injured))throw Error('Invalid selected XI');
+ if(xi.length!==11||new Set(xi.map(p=>p.id)).size!==11||xi.some(p=>typeof p.id!=='string'||!p.id||typeof p.name!=='string'||!p.name.trim()||!Number.isFinite(p.skill)||p.skill<1||p.skill>20||!Number.isFinite(p.energy)||p.energy<=0||p.energy>20||p.injured||(p.suspension??0)>0))throw Error('Invalid selected XI');
  const ordered:EraPlayer[]=[],positions:Position[]=[];
  (['GK','D','M','A'] as const).forEach((role,i)=>{
   const group=xi.filter(p=>p.role===role);
@@ -69,7 +69,7 @@ export class SpatialSession{
     this.engine.state.bench[side].length=0;
     const source=side==='home'?fixture!.home:fixture!.away;
     for(const p of ordered)this.roles.set(side+':'+p.id,p.role);
-    this.reserves[side]=source.players.filter(p=>!p.selected&&!p.injured&&Number.isFinite(p.energy)&&p.energy>0&&p.energy<=20&&Number.isFinite(p.skill)&&p.skill>=1&&p.skill<=20&&typeof p.id==='string'&&typeof p.name==='string').map(p=>({...p}));
+    this.reserves[side]=source.players.filter(p=>!p.selected&&!p.injured&&!(p.suspension&&p.suspension>0)&&Number.isFinite(p.energy)&&p.energy>0&&p.energy<=20&&Number.isFinite(p.skill)&&p.skill>=1&&p.skill<=20&&typeof p.id==='string'&&typeof p.name==='string').map(p=>({...p}));
     if(new Set(source.players.map(p=>p.id)).size!==source.players.length)throw Error('Duplicate squad ID');
    }
   }
