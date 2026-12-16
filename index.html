@@ -302,6 +302,27 @@
   }
 
   .ep { text-align: center; color: var(--dim); font-size: 0.88rem; margin-bottom: 8px; }
+
+/* Compact, paginated switch presentation; never hide overflow at the expense of access. */
+:root{--dim:#b0bdd7}
+#app{width:min(100%,1000px);margin:auto;padding:12px 18px}
+.screen{padding:0}
+h2{margin:6px 0 10px;font-size:1.45rem}
+.btn{padding:10px 14px;margin:5px 0;min-height:44px}
+.player-card{margin:4px 0;padding:8px 12px;min-height:44px}
+#s3-actions,#s6-actions,#s7-btns,#s5-ctrl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#s3-actions .btn,#s6-actions .btn,#s7-btns .btn,#s5-ctrl .btn{margin:0}
+#s3-status{padding:8px 10px;margin-bottom:6px}
+#s3-players{min-height:0}
+#s6-table table{font-size:1rem}
+#s6-table td,#s6-table th{padding:6px 4px}
+.page-label{font-size:1rem;color:var(--dim);margin:5px 0}
+.ev-wrap{overflow:visible;height:auto;min-height:100px;max-height:none}
+.scoreboard{padding:12px}
+.hub-card{padding:12px;margin-bottom:10px}
+@media(max-width:600px){#app{padding:8px}.btn{font-size:1rem}.player-card{flex-wrap:wrap}.pstats{gap:5px}.pname{min-width:0}.table-wrap table{font-size:.82rem!important}.table-wrap th,.table-wrap td{padding:4px 2px!important}}
+@media(max-height:600px) and (min-width:601px){#app{padding:5px 12px}h2{font-size:1.2rem;margin:3px 0 6px}.btn,.player-card{min-height:36px;padding:5px 9px;font-size:.95rem}.hub-card,.box{padding:8px;margin-bottom:6px}.scoreboard{padding:6px}.row{padding:3px 0}.logo{padding:12px 0}.hint{margin-top:5px}}
+
 </style>
 </head>
 <body>
@@ -754,7 +775,10 @@ function showTeamSelect(division=null,page=0) {
 }
 
 // S3: Squad Picker
+function pageSlice(items,page,size){const pages=Math.max(1,Math.ceil(items.length/size));const index=Math.max(0,Math.min(page,pages-1));return {items:items.slice(index*size,(index+1)*size),index,pages};}
+function compactPageSize(normal,small){return typeof window!=='undefined'&&window.innerHeight<650?small:normal;}
 function showSquad(fromHub) {
+  let page=0;
   showScreen('s-squad');
 
   function selCount() { return ST.players.filter(p => p.selected).length; }
@@ -775,12 +799,10 @@ function showSquad(fromHub) {
     const roleLabel = { GK:'Goalkeepers', D: 'Defenders', M: 'Midfielders', A: 'Attackers' };
     const allCards = [];
 
-    ['GK','D','M','A'].forEach(role => {
-      const h = document.createElement('h3');
-      h.textContent = roleLabel[role];
-      playersEl.appendChild(h);
-
-      ST.players.filter(p => p.role === role).forEach(player => {
+    const ordered=['GK','D','M','A'].flatMap(role=>ST.players.filter(p=>p.role===role));
+    const view=pageSlice(ordered,page,compactPageSize(5,3));page=view.index;
+    const label=document.createElement('p');label.className='page-label';label.textContent='Players — page '+(page+1)+' of '+view.pages;playersEl.appendChild(label);
+    view.items.forEach(player=>{const role=player.role;
         const injured = player.energy <= 0;
         const card = document.createElement('button');
         card.className = 'player-card' +
@@ -810,7 +832,6 @@ function showSquad(fromHub) {
           allCards.push(card);
         }
         playersEl.appendChild(card);
-      });
     });
 
     const confirmBtn = btn('✅ Confirm Squad', () => {
@@ -820,6 +841,9 @@ function showSquad(fromHub) {
 
     const backBtn = btn('← Back to Hub', () => showHub());
 
+    const nav=(label,action)=>{const b=btn(label,action);actionsEl.appendChild(b);allCards.push(b);};
+    if(page>0)nav('Previous players',()=>{page--;render();});
+    if(page+1<view.pages)nav('Next players',()=>{page++;render();});
     const autoBtn=btn('Auto pick starting eleven',()=>{autoPickXI(ST.players);render();});
     actionsEl.appendChild(autoBtn);
     allCards.push(autoBtn);
@@ -894,6 +918,7 @@ function showMatch(opp) {
   const ctrlEl   = document.getElementById('s5-ctrl');
 
   const { events, myG, oppG } = simMatch(opp);
+  let paused=false;
   let idx = 0, curMyS = 0, curOppS = 0, done = false;
   let timer = null;
 
@@ -910,7 +935,7 @@ function showMatch(opp) {
   }
 
   function nextEv() {
-    if (done) return;
+    if (done||paused) return;
     clearTimeout(timer);
     if (idx >= events.length) { finish(); return; }
 
@@ -921,8 +946,7 @@ function showMatch(opp) {
     const div = document.createElement('div');
     div.className = 'ev' + (ev.type === 'goal' ? ' goal' : ev.type === 'opp-goal' ? ' opp-goal' : '');
     div.textContent = `${ev.min}' — ${ev.text}`;
-    eventsEl.appendChild(div);
-    eventsEl.scrollTop = eventsEl.scrollHeight;
+    eventsEl.replaceChildren(div);
 
     drawScore();
     speak(ev.text);
@@ -947,6 +971,7 @@ function showMatch(opp) {
     speak(res);
     epEl.textContent = 'Full Time!';
 
+    ctrlEl.replaceChildren();
     const contBtn = btn('→ Continue', () => {
       applyResult(myG, oppG, opp);
       if (ST.matchDay >= seasonLength()) showSeasonEnd();
@@ -956,6 +981,9 @@ function showMatch(opp) {
     startScan([contBtn]);
   }
 
+  const pause=btn('Pause match',()=>{paused=!paused;clearTimeout(timer);pause.textContent=paused?'Resume match':'Pause match';if(!paused)timer=setTimeout(nextEv,600);});
+  const replay=btn('Repeat latest highlight',()=>{if(idx)speak(events[idx-1].text);else speak('Kick off');});
+  ctrlEl.append(pause,replay);startScan([pause,replay]);
   onMatchKey = null;
   drawScore();
   epEl.textContent = 'Kick off!';
@@ -963,7 +991,7 @@ function showMatch(opp) {
 }
 
 // S6: League Table
-function showTable() {
+function showTable(page=null) {
   showScreen('s-table');
   document.getElementById('s6-div').textContent = ST.division;
 
@@ -972,12 +1000,14 @@ function showTable() {
     return (b.f - b.a) - (a.f - a.a);
   });
 
-  let html = `<table><thead><tr>
+  const size=compactPageSize(8,5);const own=sorted.findIndex(t=>t.name===ST.teamName);const view=pageSlice(sorted,page===null?Math.floor(Math.max(0,own)/size):page,size);
+  let html = `<p class="page-label">Page ${view.index+1} of ${view.pages} · Your position: ${own+1}</p><table><thead><tr>
     <th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th>
     <th>F</th><th>A</th><th>GD</th><th>Pts</th>
   </tr></thead><tbody>`;
 
-  sorted.forEach((t, i) => {
+  view.items.forEach((t, offset) => {
+    const i=view.index*size+offset;
     const me = t.name === ST.teamName;
     const gd = t.f - t.a;
     const pStyle = i < 2 ? 'border-left:3px solid var(--success)' : i >= sorted.length - 2 ? 'border-left:3px solid var(--danger)' : '';
@@ -996,9 +1026,11 @@ function showTable() {
 
   const actEl = document.getElementById('s6-actions');
   actEl.innerHTML = '';
-  const b = btn('← Back to Hub', () => showHub());
-  actEl.appendChild(b);
-  startScan([b]);
+  const items=[];const add=(label,action)=>{const b=btn(label,action);actEl.appendChild(b);items.push(b);};
+  if(view.index>0)add('Previous table page',()=>showTable(view.index-1));
+  if(view.index+1<view.pages)add('Next table page',()=>showTable(view.index+1));
+  add('Read table page',()=>speak(view.items.map((t,i)=>(view.index*size+i+1)+', '+t.name+', '+t.pts+' points, goal difference '+(t.f-t.a)).join('. ')));
+  add('Back to club',showHub);startScan(items);
 }
 
 // S7: Management Hub
