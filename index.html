@@ -589,7 +589,7 @@ function getOpp() {
 // MATCH ENGINE
 // ───────────────────────────────────────────────────────────
 
-function simMatch(opp) {
+function simulateHalf(opp,half,startMy=0,startOpp=0) {
   const morMod = (ST.morale - 10) / 20;
 
   const adjusted=tacticalStrength(atk(),mid(),def(),opp,ST.tactics);
@@ -598,19 +598,20 @@ function simMatch(opp) {
   const myExp  = Math.max(0, (myStr  / (myStr  + opp.defence + opp.midfield*0.4 + 0.1)) * 4 + morMod * 0.5);
   const oppExp = Math.max(0, ((opp.attack+opp.midfield*0.4) / (opp.attack+opp.midfield*0.4 + myDStr + 0.1)) * 4);
 
-  const myG  = Math.min(5, Math.round(myExp  * (0.4 + Math.random() * 0.9)));
-  const oppG = Math.min(5, Math.round(oppExp * (0.4 + Math.random() * 0.9)));
+  const halfGoals=expected=>{const value=expected*.5*(.4+Math.random()*.9);return Math.min(5,Math.floor(value)+(Math.random()<value%1?1:0));};
+  const myG=halfGoals(myExp),oppG=halfGoals(oppExp);
+  const first=half===2?46:1,last=half===2?90:45;
 
   const scorers = [...selPlayers().filter(p => p.role === 'A'), ...selPlayers().filter(p => p.role === 'M')];
   if (scorers.length === 0) scorers.push(...selPlayers());
 
   // Build timeline
   const tl = [];
-  let ms = 0, os = 0;
+  let ms = startMy, os = startOpp;
 
-  const myMins  = Array.from({length: myG},  () => rnd(1,90)).sort((a,b)=>a-b);
-  const oppMins = Array.from({length: oppG}, () => rnd(1,90)).sort((a,b)=>a-b);
-  const neut    = Array.from({length: rnd(4,8)}, () => ({ min: rnd(1,90), t: 'n' }));
+  const myMins  = Array.from({length: myG},  () => rnd(first,last)).sort((a,b)=>a-b);
+  const oppMins = Array.from({length: oppG}, () => rnd(first,last)).sort((a,b)=>a-b);
+  const neut    = Array.from({length: rnd(2,4)}, () => ({ min: rnd(first,last), t: 'n' }));
 
   myMins.forEach(m  => tl.push({ min: m, t: 'g' }));
   oppMins.forEach(m => tl.push({ min: m, t: 'o' }));
@@ -623,7 +624,7 @@ function simMatch(opp) {
       const p = pick(scorers);
       const opts = [
         `GOAL! ${p.name} scores for ${ST.teamName}!`,
-        `GOAL! ${p.name} puts ${ST.teamName} ahead!`,
+        `GOAL! ${p.name} finds the net for ${ST.teamName}!`,
         `GOAL! Brilliant finish from ${p.name}!`,
         `GOAL! ${p.name} makes it ${ms}-${os}!`
       ];
@@ -638,10 +639,24 @@ function simMatch(opp) {
     return { min: x.min, text, type: 'n', ms, os };
   });
 
-  return { events, myG, oppG };
+  return {events,myG:ms,oppG:os};
 }
-
-function applyResult(myG, oppG, opp) {
+function simMatch(opp){
+ const first=simulateHalf(opp,1),second=simulateHalf(opp,2,first.myG,first.oppG);
+ return {events:first.events.concat(second.events),myG:second.myG,oppG:second.oppG};
+}
+const SUB_LIMIT=2;
+function substitutePlayer(players,outId,inId,used,removed){
+ if(used>=SUB_LIMIT||outId===inId||removed.has(inId))return false;
+ const out=players.find(p=>p.id===outId),incoming=players.find(p=>p.id===inId);
+ if(!out?.selected||!incoming||incoming.selected||incoming.energy<=0||incoming.role!==out.role)return false;
+ out.selected=false;incoming.selected=true;removed.add(outId);return true;
+}
+function recordHalf(ledger,players,tactics){
+ const cost=1+(normalizeTactics(tactics).marking==='man'?.5:0);
+ for(const p of players)if(p.selected)ledger.set(p.id,(ledger.get(p.id)||0)+cost);
+}
+function applyResult(myG, oppG, opp, ledger=null) {
   // Morale
   if (myG > oppG)      ST.morale = Math.min(20, ST.morale + 2);
   else if (myG === oppG) ST.morale = Math.min(20, ST.morale + 1);
@@ -658,7 +673,7 @@ function applyResult(myG, oppG, opp) {
     const h=rnd(0,3),a=rnd(0,3);
     updateLeagueRow(rows.get(home),h,a);updateLeagueRow(rows.get(away),a,h);
   }
-  ST.players.forEach(p=>{p.energy=p.selected?Math.max(0,p.energy-rnd(1,2)-(normalizeTactics(ST.tactics).marking==='man'?1:0)):Math.min(20,p.energy+rnd(2,4));p.injured=p.energy===0;if(p.injured)p.selected=false;});
+  ST.players.forEach(p=>{p.energy=ledger?(ledger.has(p.id)?Math.max(0,p.energy-Math.ceil(ledger.get(p.id))):Math.min(20,p.energy+rnd(2,4))):p.selected?Math.max(0,p.energy-rnd(1,2)-(normalizeTactics(ST.tactics).marking==='man'?1:0)):Math.min(20,p.energy+rnd(2,4));p.injured=p.energy===0;if(p.injured)p.selected=false;});
   ST.balance+=clubFinance(ST.players,ST.division).net;
 
   ST.matchDay++;
@@ -949,83 +964,68 @@ function showPreMatch() {
 
 // S5: Match
 function showMatch(opp) {
-  showScreen('s-match');
-  const scoreEl  = document.getElementById('s5-score');
-  const epEl     = document.getElementById('s5-ep');
-  const eventsEl = document.getElementById('s5-events');
-  const ctrlEl   = document.getElementById('s5-ctrl');
-
-  const { events, myG, oppG } = simMatch(opp);
-  let paused=false;
-  let idx = 0, curMyS = 0, curOppS = 0, done = false;
-  let timer = null;
-
-  inMatch = true;
-  eventsEl.innerHTML = '';
-  ctrlEl.innerHTML = '';
-  startScan([]);  // empty — space handled by onMatchKey
-
-  function drawScore() {
-    scoreEl.innerHTML = `<div class="scoreboard">
-      <div class="score-teams"><span>${ST.teamName}</span><span>${opp.name}</span></div>
-      <div class="score-num">${curMyS} – ${curOppS}</div>
-    </div>`;
-  }
-
-  function nextEv() {
-    if (done||paused) return;
-    clearTimeout(timer);
-    if (idx >= events.length) { finish(); return; }
-
-    const ev = events[idx++];
-    curMyS  = ev.ms;
-    curOppS = ev.os;
-
-    const div = document.createElement('div');
-    div.className = 'ev' + (ev.type === 'goal' ? ' goal' : ev.type === 'opp-goal' ? ' opp-goal' : '');
-    div.textContent = `${ev.min}' — ${ev.text}`;
-    eventsEl.replaceChildren(div);
-
-    drawScore();
-    speak(ev.text);
-    epEl.textContent = `Event ${idx} of ${events.length}`;
-
-    if (idx < events.length) timer = setTimeout(nextEv, 1500);
-    else timer = setTimeout(finish, 1800);
-  }
-
-  function finish() {
-    if (done) return;
-    done = true;
-    inMatch = false;
-    clearTimeout(timer);
-
-    const res = myG > oppG
-      ? `Full time! ${ST.teamName} win ${myG} to ${oppG}!`
-      : myG === oppG
-        ? `Full time! Draw! ${myG} all!`
-        : `Full time! ${opp.name} win ${oppG} to ${myG}!`;
-
-    speak(res);
-    epEl.textContent = 'Full Time!';
-
-    ctrlEl.replaceChildren();
-    const contBtn = btn('→ Continue', () => {
-      applyResult(myG, oppG, opp);
-      if (ST.matchDay >= seasonLength()) showSeasonEnd();
-      else showHub();
-    });
-    ctrlEl.appendChild(contBtn);
-    startScan([contBtn]);
-  }
-
-  const pause=btn('Pause match',()=>{paused=!paused;clearTimeout(timer);pause.textContent=paused?'Resume match':'Pause match';if(!paused)timer=setTimeout(nextEv,600);});
-  const replay=btn('Repeat latest highlight',()=>{if(idx)speak(events[idx-1].text);else speak('Kick off');});
-  ctrlEl.append(pause,replay);startScan([pause,replay]);
-  onMatchKey = null;
-  drawScore();
-  epEl.textContent = 'Kick off!';
-  timer = setTimeout(nextEv, 600);
+ showScreen('s-match');
+ const scoreEl=document.getElementById('s5-score'),epEl=document.getElementById('s5-ep'),eventsEl=document.getElementById('s5-events'),ctrlEl=document.getElementById('s5-ctrl');
+ const ledger=new Map(),removed=new Set();
+ let used=0,half=1,events=simulateHalf(opp,1).events,idx=0,curMyS=0,curOppS=0,done=false,paused=false,timer=null,latest='Kick off';
+ inMatch=true;onMatchKey=null;
+ recordHalf(ledger,ST.players,ST.tactics);
+ function drawScore(){scoreEl.innerHTML=`<div class="scoreboard"><div class="score-teams"><span>${ST.teamName}</span><span>${opp.name}</span></div><div class="score-num">${curMyS} – ${curOppS}</div></div>`;}
+ function setControls(choices){ctrlEl.replaceChildren();const items=choices.map(([label,fn])=>btn(label,fn));items.forEach(b=>ctrlEl.appendChild(b));startScan(items);return items;}
+ function status(text){eventsEl.textContent=text;}
+ function scheduleEvent(delay=1500){clearTimeout(timer);if(!paused&&!done)timer=setTimeout(nextEv,delay);}
+ function nextEv(){
+  if(done||paused)return;clearTimeout(timer);
+  if(idx>=events.length){if(half===1)halftime();else finish();return;}
+  const ev=events[idx++];curMyS=ev.ms;curOppS=ev.os;latest=ev.min+" minutes. "+ev.text;
+  const div=document.createElement('div');div.className='ev'+(ev.type==='goal'?' goal':ev.type==='opp-goal'?' opp-goal':'');div.textContent=latest;eventsEl.replaceChildren(div);
+  drawScore();epEl.textContent=(half===1?'First half':'Second half')+' · '+ev.min+' minutes';speak(latest);scheduleEvent();
+ }
+ function playback(){
+  let pause;
+  [pause]=setControls([[paused?'Resume match':'Pause match',()=>{paused=!paused;clearTimeout(timer);pause.textContent=paused?'Resume match':'Pause match';if(!paused)scheduleEvent(600);}],['Repeat latest highlight',()=>speak(latest)]]);
+ }
+ function halftime(){
+  paused=true;clearTimeout(timer);epEl.textContent='Half time';
+  status('Half time. '+ST.teamName+' '+curMyS+' – '+curOppS+' '+opp.name+'. Substitutions remaining: '+(SUB_LIMIT-used)+'.');
+  setControls([['Start second half',secondHalf],['Change tactics',()=>halfTactics()],['Substitutions ('+(SUB_LIMIT-used)+' remaining)',()=>chooseOut()],['Read half time score',()=>speak(eventsEl.textContent)]]);
+ }
+ function halfTactics(key=null){
+  status(key?TACTIC_OPTIONS[key].label:'Tactics · '+tacticalSummary(ST.tactics));
+  const choices=key?Object.entries(TACTIC_OPTIONS[key].choices).map(([value,[label,detail]])=>[label+(ST.tactics[key]===value?' (current)':'')+' — '+detail,()=>{ST.tactics[key]=value;halfTactics();}]):Object.entries(TACTIC_OPTIONS).map(([k,g])=>[g.label+': '+g.choices[ST.tactics[k]][0],()=>halfTactics(k)]);
+  choices.push([key?'Back to tactics':'Back to half time',key?()=>halfTactics():halftime]);setControls(choices);
+ }
+ function chooseOut(page=0){
+  if(used>=SUB_LIMIT){status('Both substitutions used.');setControls([['Back to half time',halftime]]);return;}
+  const players=ST.players.filter(p=>p.selected),view=pageSlice(players,page,3);
+  status('Choose player to replace · page '+(view.index+1)+' of '+view.pages);
+  const choices=view.items.map(p=>[p.name+' · '+ROLE_NAMES[p.role]+' · energy '+p.energy,()=>chooseIn(p.id,view.index)]);
+  if(view.index>0)choices.push(['Previous players',()=>chooseOut(view.index-1)]);
+  if(view.index+1<view.pages)choices.push(['Next players',()=>chooseOut(view.index+1)]);
+  choices.push(['Back to half time',halftime]);setControls(choices);
+ }
+ function chooseIn(outId,outPage,page=0){
+  const out=ST.players.find(p=>p.id===outId);
+  const candidates=ST.players.filter(p=>!p.selected&&p.energy>0&&p.role===out.role&&!removed.has(p.id)),view=pageSlice(candidates,page,3);
+  status(candidates.length?'Replace '+out.name+' with · page '+(view.index+1)+' of '+view.pages:'No fit replacement for '+out.name);
+  const choices=view.items.map(p=>[p.name+' · skill '+p.skill+' · energy '+p.energy,()=>{if(substitutePlayer(ST.players,outId,p.id,used,removed)){used++;halftime();status(out.name+' replaced by '+p.name+'. '+(SUB_LIMIT-used)+' substitutions remaining.');speak(eventsEl.textContent);}}]);
+  if(view.index>0)choices.push(['Previous replacements',()=>chooseIn(outId,outPage,view.index-1)]);
+  if(view.index+1<view.pages)choices.push(['Next replacements',()=>chooseIn(outId,outPage,view.index+1)]);
+  choices.push(['Back to players',()=>chooseOut(outPage)]);setControls(choices);
+ }
+ function secondHalf(){
+  if(!formationValid(ST.players,ST.formation)){status('Starting eleven does not match formation.');return;}
+  half=2;idx=0;paused=false;
+  recordHalf(ledger,ST.players,ST.tactics);events=simulateHalf(opp,2,curMyS,curOppS).events;
+  latest='Second half kick off';status(latest);epEl.textContent='Second half';playback();scheduleEvent(600);
+ }
+ function finish(){
+  if(done)return;done=true;inMatch=false;clearTimeout(timer);
+  const res='Full time! '+ST.teamName+' '+curMyS+' – '+curOppS+' '+opp.name;
+  status(res);speak(res);epEl.textContent='Full time';
+  let applied=false;setControls([['Continue',()=>{if(applied)return;applied=true;applyResult(curMyS,curOppS,opp,ledger);if(ST.matchDay>=seasonLength())showSeasonEnd();else showHub();}],['Read final score',()=>speak(res)]]);
+ }
+ drawScore();status(latest);epEl.textContent='First half';playback();scheduleEvent(600);
 }
 
 // S6: League Table
