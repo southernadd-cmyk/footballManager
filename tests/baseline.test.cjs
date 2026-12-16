@@ -76,3 +76,14 @@ test('fifth yellow, opposing cards ignored, and emergency academy cover avoids a
  assert.equal(g("ST=freshState('Liverpool'); var p=ST.players[0]; p.yellowCards=4;settleDiscipline(ST.players,[{id:'y',kind:'yellow_card',side:'my',actorId:p.id},{id:'o',kind:'red_card',side:'opp',actorId:p.id}]);p.yellowCards===5&&p.redCards===0&&p.suspension===1&&!eligiblePlayer(p)"),true);
  assert.equal(g("ST.players.filter(p=>p.role==='GK').forEach(p=>{p.suspension=2;p.selected=false});restExhaustedSquad();pickFormation(ST.players,'4-4-2')&&ST.players.some(p=>p.disciplinaryCover&&p.selected)&&ST.players.filter(p=>p.selected).every(eligiblePlayer)"),true);
 });
+
+test('career injuries survive save, fatigue rest and expire after completed matches',()=>{
+ const g=game();
+ assert.equal(g("ST=freshState('Liverpool'); var p=ST.players.find(p=>p.selected); var id=p.id; applyResult(1,0,getOpp(),null,[{id:'i',side:'my',kind:'injury',actorId:id,outcome:'forced'}]);p.injuryMatches===4&&p.injured&&!p.selected"),true);
+ assert.equal(g("ST.players.forEach(p=>p.energy=0);save();load();p=ST.players.find(p=>p.id===id);p.injuryMatches===4&&p.injured&&!eligiblePlayer(p)"),true);
+ assert.equal(g("for(let i=0;i<4;i++){pickFormation(ST.players,ST.formation);applyResult(1,0,getOpp());}p.injuryMatches===0&&!p.injured&&eligiblePlayer(p)"),true);
+});
+test('injuries and bans together cannot lock squad selection',()=>{
+ const g=game();
+ assert.equal(g("ST=freshState('Liverpool');ST.players.filter(p=>p.role==='GK').forEach((p,i)=>{if(i===0)p.suspension=2;else{p.injuryMatches=4;p.injured=true;}p.selected=false;});restExhaustedSquad();pickFormation(ST.players,'4-4-2')&&ST.players.filter(p=>p.selected).every(eligiblePlayer)"),true);
+});
