@@ -544,11 +544,11 @@ function freshState(teamName) {
   const division=Number(Object.keys(DIVS).find(d=>DIVS[d].includes(teamName)));
   if(!division)throw Error('Unknown club');
   const divisions=JSON.parse(JSON.stringify(DIVS));
-  return {teamName,division,divisions,season:1,matchDay:0,formation:'4-4-2',tactics:normalizeTactics(),balance:STARTING_BALANCE[division],morale:10,
+  return {teamName,division,divisions,season:1,matchDay:0,leagueLegs:2,formation:'4-4-2',tactics:normalizeTactics(),balance:STARTING_BALANCE[division],morale:10,
     players:makeSquad(teamName,division),leagueTable:leagueRows(divisions[division]),currentOpponent:null};
 }
-function seasonLength(){return ST.divisions[ST.division].length-1;}
-function currentRound(){return fixtures(ST.divisions[ST.division])[ST.matchDay]||[];}
+function seasonLength(){return (ST.divisions[ST.division].length-1)*(ST.leagueLegs===1?1:2);}
+function currentRound(){return fixtures(ST.divisions[ST.division],ST.leagueLegs===1?1:2)[ST.matchDay]||[];}
 
 function save() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(ST)); } catch(_) {}
@@ -557,7 +557,7 @@ function save() {
 function load() {
   try {
     const s = localStorage.getItem(SAVE_KEY);
-    if (s) { ST = JSON.parse(s); ST.tactics=normalizeTactics(ST.tactics); if(!Object.hasOwn(FORMATIONS,ST.formation)){ST.formation='4-4-2';pickFormation(ST.players,ST.formation);} return true; }
+    if (s) { ST = JSON.parse(s); if(![1,2].includes(ST.leagueLegs))ST.leagueLegs=ST.matchDay>0?1:2; ST.currentOpponent=null; ST.tactics=normalizeTactics(ST.tactics); if(!Object.hasOwn(FORMATIONS,ST.formation)){ST.formation='4-4-2';pickFormation(ST.players,ST.formation);} return true; }
   } catch(_) {}
   return false;
 }
@@ -577,7 +577,7 @@ function mkOpponent(){
   const pair=currentRound().find(p=>p.includes(ST.teamName));
   if(!pair)throw Error('Season complete');
   const name=pair.find(t=>t!==ST.teamName),p=makeSquad(name,ST.division);
-  return {name,attack:Math.round(strength(p,'A')),midfield:Math.round(strength(p,'M')),defence:Math.round(strength(p,'D')+strength(p,'GK'))};
+  return {name,home:pair[0]===ST.teamName,attack:Math.round(strength(p,'A')),midfield:Math.round(strength(p,'M')),defence:Math.round(strength(p,'D')+strength(p,'GK'))};
 }
 
 function getOpp() {
@@ -593,10 +593,11 @@ function simulateHalf(opp,half,startMy=0,startOpp=0) {
   const morMod = (ST.morale - 10) / 20;
 
   const adjusted=tacticalStrength(atk(),mid(),def(),opp,ST.tactics);
-  const myStr=adjusted.attack,myDStr=adjusted.defence;
+  const myStr=adjusted.attack*(opp.home?1.08:1),myDStr=adjusted.defence*(opp.home?1.04:1);
+  const awayFactor=opp.home===false?1.08:1;
 
   const myExp  = Math.max(0, (myStr  / (myStr  + opp.defence + opp.midfield*0.4 + 0.1)) * 4 + morMod * 0.5);
-  const oppExp = Math.max(0, ((opp.attack+opp.midfield*0.4) / (opp.attack+opp.midfield*0.4 + myDStr + 0.1)) * 4);
+  const oppExp = Math.max(0, (((opp.attack+opp.midfield*0.4)*awayFactor) / ((opp.attack+opp.midfield*0.4)*awayFactor + myDStr + 0.1)) * 4);
 
   const halfGoals=expected=>{const value=expected*.5*(.4+Math.random()*.9);return Math.min(5,Math.floor(value)+(Math.random()<value%1?1:0));};
   const myG=halfGoals(myExp),oppG=halfGoals(oppExp);
@@ -930,7 +931,7 @@ function showPreMatch() {
       </div>
     </div>
     <div class="box">
-      <div style="text-align:center;color:var(--dim);font-size:0.85rem;margin-bottom:10px">FORMATION ${ST.formation} · TEAM COMPARISON</div>
+      <div style="text-align:center;color:var(--dim);font-size:0.85rem;margin-bottom:10px">FORMATION ${ST.formation} · ${opp.home?'HOME':'AWAY'} · TEAM COMPARISON</div>
       <div class="cmp-row">
         <div class="cmp-you ${myA >= opp.defence ? 'better' : 'worse'}">${myA}</div>
         <div class="cmp-lbl">Attack vs Def</div>
@@ -1025,7 +1026,7 @@ function showMatch(opp) {
   status(res);speak(res);epEl.textContent='Full time';
   let applied=false;setControls([['Continue',()=>{if(applied)return;applied=true;applyResult(curMyS,curOppS,opp,ledger);if(ST.matchDay>=seasonLength())showSeasonEnd();else showHub();}],['Read final score',()=>speak(res)]]);
  }
- drawScore();status(latest);epEl.textContent='First half';playback();scheduleEvent(600);
+ drawScore();status(latest);epEl.textContent='First half · '+(opp.home?'Home':'Away');playback();scheduleEvent(600);
 }
 
 // S6: League Table
@@ -1111,7 +1112,8 @@ function showHub() {
 
   btns.innerHTML = '';
 
-  const b1 = btn('👕 Pick squad & play next match', () => showSquad(true));
+  const next=getOpp();
+  const b1 = btn('👕 Play '+next.name+' ('+(next.home?'home':'away')+')', () => showSquad(true));
   const b2 = btn('📊 View league table',           () => showTable());
   const b3 = btn('💰 Transfer market',             () => showTransfers());
   const b4 = btn('💷 Finances',                    () => showFinances());
@@ -1251,6 +1253,7 @@ function showSeasonEnd() {
   const nb = btn(`→ Start Season ${ST.season + 1}`, () => {
     ST.season++;
     ST.matchDay = 0;
+    ST.leagueLegs=2;
     const nextDivision=Math.max(1,Math.min(4,ST.division+divDelta));
     swapDivisionClub(ST.divisions,ST.teamName,ST.division,nextDivision);
     ST.division=nextDivision;
