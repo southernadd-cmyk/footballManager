@@ -305,6 +305,7 @@
 </head>
 <body>
 <div id="app">
+  <div id="scan-status" role="status" aria-live="off" style="min-height:1.5em;text-align:center;color:var(--highlight)"></div>
 
   <!-- S1 Start -->
   <div id="s-start" class="screen">
@@ -433,57 +434,65 @@ const SAVE_KEY = 'football-manager-save';
 // SCAN ENGINE
 // ───────────────────────────────────────────────────────────
 
-let scanItems = [];
-let scanIdx   = 0;
-let inMatch   = false;         // suppresses scan advance during match auto-play
-let onMatchKey = null;         // callback for Space during match
-
-function startScan(items) {
-  scanItems = Array.from(items).filter(el => !el.classList.contains('disabled'));
-  scanIdx = 0;
-  if (scanItems.length > 0) hilite();
+let scanItems = [], scanIdx = -1, inMatch = false, onMatchKey = null;
+let scanTimer = null, parked = false, braked = false, loops = 0, speaking = false, speechToken = 0;
+const lastPress = {Space:-Infinity, Enter:-Infinity};
+const scanPrefs = {mode:'manual', interval:1500, brake:true, parking:'off', parkLoops:2, filter:150, speech:true, wait:true};
+try { Object.assign(scanPrefs, JSON.parse(localStorage.getItem('fm-scan-prefs') || '{}')); } catch (_) {}
+function stopTimer(){ if(scanTimer!==null) clearTimeout(scanTimer); scanTimer=null; }
+function schedule(){
+  stopTimer();
+  if(scanPrefs.mode!=='auto'||parked||braked||!scanItems.length||(scanPrefs.wait&&speaking))return;
+  scanTimer=setTimeout(()=>{scanAdvance();},Math.max(250,Number(scanPrefs.interval)||1500));
 }
-
-function hilite() {
-  scanItems.forEach((el, i) => {
-    const on = i === scanIdx;
-    el.classList.toggle('scan-hi', on);
-  });
-  const el = scanItems[scanIdx];
-  if (!el) return;
-  const txt = el.dataset.speak || el.textContent.trim().replace(/\s+/g, ' ');
-  speak(txt);
-  el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-}
-
-function scanAdvance() {
-  if (scanItems.length === 0) return;
-  scanIdx = (scanIdx + 1) % scanItems.length;
+function startScan(items){
+  stopTimer(); scanItems.forEach(el=>el.classList.remove('scan-hi'));
+  scanItems=Array.from(items).filter(el=>!el.disabled&&!el.classList.contains('disabled'));
+  scanIdx=-1; loops=0; parked=false; braked=false;
   hilite();
 }
-
-function scanSelect() {
-  const el = scanItems[scanIdx];
-  if (el && !el.classList.contains('disabled')) el.click();
+function scanStatus(text){
+  const el=document.getElementById('scan-status'); if(el)el.textContent=text;
 }
-
-function speak(txt) {
-  if (!txt || !window.speechSynthesis) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(txt);
-  speechSynthesis.speak(u);
+function hilite(){
+  scanItems.forEach((el,i)=>el.classList.toggle('scan-hi',i===scanIdx));
+  const el=scanItems[scanIdx];
+  if(el){const label=el.dataset.speak||el.textContent.trim().replace(/\s+/g,' ');scanStatus(label);speak(label);}
+  else {scanStatus(parked?'Scanning parked — Enter to resume':scanPrefs.mode==='auto'?'Waiting for scan':'Space to scan');}
+  schedule();
 }
-
-document.addEventListener('keydown', e => {
-  if (e.code === 'Space') {
-    e.preventDefault();
-    if (inMatch && onMatchKey) onMatchKey();
-    else scanAdvance();
-  }
-  if (e.code === 'Enter') {
-    e.preventDefault();
-    if (!inMatch) scanSelect();
-  }
+function scanAdvance(){
+  if(!scanItems.length||parked||braked)return;
+  scanIdx++;
+  if(scanIdx>=scanItems.length){scanIdx=-1;loops++;if(scanPrefs.mode==='auto'&&scanPrefs.parking==='auto'&&loops>=scanPrefs.parkLoops)parked=true;}
+  hilite();
+}
+function scanSelect(){
+  if(parked){parked=false;loops=0;scanIdx=-1;hilite();return;}
+  const el=scanItems[scanIdx];
+  if(!el||el.disabled||el.classList.contains('disabled'))return;
+  el.click();
+  if(scanPrefs.mode==='auto'&&scanPrefs.parking==='chosen'&&scanItems.length){parked=true;scanIdx=-1;hilite();}
+}
+function speak(txt){
+  if(!txt||!scanPrefs.speech||!window.speechSynthesis)return;
+  const token=++speechToken;
+  speechSynthesis.cancel(); speaking=true;
+  const u=new SpeechSynthesisUtterance(txt);
+  const finish=()=>{if(token===speechToken){speaking=false;schedule();}};
+  u.onend=finish;u.onerror=finish;
+  try{speechSynthesis.speak(u);}catch(_){finish();}
+}
+document.addEventListener('keydown',e=>{
+  if(!['Space','Enter'].includes(e.code)||e.altKey||e.ctrlKey||e.metaKey)return;
+  e.preventDefault();
+  const now=Date.now();
+  if(e.repeat||now-lastPress[e.code]<scanPrefs.filter)return;
+  lastPress[e.code]=now;
+  if(e.code==='Space'){
+    if(scanPrefs.mode==='auto'){if(scanPrefs.brake){braked=!braked;scanStatus(braked?'Scanning paused': 'Scanning resumed');schedule();}return;}
+    scanAdvance();
+  } else scanSelect();
 });
 
 // ───────────────────────────────────────────────────────────
@@ -698,6 +707,8 @@ function showStart() {
     items.push(co);
   }
 
+  const mode=btn('Switch mode: '+(scanPrefs.mode==='auto'?'One switch':'Two switches'),()=>{scanPrefs.mode=scanPrefs.mode==='auto'?'manual':'auto';try{localStorage.setItem('fm-scan-prefs',JSON.stringify(scanPrefs));}catch(_){}showStart();});
+  el.appendChild(mode);items.push(mode);
   startScan(items);
 }
 
@@ -917,7 +928,7 @@ function showMatch(opp) {
 
     drawScore();
     speak(ev.text);
-    epEl.textContent = `Event ${idx} of ${events.length} — press Space to advance`;
+    epEl.textContent = `Event ${idx} of ${events.length}`;
 
     if (idx < events.length) timer = setTimeout(nextEv, 1500);
     else timer = setTimeout(finish, 1800);
@@ -947,7 +958,7 @@ function showMatch(opp) {
     startScan([contBtn]);
   }
 
-  onMatchKey = nextEv;
+  onMatchKey = null;
   drawScore();
   epEl.textContent = 'Kick off!';
   timer = setTimeout(nextEv, 600);
