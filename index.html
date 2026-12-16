@@ -971,7 +971,7 @@ function showSpatialPreview(opp){
   if(gate==='ended'){ep.textContent='Full time · research preview';status('Full time. No career result recorded.');client.close();controls([['Return to match preview',leave],['Read final score',()=>speak(scoreEl.textContent)]]);return;}
   ep.textContent='Half time · research preview';
   status('Half time. Choose mentality or continue. No substitutions in this experiment.');
-  controls([['Start second half',async()=>{if(busy)return;busy=true;try{await client.request('resume',{mentality});if(closed)return;gate='running';paused=false;playControls();schedule();}catch(e){fail(e);}finally{busy=false;}}],['Mentality: '+mentality,()=>{mentality=mentality==='balanced'?'attacking':mentality==='attacking'?'defensive':'balanced';boundary();}],['Read half time score',()=>speak(scoreEl.textContent)],['Exit experimental preview',leave]]);
+  controls([['Start second half',async()=>{if(busy)return;busy=true;try{await client.request('resume',{mentality,side:ownSide});if(closed)return;gate='running';paused=false;playControls();schedule();}catch(e){fail(e);}finally{busy=false;}}],['Mentality: '+mentality,()=>{mentality=mentality==='balanced'?'attacking':mentality==='attacking'?'defensive':'balanced';boundary();}],['Read half time score',()=>speak(scoreEl.textContent)],['Exit experimental preview',leave]]);
  }
  async function advance(){
   if(closed||paused||busy)return;
