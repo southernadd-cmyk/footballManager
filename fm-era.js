@@ -10,7 +10,7 @@ const DIVS = {
   4: ['Aldershot','Blackpool','Burnley','Cardiff','Carlisle','Chesterfield','Darlington','Doncaster','Gillingham','Halifax','Hartlepool','Hereford','Lincoln','Maidstone','Northampton','Peterborough','Rochdale','Scarborough','Scunthorpe','Stockport','Torquay','Walsall','Wrexham','York']
 };
 const ROLE_NAMES={GK:'Goalkeeper',D:'Defender',M:'Midfielder',A:'Attacker'};
-const FORMATIONS={'4-4-2':{GK:1,D:4,M:4,A:2},'4-3-3':{GK:1,D:4,M:3,A:3},'5-3-2':{GK:1,D:5,M:3,A:2},'3-5-2':{GK:1,D:3,M:5,A:2},'4-5-1':{GK:1,D:4,M:5,A:1}};
+const FORMATIONS={'4-4-2':{GK:1,D:4,M:4,A:2},'4-3-3':{GK:1,D:4,M:3,A:3},'5-3-2':{GK:1,D:5,M:3,A:2},'3-5-2':{GK:1,D:3,M:5,A:2},'4-5-1':{GK:1,D:4,M:5,A:1},'4-2-4':{GK:1,D:4,M:2,A:4},'4-2-3-1':{GK:1,D:4,M:5,A:1}};
 const XI_FORMATION=FORMATIONS['4-4-2'];
 function formationCounts(name){return Object.hasOwn(FORMATIONS,name)?FORMATIONS[name]:XI_FORMATION;}
 function formationAvailable(players,name){return Object.entries(formationCounts(name)).every(([role,count])=>players.filter(p=>p.role===role&&p.energy>0).length>=count);}
