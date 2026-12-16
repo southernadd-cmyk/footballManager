@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {Position} from './enums/Position';
 import {SpatialSession,MAX_TICKS} from './spatial-adapter';
 function run(){
  const s=new SpatialSession(42,12,12,120),initial=s.start();
@@ -214,8 +215,8 @@ console.log('Manager halftime substitutions: both sides, two-change cap, no reen
   for(const scenario of ['ordinary','serious','second_yellow','denial']){
    const session=new SpatialSession(42,12,12,120,fixtures[0]);session.start();
    const e=(session as any).engine;e.state.period=period;
-   const defender=e.state.players.find((p:any)=>p.side===side&&p.role!=='GK');
-   const victim=e.state.players.find((p:any)=>p.side!==side&&p.role!=='GK');
+   const defender=e.state.players.find((p:any)=>p.side===side&&p.role!==Position.GK);
+   const victim=e.state.players.find((p:any)=>p.side!==side&&p.role!==Position.GK);
    const direction=(victim.side==='home')===(period===1)?1:-1;
    const x=(d:number)=>direction===1?d:105-d;
    defender.x=x(40);defender.y=34;victim.x=x(41);victim.y=34;
@@ -239,3 +240,34 @@ console.log('Manager halftime substitutions: both sides, two-change cap, no reen
   }
  }
  console.log('Discipline: ordinary fouls, straight reds, second yellows and permanent dismissals passed');
+
+ // Set-piece positioning for either attacking direction, including reduced teams.
+ for(const period of [1,2])for(const side of ['home','away']){
+  const session=new SpatialSession(42,12,12,120,fixtures[0]);session.start();
+  const e=(session as any).engine;e.state.period=period;
+  const direction=(side==='home')===(period===1)?1:-1;
+  const gx=direction===1?105:0;
+  const point={x:gx-direction*24,y:34};
+  const opponent=e.state.players.find((p:any)=>p.side!==side&&p.role!==Position.GK);
+  e.applyRedCard(opponent);
+  e.prepareRestart('free_kick',side,point,'foul');
+  const distance=(p:any,q:any)=>Math.hypot(p.x-q.x,p.y-q.y);
+  const defenders=e.state.players.filter((p:any)=>p.side!==side);
+  assert.equal(defenders.length,10);
+  assert.ok(defenders.every((p:any)=>distance(p,point)>=9.15-1e-7));
+  assert.equal(defenders.filter((p:any)=>Math.abs(p.x-(point.x+direction*9.2))<.01&&Math.abs(p.y-34)<2).length,4);
+  const spot={x:gx-direction*11,y:34};
+  e.prepareRestart('penalty',side,spot,'penalty_foul');
+  const keeper=defenders.find((p:any)=>p.role===Position.GK),taker=e.state.ball.owner;
+  assert.equal(keeper.x,gx);assert.equal(keeper.y,34);
+  assert.equal(taker.x,spot.x);assert.equal(taker.y,spot.y);
+  for(const p of e.state.players.filter((p:any)=>p!==keeper&&p!==taker)){
+   assert.ok(distance(p,spot)>=9.15);
+   assert.ok((p.x-spot.x)*direction<0);
+   assert.ok(!e.ballIsInPenaltyArea(keeper.side,p));
+  }
+  const corner={x:gx,y:0};
+  e.prepareRestart('corner',side,corner,'goal_line');
+  assert.ok(defenders.every((p:any)=>distance(p,corner)>=9.15-1e-7));
+ }
+ console.log('Set-piece wall, penalty and corner positioning passed');
