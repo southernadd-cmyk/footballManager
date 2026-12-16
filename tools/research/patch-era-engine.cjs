@@ -23,5 +23,8 @@ replace('        this.resetPlayersToFormation();\n\n        const player = this.
 
         const player = this.closestPlayerTo(side,`);
 replace('const goalLineX = this.state.ball.x < 0 ? 0 : pitch.length;', 'const goalLineX = this.state.ball.x <= 0 ? 0 : pitch.length;');
+replace("    private resolveFirstTouch(action: ActiveBallAction): RealTimeMatchEvent[] {", "    // 1990-91: goalkeeper handling of a teammate's pass was permitted.\n    private eraCanHandle(player: SimulatedPlayer, position: Vector2): boolean {\n        const depth = this.attackDirection(player.side) > 0 ? position.x : pitch.length-position.x;\n        return player.role === Position.GK && depth >= 0 && depth <= 16.5\n            && Math.abs(position.y-pitch.width/2) <= 20.16;\n    }\n\n    private resolveFirstTouch(action: ActiveBallAction): RealTimeMatchEvent[] {");
+replace("            return [this.createEvent('receive', receiver, action.from, roll < firstTouchChance * 0.82 ? 'clean_receive' : 'heavy_touch_retained')];", "            if (receiver.side === action.from.side && this.eraCanHandle(receiver, receiver)) {\n                receiver.actionCooldown = 1;\n                return [this.createEvent('receive', receiver, action.from, 'era_backpass_collected')];\n            }\n            return [this.createEvent('receive', receiver, action.from, roll < firstTouchChance * 0.82 ? 'clean_receive' : 'heavy_touch_retained')];");
+replace("return this.createEvent('goalkeeper_claim', goalkeeper, action.from, 'sweeper_keeper');", "return this.createEvent('goalkeeper_claim', goalkeeper, action.from, this.eraCanHandle(goalkeeper, goalkeeper) ? 'sweeper_keeper' : 'sweeper_foot_control');");
 fs.writeFileSync(file,source);
 console.log('Applied FM06A.4B kick-off and goal-line fixes');
