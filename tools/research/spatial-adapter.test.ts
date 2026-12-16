@@ -49,3 +49,31 @@ for(const f of fixtures){
  assert.throws(()=>mapSide(invalid,true));
 }
 console.log('Six historical formations, stable IDs, fitness, no automatic substitutions passed');
+
+for(const side of ['home','away'] as const){
+ const f=fixtures[0],s=new SpatialSession(42,12,12,120,f);s.start();
+ assert.throws(()=>s.substitutions(side));
+ let paused=false;
+ for(let i=0;i<400;i++){const b=s.step(128);if(b.gate==='halftime'){paused=true;break;}}
+ assert.ok(paused);let opts=s.substitutions(side);assert.equal(opts.remaining,2);
+ const replaced:string[]=[],added:string[]=[];
+ for(let i=0;i<2;i++){
+  opts=s.substitutions(side);
+  const out=opts.players.find(p=>!added.includes(p.id)&&opts.reserves.some(q=>q.role===p.role))!;
+  assert.ok(out);const incoming=opts.reserves.find(q=>q.role===out.role)!;
+  assert.throws(()=>s.substitute(side,out.id,out.id));
+  const ev=s.substitute(side,out.id,incoming.id);
+  assert.equal(ev.kind,'substitution');assert.equal(ev.actorId,incoming.id);assert.equal(ev.targetId,out.id);assert.equal(ev.remaining,1-i);
+  replaced.push(out.id);added.push(incoming.id);
+  assert.throws(()=>s.substitute(side,incoming.id,out.id));
+ }
+ assert.equal(s.substitutions(side).remaining,0);
+ assert.throws(()=>s.substitute(side,added[0],replaced[0]));
+ s.resume('balanced',side);assert.throws(()=>s.substitutions(side));
+ const batch=s.step(8),frame=batch.frames.at(-1)!;
+ for(const id of added)assert.ok(frame.players.some(p=>p.id===id));
+ for(const id of replaced)assert.ok(!frame.players.some(p=>p.id===id));
+ let done=false;for(let i=0;i<400;i++){if(s.step(128).gate==='ended'){done=true;break;}}
+ assert.ok(done);
+}
+console.log('Manager halftime substitutions: both sides, two-change cap, no reentry, stable IDs passed');
