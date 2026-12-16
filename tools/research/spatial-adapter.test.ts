@@ -116,3 +116,44 @@ console.log('Manager halftime substitutions: both sides, two-change cap, no reen
   }
  }
  console.log('Era kick-off positions and exact goal-line restarts passed');
+
+ // The display clock resets at half time without rewinding the engine timeline.
+ {
+  const session=new SpatialSession(42,12,12,120,fixtures[0]);session.start();
+  const engine=(session as any).engine;
+  engine.state.addedTime.firstHalf=8;
+  let boundary=false,previous=0;
+  for(let i=0;i<400;i++){
+   const batch=session.step(128);
+   for(const f of batch.frames){
+    assert.ok(f.time>=previous);previous=f.time;
+    if(f.phase==='half_time'){assert.equal(f.time,68);assert.equal(f.clockTime,60);boundary=true;}
+    if(boundary)assert.equal(f.clockTime,f.time-8);
+   }
+   if(batch.gate==='halftime')session.resume();
+   if(batch.gate==='ended')break;
+  }
+  assert.ok(boundary);
+ }
+ // Positional offside: level with the second-last opponent or ball is onside.
+ // Verify the actual pinned engine method, with directions reversed at half time.
+ for(const period of [1,2]){
+  for(const side of ['home','away']){
+   const session=new SpatialSession(42,12,12,120,fixtures[0]);session.start();
+   const engine=(session as any).engine;engine.state.period=period;
+   const direction=(side==='home')===(period===1)?1:-1;
+   const x=(progress:number)=>direction===1?progress:105-progress;
+   const ours=engine.state.players.filter((p:any)=>p.side===side);
+   const others=engine.state.players.filter((p:any)=>p.side!==side);
+   others.forEach((p:any,i:number)=>p.x=x(i===0?95:i===1?80:65));
+   ours.forEach((p:any)=>p.x=x(40));
+   ours[1].x=x(80);ours[2].x=x(81);ours[3].x=x(85);
+   const candidates=engine.offsideCandidateIds(side,{x:x(70),y:34});
+   assert.ok(!candidates.includes(ours[1].id));
+   assert.ok(candidates.includes(ours[2].id));
+   assert.ok(candidates.includes(ours[3].id));
+   assert.ok(!engine.offsideCandidateIds(side,{x:x(85),y:34}).includes(ours[3].id));
+   for(const restart of ['goal_kick','throw_in','corner'])assert.deepEqual(engine.offsideCandidateIds(side,{x:x(70),y:34},restart),[]);
+  }
+ }
+ console.log('Continuous timeline, display clock and positional offside regression passed');
