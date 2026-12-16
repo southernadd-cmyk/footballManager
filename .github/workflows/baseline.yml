@@ -14,3 +14,5 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/baseline.test.cjs
+
+      - run: node tools/engine-benchmark.cjs
