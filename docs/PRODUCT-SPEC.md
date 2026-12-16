@@ -1,6 +1,6 @@
 # Football Manager — Switch Edition
 ## Product design and software requirements specification
-Version 0.1 — proposed baseline, 16 December 2026. Owner: project maintainer. Status: draft for approval. Baseline: merged FM05B (PR #11). This document specifies targets, not a claim that every requirement is implemented or verified.
+Version 0.2 — approved roadmap revision, 16 December 2026. Owner: project maintainer. Baseline: merged FM06A (PR #14). This document specifies targets, not a claim that every requirement is implemented or verified.
 
 ## 1. Vision and scope
 An independent, browser-based football management game inspired by the simplicity of early football management titles and the expanded decisions of Football Manager 2. Start in the 1990–91 English league scenario; build a club over multiple seasons. Simplify interaction, not meaningful football decisions. Use original code and artwork; no commercial ROM, copied sprites or unreviewed third-party code in the distribution. Historical roster accuracy is a separate research task; label fictional reserves.
@@ -67,6 +67,11 @@ Priority M=must for v1, S=should, C=could. Each story has a stable ID and observ
 | FR13 | Versioned save schema, legacy migrations, match checkpoints, atomic/idempotent result processing and profile namespace | reload, corruption, interrupted match, isolation tests |
 | FR14 | Host integration: Narbe scan/voice requests and updates, supported exit action; standalone fallback; enable hub flags only after acceptance | real host launch tests |
 
+### FR04 elaboration — spatial and statistical simulation
+The target is a credible, headless simulation with player and ball state, causal possession and restarts, formation-aware positioning, off-ball support and marking, passing/shot choices, goalkeeper reactions, referee decisions and match statistics. Support 22 active players at kickoff and correct reduced lineups after dismissals. A seeded event stream and spatial snapshots must support replay and match recovery without changing outcomes. Second-half decisions must remain untimed. Retain the existing lightweight engine as a comparison baseline until a candidate passes the same integration tests.
+FM06A.2 must compare existing engine, independent extension and practical permissively licensed candidates against deterministic operation, browser-only deployment, integration cost, tactical influence, period rules, performance, serialisation, event fidelity and licence/provenance. No dependency adopted until measured. GPL candidates are research-only unless maintainer approves a compatible licensing decision.
+FM06A.5 must run repeatable multi-seed fixtures and compare goal, shot, possession, foul and card distributions, home advantage and formation/tactic effects. Define explicit calibration targets with evidence before claiming realism. Test ordinary input responsiveness and bounded simulation workload on target devices. Match presentation must be driven by the same simulation state, never by separately randomised animation. No additional time-critical user actions.
+
 ## 6. Non-functional and accessibility requirements
 | ID | Requirement / measurable target |
 |---|---|
@@ -93,7 +98,12 @@ Use shared Narbe messages per hub protocol; profile opt-in only after verified i
 | FM00–03 | Recovery, scan, bridge, paginated UI | US01–05,18; NFR01–05 | merged; live acceptance outstanding |
 | FM04A–D | GK depth, formations, tactics, halftime | FR01–03,06; US06–09 | merged; balance/real UI checks outstanding |
 | FM05A–B | Full league and cups | FR07–08; US10–11 | merged simplified formats |
-| FM06A | Event-driven simulation, deterministic event model | FR04; US08–09 | next |
+| FM06A | Event-driven simulation, deterministic event model | FR04; US08–09 | merged; balance provisional |
+| FM06A.1 | External engine source audit and licence review | FR04; NFR09–10 | in review |
+| FM06A.2 | Adapt versus extend decision; browser prototype and comparison | FR04; NFR06–10 | next |
+| FM06A.3 | Spatial simulation, formation shape, individual positioning, movement, possession and player decisions | FR04, FR03; US07–09 | planned |
+| FM06A.4 | Rules, fouls, cards, offside, set pieces and goalkeeper outcomes | FR04; US08–09 | planned |
+| FM06A.5 | Statistical calibration, tactical sensitivity, performance and replay validation | FR04; NFR06,09 | planned |
 | FM06B/C | Original graphical highlights, animation for event types | FR05; US08 | planned |
 | FM07A/B | Context-aware commentary and stadium audio | US02,08; NFR03,06 | planned |
 | FM08A/B | Transfers and financial ledger/sponsors | FR09–10; US12,14 | planned |
