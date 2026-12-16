@@ -171,3 +171,15 @@ function cupDates(length,key){const start=key==='league'?1:6;return Array.from({
   }
   players.forEach(p=>{if(p.injured)p.selected=false;});
  }
+
+// Match-week recovery approximation: ordinary league weeks allow more rest than
+// additional midweek cup fixtures. Energy remains on the existing integer 0–20 scale.
+function recoverFitness(player,workload,congested=false){
+ const start=Math.max(0,Math.min(20,Number.isFinite(player.energy)?player.energy:0));
+ const load=Math.max(0,Number.isFinite(workload)?workload:0);
+ const cost=Math.ceil(load*2);
+ const recovery=congested?2:4;
+ // Rested players recover faster; a low-energy player benefits from reduced workload.
+ const bonus=load===0?2:0;
+ return Math.min(20,Math.max(0,start-cost)+recovery+bonus);
+}
