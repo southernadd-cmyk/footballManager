@@ -410,6 +410,7 @@ h2{margin:6px 0 10px;font-size:1.45rem}
 <script src="fm-data.js"></script>
 <script src="fm-era.js"></script>
 <script src="fm-match.js"></script>
+<script src="fm-spatial-playback.js"></script>
 <script>
 'use strict';
 
@@ -944,7 +945,53 @@ function showPreMatch() {
   const backBtn=btn('Back to club',showHub);
   const controls=document.createElement('div');controls.className='prematch-controls';
   controls.append(playBtn,changeBtn,tacticsBtn,backBtn);el.appendChild(controls);
-  startScan([playBtn,changeBtn,tacticsBtn,backBtn]);
+  const choices=[playBtn,changeBtn,tacticsBtn,backBtn];
+  // Research-only launch: requires locally built worker and explicit URL opt-in.
+  if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('spatial')==='research'&&typeof Worker!=='undefined'){
+   const trial=btn('Experimental match preview (no career result)',()=>showSpatialPreview(opp));controls.insertBefore(trial,backBtn);choices.splice(3,0,trial);
+  }
+  startScan(choices);
+}
+
+// Opt-in research preview uses the real match screen, never mutates career or commits results.
+function showSpatialPreview(opp){
+ showScreen('s-match');inMatch=true;
+ const scoreEl=document.getElementById('s5-score'),ep=document.getElementById('s5-ep'),ev=document.getElementById('s5-events'),ctrl=document.getElementById('s5-ctrl');
+ let client,bridge,queue=[],gate='running',paused=true,closed=false,busy=false,timer=null,latest='Preparing experimental match',scores={myG:0,oppG:0},mentality=ST.tactics.style;
+ const ownSide=opp.home?'home':'away';
+ function controls(choices){ctrl.replaceChildren();const items=choices.map(([label,fn])=>btn(label,fn));ctrl.append(...items);startScan(items);}
+ function status(t){latest=t;ev.textContent=t;speak(t);}
+ function draw(){scoreEl.textContent=ST.teamName+' '+scores.myG+' – '+scores.oppG+' '+opp.name;}
+ function leave(){closed=true;clearTimeout(timer);client?.close();inMatch=false;showPreMatch();}
+ function fail(e){if(closed)return;clearTimeout(timer);paused=true;client?.close();status('Experimental match unavailable. '+e.message);controls([['Return to match preview',leave]]);}
+ function schedule(){clearTimeout(timer);if(!closed&&!paused)timer=setTimeout(advance,450);}
+ function playControls(){controls([[paused?'Resume match':'Pause match',()=>{paused=!paused;playControls();schedule();}],['Repeat latest highlight',()=>speak(latest)],['Exit experimental preview',leave]]);}
+ function boundary(){
+  paused=true;
+  if(gate==='ended'){ep.textContent='Full time · research preview';status('Full time. No career result recorded.');client.close();controls([['Return to match preview',leave],['Read final score',()=>speak(scoreEl.textContent)]]);return;}
+  ep.textContent='Half time · research preview';
+  status('Half time. Choose mentality or continue. No substitutions in this experiment.');
+  controls([['Start second half',async()=>{if(busy)return;busy=true;try{await client.request('resume',{mentality});if(closed)return;gate='running';paused=false;playControls();schedule();}catch(e){fail(e);}finally{busy=false;}}],['Mentality: '+mentality,()=>{mentality=mentality==='balanced'?'attacking':mentality==='attacking'?'defensive':'balanced';boundary();}],['Read half time score',()=>speak(scoreEl.textContent)],['Exit experimental preview',leave]]);
+ }
+ async function advance(){
+  if(closed||paused||busy)return;
+  if(queue.length){const e=queue.shift();scores={myG:e.ms,oppG:e.os};draw();ep.textContent=e.min+' minutes · research preview';status(e.text);schedule();return;}
+  if(gate!=='running'){boundary();return;}
+  busy=true;
+  try{
+   const batch=await client.request('step',{count:128});if(closed)return;
+   gate=batch.gate;for(const f of batch.frames)queue.push(...bridge.consume(f));
+  }catch(e){fail(e);return;}finally{busy=false;}
+  if(!paused)schedule();
+ }
+ draw();ep.textContent='Experimental preview · no career result';status(latest);controls([['Exit experimental preview',leave]]);
+ try{
+  const other=makeSquad(opp.name,opp.division||ST.division);pickFormation(other,'4-4-2');
+  const ours={name:ST.teamName,formation:ST.formation,players:ST.players,tactics:ST.tactics},theirs={name:opp.name,formation:'4-4-2',players:other};
+  const fixture=opp.home?{home:ours,away:theirs}:{home:theirs,away:ours};
+  client=spatialWorkerClient(new Worker('spatial-worker.mjs',{type:'module'}));
+  client.request('init',{seed:42,fixture}).then(f=>{if(closed)return;bridge=spatialPlayback(ownSide,f);queue.push(...bridge.initial);paused=false;playControls();schedule();}).catch(fail);
+ }catch(e){fail(e);}
 }
 
 // S5: Match
