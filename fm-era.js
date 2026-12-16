@@ -10,7 +10,12 @@ const DIVS = {
   4: ['Aldershot','Blackpool','Burnley','Cardiff','Carlisle','Chesterfield','Darlington','Doncaster','Gillingham','Halifax','Hartlepool','Hereford','Lincoln','Maidstone','Northampton','Peterborough','Rochdale','Scarborough','Scunthorpe','Stockport','Torquay','Walsall','Wrexham','York']
 };
 const ROLE_NAMES={GK:'Goalkeeper',D:'Defender',M:'Midfielder',A:'Attacker'};
-const XI_FORMATION={GK:1,D:4,M:4,A:2};
+const FORMATIONS={'4-4-2':{GK:1,D:4,M:4,A:2},'4-3-3':{GK:1,D:4,M:3,A:3},'5-3-2':{GK:1,D:5,M:3,A:2},'3-5-2':{GK:1,D:3,M:5,A:2},'4-5-1':{GK:1,D:4,M:5,A:1},'4-2-4':{GK:1,D:4,M:2,A:4}};
+const XI_FORMATION=FORMATIONS['4-4-2'];
+function formationCounts(name){return Object.hasOwn(FORMATIONS,name)?FORMATIONS[name]:XI_FORMATION;}
+function formationAvailable(players,name){return Object.entries(formationCounts(name)).every(([role,count])=>players.filter(p=>p.role===role&&p.energy>0).length>=count);}
+function formationValid(players,name){return validXI(players)&&Object.entries(formationCounts(name)).every(([role,count])=>players.filter(p=>p.selected&&p.role===role).length===count);}
+function pickFormation(players,name){if(!formationAvailable(players,name))return false;players.forEach(p=>p.selected=false);for(const [role,count] of Object.entries(formationCounts(name)))players.filter(p=>p.role===role&&p.energy>0).sort((a,b)=>b.skill*b.energy-a.skill*a.energy||b.skill-a.skill).slice(0,count).forEach(p=>p.selected=true);return formationValid(players,name);}
 const SQUAD_TARGET={GK:2,D:6,M:6,A:6};
 const MIN_KEEPERS=2, MAX_KEEPERS=3;
 const ERA_INCOME={1:85000,2:34000,3:12000,4:4200}; // abstract match-week receipts (gate share and other income), game-balance estimates
