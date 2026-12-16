@@ -41,7 +41,7 @@ for(const f of fixtures){
  for(let i=0;i<400;i++){
   const batch=s.step(128);
   for(const frame of batch.frames){last=frame;for(const event of frame.events){if(event.actorId)assert.ok(expected.has(event.actorId));if(event.targetId)assert.ok(expected.has(event.targetId));assert.notEqual(event.kind,'substitution');}}
-  if(batch.gate==='halftime'){s.resume('defensive');halftime=true;}
+  if(batch.gate==='substitution')s.resume();if(batch.gate==='halftime'){s.resume('defensive');halftime=true;}
   if(batch.gate==='ended'){done=true;break;}
  }
  assert.ok(halftime&&done);assert.equal(last.period,'ended');
@@ -74,7 +74,7 @@ for(const side of ['home','away'] as const){
  const batch=s.step(8),frame=batch.frames.at(-1)!;
  for(const id of added)assert.ok(frame.players.some(p=>p.id===id));
  for(const id of replaced)assert.ok(!frame.players.some(p=>p.id===id));
- let done=false;for(let i=0;i<400;i++){if(s.step(128).gate==='ended'){done=true;break;}}
+ let done=false;for(let i=0;i<400;i++){{const g=s.step(128).gate;if(g==='substitution')s.resume();if(g==='ended'){done=true;break;}}}
  assert.ok(done);
 }
 console.log('Manager halftime substitutions: both sides, two-change cap, no reentry, stable IDs passed');
@@ -95,7 +95,7 @@ console.log('Manager halftime substitutions: both sides, two-change cap, no reen
   for(let i=0;i<400;i++){
    const batch=session.step(128);
    for(const f of batch.frames)if(f.events.some(e=>e.kind==='kickoff'))legalKickoff(f);
-   if(batch.gate==='halftime')session.resume();
+   if(batch.gate==='substitution'||batch.gate==='halftime')session.resume();
    if(batch.gate==='ended')break;
   }
  }
@@ -297,3 +297,23 @@ console.log('Manager halftime substitutions: both sides, two-change cap, no reen
   assert.equal(s.substitutions(side).remaining,1);
  }
  console.log('Requested substitutions at dead-ball gates, shared halftime limit passed');
+
+ // Forced injuries cannot remain on the pitch when play resumes.
+ for(const side of ['home','away'] as const){
+  const s=new SpatialSession(42,12,12,5400,fixtures[0]);s.start();
+  const e=(s as any).engine;
+  const player=e.state.players.find((p:any)=>p.side===side&&p.role!==Position.GK);
+  const id=(s as any).ids.get(player.id);
+  player.injurySeverity='forced';
+  // Drive a genuine stoppage through the engine, without requesting a substitution.
+  let stopped=false;
+  for(let i=0;i<400;i++){const batch=s.step(128);if(batch.gate==='substitution'){stopped=true;break;}if(batch.gate==='halftime')break;}
+  assert.ok(stopped);
+  assert.ok(s.substitutions(side).forced.some(p=>p.id===id));
+  s.resume('balanced',side);
+  assert.ok(!e.state.players.includes(player));
+  assert.equal(e.state.players.filter((p:any)=>p.side===side).length,10);
+  assert.equal(e.state.substitutionsUsed[side],0);
+  assert.ok(s.step(8).steps>0);
+ }
+ console.log('Forced injury withdrawal at stoppage without consuming substitution passed');
