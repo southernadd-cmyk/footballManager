@@ -45,6 +45,9 @@ function frame(s:MatchSnapshot){return {time:s.time,phase:s.phase,period:s.perio
 export class SpatialSession{
  private engine:RealTimeEngine;
  private ids=new Map<string,string>();
+ private reserves:Record<'home'|'away',EraPlayer[]>={home:[],away:[]};
+ private roles=new Map<string,EraPlayer['role']>();
+ private used:Record<'home'|'away',number>={home:0,away:0};
  private total=0;
  private retainHistory:boolean;
  private gate:'running'|'halftime'|'ended'='running';
@@ -62,6 +65,10 @@ export class SpatialSession{
     this.engine.state.players.filter(p=>p.side===side).forEach((p,i)=>{this.ids.set(p.id,ordered[i].id);p.stamina=ordered[i].energy*5;});
     // No invented reserves or automatic substitutions in mapped fixtures.
     this.engine.state.bench[side].length=0;
+    const source=side==='home'?fixture!.home:fixture!.away;
+    for(const p of ordered)this.roles.set(side+':'+p.id,p.role);
+    this.reserves[side]=source.players.filter(p=>!p.selected&&!p.injured&&Number.isFinite(p.energy)&&p.energy>0&&p.energy<=20&&Number.isFinite(p.skill)&&p.skill>=1&&p.skill<=20&&typeof p.id==='string'&&typeof p.name==='string').map(p=>({...p}));
+    if(new Set(source.players.map(p=>p.id)).size!==source.players.length)throw Error('Duplicate squad ID');
    }
   }
  }
@@ -80,6 +87,32 @@ export class SpatialSession{
    this.trim();
   }
   return {frames,steps,total:this.total,gate:this.gate,retainedSnapshots:this.engine.snapshots.length,retainedEvents:this.engine.events.length};
+ }
+ substitutions(side:'home'|'away'){
+  if(!['home','away'].includes(side)||this.gate!=='halftime')throw Error('Substitutions only at halftime');
+  const remaining=2-this.used[side];
+  const players=this.engine.state.players.filter(p=>p.side===side&&!p.redCard).map(p=>({id:this.ids.get(p.id)??p.id,name:p.player.info.name,role:this.roles.get(side+':'+(this.ids.get(p.id)??p.id)),stamina:p.stamina}));
+  return {remaining,players:players.filter(p=>remaining&&this.reserves[side].some(q=>q.role===p.role)),reserves:remaining?this.reserves[side].map(p=>({...p})):[]};
+ }
+ substitute(side:'home'|'away',outId:string,inId:string){
+  const options=this.substitutions(side);
+  const out=options.players.find(p=>p.id===outId),incoming=options.reserves.find(p=>p.id===inId);
+  if(!out||!incoming||out.role!==incoming.role)throw Error('Invalid substitution');
+  const state=this.engine.state;
+  const index=state.players.findIndex(p=>p.side===side&&this.ids.get(p.id)===outId);
+  const old=state.players[index];
+  if(!old||old.redCard||!old.onPitch||state.activeBallAction||state.restart)throw Error('Unsafe substitution state');
+  const attributes=Object.fromEntries(keys.map(k=>[k,incoming.skill])) as unknown as PlayerAttributes;
+  const player=new Player({name:incoming.name,number:90+this.used[side]},{height:180,weight:75},attributes,old.role);
+  const id=side+'-manual-'+this.used[side];
+  const replacement={...old,id,player,attributes,stamina:incoming.energy*5,foulsCommitted:0,foulsSuffered:0,yellowCards:0,redCard:false,injurySeverity:'none' as const,injuryPerformancePenalty:0,aggressionRisk:attributes.aggression/20,tackleTimingRisk:1-attributes.tackling/20};
+  state.players[index]=replacement;
+  if(state.ball.owner===old)state.ball.owner=replacement;
+  if(state.ball.lastTouchPlayerId===old.id)state.ball.lastTouchPlayerId=id;
+  this.ids.set(id,inId);this.roles.set(side+':'+inId,incoming.role);
+  this.reserves[side]=this.reserves[side].filter(p=>p.id!==inId);
+  this.used[side]++;state.substitutionsUsed[side]++;
+  return {kind:'substitution',time:state.time,side,actorId:inId,targetId:outId,position:point(replacement),score:{...state.score},outcome:'manager_halftime',remaining:2-this.used[side],incomingName:incoming.name,outgoingName:out.name};
  }
  resume(mentality:'defensive'|'balanced'|'attacking'='balanced',side:'home'|'away'='home'){
   if(!['home','away'].includes(side))throw Error('Invalid side');
