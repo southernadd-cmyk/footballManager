@@ -1,0 +1,65 @@
+name: FM external engine trials
+on:
+  pull_request:
+    paths:
+      - 'tools/research/**'
+      - '.github/workflows/engine-trials.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trial:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: bleckert
+            repo: tbleckert/football-simulator
+            revision: 35d5f65e02c3c4e6e6a5065a51c772d5da2410c8
+            probe: bleckert-probe.ts
+          - engine: footballsim
+            repo: eozgit/footballsim
+            revision: ea35bbd3245af9c822f7db5cb359b119fb60ab33
+            probe: footballsim-probe.mts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.revision }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated research runner
+        run: |
+          mkdir -p "${RUNNER_TEMP}/research"
+          npm install --prefix "${RUNNER_TEMP}/research" --ignore-scripts --no-audit --no-fund tsx@4.20.6 events@3.3.0 esbuild@0.25.12
+          ln -s "${RUNNER_TEMP}/research/node_modules" candidate/node_modules
+      - name: Run pinned candidate
+        working-directory: candidate
+        shell: bash
+        run: |
+          cp "../tools/research/${{ matrix.probe }}" .
+          set -o pipefail
+          node_modules/.bin/tsx "${{ matrix.probe }}" 2>&1 | tee "../${{ matrix.engine }}-results.log"
+      - name: Browser bundle feasibility
+        working-directory: candidate
+        shell: bash
+        run: |
+          if [ "${{ matrix.engine }}" = bleckert ]; then entry=RealTimeEngine.ts; else entry=src/engine.ts; fi
+          node_modules/.bin/esbuild "$entry" --bundle --platform=browser --format=esm --outfile="../${{ matrix.engine }}-browser.mjs"
+          wc -c "../${{ matrix.engine }}-browser.mjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.engine }}-research
+          path: |
+            *-results.log
+            *-browser.mjs
+          if-no-files-found: warn
