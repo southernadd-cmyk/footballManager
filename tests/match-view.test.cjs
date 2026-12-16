@@ -89,7 +89,7 @@ test('US19 preferences validate, persist and default to still pictures for reduc
  store.v='{"speed":"constructor","view":9}';assert.deepEqual(plain(g('(s)=>loadMatchPrefs(s)')(store)),{speed:'standard',view:'whole'});
 });
 test('match clock shows stoppage time',()=>{
- const c=load()('matchClock');assert.equal(c(65,1),'1:05');assert.equal(c(2700,1),'45+1');assert.equal(c(2780,2),'46:20');assert.equal(c(5480,2),'90+2');
+ const c=load()('matchClock');assert.equal(c(65,1),'1:05');assert.equal(c(2700,1),'45:00');assert.equal(c(2701,1),'45+1');assert.equal(c(2700,2),'45:00');assert.equal(c(2780,2),'46:20');assert.equal(c(5480,2),'90+2');
 });
 test('pitch projection keeps every corner on the canvas at supported sizes',()=>{
  const g=load();
@@ -100,4 +100,12 @@ test('pitch projection keeps every corner on the canvas at supported sizes',()=>
 });
 test('presentation modules contain no randomness',()=>{
  for(const f of ['fm-match-timeline.js','fm-match-renderer.js','fm-match-presentation.js'])assert.doesNotMatch(fs.readFileSync(f,'utf8'),/Math\.random|matchRng|Date\.now/);
+});
+
+test('display clock resets while timeline remains monotonic',()=>{
+ const g=load(),sample=g('sampleFrames'),clock=g('matchClock');
+ const a={...frame(2779,.5),clockTime:2779},b={...frame(2780,.5,{period:2}),clockTime:2700},c={...frame(2782,.5,{period:2}),clockTime:2702};
+ assert.equal(clock(sample([a,b,c],2779.5).clockTime,1),'45+2');
+ assert.equal(clock(sample([a,b,c],2780).clockTime,2),'45:00');
+ assert.equal(clock(sample([a,b,c],2781).clockTime,2),'45:01');
 });
