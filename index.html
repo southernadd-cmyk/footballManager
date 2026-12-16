@@ -543,7 +543,7 @@ function freshState(teamName) {
   const division=Number(Object.keys(DIVS).find(d=>DIVS[d].includes(teamName)));
   if(!division)throw Error('Unknown club');
   const divisions=JSON.parse(JSON.stringify(DIVS));
-  return {teamName,division,divisions,season:1,matchDay:0,balance:STARTING_BALANCE[division],morale:10,
+  return {teamName,division,divisions,season:1,matchDay:0,formation:'4-4-2',balance:STARTING_BALANCE[division],morale:10,
     players:makeSquad(teamName,division),leagueTable:leagueRows(divisions[division]),currentOpponent:null};
 }
 function seasonLength(){return ST.divisions[ST.division].length-1;}
@@ -556,7 +556,7 @@ function save() {
 function load() {
   try {
     const s = localStorage.getItem(SAVE_KEY);
-    if (s) { ST = JSON.parse(s); return true; }
+    if (s) { ST = JSON.parse(s); if(!Object.hasOwn(FORMATIONS,ST.formation)){ST.formation='4-4-2';pickFormation(ST.players,ST.formation);} return true; }
   } catch(_) {}
   return false;
 }
@@ -783,7 +783,7 @@ function showSquad(fromHub) {
 
   function selCount() { return ST.players.filter(p => p.selected).length; }
   function validSquad() {
-    return validXI(ST.players);
+    return formationValid(ST.players,ST.formation);
   }
 
   function render() {
@@ -794,7 +794,7 @@ function showSquad(fromHub) {
     actionsEl.innerHTML = '';
 
     statusEl.innerHTML = `<span>Selected: <strong>${selCount()} / 11</strong></span>
-      <span style="color:var(--dim);font-size:0.88rem">Need 1 GK and at least 1 D, M, A</span>`;
+      <span style="color:var(--dim);font-size:0.88rem">Formation ${ST.formation} · ${Object.entries(formationCounts(ST.formation)).map(([r,n])=>r+' '+ST.players.filter(p=>p.selected&&p.role===r).length+'/'+n).join(' · ')}</span>`;
 
     const roleLabel = { GK:'Goalkeepers', D: 'Defenders', M: 'Midfielders', A: 'Attackers' };
     const allCards = [];
@@ -826,6 +826,7 @@ function showSquad(fromHub) {
               speak('Squad full. Deselect someone first.');
               return;
             }
+            if(!player.selected&&ST.players.filter(p=>p.selected&&p.role===role).length>=formationCounts(ST.formation)[role]){speak('Position full. Deselect a '+ROLE_NAMES[role]+' first.');return;}
             player.selected = !player.selected;
             render();
           });
@@ -835,7 +836,7 @@ function showSquad(fromHub) {
     });
 
     const confirmBtn = btn('✅ Confirm Squad', () => {
-      if (!validSquad()) { speak('Select exactly 11 fit players, including one goalkeeper and at least one defender, midfielder and attacker'); return; }
+      if (!validSquad()) { speak('Select 11 fit players matching the chosen formation'); return; }
       showPreMatch();
     }, validSquad() ? '' : 'disabled');
 
@@ -844,7 +845,8 @@ function showSquad(fromHub) {
     const nav=(label,action)=>{const b=btn(label,action);actionsEl.appendChild(b);allCards.push(b);};
     if(page>0)nav('Previous players',()=>{page--;render();});
     if(page+1<view.pages)nav('Next players',()=>{page++;render();});
-    const autoBtn=btn('Auto pick starting eleven',()=>{autoPickXI(ST.players);render();});
+    nav('Change formation',()=>showFormations());
+    const autoBtn=btn('Auto pick starting eleven',()=>{if(!pickFormation(ST.players,ST.formation)){speak('Not enough fit players for this formation. Choose another formation.');return;}render();});
     actionsEl.appendChild(autoBtn);
     allCards.push(autoBtn);
     actionsEl.appendChild(confirmBtn);
@@ -859,6 +861,18 @@ function showSquad(fromHub) {
 }
 
 // S4: Pre-Match
+function showFormations(){
+ showScreen('s-squad');
+ const status=document.getElementById('s3-status'),body=document.getElementById('s3-players'),actions=document.getElementById('s3-actions');
+ status.textContent='Choose formation · current '+ST.formation;body.replaceChildren();actions.replaceChildren();
+ const labels={'4-4-2':'Balanced','4-3-3':'Attacking','5-3-2':'Extra defender','3-5-2':'Extra midfielder','4-5-1':'Midfield control'};
+ const items=[];
+ for(const name of Object.keys(FORMATIONS)){
+ const available=formationAvailable(ST.players,name);
+ const b=btn(name+' — '+labels[name]+(available?'':' — insufficient fit players'),()=>{if(!pickFormation(ST.players,name)){speak('Not enough fit players');return;}ST.formation=name;save();showSquad(true);});
+ body.appendChild(b);items.push(b);}
+ const back=btn('Back without changing',()=>showSquad(true));actions.appendChild(back);items.push(back);startScan(items);
+}
 function showPreMatch() {
   showScreen('s-prematch');
   const opp = getOpp();
@@ -879,7 +893,7 @@ function showPreMatch() {
       </div>
     </div>
     <div class="box">
-      <div style="text-align:center;color:var(--dim);font-size:0.85rem;margin-bottom:10px">TEAM COMPARISON (your stat vs their stat)</div>
+      <div style="text-align:center;color:var(--dim);font-size:0.85rem;margin-bottom:10px">FORMATION ${ST.formation} · TEAM COMPARISON</div>
       <div class="cmp-row">
         <div class="cmp-you ${myA >= opp.defence ? 'better' : 'worse'}">${myA}</div>
         <div class="cmp-lbl">Attack vs Def</div>
@@ -902,7 +916,7 @@ function showPreMatch() {
       <div class="row"><span class="lbl">Balance</span><span class="val ${ST.balance<0?'bad':'ok'}">${money(ST.balance)}</span></div>
     </div>`;
 
-  const playBtn   = btn('⚽ Play Match',    () => showMatch(opp));
+  const playBtn   = btn('⚽ Play Match',    () => {if(!formationValid(ST.players,ST.formation)){speak('Choose a valid starting eleven');showSquad(true);return;}showMatch(opp);});
   const changeBtn = btn('👕 Change Squad', () => showSquad(true));
   el.appendChild(playBtn);
   el.appendChild(changeBtn);
