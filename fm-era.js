@@ -12,6 +12,7 @@ const DIVS = {
 const ROLE_NAMES={GK:'Goalkeeper',D:'Defender',M:'Midfielder',A:'Attacker'};
 const XI_FORMATION={GK:1,D:4,M:4,A:2};
 const SQUAD_TARGET={GK:2,D:6,M:6,A:6};
+const MIN_KEEPERS=2, MAX_KEEPERS=3;
 const ERA_INCOME={1:85000,2:34000,3:12000,4:4200}; // abstract match-week receipts (gate share and other income), game-balance estimates
 const ERA_RENT={1:5000,2:2000,3:750,4:300};
 function marketValue(role,skill,division){return Math.max(1000,Math.round(VALUE_SCALE[role][division]*skill/20/100)*100);}
@@ -21,7 +22,7 @@ function makeSquad(team,division){
   const seen=new Set(), players=[];
   for(const p of SQUAD_TEMPLATES[team]||[]){
     const key=p.name.trim().toLowerCase();
-    if(seen.has(key)||!ROLE_NAMES[p.role])continue;
+    if(seen.has(key)||!ROLE_NAMES[p.role]||(p.role==='GK'&&players.filter(q=>q.role==='GK').length>=MAX_KEEPERS))continue;
     seen.add(key);
     players.push({...p,selected:false,source:'recovered',id:team+':'+players.length});
   }
@@ -31,7 +32,10 @@ function makeSquad(team,division){
     players.push({name:'Academy '+ROLE_NAMES[role].toLowerCase()+' '+count,role,skill,energy:18,value:marketValue(role,skill,division),selected:false,injured:false,source:'fictional reserve',id:team+':'+players.length});
   };
   for(const [role,count] of Object.entries(XI_FORMATION))while(players.filter(p=>p.role===role).length<count)reserve(role);
+  while(players.filter(p=>p.role==='GK').length<MIN_KEEPERS)reserve('GK');
+  while(players.length>20){const i=players.findLastIndex(p=>p.role!=='GK'&&players.filter(q=>q.role===p.role).length>XI_FORMATION[p.role]);if(i<0)break;players.splice(i,1);}
   while(players.length<20){const role=Object.keys(SQUAD_TARGET).find(r=>players.filter(p=>p.role===r).length<SQUAD_TARGET[r])||'M';reserve(role);}
+  players.forEach((p,i)=>p.id=team+':'+i);
   autoPickXI(players);
   return players;
 }
