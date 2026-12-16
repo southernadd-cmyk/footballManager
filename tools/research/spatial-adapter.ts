@@ -79,9 +79,10 @@ export class SpatialSession{
   }
   return {frames,steps,total:this.total,gate:this.gate,retainedSnapshots:this.engine.snapshots.length,retainedEvents:this.engine.events.length};
  }
- resume(mentality:'defensive'|'balanced'|'attacking'='balanced'){
+ resume(mentality:'defensive'|'balanced'|'attacking'='balanced',side:'home'|'away'='home'){
+  if(!['home','away'].includes(side))throw Error('Invalid side');
   if(this.gate!=='halftime')throw Error('Not at halftime');
   if(!['defensive','balanced','attacking'].includes(mentality))throw Error('Invalid mentality');
-  const e=event(this.engine.applyTacticalChange('home',{mentality}));this.trim();this.gate='running';return {...e,actorId:e.actorId===null?null:this.ids.get(e.actorId)??e.actorId,targetId:e.targetId===null?null:this.ids.get(e.targetId)??e.targetId};
+  const e=event(this.engine.applyTacticalChange(side,{mentality}));this.trim();this.gate='running';return {...e,actorId:e.actorId===null?null:this.ids.get(e.actorId)??e.actorId,targetId:e.targetId===null?null:this.ids.get(e.targetId)??e.targetId};
  }
 }

@@ -8,7 +8,7 @@ self.onmessage=(message:MessageEvent)=>{
   switch(data.type){
    case 'init':session=new SpatialSession(data.seed,data.homeSkill,data.awaySkill,data.length,data.fixture);result=session.start();break;
    case 'step':if(!session)throw Error('Initialize first');result=session.step(data.count);break;
-   case 'resume':if(!session)throw Error('Initialize first');result=session.resume(data.mentality);break;
+   case 'resume':if(!session)throw Error('Initialize first');result=session.resume(data.mentality,data.side);break;
    case 'dispose':session=null;result=null;break;
    default:throw Error('Unknown command');
   }
