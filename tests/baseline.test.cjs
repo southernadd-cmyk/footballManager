@@ -32,3 +32,5 @@ test('voice preference mapping validates settings and resolves saved name first'
 
 test('pagination visits every player and league row without duplication',()=>{const g=game();assert.equal(g("ST=freshState('Exeter'); [ST.players,ST.leagueTable].every(list=>[3,5,8].every(size=>{const first=pageSlice(list,0,size);const all=Array.from({length:first.pages},(_,i)=>pageSlice(list,i,size).items).flat();return all.length===list.length&&all.every((v,i)=>v===list[i])&&pageSlice(list,-1,size).index===0&&pageSlice(list,999,size).index===first.pages-1}))"),true);});
 test('empty pagination is safe',()=>{const g=game();assert.equal(g("pageSlice([],9,5).pages===1&&pageSlice([],9,5).items.length===0"),true);});
+
+test('all 92 clubs have two or three keepers and a fit replacement',()=>{const g=game();assert.equal(g("Object.values(DIVS).flat().every(team=>{ST=freshState(team);const keepers=ST.players.filter(p=>p.role==='GK');if(keepers.length<2||keepers.length>3)return false;keepers.find(p=>p.selected).energy=0;return autoPickXI(ST.players)&&validXI(ST.players)})"),true);});

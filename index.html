@@ -1122,11 +1122,12 @@ function showTransfers() {
 
   const bidBtn = btn(`💰 Bid ${money(bid)}`, () => {
     if (ST.balance < bid) { speak('Insufficient funds'); return; }
+    if(role==='GK'&&ST.players.filter(p=>p.role==='GK').length>=MAX_KEEPERS){speak('Already have three goalkeepers');return;}
     ST.balance -= bid;
     if (ST.players.length >= 24) {
       // drop lowest-energy player (prefer energy 0, then lowest skill)
       const counts=Object.fromEntries(Object.keys(XI_FORMATION).map(role=>[role,ST.players.filter(p=>p.role===role).length]));
-      const sorted=ST.players.filter(p=>p.role===role||counts[p.role]>XI_FORMATION[p.role]).sort((a,b)=>Number(a.selected)-Number(b.selected)||a.energy-b.energy||a.skill-b.skill);
+      const sorted=ST.players.filter(p=>p.role===role||counts[p.role]>(p.role==='GK'?MIN_KEEPERS:XI_FORMATION[p.role])).sort((a,b)=>Number(a.selected)-Number(b.selected)||a.energy-b.energy||a.skill-b.skill);
       if(!sorted.length){ST.balance+=bid;speak('No squad space');return;}
       ST.players.splice(ST.players.indexOf(sorted[0]),1);
     }
