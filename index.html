@@ -1041,10 +1041,10 @@ function showSpatialPreview(opp,career=false){
  function boundary(){
   paused=true;
   if(gate==='ended'){ep.textContent='Full time';status('Full time. '+ST.teamName+' '+scores.myG+' – '+scores.oppG+' '+opp.name+(career?'. Continue to record result.':'. No career result recorded.'));client.close();controls([[career?'Continue and record result':'Return to pre-match',career?commit:leave],['Replay last chance',replayChance],['Read final score',()=>speak(scoreEl.textContent)]]);return;}
-  if(gate==='substitution'){status('Play stopped. Choose substitutions or resume.');controls([['Resume match',async()=>{if(busy)return;busy=true;try{await client.request('resume',{mentality,side:ownSide});if(closed)return;gate='running';paused=false;playControls();schedule();}catch(e){fail(e);}finally{busy=false;}}],['Substitutions',()=>subMenu()],['Read score',()=>speak(scoreEl.textContent)]]);return;}
+  if(gate==='substitution'){status('Play stopped. Replace seriously injured players or resume with fewer players.');controls([['Resume match (withdraw unreplaced injured players)',async()=>{if(busy)return;busy=true;try{const opts=await client.request('substitutions',{side:ownSide});await client.request('resume',{mentality,side:ownSide});if(closed)return;if(career)for(const p of opts.forced){const player=squad.find(q=>q.id===p.id);if(player)player.selected=false;removed.add(p.id);}gate='running';paused=false;playControls();schedule();}catch(e){fail(e);}finally{busy=false;}}],['Substitutions',()=>subMenu()],['Read score',()=>speak(scoreEl.textContent)]]);return;}
   ep.textContent='Half time';
   status('Half time. Choose mentality, substitutions or continue.');
-  controls([['Start second half',async()=>{if(busy)return;busy=true;try{await client.request('resume',{mentality,side:ownSide});if(closed)return;if(career){tactics.style=mentality;recordHalf(ledger,squad,tactics);}gate='running';paused=false;playControls();schedule();}catch(e){fail(e);}finally{busy=false;}}],['Mentality: '+mentality,()=>{mentality=mentality==='balanced'?'attacking':mentality==='attacking'?'defensive':'balanced';boundary();}],['Substitutions',()=>subMenu()],['Read half time score',()=>speak(scoreEl.textContent)],[career?'Abandon match (no result)':'Exit experimental preview',leave]]);
+  controls([['Start second half',async()=>{if(busy)return;busy=true;try{const opts=await client.request('substitutions',{side:ownSide});await client.request('resume',{mentality,side:ownSide});if(closed)return;if(career){for(const p of opts.forced){const player=squad.find(q=>q.id===p.id);if(player)player.selected=false;removed.add(p.id);}tactics.style=mentality;recordHalf(ledger,squad,tactics);}gate='running';paused=false;playControls();schedule();}catch(e){fail(e);}finally{busy=false;}}],['Mentality: '+mentality,()=>{mentality=mentality==='balanced'?'attacking':mentality==='attacking'?'defensive':'balanced';boundary();}],['Substitutions',()=>subMenu()],['Read half time score',()=>speak(scoreEl.textContent)],[career?'Abandon match (no result)':'Exit experimental preview',leave]]);
  }
  async function subMenu(outId=null,page=0){
   if(busy||closed)return;busy=true;
@@ -1053,8 +1053,8 @@ function showSpatialPreview(opp,career=false){
    const out=opts.players.find(p=>p.id===outId);
    const list=out?opts.reserves.filter(p=>p.role===out.role):opts.players;
    const view=pageSlice(list,page,3);
-   status((out?'Replace '+out.name:'Choose player to replace')+' · '+opts.remaining+' substitutions remaining · page '+(view.index+1)+' of '+view.pages);
-   const choices=view.items.map(p=>[p.name+' · '+ROLE_NAMES[p.role],out?()=>makeSub(out.id,p.id):()=>subMenu(p.id)]);
+   status((opts.forced.length?'Seriously injured: '+opts.forced.map(p=>p.name).join(', ')+'. ':'')+(out?'Replace '+out.name:'Choose player to replace')+' · '+opts.remaining+' substitutions remaining · page '+(view.index+1)+' of '+view.pages);
+   const choices=view.items.map(p=>[p.name+' · '+ROLE_NAMES[p.role]+(p.forced?' · must leave':''),out?()=>makeSub(out.id,p.id):()=>subMenu(p.id)]);
    if(view.index>0)choices.push(['Previous page',()=>subMenu(outId,view.index-1)]);
    if(view.index+1<view.pages)choices.push(['Next page',()=>subMenu(outId,view.index+1)]);
    choices.push([out?'Back to players':gate==='substitution'?'Back to stoppage':'Back to half time',out?()=>subMenu():boundary]);
