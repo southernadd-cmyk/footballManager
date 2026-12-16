@@ -635,7 +635,7 @@ const SUB_LIMIT=2;
 function substitutePlayer(players,outId,inId,used,removed){
  if(used>=SUB_LIMIT||outId===inId||removed.has(inId))return false;
  const out=players.find(p=>p.id===outId),incoming=players.find(p=>p.id===inId);
- if(!out?.selected||!incoming||incoming.selected||incoming.energy<=0||incoming.role!==out.role)return false;
+ if(!out?.selected||!incoming||incoming.selected||!eligiblePlayer(incoming)||incoming.role!==out.role)return false;
  out.selected=false;incoming.selected=true;removed.add(outId);return true;
 }
 function recordHalf(ledger,players,tactics){
@@ -645,6 +645,8 @@ function recordHalf(ledger,players,tactics){
 // Players only recover by missing matches, so a tired squad could leave no legal eleven and end a career.
 // When no formation can be filled, the whole squad rests just long enough to fill one.
 function restExhaustedSquad(){
+ const cover=disciplinaryCover(ST.players,ST.teamName,ST.division);if(cover)ST.coverNotice=cover;
+ ST.players.forEach(p=>{if(p.suspension>0)p.selected=false;});
  let days=0;
  while(days<20&&!Object.keys(FORMATIONS).some(f=>formationAvailable(ST.players,f))){ST.players.forEach(p=>{p.energy=Math.min(20,p.energy+2);p.injured=false;});days++;}
  if(days)ST.restNotice=true;
@@ -654,18 +656,19 @@ function applyMatchFatigue(ledger){
   ST.players.forEach(p=>{p.energy=ledger?(ledger.has(p.id)?Math.max(0,p.energy-Math.ceil(ledger.get(p.id))):Math.min(20,p.energy+rnd(2,4))):p.selected?Math.max(0,p.energy-rnd(1,2)-(normalizeTactics(ST.tactics).marking==='man'?1:0)):Math.min(20,p.energy+rnd(2,4));p.injured=p.energy===0;if(p.injured)p.selected=false;});
   restExhaustedSquad();
 }
-function applyCupResult(myG,oppG,opp,ledger){
+function applyCupResult(myG,oppG,opp,ledger,discipline=[]){
  const cup=ST.cups?.[opp.competition],pair=cup?.round?.pairs.find(p=>p.includes(ST.teamName));
  if(!pair||!pair.includes(opp.name)||cup.round.label!==opp.round)throw Error('Result does not match cup fixture');
  const result=advanceCup(cup,ST.teamName,myG,oppG),won=result.winner===ST.teamName;
  ST.morale=Math.max(1,Math.min(20,ST.morale+(won?2:-2)));
+ settleDiscipline(ST.players,discipline);
  applyMatchFatigue(ledger);
  // Extra cup receipts, not a second weekly wage/rent charge. Provisional balance estimate.
  ST.balance+=Math.round(clubFinance(ST.players,ST.division).income*(opp.home?.55:.25));
  save();return result;
 }
-function applyResult(myG, oppG, opp, ledger=null) {
-  if(opp.competition)return applyCupResult(myG,oppG,opp,ledger);
+function applyResult(myG, oppG, opp, ledger=null,discipline=[]) {
+  if(opp.competition)return applyCupResult(myG,oppG,opp,ledger,discipline);
   // Morale
   if (myG > oppG)      ST.morale = Math.min(20, ST.morale + 2);
   else if (myG === oppG) ST.morale = Math.min(20, ST.morale + 1);
@@ -682,7 +685,8 @@ function applyResult(myG, oppG, opp, ledger=null) {
     const h=rnd(0,3),a=rnd(0,3);
     updateLeagueRow(rows.get(home),h,a);updateLeagueRow(rows.get(away),a,h);
   }
-  applyMatchFatigue(ledger);
+  settleDiscipline(ST.players,discipline);
+ applyMatchFatigue(ledger);
   ST.balance+=clubFinance(ST.players,ST.division).net;
 
   ST.matchDay++;
@@ -836,16 +840,17 @@ function showSquad(fromHub) {
     const view=pageSlice(ordered,page,compactPageSize(5,3));page=view.index;
     const label=document.createElement('p');label.className='page-label';label.textContent='Players — page '+(page+1)+' of '+view.pages;playersEl.appendChild(label);
     view.items.forEach(player=>{const role=player.role;
-        const injured = player.energy <= 0;
+        const injured = player.energy <= 0 || player.injured;
+        const suspended=player.suspension>0;
         const card = document.createElement('button');
         card.className = 'player-card' +
           (player.selected ? ' sel' : '') +
-          (injured ? ' injured' : '') + (injured && !player.selected ? ' disabled' : '');
+          (injured||suspended ? ' injured' : '') + ((injured||suspended) && !player.selected ? ' disabled' : '');
         card.dataset.speak = `${player.name}, ${roleLabel[role]}, skill ${player.skill}, energy ${player.energy}` +
-          (player.selected ? ', selected' : '') + (injured ? ', injured' : '') + (player.source==='fictional reserve'?', fictional academy reserve':'');
+          (player.selected ? ', selected' : '') + (injured ? ', injured' : '') + (suspended?', suspended for '+player.suspension+' matches':'') + ', '+(player.yellowCards||0)+' yellow cards, '+(player.redCards||0)+' red cards' + (player.source==='fictional reserve'?', fictional academy reserve':'');
         card.innerHTML = `
           <span class="dot"></span>
-          <span class="pname">${player.name}${player.source==='fictional reserve'?' (reserve)':''}</span>
+          <span class="pname">${player.name}${player.source==='fictional reserve'?' (reserve)':''}${suspended?' · Ban '+player.suspension:''}</span>
           <span class="prole role-${role}">${role}</span>
           <span class="pstats">
             <span>Skill <span class="sv">${player.skill}</span></span>
@@ -853,7 +858,7 @@ function showSquad(fromHub) {
             <span>${money(player.value)}</span>
           </span>`;
 
-        if (!injured || player.selected) {
+        if ((!injured&&!suspended) || player.selected) {
           card.addEventListener('click', () => {
             if (!player.selected && selCount() >= 11) {
               speak('Squad full. Deselect someone first.');
@@ -990,7 +995,7 @@ function showPreMatch() {
 
 // Graphical match uses isolated match state; only a completed career match commits.
 function showSpatialPreview(opp,career=false){
- const squad=ST.players.map(p=>({...p})),tactics={...ST.tactics},ledger=new Map(),removed=new Set();
+ const squad=ST.players.map(p=>({...p})),tactics={...ST.tactics},ledger=new Map(),removed=new Set(),discipline=[];
  let used=0,applied=false;
  if(career)recordHalf(ledger,squad,tactics);
  const mode=career?'League or cup match':'Research preview';
@@ -1012,7 +1017,7 @@ function showSpatialPreview(opp,career=false){
  function cleanup(){closed=true;view?.stop();sizer?.disconnect();client?.close();inMatch=false;pitch.hidden=true;document.body.classList.remove('match-view','match-words');}
  function leave(){cleanup();showPreMatch();}
  function classicFallback(){cleanup();showMatch(opp);}
- function commit(){if(closed||!career||applied||gate!=='ended')return;applied=true;ST.players=squad;ST.tactics={...tactics};const result=applyResult(scores.myG,scores.oppG,opp,ledger);if(opp.competition){const t=CUP_NAMES[opp.competition]+' '+opp.round+'. '+result.winner+' wins'+(result.penalties?' on penalties':'')+'. '+(result.winner===ST.teamName?'You progress.':'You are eliminated.');status(t);controls([['Return to club',()=>{cleanup();showHub();}],['Read cup result',()=>speak(t)]]);}else{cleanup();showHub();}}
+ function commit(){if(closed||!career||applied||gate!=='ended')return;applied=true;ST.players=squad;ST.tactics={...tactics};const result=applyResult(scores.myG,scores.oppG,opp,ledger,discipline);if(opp.competition){const t=CUP_NAMES[opp.competition]+' '+opp.round+'. '+result.winner+' wins'+(result.penalties?' on penalties':'')+'. '+(result.winner===ST.teamName?'You progress.':'You are eliminated.');status(t);controls([['Return to club',()=>{cleanup();showHub();}],['Read cup result',()=>speak(t)]]);}else{cleanup();showHub();}}
  function fail(e){if(closed)return;view?.stop();paused=true;client?.close();status('Graphical match unavailable. '+e.message+'. No result recorded.');controls([...(career?[['Restart with classic text match',classicFallback]]:[]),['Return to pre-match',leave]]);}
  function schedule(){if(closed)return;if(paused)view.pause();else view.play();}
  function playControls(){
@@ -1070,7 +1075,7 @@ function showSpatialPreview(opp,career=false){
   bridge=spatialPlayback(ownSide,first);
   view=matchPresentation({canvas,teams,ownSide,prefs,step:count=>client.request('step',{count}),convert:f=>bridge.consume(f),
    voice:{speak:t=>{speak(t);if(scanPrefs.wait&&speaking)stopTimer();},isSpeaking:()=>speaking,scanMark:()=>scanPrefs.mode==='auto'&&!parked&&!braked?loops+':'+scanIdx:null},
-   onScore:e=>{if(e.ms!==scores.myG||e.os!==scores.oppG){scores={myG:e.ms,oppG:e.os};draw();}},
+   onScore:e=>{if(career&&e.side==='my'&&['yellow_card','red_card'].includes(e.kind))discipline.push(e);if(e.ms!==scores.myG||e.os!==scores.oppG){scores={myG:e.ms,oppG:e.os};draw();}},
    onClock:(t,period)=>{ep.textContent=t+' · '+(period===1?'First half':period===2?'Second half':'Full time')+' · '+mode;},
    onText:(lines,ball,fresh)=>{if(lines[0])latest=lines[0];if(prefs.view!=='text'){ev.textContent=fresh?lines[0]:ball;return;}ev.replaceChildren(...[ball,...lines].filter(Boolean).map(t=>{const p=document.createElement('p');p.textContent=t;return p;}));while(ev.scrollHeight>ev.clientHeight&&ev.children.length>1)ev.lastChild.remove();},
    onBoundary:g=>{gate=g;advance();},onError:fail});
@@ -1132,7 +1137,7 @@ function showMatch(opp) {
  }
  function chooseIn(outId,outPage,page=0){
   const out=ST.players.find(p=>p.id===outId);
-  const candidates=ST.players.filter(p=>!p.selected&&p.energy>0&&p.role===out.role&&!removed.has(p.id)),view=pageSlice(candidates,page,3);
+  const candidates=ST.players.filter(p=>!p.selected&&eligiblePlayer(p)&&p.role===out.role&&!removed.has(p.id)),view=pageSlice(candidates,page,3);
   status(candidates.length?'Replace '+out.name+' with · page '+(view.index+1)+' of '+view.pages:'No fit replacement for '+out.name);
   const choices=view.items.map(p=>[p.name+' · skill '+p.skill+' · energy '+p.energy,()=>{if(substitutePlayer(ST.players,outId,p.id,used,removed)){used++;halftime();status(out.name+' replaced by '+p.name+'. '+(SUB_LIMIT-used)+' substitutions remaining.');speak(eventsEl.textContent);}}]);
   if(view.index>0)choices.push(['Previous replacements',()=>chooseIn(outId,outPage,view.index-1)]);
