@@ -101,3 +101,11 @@ test('pitch projection keeps every corner on the canvas at supported sizes',()=>
 test('presentation modules contain no randomness',()=>{
  for(const f of ['fm-match-timeline.js','fm-match-renderer.js','fm-match-presentation.js'])assert.doesNotMatch(fs.readFileSync(f,'utf8'),/Math\.random|matchRng|Date\.now/);
 });
+
+test('display clock resets while timeline remains monotonic',()=>{
+ const g=load(),sample=g('sampleFrames'),clock=g('matchClock');
+ const a={...frame(2779,.5),clockTime:2779},b={...frame(2780,.5,{period:2}),clockTime:2700},c={...frame(2782,.5,{period:2}),clockTime:2702};
+ assert.equal(clock(sample([a,b,c],2779.5).clockTime,1),'45+2');
+ assert.equal(clock(sample([a,b,c],2780).clockTime,2),'45:00');
+ assert.equal(clock(sample([a,b,c],2781).clockTime,2),'45:01');
+});
