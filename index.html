@@ -269,7 +269,7 @@
   .vs-div { font-size: 0.82rem; color: var(--dim); }
   .vs-mid { font-size: 1.4rem; color: var(--dim); font-weight: 700; text-align: center; }
 
-  .cmp-row { display: grid; grid-template-columns: 1fr 80px 1fr; gap: 6px; align-items: center; padding: 5px 0; }
+  .cmp-row { display: grid; grid-template-columns: 1fr 130px 1fr; gap: 6px; align-items: center; padding: 5px 0; }
   .cmp-you { text-align: right; font-weight: 700; }
   .cmp-opp { text-align: left; font-weight: 700; }
   .cmp-lbl { text-align: center; color: var(--dim); font-size: 0.85rem; }
@@ -323,7 +323,7 @@ h2{margin:6px 0 10px;font-size:1.45rem}
 @media(max-width:600px){#app{padding:8px}.btn{font-size:1rem}.player-card{flex-wrap:wrap}.pstats{gap:5px}.pname{min-width:0}.table-wrap table{font-size:.82rem!important}.table-wrap th,.table-wrap td{padding:4px 2px!important}}
 @media(max-height:600px) and (min-width:601px){#app{padding:5px 12px}h2{font-size:1.2rem;margin:3px 0 6px}.btn,.player-card{min-height:36px;padding:5px 9px;font-size:.95rem}.hub-card,.box{padding:8px;margin-bottom:6px}.scoreboard{padding:6px}.row{padding:3px 0}.logo{padding:12px 0}.hint{margin-top:5px}}
 
-.prematch-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.prematch-controls .btn{margin:0;font-size:.95rem}@media(max-width:500px){.prematch-controls{grid-template-columns:1fr}}
+.prematch-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.prematch-controls .btn{margin:0;font-size:.95rem}@media(max-width:600px){.prematch-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.row,.cmp-row,.vs-team,.prematch-controls .btn{line-height:1.2}.box,.vs-team{padding:8px;margin-bottom:6px}.vs-row{margin-bottom:6px}.row,.cmp-row{padding:2px 0}}
 
 /* Graphical match: the pitch takes whatever height the text and controls leave, so nothing scrolls. */
 body.match-view #app{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;width:min(100%,1440px);max-width:none;padding-top:4px;padding-bottom:8px}
@@ -440,20 +440,6 @@ body.match-view #s5-ctrl{grid-template-columns:repeat(auto-fit,minmax(min(100%,1
 // CONSTANTS
 // ───────────────────────────────────────────────────────────
 
-const NEUTRAL_EVENTS = [
-  'Corner kick', 'Free kick awarded', 'Ball over the bar', 'Shot blocked',
-  'Shot wide of the post', 'Foul! Free kick', 'Yellow card shown', 'Offside!',
-  'Header cleared', 'Long ball upfield', 'Throw in', 'Goal kick'
-];
-const SAVE_EVENTS = [
-  'Shot saved by the keeper!', 'Great save! Keeps it out!',
-  'The keeper tips it over!', 'Denied! Keeper at full stretch!'
-];
-const MISS_EVENTS = [
-  'So close! Hits the post!', 'Wide of the mark!',
-  'Over the crossbar!', 'Chance wasted!'
-];
-
 const SAVE_KEY = 'football-manager-1990-save';
 
 // ───────────────────────────────────────────────────────────
@@ -524,6 +510,13 @@ document.addEventListener('keydown',e=>{
   } else scanSelect();
 });
 
+// Tab users: the scan highlight follows keyboard focus, so Enter activates the button they are on.
+document.addEventListener('focusin',e=>{
+  const i=scanItems.indexOf(e.target);
+  if(i<0||i===scanIdx||!e.target.matches(':focus-visible'))return;
+  parked=false;scanIdx=i;hilite();
+});
+
 // ───────────────────────────────────────────────────────────
 // UTILITIES
 // ───────────────────────────────────────────────────────────
@@ -575,18 +568,18 @@ function seasonLength(){return (ST.divisions[ST.division].length-1)*(ST.leagueLe
 function currentRound(){return fixtures(ST.divisions[ST.division],ST.leagueLegs===1?1:2)[ST.matchDay]||[];}
 
 function save() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(ST)); } catch(_) {}
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(ST)); return true; } catch(_) { return false; }
 }
 
 function load() {
   try {
     const s = localStorage.getItem(SAVE_KEY);
-    if (s) { ST = JSON.parse(s); if(!ST.cups)ST.cups=newCups(ST.divisions); if(![1,2].includes(ST.leagueLegs))ST.leagueLegs=ST.matchDay>0?1:2; ST.currentOpponent=null; ST.tactics=normalizeTactics(ST.tactics); if(!Object.hasOwn(FORMATIONS,ST.formation)){ST.formation='4-4-2';pickFormation(ST.players,ST.formation);} return true; }
-  } catch(_) {}
+    if (s) { ST = JSON.parse(s); if(!ST.cups)ST.cups=newCups(ST.divisions); if(![1,2].includes(ST.leagueLegs))ST.leagueLegs=ST.matchDay>0?1:2; ST.currentOpponent=null; ST.tactics=normalizeTactics(ST.tactics); if(!Object.hasOwn(FORMATIONS,ST.formation)){ST.formation='4-4-2';pickFormation(ST.players,ST.formation);} restExhaustedSquad(); return true; }
+  } catch(_) { ST=null; } // never leave a half-read career that a later save could write back
   return false;
 }
 
-function hasSave() { return !!localStorage.getItem(SAVE_KEY); }
+function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch(_) { return false; } }
 
 // ───────────────────────────────────────────────────────────
 // DERIVED STATE HELPERS
@@ -649,8 +642,17 @@ function recordHalf(ledger,players,tactics){
  const cost=1+(normalizeTactics(tactics).marking==='man'?.5:0);
  for(const p of players)if(p.selected)ledger.set(p.id,(ledger.get(p.id)||0)+cost);
 }
+// Players only recover by missing matches, so a tired squad could leave no legal eleven and end a career.
+// When no formation can be filled, the whole squad rests just long enough to fill one.
+function restExhaustedSquad(){
+ let days=0;
+ while(days<20&&!Object.keys(FORMATIONS).some(f=>formationAvailable(ST.players,f))){ST.players.forEach(p=>{p.energy=Math.min(20,p.energy+2);p.injured=false;});days++;}
+ if(days)ST.restNotice=true;
+ return days;
+}
 function applyMatchFatigue(ledger){
   ST.players.forEach(p=>{p.energy=ledger?(ledger.has(p.id)?Math.max(0,p.energy-Math.ceil(ledger.get(p.id))):Math.min(20,p.energy+rnd(2,4))):p.selected?Math.max(0,p.energy-rnd(1,2)-(normalizeTactics(ST.tactics).marking==='man'?1:0)):Math.min(20,p.energy+rnd(2,4));p.injured=p.energy===0;if(p.injured)p.selected=false;});
+  restExhaustedSquad();
 }
 function applyCupResult(myG,oppG,opp,ledger){
  const cup=ST.cups?.[opp.competition],pair=cup?.round?.pairs.find(p=>p.includes(ST.teamName));
@@ -758,12 +760,12 @@ function showStart() {
   el.innerHTML = '';
   const items = [];
 
-  const ng = btn('🆕 New Game', () => showTeamSelect());
+  const ng = btn('🆕 New Game', () => hasSave()?confirmNewGame():showTeamSelect());
   el.appendChild(ng);
   items.push(ng);
 
   if (hasSave()) {
-    const co = btn('▶️ Continue', () => { if (load()) showHub(); });
+    const co = btn('▶️ Continue', () => { if (load()) showHub(); else {co.textContent='⚠️ Saved game cannot be read';scanStatus(co.textContent);speak('The saved game cannot be read. Choose New Game to start again.');} });
     el.appendChild(co);
     items.push(co);
   }
@@ -771,6 +773,14 @@ function showStart() {
   const mode=btn('Switch mode: '+(scanPrefs.mode==='auto'?'One switch':'Two switches'),()=>{scanPrefs.mode=scanPrefs.mode==='auto'?'manual':'auto';try{localStorage.setItem('fm-scan-prefs',JSON.stringify(scanPrefs));}catch(_){}showStart();});
   if(!embedded){el.appendChild(mode);items.push(mode);}else{const exit=btn('Return to hub',exitGame);el.appendChild(exit);items.push(exit);}
   startScan(items);
+}
+
+// Choosing a club writes over the only save, so ask first.
+function confirmNewGame(){
+ const el=document.getElementById('s1-btns');el.replaceChildren();
+ const note=document.createElement('p');note.className='page-label';note.textContent='Starting a new game replaces your saved career.';
+ const items=[btn('Keep my saved career',showStart),btn('Start a new game and replace it',()=>showTeamSelect())];
+ el.append(note,...items);startScan(items);speak(note.textContent);
 }
 
 // S2: Team Select
@@ -785,7 +795,7 @@ function showTeamSelect(division=null,page=0) {
   const add=(label,action)=>{const b=btn(label,action);grid.appendChild(b);items.push(b);return b;};
   if(!division){for(let d=1;d<=4;d++)add('Division '+d,()=>showTeamSelect(d,0));add('Back',showStart);}
   else{
-    const clubs=DIVS[division],size=6,offset=page*size;
+    const clubs=DIVS[division],size=compactPageSize(6,4),offset=page*size;
     for(const team of clubs.slice(offset,offset+size)){
       const b=add(team,()=>{ST=freshState(team);save();showHub();});
       b.dataset.speak=team+', Division '+division+(SQUAD_TEMPLATES[team]?'':', provisional academy squad');
@@ -799,7 +809,7 @@ function showTeamSelect(division=null,page=0) {
 
 // S3: Squad Picker
 function pageSlice(items,page,size){const pages=Math.max(1,Math.ceil(items.length/size));const index=Math.max(0,Math.min(page,pages-1));return {items:items.slice(index*size,(index+1)*size),index,pages};}
-function compactPageSize(normal,small){return typeof window!=='undefined'&&window.innerHeight<650?small:normal;}
+function compactPageSize(normal,small){return typeof window!=='undefined'&&(window.innerHeight<650||window.innerWidth<=600)?small:normal;}
 function showSquad(fromHub) {
   let page=0;
   showScreen('s-squad');
@@ -965,12 +975,13 @@ function showPreMatch() {
   const changeBtn = btn('👕 Change Squad', () => showSquad(true));
   const tacticsBtn=btn('Tactics: '+tacticalSummary(ST.tactics),()=>showTactics());
   const backBtn=btn('Back to club',showHub);
+  const readBtn=btn('Read match preview',()=>speak(`${ST.teamName}, ${opp.home?'home':'away'} to ${opp.name}. ${opp.competition?CUP_NAMES[opp.competition]+', '+opp.round:'League match '+(ST.matchDay+1)+' of '+seasonLength()}. Your attack ${myA} against their defence ${opp.defence}. Midfield ${myM} against ${opp.midfield}. Your defence ${myD} against their attack ${opp.attack}. Morale ${ST.morale} out of 20.`));
   const controls=document.createElement('div');controls.className='prematch-controls';
-  controls.append(playBtn,changeBtn,tacticsBtn,backBtn);el.appendChild(controls);
-  const choices=[playBtn,changeBtn,tacticsBtn,backBtn];
+  controls.append(playBtn,changeBtn,tacticsBtn,readBtn,backBtn);el.appendChild(controls);
+  const choices=[playBtn,changeBtn,tacticsBtn,readBtn,backBtn];
   // Research-only launch: requires locally built worker and explicit URL opt-in.
   if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('spatial')==='research'&&typeof Worker!=='undefined'){
-   const trial=btn('Experimental match preview (no career result)',()=>showSpatialPreview(opp));controls.insertBefore(trial,backBtn);choices.splice(3,0,trial);
+   const trial=btn('Experimental match preview (no career result)',()=>showSpatialPreview(opp));controls.insertBefore(trial,backBtn);choices.splice(-1,0,trial);
   }
   startScan(choices);
 }
@@ -1134,14 +1145,13 @@ function showMatch(opp) {
 }
 
 // S6: League Table
+// FR07: points, goal difference, goals scored, then name so equal records always rank the same way.
+function leagueOrder(rows){return [...rows].sort((a,b)=>b.pts-a.pts||(b.f-b.a)-(a.f-a.a)||b.f-a.f||(a.name<b.name?-1:1));}
 function showTable(page=null) {
   showScreen('s-table');
   document.getElementById('s6-div').textContent = ST.division;
 
-  const sorted = [...ST.leagueTable].sort((a,b) => {
-    if (b.pts !== a.pts) return b.pts - a.pts;
-    return (b.f - b.a) - (a.f - a.a);
-  });
+  const sorted = leagueOrder(ST.leagueTable);
 
   const size=compactPageSize(8,5);const own=sorted.findIndex(t=>t.name===ST.teamName);const view=pageSlice(sorted,page===null?Math.floor(Math.max(0,own)/size):page,size);
   let html = `<p class="page-label">Page ${view.index+1} of ${view.pages} · Your position: ${own+1}</p><table><thead><tr>
@@ -1222,7 +1232,7 @@ function showHub() {
   const b4 = btn('💷 Finances',                    () => showFinances());
   let saved = false;
   const b5 = btn('💾 Save game', () => {
-    save();
+    if(!save()){b5.textContent='⚠️ Save failed';speak('Save failed. This browser is not storing data, so progress will be lost when you close the game.');return;}
     if (!saved) { saved = true; b5.textContent = '✅ Saved!'; setTimeout(() => { b5.textContent = '💾 Save game'; saved = false; }, 1800); }
     speak('Game saved');
   });
@@ -1231,6 +1241,7 @@ function showHub() {
   const cups=btn('Cup competitions',showCups);
   [b1,b2,b3,b4,cups,b5,b6].forEach(b => btns.appendChild(b));
   startScan([b1,b2,b3,b4,cups,b5,b6]);
+  if(ST.restNotice){delete ST.restNotice;save();const note='Your squad was exhausted, so every player has been given extra rest. Use Auto pick to choose a fit team.';scanStatus(note);speak(note);}
 }
 
 function cupStatus(key){
@@ -1253,6 +1264,11 @@ function showCups(){
  const back=btn('Back to club',showHub);el.appendChild(back);items.push(back);startScan(items);
 }
 // S8: Transfers
+// Who makes room in a full squad: unselected first, then least fit and least skilled, keeping enough cover in every role.
+function releaseCandidate(role){
+ const count=r=>ST.players.filter(p=>p.role===r).length;
+ return ST.players.filter(p=>p.role===role||count(p.role)>(p.role==='GK'?MIN_KEEPERS:XI_FORMATION[p.role])).sort((a,b)=>Number(a.selected)-Number(b.selected)||a.energy-b.energy||a.skill-b.skill)[0]||null;
+}
 function showTransfers() {
   showScreen('s-transfers');
   const contentEl = document.getElementById('s8-content');
@@ -1267,6 +1283,8 @@ function showTransfers() {
   const rFull=ROLE_NAMES[role];
   const player={name,role,skill,energy,value,selected:false,injured:false,source:candidate.fromClub?'recovered':'fictional reserve',id:'transfer:'+ST.season+':'+ST.matchDay+':'+name};
 
+  const full=ST.players.length>=24,leaving=full?releaseCandidate(role):null;
+  const consequence=full?(leaving?'Squad full: signing releases '+leaving.name+', '+ROLE_NAMES[leaving.role].toLowerCase()+', skill '+leaving.skill+'.':'Squad full: no player can be released.'):'';
   contentEl.innerHTML = `
     <div class="box" style="padding:18px">
       <div style="font-size:1.4rem;font-weight:700;margin-bottom:6px">${name}</div>
@@ -1279,6 +1297,7 @@ function showTransfers() {
         <div class="row"><span class="lbl">Bid</span>    <span class="val hi">${money(bid)}</span></div>
         <div class="row"><span class="lbl">Balance</span><span class="val ${ST.balance>=bid?'ok':'bad'}">${money(ST.balance)}</span></div>
       </div>
+      ${consequence?`<p class="hi">${consequence}</p>`:''}
     </div>`;
 
   actEl.innerHTML = '';
@@ -1286,25 +1305,20 @@ function showTransfers() {
   const bidBtn = btn(`💰 Bid ${money(bid)}`, () => {
     if (ST.balance < bid) { speak('Insufficient funds'); return; }
     if(role==='GK'&&ST.players.filter(p=>p.role==='GK').length>=MAX_KEEPERS){speak('Already have three goalkeepers');return;}
+    if(full&&!leaving){speak(consequence);return;}
     ST.balance -= bid;
-    if (ST.players.length >= 24) {
-      // drop lowest-energy player (prefer energy 0, then lowest skill)
-      const counts=Object.fromEntries(Object.keys(XI_FORMATION).map(role=>[role,ST.players.filter(p=>p.role===role).length]));
-      const sorted=ST.players.filter(p=>p.role===role||counts[p.role]>(p.role==='GK'?MIN_KEEPERS:XI_FORMATION[p.role])).sort((a,b)=>Number(a.selected)-Number(b.selected)||a.energy-b.energy||a.skill-b.skill);
-      if(!sorted.length){ST.balance+=bid;speak('No squad space');return;}
-      ST.players.splice(ST.players.indexOf(sorted[0]),1);
-    }
+    if(leaving)ST.players.splice(ST.players.indexOf(leaving),1);
     ST.players.push(player);
     save();
-    speak(`${name} signed for ${money(bid)}`);
     showHub();
+    speak(`${name} signed for ${money(bid)}.`+(leaving?` ${leaving.name} released.`:''));
   });
   if (ST.balance < bid) bidBtn.classList.add('disabled');
 
   const passBtn = btn('→ Pass', () => showHub());
-  actEl.appendChild(bidBtn);
-  actEl.appendChild(passBtn);
-  startScan([bidBtn, passBtn]);
+  const readBtn=btn('Read player details',()=>speak(`${name}, ${rFull}. Skill ${skill}, energy ${energy}, out of 20. Value ${money(value)}. Bid ${money(bid)}. Your balance ${money(ST.balance)}. ${consequence}`));
+  actEl.append(readBtn,bidBtn,passBtn);
+  startScan([readBtn,bidBtn,passBtn]);
 }
 
 // S9: Finances
@@ -1329,19 +1343,17 @@ function showFinances() {
 
   const actEl = document.getElementById('s9-actions');
   actEl.innerHTML = '';
+  const read=btn('Read finances',()=>speak(`Balance ${money(ST.balance)}. Each match week: income ${money(income)}, wages ${money(wages)}, rent ${money(rent)}, net ${money(net)}. Projected season balance ${money(projected)}.`));
   const b = btn('← Back to Hub', () => showHub());
-  actEl.appendChild(b);
-  startScan([b]);
+  actEl.append(read,b);
+  startScan([read,b]);
 }
 
 // Season End
 function showSeasonEnd() {
   showScreen('s-season');
 
-  const sorted = [...ST.leagueTable].sort((a,b) => {
-    if (b.pts !== a.pts) return b.pts - a.pts;
-    return (b.f - b.a) - (a.f - a.a);
-  });
+  const sorted = leagueOrder(ST.leagueTable);
 
   const pos   = sorted.findIndex(t => t.name === ST.teamName) + 1;
   const total = sorted.length;
@@ -1383,7 +1395,7 @@ function showSeasonEnd() {
     ST.currentOpponent = null;
     ST.leagueTable=leagueRows(ST.divisions[ST.division]);
     ST.cups=newCups(ST.divisions);
-    ST.players.forEach(p => { p.energy = Math.min(20, p.energy + rnd(5,10)); });
+    ST.players.forEach(p => { p.energy = Math.min(20, p.energy + rnd(5,10)); p.injured = false; });
     save();
     showHub();
   });
