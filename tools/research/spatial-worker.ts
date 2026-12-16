@@ -8,6 +8,7 @@ self.onmessage=(message:MessageEvent)=>{
   switch(data.type){
    case 'init':session=new SpatialSession(data.seed,data.homeSkill,data.awaySkill,data.length,data.fixture);result=session.start();break;
    case 'step':if(!session)throw Error('Initialize first');result=session.step(data.count);break;
+   case 'requestSubstitution':if(!session)throw Error('Initialize first');result=session.requestSubstitution();break;
    case 'substitutions':if(!session)throw Error('Initialize first');result=session.substitutions(data.side);break;
    case 'substitute':if(!session)throw Error('Initialize first');result=session.substitute(data.side,data.outId,data.inId);break;
    case 'resume':if(!session)throw Error('Initialize first');result=session.resume(data.mentality,data.side);break;

@@ -42,6 +42,7 @@ function matchPresentation(host){
  const timeline=matchTimeline(),renderer=matchRenderer(host.canvas,{ownSide:host.ownSide}),voice=commentaryVoice(host.voice);
  const raf=host.requestFrame||(fn=>requestAnimationFrame(fn)),caf=host.cancelFrame||(id=>cancelAnimationFrame(id));
  const actions=new Map();
+ let substitutionPending=false;
  let request=null,last=null,playing=false,stopped=false,busy=false,gate='running',pace=MATCH_SPEEDS[host.prefs.speed][1];
  let hold=null,replay=null,lines=[],chance='',boundary=false,clockText='',stillAt=-Infinity,ballAt=-Infinity,lineAt=-Infinity,ballLine='';
  // Quiet spells show who is on the ball, so the commentary area never goes stale.
@@ -51,7 +52,7 @@ function matchPresentation(host){
  async function fill(){
   if(busy||stopped||gate!=='running'||timeline.ahead()>=BUFFER_SECONDS)return;
   busy=true;
-  try{const batch=await host.step(STEP_TICKS);if(stopped)return;batch.frames.forEach(add);gate=batch.gate;}
+  try{if(substitutionPending){await host.requestSubstitution();substitutionPending=false;}const batch=await host.step(STEP_TICKS);if(stopped)return;batch.frames.forEach(add);gate=batch.gate;}
   catch(e){if(!stopped){stop();host.onError(e);}}
   finally{busy=false;}
  }
@@ -120,6 +121,7 @@ function matchPresentation(host){
   start(first,commentary){timeline.push(first,commentary);fill();},
   // Playing on from half time is only possible after the caller has resumed the engine.
   play(){if(boundary){boundary=false;gate='running';}playing=true;loop();},
+  requestSubstitution(){if(gate==='running')substitutionPending=true;},
   pause(){playing=false;replay=null;voice.clear();},
   resize(w,h,ratio){renderer.resize(w,h,ratio);refresh();},
   refresh,stop,
