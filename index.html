@@ -323,6 +323,7 @@ h2{margin:6px 0 10px;font-size:1.45rem}
 @media(max-width:600px){#app{padding:8px}.btn{font-size:1rem}.player-card{flex-wrap:wrap}.pstats{gap:5px}.pname{min-width:0}.table-wrap table{font-size:.82rem!important}.table-wrap th,.table-wrap td{padding:4px 2px!important}}
 @media(max-height:600px) and (min-width:601px){#app{padding:5px 12px}h2{font-size:1.2rem;margin:3px 0 6px}.btn,.player-card{min-height:36px;padding:5px 9px;font-size:.95rem}.hub-card,.box{padding:8px;margin-bottom:6px}.scoreboard{padding:6px}.row{padding:3px 0}.logo{padding:12px 0}.hint{margin-top:5px}}
 
+.prematch-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.prematch-controls .btn{margin:0;font-size:.95rem}@media(max-width:500px){.prematch-controls{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -543,7 +544,7 @@ function freshState(teamName) {
   const division=Number(Object.keys(DIVS).find(d=>DIVS[d].includes(teamName)));
   if(!division)throw Error('Unknown club');
   const divisions=JSON.parse(JSON.stringify(DIVS));
-  return {teamName,division,divisions,season:1,matchDay:0,formation:'4-4-2',balance:STARTING_BALANCE[division],morale:10,
+  return {teamName,division,divisions,season:1,matchDay:0,formation:'4-4-2',tactics:normalizeTactics(),balance:STARTING_BALANCE[division],morale:10,
     players:makeSquad(teamName,division),leagueTable:leagueRows(divisions[division]),currentOpponent:null};
 }
 function seasonLength(){return ST.divisions[ST.division].length-1;}
@@ -556,7 +557,7 @@ function save() {
 function load() {
   try {
     const s = localStorage.getItem(SAVE_KEY);
-    if (s) { ST = JSON.parse(s); if(!Object.hasOwn(FORMATIONS,ST.formation)){ST.formation='4-4-2';pickFormation(ST.players,ST.formation);} return true; }
+    if (s) { ST = JSON.parse(s); ST.tactics=normalizeTactics(ST.tactics); if(!Object.hasOwn(FORMATIONS,ST.formation)){ST.formation='4-4-2';pickFormation(ST.players,ST.formation);} return true; }
   } catch(_) {}
   return false;
 }
@@ -591,8 +592,8 @@ function getOpp() {
 function simMatch(opp) {
   const morMod = (ST.morale - 10) / 20;
 
-  const myStr  = atk() + mid() * 0.4;
-  const myDStr = def() + mid() * 0.4;
+  const adjusted=tacticalStrength(atk(),mid(),def(),opp,ST.tactics);
+  const myStr=adjusted.attack,myDStr=adjusted.defence;
 
   const myExp  = Math.max(0, (myStr  / (myStr  + opp.defence + opp.midfield*0.4 + 0.1)) * 4 + morMod * 0.5);
   const oppExp = Math.max(0, ((opp.attack+opp.midfield*0.4) / (opp.attack+opp.midfield*0.4 + myDStr + 0.1)) * 4);
@@ -657,7 +658,7 @@ function applyResult(myG, oppG, opp) {
     const h=rnd(0,3),a=rnd(0,3);
     updateLeagueRow(rows.get(home),h,a);updateLeagueRow(rows.get(away),a,h);
   }
-  ST.players.forEach(p=>{p.energy=p.selected?Math.max(0,p.energy-rnd(1,2)):Math.min(20,p.energy+rnd(2,4));p.injured=p.energy===0;if(p.injured)p.selected=false;});
+  ST.players.forEach(p=>{p.energy=p.selected?Math.max(0,p.energy-rnd(1,2)-(normalizeTactics(ST.tactics).marking==='man'?1:0)):Math.min(20,p.energy+rnd(2,4));p.injured=p.energy===0;if(p.injured)p.selected=false;});
   ST.balance+=clubFinance(ST.players,ST.division).net;
 
   ST.matchDay++;
@@ -874,6 +875,26 @@ function showFormations(){
  body.appendChild(b);items.push(b);}
  const back=btn('Back without changing',()=>showSquad(true));actions.appendChild(back);items.push(back);startScan(items);
 }
+function showTactics(key=null){
+ showScreen('s-prematch');
+ const el=document.getElementById('s4-content');el.replaceChildren();
+ ST.tactics=normalizeTactics(ST.tactics);
+ const heading=document.createElement('h3');heading.textContent=key?TACTIC_OPTIONS[key].label:'Match tactics';el.appendChild(heading);
+ const items=[];
+ const add=(label,action)=>{const b=btn(label,action);el.appendChild(b);items.push(b);return b;};
+ if(key){
+  for(const [value,[label,detail]] of Object.entries(TACTIC_OPTIONS[key].choices)){
+   const chosen=ST.tactics[key]===value;
+   const b=add(label+(chosen?' (current)':'')+' — '+detail,()=>{ST.tactics[key]=value;save();showTactics();});b.setAttribute('aria-pressed',String(chosen));
+  }
+  add('Back to tactics',()=>showTactics());
+ }else{
+  for(const [k,group] of Object.entries(TACTIC_OPTIONS))add(group.label+': '+group.choices[ST.tactics[k]][0],()=>showTactics(k));
+  add('Reset to balanced defaults',()=>{ST.tactics=normalizeTactics();save();showTactics();});
+  add('Back to match preview',showPreMatch);
+ }
+ startScan(items);
+}
 function showPreMatch() {
   showScreen('s-prematch');
   const opp = getOpp();
@@ -919,9 +940,11 @@ function showPreMatch() {
 
   const playBtn   = btn('⚽ Play Match',    () => {if(!formationValid(ST.players,ST.formation)){speak('Choose a valid starting eleven');showSquad(true);return;}showMatch(opp);});
   const changeBtn = btn('👕 Change Squad', () => showSquad(true));
-  el.appendChild(playBtn);
-  el.appendChild(changeBtn);
-  startScan([playBtn, changeBtn]);
+  const tacticsBtn=btn('Tactics: '+tacticalSummary(ST.tactics),()=>showTactics());
+  const backBtn=btn('Back to club',showHub);
+  const controls=document.createElement('div');controls.className='prematch-controls';
+  controls.append(playBtn,changeBtn,tacticsBtn,backBtn);el.appendChild(controls);
+  startScan([playBtn,changeBtn,tacticsBtn,backBtn]);
 }
 
 // S5: Match
