@@ -271,3 +271,29 @@ console.log('Manager halftime substitutions: both sides, two-change cap, no reen
   assert.ok(defenders.every((p:any)=>distance(p,corner)>=9.15-1e-7));
  }
  console.log('Set-piece wall, penalty and corner positioning passed');
+
+ // Requested substitutions wait for a real restart, then freeze engine time.
+ for(const side of ['home','away'] as const){
+  const s=new SpatialSession(42,12,12,5400,fixtures[0]);s.start();
+  assert.throws(()=>s.substitutions(side));
+  s.requestSubstitution();
+  let stopped=false;
+  for(let i=0;i<400;i++){
+   const batch=s.step(128);
+   if(batch.gate==='substitution'){stopped=true;break;}
+   if(batch.gate==='halftime'||batch.gate==='ended')break;
+  }
+  assert.ok(stopped);
+  const e=(s as any).engine;
+  assert.ok(e.state.restart&&!e.state.activeBallAction);
+  const time=e.state.time;assert.equal(s.step(128).steps,0);assert.equal(e.state.time,time);
+  const opts=s.substitutions(side),out=opts.players[0],incoming=opts.reserves.find(p=>p.role===out.role)!;
+  const ev=s.substitute(side,out.id,incoming.id);
+  assert.equal(ev.outcome,'manager_stoppage');assert.equal(ev.remaining,1);
+  assert.throws(()=>s.substitute(side,incoming.id,out.id));
+  s.resume('balanced',side);assert.ok(s.step(8).steps>0);
+  assert.throws(()=>s.substitutions(side));
+  for(let i=0;i<400;i++)if(s.step(128).gate==='halftime')break;
+  assert.equal(s.substitutions(side).remaining,1);
+ }
+ console.log('Requested substitutions at dead-ball gates, shared halftime limit passed');
