@@ -409,6 +409,7 @@ h2{margin:6px 0 10px;font-size:1.45rem}
 
 <script src="fm-data.js"></script>
 <script src="fm-era.js"></script>
+<script src="fm-match.js"></script>
 <script>
 'use strict';
 
@@ -605,58 +606,10 @@ function getOpp() {
 // MATCH ENGINE
 // ───────────────────────────────────────────────────────────
 
-function simulateHalf(opp,half,startMy=0,startOpp=0) {
-  const morMod = (ST.morale - 10) / 20;
-
-  const adjusted=tacticalStrength(atk(),mid(),def(),opp,ST.tactics);
-  const myStr=adjusted.attack*(opp.home?1.08:1),myDStr=adjusted.defence*(opp.home?1.04:1);
-  const awayFactor=opp.home===false?1.08:1;
-
-  const myExp  = Math.max(0, (myStr  / (myStr  + opp.defence + opp.midfield*0.4 + 0.1)) * 4 + morMod * 0.5);
-  const oppExp = Math.max(0, (((opp.attack+opp.midfield*0.4)*awayFactor) / ((opp.attack+opp.midfield*0.4)*awayFactor + myDStr + 0.1)) * 4);
-
-  const halfGoals=expected=>{const value=expected*.5*(.4+Math.random()*.9);return Math.min(5,Math.floor(value)+(Math.random()<value%1?1:0));};
-  const myG=halfGoals(myExp),oppG=halfGoals(oppExp);
-  const first=half===2?46:1,last=half===2?90:45;
-
-  const scorers = [...selPlayers().filter(p => p.role === 'A'), ...selPlayers().filter(p => p.role === 'M')];
-  if (scorers.length === 0) scorers.push(...selPlayers());
-
-  // Build timeline
-  const tl = [];
-  let ms = startMy, os = startOpp;
-
-  const myMins  = Array.from({length: myG},  () => rnd(first,last)).sort((a,b)=>a-b);
-  const oppMins = Array.from({length: oppG}, () => rnd(first,last)).sort((a,b)=>a-b);
-  const neut    = Array.from({length: rnd(2,4)}, () => ({ min: rnd(first,last), t: 'n' }));
-
-  myMins.forEach(m  => tl.push({ min: m, t: 'g' }));
-  oppMins.forEach(m => tl.push({ min: m, t: 'o' }));
-  neut.forEach(x    => tl.push(x));
-  tl.sort((a,b) => a.min - b.min);
-
-  const events = tl.map(x => {
-    if (x.t === 'g') {
-      ms++;
-      const p = pick(scorers);
-      const opts = [
-        `GOAL! ${p.name} scores for ${ST.teamName}!`,
-        `GOAL! ${p.name} finds the net for ${ST.teamName}!`,
-        `GOAL! Brilliant finish from ${p.name}!`,
-        `GOAL! ${p.name} makes it ${ms}-${os}!`
-      ];
-      return { min: x.min, text: pick(opts), type: 'goal', ms, os };
-    }
-    if (x.t === 'o') {
-      os++;
-      return { min: x.min, text: `GOAL! ${opp.name} score! It's ${ms}-${os}!`, type: 'opp-goal', ms, os };
-    }
-    const r = Math.random();
-    const text = r < 0.2 ? pick(SAVE_EVENTS) : r < 0.35 ? pick(MISS_EVENTS) : pick(NEUTRAL_EVENTS);
-    return { min: x.min, text, type: 'n', ms, os };
-  });
-
-  return {events,myG:ms,oppG:os};
+function simulateHalf(opp,half,startMy=0,startOpp=0,seed=Math.floor(Math.random()*4294967296)){
+ const division=opp.division||ST.division;
+ const theirs=makeSquad(opp.name,division).filter(p=>p.selected);
+ return matchHalf({ours:{name:ST.teamName,players:selPlayers()},theirs:{name:opp.name,players:theirs},half,startMy,startOpp,seed,tactics:ST.tactics,home:opp.home,morale:ST.morale});
 }
 function simMatch(opp){
  const first=simulateHalf(opp,1),second=simulateHalf(opp,2,first.myG,first.oppG);
