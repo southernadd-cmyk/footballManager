@@ -34,3 +34,6 @@ test('pagination visits every player and league row without duplication',()=>{co
 test('empty pagination is safe',()=>{const g=game();assert.equal(g("pageSlice([],9,5).pages===1&&pageSlice([],9,5).items.length===0"),true);});
 
 test('all 92 clubs have two or three keepers and a fit replacement',()=>{const g=game();assert.equal(g("Object.values(DIVS).flat().every(team=>{ST=freshState(team);const keepers=ST.players.filter(p=>p.role==='GK');if(keepers.length<2||keepers.length>3)return false;keepers.find(p=>p.selected).energy=0;return autoPickXI(ST.players)&&validXI(ST.players)})"),true);});
+
+test('formations select exact role counts or leave selection unchanged when unavailable',()=>{const g=game();assert.equal(g("Object.values(DIVS).flat().every(team=>{ST=freshState(team);return Object.keys(FORMATIONS).every(name=>{const before=JSON.stringify(ST.players);const possible=formationAvailable(ST.players,name);return possible?(pickFormation(ST.players,name)&&formationValid(ST.players,name)):(!pickFormation(ST.players,name)&&JSON.stringify(ST.players)===before)})})"),true);});
+test('formation persists in a career save',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');ST.formation='4-3-3';save();ST=null;load()&&ST.formation==='4-3-3'"),true);});
