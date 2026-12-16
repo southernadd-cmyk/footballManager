@@ -46,8 +46,10 @@ export class SpatialSession{
  private engine:RealTimeEngine;
  private ids=new Map<string,string>();
  private total=0;
+ private retainHistory:boolean;
  private gate:'running'|'halftime'|'ended'='running';
- constructor(seed:number,homeSkill=12,awaySkill=12,length=5400,fixture?:EraFixture){
+ constructor(seed:number,homeSkill=12,awaySkill=12,length=5400,fixture?:EraFixture,retainHistory=false){
+  this.retainHistory=retainHistory;
   if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Invalid seed');
   if(![homeSkill,awaySkill].every(s=>Number.isFinite(s)&&s>=1&&s<=20))throw Error('Invalid skill');
   if(!Number.isInteger(length)||length<60||length>5400)throw Error('Invalid duration');
@@ -63,7 +65,7 @@ export class SpatialSession{
    }
   }
  }
- private trim(){this.engine.snapshots.length=0;this.engine.events.length=0;}
+ private trim(){if(!this.retainHistory){this.engine.snapshots.length=0;this.engine.events.length=0;}}
  private translate(f:ReturnType<typeof frame>){const id=(x:string|null)=>x===null?null:this.ids.get(x)??x;return {...f,ball:{...f.ball,ownerId:id(f.ball.ownerId)},players:f.players.map(p=>({...p,id:id(p.id)!})),events:f.events.map(e=>({...e,actorId:id(e.actorId),targetId:id(e.targetId)}))};}
  start(){const f=this.translate(frame(this.engine.start()));this.trim();return f;}
  step(count:number){
