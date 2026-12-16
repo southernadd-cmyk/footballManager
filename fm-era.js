@@ -108,13 +108,14 @@ function drawCup(teams,rng=Math.random){
  return {label:cupRoundLabel(teams.length),pairs:Array.from({length:ties},(_,i)=>shuffled.slice(i*2,i*2+2)),byes:shuffled.slice(ties*2)};
 }
 function newCups(divisions,rng=Math.random){return Object.fromEntries(Object.keys(CUP_NAMES).map(k=>[k,{round:drawCup(Object.values(divisions).flat(),rng),history:[],winner:null}]));}
-function advanceCup(cup,player,goals,against,rng=Math.random){
+function advanceCup(cup,player,goals,against,rng=Math.random,divisions=DIVS){
  if(cup.winner||!cup.round)return null;
  const round=cup.round,playerPair=round.pairs.find(p=>p.includes(player));
  if(playerPair&&(!Number.isInteger(goals)||!Number.isInteger(against)||goals<0||against<0))throw Error('Cup result required');
  const results=round.pairs.map(([home,away])=>{
  const isPlayer=home===player||away===player;
- const h=isPlayer?(home===player?goals:against):Math.floor(rng()*4),a=isPlayer?(home===player?against:goals):Math.floor(rng()*4);
+ const simulated=isPlayer?null:computerResult(home,away,divisions,rng);
+ const h=isPlayer?(home===player?goals:against):simulated.home,a=isPlayer?(home===player?against:goals):simulated.away;
  const winner=h>a?home:a>h?away:rng()<.5?home:away;
  return {home,away,h,a,winner,penalties:h===a};
  });
@@ -182,4 +183,27 @@ function recoverFitness(player,workload,congested=false){
  // Rested players recover faster; a low-energy player benefits from reduced workload.
  const bonus=load===0?2:0;
  return Math.min(20,Math.max(0,start-cost)+recovery+bonus);
+}
+
+// Lightweight background result simulation. Keep the career's actual match engine
+// for the managed club; do not run 45 full spatial matches per league round.
+function computerProfile(team,divisions=DIVS){
+ const division=Number(Object.keys(divisions).find(d=>divisions[d].includes(team)))||4;
+ const squad=makeSquad(team,division);
+ pickFormation(squad,'4-4-2');
+ const average=role=>{const p=squad.filter(q=>q.selected&&q.role===role);return p.reduce((sum,q)=>sum+q.skill*(.5+q.energy/40),0)/Math.max(1,p.length);};
+ return {attack:.65*average('A')+.35*average('M'),defence:.65*average('D')+.35*average('GK')};
+}
+function computerExpectedGoals(home,away){
+ const clamp=x=>Math.max(.15,Math.min(4.5,x));
+ return {home:clamp(1.45*Math.exp((home.attack-away.defence)/8)),away:clamp(1.12*Math.exp((away.attack-home.defence)/8))};
+}
+function poissonGoals(lambda,rng=Math.random){
+ const limit=Math.exp(-lambda);let product=1,k=0;
+ do{product*=Math.max(0,Math.min(1,rng()));k++;}while(product>limit&&k<16);
+ return k-1;
+}
+function computerResult(home,away,divisions=DIVS,rng=Math.random){
+ const xg=computerExpectedGoals(computerProfile(home,divisions),computerProfile(away,divisions));
+ return {home:poissonGoals(xg.home,rng),away:poissonGoals(xg.away,rng)};
 }
