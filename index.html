@@ -419,10 +419,12 @@ let scanTimer = null, parked = false, braked = false, loops = 0, speaking = fals
 const lastPress = {Space:-Infinity, Enter:-Infinity};
 const scanPrefs = {mode:'manual', interval:1500, brake:true, parking:'off', parkLoops:2, filter:150, speech:true, wait:true};
 try { Object.assign(scanPrefs, JSON.parse(localStorage.getItem('fm-scan-prefs') || '{}')); } catch (_) {}
+let speechTimer=null;
+function cancelSpeech(){speechToken++;if(speechTimer!==null)clearTimeout(speechTimer);speechTimer=null;speaking=false;if(typeof window!=='undefined'&&window.speechSynthesis)window.speechSynthesis.cancel();}
 function stopTimer(){ if(scanTimer!==null) clearTimeout(scanTimer); scanTimer=null; }
 function schedule(){
   stopTimer();
-  if(scanPrefs.mode!=='auto'||parked||braked||!scanItems.length||(scanPrefs.wait&&speaking))return;
+  if((typeof document!=='undefined'&&document.hidden)||scanPrefs.mode!=='auto'||parked||braked||!scanItems.length||(scanPrefs.wait&&speaking))return;
   scanTimer=setTimeout(()=>{scanAdvance();},Math.max(250,Number(scanPrefs.interval)||1500));
 }
 function startScan(items){
@@ -456,10 +458,11 @@ function scanSelect(){
 }
 function speak(txt){
   if(!txt||!scanPrefs.speech||!window.speechSynthesis)return;
-  const token=++speechToken;
-  speechSynthesis.cancel(); speaking=true;
+  cancelSpeech();const token=++speechToken; speaking=true;
   const u=new SpeechSynthesisUtterance(txt);
-  const finish=()=>{if(token===speechToken){speaking=false;schedule();}};
+  const voice=resolveVoice(speechSynthesis.getVoices());if(voice)u.voice=voice;u.rate=voicePrefs.rate;u.pitch=voicePrefs.pitch;u.volume=voicePrefs.volume;
+  const finish=()=>{if(token===speechToken){if(speechTimer!==null)clearTimeout(speechTimer);speechTimer=null;speaking=false;schedule();}};
+  speechTimer=setTimeout(finish,Math.min(30000,Math.max(4000,txt.length*120/voicePrefs.rate)));
   u.onend=finish;u.onerror=finish;
   try{speechSynthesis.speak(u);}catch(_){finish();}
 }
@@ -646,6 +649,65 @@ function applyResult(myG, oppG, opp) {
 // ───────────────────────────────────────────────────────────
 
 // S1: Start
+
+const embedded=typeof window!=='undefined'&&window.parent&&window.parent!==window;
+let hostOrigin=null;
+if(embedded){try{hostOrigin=new URL(document.referrer).origin;}catch(_){}}
+const voicePrefs={voiceName:null,voiceIndex:0,rate:1,pitch:1,volume:1};
+function applyHubSettings(type,p){
+ if(!p||typeof p!=='object'||Array.isArray(p))return;
+ const before=JSON.stringify([scanPrefs,voicePrefs]);
+ if(type==='narbe-scan-settings-changed'){
+  if(typeof p.autoScan==='boolean')scanPrefs.mode=p.autoScan?'auto':'manual';
+  if([1000,2000,3000,4000,5000].includes(p.scanInterval))scanPrefs.interval=p.scanInterval;
+  else if([0,1,2,3,4].includes(p.scanSpeedIndex))scanPrefs.interval=(p.scanSpeedIndex+1)*1000;
+  if([50,100,200,300].includes(p.inputSensitivity))scanPrefs.filter=p.inputSensitivity;
+  else if([0,1,2,3].includes(p.inputSensitivityIndex))scanPrefs.filter=[50,100,200,300][p.inputSensitivityIndex];
+  if(typeof p.spaceBrake==='boolean')scanPrefs.brake=p.spaceBrake;
+  if(typeof p.waitForSpeech==='boolean')scanPrefs.wait=p.waitForSpeech;
+  if(['off','chosen','auto'].includes(p.parking))scanPrefs.parking=p.parking;
+  if([1,2,3].includes(p.loopsBeforeParking))scanPrefs.parkLoops=p.loopsBeforeParking;
+ }else if(type==='narbe-voice-settings-changed'){
+  if(typeof p.ttsEnabled==='boolean')scanPrefs.speech=p.ttsEnabled;
+  if(p.voiceName===null||typeof p.voiceName==='string')voicePrefs.voiceName=p.voiceName;
+  if(Number.isInteger(p.voiceIndex)&&p.voiceIndex>=0)voicePrefs.voiceIndex=p.voiceIndex;
+  for(const [k,min,max] of [['rate',0.5,2],['pitch',0.5,1.5],['volume',0,1]])if(typeof p[k]==='number'&&p[k]>=min&&p[k]<=max)voicePrefs[k]=p[k];
+ }else return;
+ if(before===JSON.stringify([scanPrefs,voicePrefs]))return;
+ if(!scanPrefs.speech)cancelSpeech();
+ if(scanPrefs.mode!=='auto'||!scanPrefs.brake)braked=false;
+ if(scanPrefs.parking==='off'||scanPrefs.mode!=='auto')parked=false;
+ schedule();
+}
+function requestHubSettings(){
+ if(!embedded)return;
+ for(const kind of ['scan','voice'])window.parent.postMessage({type:'narbe-'+kind+'-settings-request'},hostOrigin||'*');
+}
+function receiveHubSettings(e){
+ if(!embedded||e.source!==window.parent||(hostOrigin&&e.origin!==hostOrigin))return;
+ if(!['narbe-scan-settings-changed','narbe-voice-settings-changed'].includes(e.data?.type))return;
+ if(!hostOrigin)hostOrigin=e.origin;
+ applyHubSettings(e.data.type,e.data.settings);
+}
+function resolveVoice(voices){
+ const english=voices.filter(v=>/^en(?:[-_]|$)/i.test(v.lang));
+ const list=english.length?english:voices;
+ return list.find(v=>v.name===voicePrefs.voiceName)||list[voicePrefs.voiceIndex]||list[0];
+}
+function exitGame(){
+ if(ST)save();
+ stopTimer();cancelSpeech();
+ if(embedded)window.parent.postMessage({action:'focusBackButton'},hostOrigin||'*');
+ else showStart();
+}
+if(embedded){
+ window.addEventListener('message',receiveHubSettings);
+ try{for(const kind of ['scan','voice'])applyHubSettings('narbe-'+kind+'-settings-changed',JSON.parse(localStorage.getItem('narbe-'+kind+'-settings')||'null'));}catch(_){}
+ requestHubSettings();
+ window.addEventListener('focus',requestHubSettings);
+}
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopTimer();cancelSpeech();}else{requestHubSettings();schedule();}});
 function showStart() {
   showScreen('s-start');
   const el = document.getElementById('s1-btns');
@@ -663,7 +725,7 @@ function showStart() {
   }
 
   const mode=btn('Switch mode: '+(scanPrefs.mode==='auto'?'One switch':'Two switches'),()=>{scanPrefs.mode=scanPrefs.mode==='auto'?'manual':'auto';try{localStorage.setItem('fm-scan-prefs',JSON.stringify(scanPrefs));}catch(_){}showStart();});
-  el.appendChild(mode);items.push(mode);
+  if(!embedded){el.appendChild(mode);items.push(mode);}else{const exit=btn('Return to hub',exitGame);el.appendChild(exit);items.push(exit);}
   startScan(items);
 }
 
@@ -989,11 +1051,7 @@ function showHub() {
     if (!saved) { saved = true; b5.textContent = '✅ Saved!'; setTimeout(() => { b5.textContent = '💾 Save game'; saved = false; }, 1800); }
     speak('Game saved');
   });
-  const b6 = btn('🚪 Return to hub', () => {
-    window.parent.postMessage({ type: 'hub:exit' }, '*');
-    window.postMessage({ type: 'hub:exit' }, '*');
-    speak('Returning to hub');
-  });
+  const b6 = btn(embedded?'🚪 Return to hub':'Return to main menu',exitGame);
 
   [b1,b2,b3,b4,b5,b6].forEach(b => btns.appendChild(b));
   startScan([b1,b2,b3,b4,b5,b6]);
