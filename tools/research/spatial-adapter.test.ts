@@ -181,3 +181,30 @@ console.log('Manager halftime substitutions: both sides, two-change cap, no reen
   assert.notEqual(outside[0].outcome,'era_backpass_collected');
  }
  console.log('Historical goalkeeper reception and handling boundaries passed');
+
+ // Penalty area geometry is a law, not a referee personality setting.
+ for(const period of [1,2])for(const side of ['home','away']){
+  const s=new SpatialSession(42,12,12,120,fixtures[0]);s.start();
+  const e=(s as any).engine;e.state.period=period;
+  const x=(d:number)=>(side==='home')===(period===1)?d:105-d;
+  for(const threshold of [0,50,100]){
+   e.state.referee.penaltyThreshold=threshold;
+   for(const [depth,y,expected] of [[16.5,34,true],[16.51,34,false],[10,54.15,true],[10,54.17,false],[0,34,true],[-0.01,34,false]] as const){
+    assert.equal(e.isPenaltyFoul(side,{x:x(depth),y}),expected);
+    assert.equal(e.ballIsInPenaltyArea(side,{x:x(depth),y}),expected);
+   }
+  }
+  const defender=e.state.players.find((p:any)=>p.side===side);
+  const victim=e.state.players.find((p:any)=>p.side!==side&&p!==defender);
+  victim.x=x(16);victim.y=34;
+  e.state.ball.x=x(18);e.state.ball.y=34;
+  const penalty=e.prepareFoulRestart(defender,victim);
+  assert.equal(penalty.type,'penalty');assert.equal(penalty.teamSide,victim.side);
+  assert.equal(e.state.restart.position.x,x(11));
+  victim.x=x(17);victim.y=34;
+  e.state.ball.x=x(10);e.state.ball.y=34;
+  const free=e.prepareFoulRestart(defender,victim);
+  assert.equal(free.type,'free_kick');assert.equal(free.teamSide,victim.side);
+  assert.equal(e.state.restart.position.x,x(17));
+ }
+ console.log('Fixed penalty boundaries and foul-location decisions passed');
