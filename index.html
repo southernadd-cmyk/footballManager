@@ -545,7 +545,7 @@ function freshState(teamName) {
   if(!division)throw Error('Unknown club');
   const divisions=JSON.parse(JSON.stringify(DIVS));
   return {teamName,division,divisions,season:1,matchDay:0,leagueLegs:2,formation:'4-4-2',tactics:normalizeTactics(),balance:STARTING_BALANCE[division],morale:10,
-    players:makeSquad(teamName,division),leagueTable:leagueRows(divisions[division]),currentOpponent:null};
+    cups:newCups(divisions),players:makeSquad(teamName,division),leagueTable:leagueRows(divisions[division]),currentOpponent:null};
 }
 function seasonLength(){return (ST.divisions[ST.division].length-1)*(ST.leagueLegs===1?1:2);}
 function currentRound(){return fixtures(ST.divisions[ST.division],ST.leagueLegs===1?1:2)[ST.matchDay]||[];}
@@ -557,7 +557,7 @@ function save() {
 function load() {
   try {
     const s = localStorage.getItem(SAVE_KEY);
-    if (s) { ST = JSON.parse(s); if(![1,2].includes(ST.leagueLegs))ST.leagueLegs=ST.matchDay>0?1:2; ST.currentOpponent=null; ST.tactics=normalizeTactics(ST.tactics); if(!Object.hasOwn(FORMATIONS,ST.formation)){ST.formation='4-4-2';pickFormation(ST.players,ST.formation);} return true; }
+    if (s) { ST = JSON.parse(s); if(!ST.cups)ST.cups=newCups(ST.divisions); if(![1,2].includes(ST.leagueLegs))ST.leagueLegs=ST.matchDay>0?1:2; ST.currentOpponent=null; ST.tactics=normalizeTactics(ST.tactics); if(!Object.hasOwn(FORMATIONS,ST.formation)){ST.formation='4-4-2';pickFormation(ST.players,ST.formation);} return true; }
   } catch(_) {}
   return false;
 }
@@ -580,6 +580,22 @@ function mkOpponent(){
   return {name,home:pair[0]===ST.teamName,attack:Math.round(strength(p,'A')),midfield:Math.round(strength(p,'M')),defence:Math.round(strength(p,'D')+strength(p,'GK'))};
 }
 
+function nextCupOpponent(){
+ if(!ST.cups)ST.cups=newCups(ST.divisions);
+ for(const key of Object.keys(CUP_NAMES)){
+  const cup=ST.cups[key],dates=cupDates(seasonLength(),key);
+  while(cup.round&&ST.matchDay>=dates[cup.history.length]){
+   const pair=cup.round.pairs.find(p=>p.includes(ST.teamName));
+   if(pair){
+    const name=pair.find(t=>t!==ST.teamName),division=Number(Object.keys(ST.divisions).find(d=>ST.divisions[d].includes(name))),p=makeSquad(name,division);
+    return {name,division,home:pair[0]===ST.teamName,competition:key,round:cup.round.label,attack:Math.round(strength(p,'A')),midfield:Math.round(strength(p,'M')),defence:Math.round(strength(p,'D')+strength(p,'GK'))};
+   }
+   advanceCup(cup,ST.teamName);save();
+  }
+ }
+ return null;
+}
+function nextMatch(){return nextCupOpponent()||(ST.matchDay<seasonLength()?getOpp():null);}
 function getOpp() {
   if (!ST.currentOpponent) ST.currentOpponent = mkOpponent();
   return ST.currentOpponent;
@@ -657,7 +673,21 @@ function recordHalf(ledger,players,tactics){
  const cost=1+(normalizeTactics(tactics).marking==='man'?.5:0);
  for(const p of players)if(p.selected)ledger.set(p.id,(ledger.get(p.id)||0)+cost);
 }
+function applyMatchFatigue(ledger){
+  ST.players.forEach(p=>{p.energy=ledger?(ledger.has(p.id)?Math.max(0,p.energy-Math.ceil(ledger.get(p.id))):Math.min(20,p.energy+rnd(2,4))):p.selected?Math.max(0,p.energy-rnd(1,2)-(normalizeTactics(ST.tactics).marking==='man'?1:0)):Math.min(20,p.energy+rnd(2,4));p.injured=p.energy===0;if(p.injured)p.selected=false;});
+}
+function applyCupResult(myG,oppG,opp,ledger){
+ const cup=ST.cups?.[opp.competition],pair=cup?.round?.pairs.find(p=>p.includes(ST.teamName));
+ if(!pair||!pair.includes(opp.name)||cup.round.label!==opp.round)throw Error('Result does not match cup fixture');
+ const result=advanceCup(cup,ST.teamName,myG,oppG),won=result.winner===ST.teamName;
+ ST.morale=Math.max(1,Math.min(20,ST.morale+(won?2:-2)));
+ applyMatchFatigue(ledger);
+ // Extra cup receipts, not a second weekly wage/rent charge. Provisional balance estimate.
+ ST.balance+=Math.round(clubFinance(ST.players,ST.division).income*(opp.home?.55:.25));
+ save();return result;
+}
 function applyResult(myG, oppG, opp, ledger=null) {
+  if(opp.competition)return applyCupResult(myG,oppG,opp,ledger);
   // Morale
   if (myG > oppG)      ST.morale = Math.min(20, ST.morale + 2);
   else if (myG === oppG) ST.morale = Math.min(20, ST.morale + 1);
@@ -674,7 +704,7 @@ function applyResult(myG, oppG, opp, ledger=null) {
     const h=rnd(0,3),a=rnd(0,3);
     updateLeagueRow(rows.get(home),h,a);updateLeagueRow(rows.get(away),a,h);
   }
-  ST.players.forEach(p=>{p.energy=ledger?(ledger.has(p.id)?Math.max(0,p.energy-Math.ceil(ledger.get(p.id))):Math.min(20,p.energy+rnd(2,4))):p.selected?Math.max(0,p.energy-rnd(1,2)-(normalizeTactics(ST.tactics).marking==='man'?1:0)):Math.min(20,p.energy+rnd(2,4));p.injured=p.energy===0;if(p.injured)p.selected=false;});
+  applyMatchFatigue(ledger);
   ST.balance+=clubFinance(ST.players,ST.division).net;
 
   ST.matchDay++;
@@ -913,7 +943,8 @@ function showTactics(key=null){
 }
 function showPreMatch() {
   showScreen('s-prematch');
-  const opp = getOpp();
+  const opp = nextMatch();
+  if(!opp){showSeasonEnd();return;}
   const el = document.getElementById('s4-content');
 
   const myA = atk(), myM = mid(), myD = def();
@@ -927,11 +958,11 @@ function showPreMatch() {
       <div class="vs-mid">VS</div>
       <div class="vs-team">
         <div class="vs-tn">${opp.name}</div>
-        <div class="vs-div">Division ${ST.division}</div>
+        <div class="vs-div">Division ${opp.division||ST.division}</div>
       </div>
     </div>
     <div class="box">
-      <div style="text-align:center;color:var(--dim);font-size:0.85rem;margin-bottom:10px">FORMATION ${ST.formation} · ${opp.home?'HOME':'AWAY'} · TEAM COMPARISON</div>
+      <div style="text-align:center;color:var(--dim);font-size:0.85rem;margin-bottom:10px">FORMATION ${ST.formation} · ${opp.home?'HOME':'AWAY'} · ${opp.competition?CUP_NAMES[opp.competition]+' '+opp.round:'League'}</div>
       <div class="cmp-row">
         <div class="cmp-you ${myA >= opp.defence ? 'better' : 'worse'}">${myA}</div>
         <div class="cmp-lbl">Attack vs Def</div>
@@ -950,7 +981,7 @@ function showPreMatch() {
     </div>
     <div class="box">
       <div class="row"><span class="lbl">Morale</span><span class="val ${ST.morale>=12?'ok':ST.morale>=7?'acc':'bad'}">${ST.morale}/20</span></div>
-      <div class="row"><span class="lbl">Match</span><span class="val">${ST.matchDay + 1} of ${seasonLength()}</span></div>
+      <div class="row"><span class="lbl">Match</span><span class="val">${opp.competition?opp.round:ST.matchDay + 1+" of "+seasonLength()}</span></div>
       <div class="row"><span class="lbl">Balance</span><span class="val ${ST.balance<0?'bad':'ok'}">${money(ST.balance)}</span></div>
     </div>`;
 
@@ -1024,7 +1055,7 @@ function showMatch(opp) {
   if(done)return;done=true;inMatch=false;clearTimeout(timer);
   const res='Full time! '+ST.teamName+' '+curMyS+' – '+curOppS+' '+opp.name;
   status(res);speak(res);epEl.textContent='Full time';
-  let applied=false;setControls([['Continue',()=>{if(applied)return;applied=true;applyResult(curMyS,curOppS,opp,ledger);if(ST.matchDay>=seasonLength())showSeasonEnd();else showHub();}],['Read final score',()=>speak(res)]]);
+  let applied=false;setControls([['Continue',()=>{if(applied)return;applied=true;const result=applyResult(curMyS,curOppS,opp,ledger);if(opp.competition){const text=CUP_NAMES[opp.competition]+' '+opp.round+'. '+result.winner+' wins'+(result.penalties?' on penalties':'')+'. '+(result.winner===ST.teamName?'You progress.':'You are eliminated.');status(text);speak(text);setControls([['Return to club',showHub],['Read cup result',()=>speak(text)]]);}else showHub();}],['Read final score',()=>speak(res)]]);
  }
  drawScore();status(latest);epEl.textContent='First half · '+(opp.home?'Home':'Away');playback();scheduleEvent(600);
 }
@@ -1074,7 +1105,7 @@ function showTable(page=null) {
 
 // S7: Management Hub
 function showHub() {
-  if(ST.matchDay>=seasonLength()){showSeasonEnd();return;}
+  const next=nextMatch();if(!next){showSeasonEnd();return;}
   showScreen('s-hub');
   const hdr  = document.getElementById('s7-header');
   const btns = document.getElementById('s7-btns');
@@ -1112,8 +1143,7 @@ function showHub() {
 
   btns.innerHTML = '';
 
-  const next=getOpp();
-  const b1 = btn('👕 Play '+next.name+' ('+(next.home?'home':'away')+')', () => showSquad(true));
+  const b1 = btn('👕 '+(next.competition?CUP_NAMES[next.competition]+': ':'Play ')+next.name+' ('+(next.home?'home':'away')+')', () => showSquad(true));
   const b2 = btn('📊 View league table',           () => showTable());
   const b3 = btn('💰 Transfer market',             () => showTransfers());
   const b4 = btn('💷 Finances',                    () => showFinances());
@@ -1125,10 +1155,30 @@ function showHub() {
   });
   const b6 = btn(embedded?'🚪 Return to hub':'Return to main menu',exitGame);
 
-  [b1,b2,b3,b4,b5,b6].forEach(b => btns.appendChild(b));
-  startScan([b1,b2,b3,b4,b5,b6]);
+  const cups=btn('Cup competitions',showCups);
+  [b1,b2,b3,b4,cups,b5,b6].forEach(b => btns.appendChild(b));
+  startScan([b1,b2,b3,b4,cups,b5,b6]);
 }
 
+function cupStatus(key){
+ const c=ST.cups[key],loss=c.history.find(h=>h.results.some(r=>(r.home===ST.teamName||r.away===ST.teamName)&&r.winner!==ST.teamName));
+ if(c.winner===ST.teamName)return 'Winners';
+ if(loss)return 'Eliminated in '+loss.label;
+ if(c.round)return c.round.label+(c.round.byes.includes(ST.teamName)?' — bye':'');
+ return 'Complete';
+}
+function showCups(){
+ showScreen('s-prematch');
+ const el=document.getElementById('s4-content');el.replaceChildren();
+ const items=[];
+ for(const key of Object.keys(CUP_NAMES)){
+  const c=ST.cups[key],p=document.createElement('div');p.className='box';
+  const last=c.history.flatMap(h=>h.results).filter(r=>r.home===ST.teamName||r.away===ST.teamName).at(-1);
+  p.textContent=CUP_NAMES[key]+': '+cupStatus(key)+(last?' · Last result: '+last.home+' '+last.h+'–'+last.a+' '+last.away+(last.penalties?' ('+last.winner+' won on penalties)':''):'')+(c.winner?' · Winner: '+c.winner:'');
+  el.appendChild(p);const b=btn('Read '+CUP_NAMES[key],()=>speak(p.textContent));el.appendChild(b);items.push(b);
+ }
+ const back=btn('Back to club',showHub);el.appendChild(back);items.push(back);startScan(items);
+}
 // S8: Transfers
 function showTransfers() {
   showScreen('s-transfers');
@@ -1259,6 +1309,7 @@ function showSeasonEnd() {
     ST.division=nextDivision;
     ST.currentOpponent = null;
     ST.leagueTable=leagueRows(ST.divisions[ST.division]);
+    ST.cups=newCups(ST.divisions);
     ST.players.forEach(p => { p.energy = Math.min(20, p.energy + rnd(5,10)); });
     save();
     showHub();

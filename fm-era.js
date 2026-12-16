@@ -98,3 +98,28 @@ function tacticalStrength(attack,midfield,defence,opp,input){
  return {attack:a,defence:d,extraEnergy:t.marking==='man'?1:0};
 }
 function tacticalSummary(input){const t=normalizeTactics(input);return Object.keys(TACTIC_OPTIONS).map(k=>TACTIC_OPTIONS[k].choices[t[k]][0]).join(' · ');}
+
+const CUP_NAMES={fa:'FA Cup',league:'League Cup'};
+function cupShuffle(items,rng=Math.random){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function cupRoundLabel(count){return count===2?'Final':count===4?'Semi-final':count===8?'Quarter-final':count===16?'Round of 16':count===32?'Round of 32':count===64?'Round of 64':'Preliminary round';}
+function drawCup(teams,rng=Math.random){
+ const shuffled=cupShuffle(teams,rng),target=2**Math.floor(Math.log2(teams.length)),ties=teams.length===target?teams.length/2:teams.length-target;
+ return {label:cupRoundLabel(teams.length),pairs:Array.from({length:ties},(_,i)=>shuffled.slice(i*2,i*2+2)),byes:shuffled.slice(ties*2)};
+}
+function newCups(divisions,rng=Math.random){return Object.fromEntries(Object.keys(CUP_NAMES).map(k=>[k,{round:drawCup(Object.values(divisions).flat(),rng),history:[],winner:null}]));}
+function advanceCup(cup,player,goals,against,rng=Math.random){
+ if(cup.winner||!cup.round)return null;
+ const round=cup.round,playerPair=round.pairs.find(p=>p.includes(player));
+ if(playerPair&&(!Number.isInteger(goals)||!Number.isInteger(against)||goals<0||against<0))throw Error('Cup result required');
+ const results=round.pairs.map(([home,away])=>{
+ const isPlayer=home===player||away===player;
+ const h=isPlayer?(home===player?goals:against):Math.floor(rng()*4),a=isPlayer?(home===player?against:goals):Math.floor(rng()*4);
+ const winner=h>a?home:a>h?away:rng()<.5?home:away;
+ return {home,away,h,a,winner,penalties:h===a};
+ });
+ const survivors=round.byes.concat(results.map(r=>r.winner));
+ cup.history.push({label:round.label,results,byes:round.byes.slice()});
+ if(survivors.length===1){cup.winner=survivors[0];cup.round=null;}else cup.round=drawCup(survivors,rng);
+ return results.find(r=>r.home===player||r.away===player)||null;
+}
+function cupDates(length,key){const start=key==='league'?1:6;return Array.from({length:7},(_,i)=>Math.min(length,start+Math.floor(i*(length-start)/7)));}
