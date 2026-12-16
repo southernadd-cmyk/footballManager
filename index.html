@@ -1256,7 +1256,7 @@ function showHub() {
   const cups=btn('Cup competitions',showCups);
   [b1,b2,b3,b4,cups,b5,b6].forEach(b => btns.appendChild(b));
   startScan([b1,b2,b3,b4,cups,b5,b6]);
-  if(ST.restNotice){delete ST.restNotice;save();const note='Your squad was exhausted, so every player has been given extra rest. Use Auto pick to choose a fit team.';scanStatus(note);speak(note);}
+  if(ST.coverNotice){const note=ST.coverNotice+' emergency academy players added because of suspensions. Use Auto pick to select an eligible team.';delete ST.coverNotice;save();scanStatus(note);speak(note);}else if(ST.restNotice){delete ST.restNotice;save();const note='Your squad was exhausted, so every player has been given extra rest. Use Auto pick to choose a fit team.';scanStatus(note);speak(note);}
 }
 
 function cupStatus(key){
