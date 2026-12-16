@@ -31,7 +31,7 @@ function commentaryVoice({speak,isSpeaking,scanMark=()=>null}){
 function commentaryLine(e,teams,ownSide){
  const name=e.side==='my'?teams[ownSide]:e.side==='opp'?teams[ownSide==='home'?'away':'home']:'';
  const score=ownSide==='home'?[e.ms,e.os]:[e.os,e.ms];
- const when=e.min+(e.min===1?' minute. ':' minutes. ');
+ const when=e.minuteLabel?e.minuteLabel+' minutes. ':e.min+(e.min===1?' minute. ':' minutes. ');
  if(e.kind==='goal')return when+'GOAL for '+name+'! '+e.text.replace(/^GOAL! /,'')+' '+teams.home+' '+score[0]+', '+teams.away+' '+score[1]+'.';
  return when+(name?name+': ':'')+e.text;
 }
@@ -93,7 +93,7 @@ function matchPresentation(host){
   for(const [id,a] of actions)if(now>=a.until)actions.delete(id);
   const state=replay?sampleFrames(replay.frames,replay.t,true):timeline.sample(!!hold);
   if(!state)return;
-  if(!replay){const text=matchClock(state.time,state.period);if(text!==clockText){clockText=text;host.onClock(text,state.period);}describeBall(state,now);}
+  if(!replay){const text=matchClock(state.clockTime??state.time,state.period);if(text!==clockText){clockText=text;host.onClock(text,state.period);}describeBall(state,now);}
   const view=host.prefs.view;
   if(view==='text')return;
   const still=view==='still';
