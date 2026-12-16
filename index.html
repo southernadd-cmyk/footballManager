@@ -975,14 +975,15 @@ function showPreMatch() {
   const changeBtn = btn('👕 Change Squad', () => showSquad(true));
   const tacticsBtn=btn('Tactics: '+tacticalSummary(ST.tactics),()=>showTactics());
   const backBtn=btn('Back to club',showHub);
-  const readBtn=btn('Read match preview',()=>speak(`${ST.teamName}, ${opp.home?'home':'away'} to ${opp.name}. ${opp.competition?CUP_NAMES[opp.competition]+', '+opp.round:'League match '+(ST.matchDay+1)+' of '+seasonLength()}. Your attack ${myA} against their defence ${opp.defence}. Midfield ${myM} against ${opp.midfield}. Your defence ${myD} against their attack ${opp.attack}. Morale ${ST.morale} out of 20.`));
   const controls=document.createElement('div');controls.className='prematch-controls';
-  controls.append(playBtn,changeBtn,tacticsBtn,readBtn,backBtn);el.appendChild(controls);
-  const choices=[playBtn,changeBtn,tacticsBtn,readBtn,backBtn];
+  controls.append(playBtn,changeBtn,tacticsBtn,backBtn);el.appendChild(controls);
+  const choices=[playBtn,changeBtn,tacticsBtn,backBtn];
   // Research-only launch: requires locally built worker and explicit URL opt-in.
   if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('spatial')==='research'&&typeof Worker!=='undefined'){
-   const trial=btn('Experimental match preview (no career result)',()=>showSpatialPreview(opp));controls.insertBefore(trial,backBtn);choices.splice(-1,0,trial);
+   const trial=btn('Experimental match preview (no career result)',()=>showSpatialPreview(opp));controls.insertBefore(trial,backBtn);choices.splice(3,0,trial);
   }
+  const readBtn=btn('Read match preview',()=>speak(`${ST.teamName}, ${opp.home?'home':'away'} to ${opp.name}. ${opp.competition?CUP_NAMES[opp.competition]+', '+opp.round:'League match '+(ST.matchDay+1)+' of '+seasonLength()}. Your attack ${myA} against their defence ${opp.defence}. Midfield ${myM} against ${opp.midfield}. Your defence ${myD} against their attack ${opp.attack}. Morale ${ST.morale} out of 20.`));
+  controls.insertBefore(readBtn,backBtn);choices.splice(-1,0,readBtn);
   startScan(choices);
 }
 
