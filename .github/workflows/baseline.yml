@@ -16,3 +16,6 @@ jobs:
       - run: node --test tests/baseline.test.cjs tests/match-view.test.cjs
 
       - run: node tools/engine-benchmark.cjs
+
+      - run: node tools/build-spatial-worker.cjs
+      - run: test -s spatial-worker.mjs && test -s spatial-worker-LICENSE.txt
