@@ -324,6 +324,24 @@ h2{margin:6px 0 10px;font-size:1.45rem}
 @media(max-height:600px) and (min-width:601px){#app{padding:5px 12px}h2{font-size:1.2rem;margin:3px 0 6px}.btn,.player-card{min-height:36px;padding:5px 9px;font-size:.95rem}.hub-card,.box{padding:8px;margin-bottom:6px}.scoreboard{padding:6px}.row{padding:3px 0}.logo{padding:12px 0}.hint{margin-top:5px}}
 
 .prematch-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.prematch-controls .btn{margin:0;font-size:.95rem}@media(max-width:500px){.prematch-controls{grid-template-columns:1fr}}
+
+/* Graphical match: the pitch takes whatever height the text and controls leave, so nothing scrolls. */
+body.match-view #app{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;width:min(100%,1440px);max-width:none;padding-top:4px;padding-bottom:8px}
+body.match-view #s-match{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+body.match-view #s-match h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0}
+body.match-view #s5-pitch:not([hidden]){flex:1 1 0;min-height:0;position:relative;overflow:hidden;border-radius:6px;background:#1d5a2c}
+#s5-pitch canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+body.match-view #s5-events{min-height:3em;margin:0;text-align:center;font-size:1.05rem}
+body.match-view.match-words #s5-events{flex:1 1 0;min-height:0;overflow:hidden;text-align:left;font-size:1.2rem}
+body.match-view.match-words #s5-events p{padding:6px 0;border-bottom:1px solid var(--surface2)}
+body.match-view #s5-ep{margin:0;font-size:1rem}
+body.match-view #s5-ctrl{grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr))}
+.match-score{display:flex;justify-content:center;align-items:center;gap:.5em;font-size:1.35rem;font-weight:800;line-height:1.2}
+.kit{flex:none;width:1.1em;height:1.1em;border:2px solid #fff;border-radius:3px}
+.kit-own{background:#ffe14d}
+.kit-other{background:repeating-linear-gradient(#1c2f80 0 4px,#fff 4px 7px)}
+@media(max-width:600px){body.match-view #s5-ctrl{grid-template-columns:repeat(2,minmax(0,1fr))}.match-score{font-size:1.1rem}}
+@media(max-height:600px){body.match-view #s-match{gap:3px}body.match-view #s5-events{min-height:1.5em;font-size:.95rem}}
 </style>
 </head>
 <body>
@@ -368,6 +386,7 @@ h2{margin:6px 0 10px;font-size:1.45rem}
     <h2>Match Day</h2>
     <div id="s5-score"></div>
     <div class="ep" id="s5-ep"></div>
+    <div id="s5-pitch" hidden><canvas role="img" aria-label="Football pitch showing both teams and the ball. Commentary below describes the same events."></canvas></div>
     <div class="ev-wrap" id="s5-events"></div>
     <div id="s5-ctrl"></div>
   </div>
@@ -411,6 +430,9 @@ h2{margin:6px 0 10px;font-size:1.45rem}
 <script src="fm-era.js"></script>
 <script src="fm-match.js"></script>
 <script src="fm-spatial-playback.js"></script>
+<script src="fm-match-timeline.js"></script>
+<script src="fm-match-renderer.js"></script>
+<script src="fm-match-presentation.js"></script>
 <script>
 'use strict';
 
@@ -957,40 +979,69 @@ function showPreMatch() {
 function showSpatialPreview(opp){
  showScreen('s-match');inMatch=true;
  const scoreEl=document.getElementById('s5-score'),ep=document.getElementById('s5-ep'),ev=document.getElementById('s5-events'),ctrl=document.getElementById('s5-ctrl');
- let client,bridge,queue=[],gate='running',paused=true,closed=false,busy=false,timer=null,latest='Preparing experimental match',scores={myG:0,oppG:0},mentality=ST.tactics.style;
- const ownSide=opp.home?'home':'away';
- function controls(choices){ctrl.replaceChildren();const items=choices.map(([label,fn])=>btn(label,fn));ctrl.append(...items);startScan(items);}
+ let client,bridge,gate='running',paused=true,closed=false,busy=false,latest='Preparing experimental match',scores={myG:0,oppG:0},mentality=ST.tactics.style;
+ const ownSide=opp.home?'home':'away',teams={home:opp.home?ST.teamName:opp.name,away:opp.home?opp.name:ST.teamName};
+ const pitch=document.getElementById('s5-pitch'),canvas=pitch.querySelector('canvas');
+ const prefs=loadMatchPrefs(localStorage,matchMedia('(prefers-reduced-motion: reduce)').matches);
+ let view=null,sizer=null,playBtn=null;
+ function applyView(){document.body.classList.add('match-view');document.body.classList.toggle('match-words',prefs.view==='text');pitch.hidden=prefs.view==='text';view?.refresh();}
+ function controls(choices){ctrl.replaceChildren();const items=choices.map(([label,fn])=>btn(label,fn));ctrl.append(...items);startScan(items);return items;}
  function status(t){latest=t;ev.textContent=t;speak(t);}
- function draw(){scoreEl.textContent=ST.teamName+' '+scores.myG+' – '+scores.oppG+' '+opp.name;}
- function leave(){closed=true;clearTimeout(timer);client?.close();inMatch=false;showPreMatch();}
- function fail(e){if(closed)return;clearTimeout(timer);paused=true;client?.close();status('Experimental match unavailable. '+e.message);controls([['Return to match preview',leave]]);}
- function schedule(){clearTimeout(timer);if(!closed&&!paused)timer=setTimeout(advance,450);}
- function playControls(){controls([[paused?'Resume match':'Pause match',()=>{paused=!paused;playControls();schedule();}],['Repeat latest highlight',()=>speak(latest)],['Exit experimental preview',leave]]);}
+ function draw(){
+  const mine=[ST.teamName,scores.myG,'own'],theirs=[opp.name,scores.oppG,'other'],[h,a]=opp.home?[mine,theirs]:[theirs,mine];
+  const kit=c=>{const k=document.createElement('span');k.className='kit kit-'+c;k.setAttribute('aria-hidden','true');return k;};
+  const row=document.createElement('div');row.className='match-score';row.append(kit(h[2]),h[0]+' '+h[1]+' – '+a[1]+' '+a[0],kit(a[2]));scoreEl.replaceChildren(row);
+ }
+ function leave(){closed=true;view?.stop();sizer?.disconnect();client?.close();inMatch=false;pitch.hidden=true;document.body.classList.remove('match-view','match-words');showPreMatch();}
+ function fail(e){if(closed)return;view?.stop();paused=true;client?.close();status('Experimental match unavailable. '+e.message);controls([['Return to match preview',leave]]);}
+ function schedule(){if(closed)return;if(paused)view.pause();else view.play();}
+ function playControls(){
+  [playBtn]=controls([[paused?'Resume match':'Pause match',()=>{paused=!paused;playBtn.textContent=paused?'Resume match':'Pause match';scanStatus(playBtn.textContent);speak(paused?'Match paused':'Match resumed');schedule();}],
+   ['Replay last chance',()=>replayChance()],['Repeat commentary',()=>speak(latest)],['Match options',()=>options(!paused)],['Exit experimental preview',leave]]);
+ }
+ function replayChance(){speak(view.replay()||'No chance to replay yet');}
+ // The match waits while options are open, so choosing is never timed.
+ function options(resume,menu=null){
+  paused=true;schedule();
+  const groups={speed:['Speed',MATCH_SPEEDS],view:['View',MATCH_VIEWS]};
+  if(menu){
+   const set=value=>{prefs[menu]=value;saveMatchPrefs(localStorage,prefs);applyView();options(resume);};
+   controls([...Object.entries(groups[menu][1]).map(([value,[label,detail]])=>[label+(menu==='view'?' — '+detail:' — about '+Math.round(91/detail)+' minutes')+(prefs[menu]===value?' (current)':''),()=>set(value)]),['Back to match options',()=>options(resume)]]);
+   return;
+  }
+  controls([['Back to match',()=>{paused=!resume;playControls();schedule();}],...Object.entries(groups).map(([key,[label,set]])=>[label+': '+set[prefs[key]][0],()=>options(resume,key)])]);
+ }
  function boundary(){
   paused=true;
-  if(gate==='ended'){ep.textContent='Full time · research preview';status('Full time. No career result recorded.');client.close();controls([['Return to match preview',leave],['Read final score',()=>speak(scoreEl.textContent)]]);return;}
+  if(gate==='ended'){ep.textContent='Full time · research preview';status('Full time. No career result recorded.');client.close();controls([['Return to match preview',leave],['Replay last chance',replayChance],['Read final score',()=>speak(scoreEl.textContent)]]);return;}
   ep.textContent='Half time · research preview';
   status('Half time. Choose mentality or continue. No substitutions in this experiment.');
   controls([['Start second half',async()=>{if(busy)return;busy=true;try{await client.request('resume',{mentality,side:ownSide});if(closed)return;gate='running';paused=false;playControls();schedule();}catch(e){fail(e);}finally{busy=false;}}],['Mentality: '+mentality,()=>{mentality=mentality==='balanced'?'attacking':mentality==='attacking'?'defensive':'balanced';boundary();}],['Read half time score',()=>speak(scoreEl.textContent)],['Exit experimental preview',leave]]);
  }
  async function advance(){
   if(closed||paused||busy)return;
-  if(queue.length){const e=queue.shift();scores={myG:e.ms,oppG:e.os};draw();ep.textContent=e.min+' minutes · research preview';status(e.text);schedule();return;}
-  if(gate!=='running'){boundary();return;}
-  busy=true;
-  try{
-   const batch=await client.request('step',{count:128});if(closed)return;
-   gate=batch.gate;for(const f of batch.frames)queue.push(...bridge.consume(f));
-  }catch(e){fail(e);return;}finally{busy=false;}
-  if(!paused)schedule();
+  // Called once the timeline has played everything up to half time or full time.
+  boundary();
  }
- draw();ep.textContent='Experimental preview · no career result';status(latest);controls([['Exit experimental preview',leave]]);
+ function present(first){
+  bridge=spatialPlayback(ownSide,first);
+  view=matchPresentation({canvas,teams,ownSide,prefs,step:count=>client.request('step',{count}),convert:f=>bridge.consume(f),
+   voice:{speak:t=>{speak(t);if(scanPrefs.wait&&speaking)stopTimer();},isSpeaking:()=>speaking,scanMark:()=>scanPrefs.mode==='auto'&&!parked&&!braked?loops+':'+scanIdx:null},
+   onScore:e=>{if(e.ms!==scores.myG||e.os!==scores.oppG){scores={myG:e.ms,oppG:e.os};draw();}},
+   onClock:(t,period)=>{ep.textContent=t+' · '+(period===1?'First half':period===2?'Second half':'Full time')+' · research preview';},
+   onText:(lines,ball,fresh)=>{if(lines[0])latest=lines[0];if(prefs.view!=='text'){ev.textContent=fresh?lines[0]:ball;return;}ev.replaceChildren(...[ball,...lines].filter(Boolean).map(t=>{const p=document.createElement('p');p.textContent=t;return p;}));while(ev.scrollHeight>ev.clientHeight&&ev.children.length>1)ev.lastChild.remove();},
+   onBoundary:g=>{gate=g;advance();},onError:fail});
+  const fit=()=>{const box=pitch.getBoundingClientRect();if(box.width&&box.height)view.resize(box.width,box.height,window.devicePixelRatio);};
+  sizer=new ResizeObserver(fit);sizer.observe(pitch);
+  view.start(first,bridge.initial);latest='Kick off. '+teams.home+' against '+teams.away+'.';ev.textContent=latest;fit();
+ }
+ draw();applyView();ep.textContent='Experimental preview · no career result';status(latest);controls([['Exit experimental preview',leave]]);
  try{
   const other=makeSquad(opp.name,opp.division||ST.division);pickFormation(other,'4-4-2');
   const ours={name:ST.teamName,formation:ST.formation,players:ST.players,tactics:ST.tactics},theirs={name:opp.name,formation:'4-4-2',players:other};
   const fixture=opp.home?{home:ours,away:theirs}:{home:theirs,away:ours};
   client=spatialWorkerClient(new Worker('spatial-worker.mjs',{type:'module'}));
-  client.request('init',{seed:42,fixture}).then(f=>{if(closed)return;bridge=spatialPlayback(ownSide,f);queue.push(...bridge.initial);paused=false;playControls();schedule();}).catch(fail);
+  client.request('init',{seed:42,fixture}).then(f=>{if(closed)return;present(f);paused=false;playControls();schedule();}).catch(fail);
  }catch(e){fail(e);}
 }
 

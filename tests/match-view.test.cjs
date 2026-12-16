@@ -1,0 +1,103 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const stubCanvas=()=>{const g=new Proxy({},{get:(o,k)=>k in o?o[k]:k==='measureText'?t=>({width:t.length*8}):()=>{},set:(o,k,v)=>{o[k]=v;return true;}});return {getContext:()=>g};};
+function load(){
+ const ctx=vm.createContext({document:{createElement:stubCanvas}});
+ for(const f of ['fm-spatial-playback.js','fm-match-timeline.js','fm-match-renderer.js','fm-match-presentation.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx);
+ return code=>vm.runInContext(code,ctx);
+}
+const plain=x=>JSON.parse(JSON.stringify(x));
+const ev=(kind,time,side,actorId,score,position={x:.5,y:.5})=>({kind,time,side,actorId,targetId:null,position,score,outcome:null});
+function frame(time,x,{events=[],score={home:0,away:0},phase='open_play',period=1,ball={x,y:.5,ownerId:'h1'}}={}){
+ return {time,phase,period,score,ball,events,players:[{id:'h0',side:'home',name:'Keeper',role:'GK',x:.05,y:.5},{id:'h1',side:'home',name:'Rush',role:'ST',x,y:.5},{id:'a0',side:'away',name:'Southall',role:'GK',x:.95,y:.5}]};
+}
+// Two halves: goal at 20s with the engine's immediate kick-off repositioning, miss at 60s.
+function script(){
+ const one={home:1,away:0},a=[],b=[];
+ for(let t=1;t<=40;t++){
+  if(t===19)a.push(frame(t,.9,{events:[ev('shot',t,'home','h1',{home:0,away:0})],ball:{x:.95,y:.5,ownerId:null}}));
+  else if(t===20)a.push(frame(t,.5,{events:[ev('goal',t,'home','h1',one,{x:1.03,y:.5}),ev('kickoff',t,'away','a0',one)],score:one,phase:'kickoff'}));
+  else if(t===40)a.push(frame(t,.5,{events:[ev('half_time',t,'home',null,one)],score:one,phase:'half_time',period:2}));
+  else a.push(frame(t,t<19?.5+t*.02:.5,{score:t<20?{home:0,away:0}:one}));
+ }
+ for(let t=41;t<=80;t++)b.push(t===60?frame(t,.5,{events:[ev('miss',t,'home','h1',one,{x:-.02,y:.6})],score:one,period:2,phase:'goal_kick'}):t===80?frame(t,.5,{events:[ev('full_time',t,'home',null,one)],score:one,period:'ended',phase:'full_time'}):frame(t,.5,{score:one,period:2}));
+ return [a,b];
+}
+function player(g,{view='whole',speed='standard',speaking=()=>false,mark=()=>null}={}){
+ const [first,second]=script(),said=[],scores=[],texts=[],gates=[],asked=[];let half=0,now=0,fn=null;
+ const make=g('(h)=>matchPresentation(h)'),bridge=g('(f)=>spatialPlayback("home",f)')(frame(0,.5));
+ const prefs={view,speed};
+ const p=make({canvas:stubCanvas(),teams:{home:'Liverpool',away:'Everton'},ownSide:'home',prefs,
+  requestFrame:f=>{fn=f;return 1;},cancelFrame:()=>{fn=null;},
+  step:async()=>{asked.push(half);return half===0?{frames:first.splice(0,10),gate:first.length?'running':'halftime'}:{frames:second.splice(0,10),gate:second.length?'running':'ended'};},
+  convert:f=>bridge.consume(f),voice:{speak:t=>said.push(t),isSpeaking:speaking,scanMark:mark},
+  onScore:e=>scores.push([e.kind,e.ms,e.os]),onClock(){},onText:l=>texts.push(l[0]),onBoundary:x=>gates.push(x),onError:e=>{throw e;}});
+ p.start(frame(0,.5),[]);p.resize(800,400,1);
+ const run=async(ms)=>{for(const end=now+ms;now<end&&fn;){now+=50;const f=fn;fn=null;f(now);await null;await null;await null;}};
+ return {p,run,said,scores,texts,gates,asked,prefs,next:()=>{half=1;},idle:()=>fn===null};
+}
+
+test('FR05 interpolation follows engine frames and cuts instead of sliding on restarts',()=>{
+ const g=load();g('var sample=sampleFrames');const s=g('(f,t,b)=>sample(f,t,b)');
+ const f=[frame(0,.5),frame(2,.6),frame(3,.1,{phase:'kickoff'})];
+ assert.ok(Math.abs(s(f,1).players[1].x-.55)<1e-9);
+ assert.equal(s(f,2.9).players[1].x,.6);assert.equal(s(f,3).players[1].x,.1);assert.equal(s(f,3,true).players[1].x,.6);
+});
+test('FR05 ball reaches the engine goal position before the kick-off frame is shown',()=>{
+ const g=load(),s=g('(f,t,b)=>sampleFrames(f,t,b)'),[a]=script();
+ assert.ok(Math.abs(s(a,20,true).ball.x-(1+1.8/105))<1e-9,'in the net');assert.equal(s(a,20).ball.x,.5);assert.equal(s(a,19.9).score.home,0);
+});
+test('FR05 timeline delivers every event frame once in order even for a huge step',()=>{
+ const g=load(),t=g('matchTimeline()'),[a,b]=script(),all=a.concat(b),got=[];
+ all.forEach(f=>t.push(f,[]));
+ for(let i=0;i<50;i++)t.advance(1000).forEach(c=>got.push(c.frame.time));
+ assert.deepEqual(got,all.filter(f=>f.events.length).map(f=>f.time));assert.ok(t.size()<60,'history stays bounded');
+ assert.throws(()=>t.push(frame(1,.5),[]));
+});
+test('US08 full presentation stops untimed at half time and full time, with score from events only',async()=>{
+ for(const view of ['whole','follow','still','text'])for(const speed of ['relaxed','quick']){
+  const h=player(load(),{view,speed});h.p.play();await h.run(120000);
+  assert.deepEqual(h.gates,['halftime']);assert.ok(h.idle(),'nothing runs while the manager decides');
+  assert.ok(!h.asked.includes(1));await h.run(60000);assert.deepEqual(h.gates,['halftime']);
+  h.next();h.p.play();await h.run(120000);assert.deepEqual(h.gates,['halftime','ended']);
+  assert.deepEqual(h.scores.filter(s=>s[0]==='goal'),[['goal',1,0]]);
+  assert.deepEqual(h.scores.map(s=>s[0]),['shot','goal','kickoff','half_time','miss','full_time']);
+  assert.ok(h.texts.some(t=>t?.includes('GOAL for Liverpool! Rush scores. Liverpool 1, Everton 0.')),view);
+ }
+});
+test('US08 pause freezes play and the last chance can be replayed without repeating events',async()=>{
+ const h=player(load());h.p.play();await h.run(16000);
+ const count=h.scores.length;assert.ok(count>=3);h.p.pause();await h.run(5000);assert.equal(h.scores.length,count);assert.ok(h.idle());
+ assert.match(h.p.replay(),/^Replay\. .*GOAL for Liverpool/);assert.ok(!h.idle());await h.run(20000);
+ assert.ok(h.idle(),'returns to the paused match');assert.equal(h.scores.length,count);
+});
+test('NFR06 commentary waits for speech, drops stale lines, lets goals interrupt and never starves the scan',()=>{
+ const g=load(),said=[];let busy=true,mark='0:1';
+ const v=g('(h)=>commentaryVoice(h)')({speak:t=>said.push(t),isSpeaking:()=>busy,scanMark:()=>mark});
+ v.offer('corner',2,0);v.tick(100);assert.deepEqual(said,[]);
+ busy=false;v.tick(200);assert.deepEqual(said,['corner']);
+ v.offer('shot',3,300);v.tick(400);assert.deepEqual(said,['corner'],'scan has not moved yet');
+ mark='0:2';v.tick(500);assert.deepEqual(said,['corner','shot']);
+ v.offer('late',3,600);v.tick(6000);mark='0:3';v.tick(6100);assert.equal(said.length,2);
+ busy=true;v.offer('goal',6,7000);assert.equal(said.at(-1),'goal');
+});
+test('US19 preferences validate, persist and default to still pictures for reduced motion',()=>{
+ const g=load(),store={v:null,getItem(){return this.v;},setItem(_,v){this.v=v;}};
+ assert.deepEqual(plain(g('(s,r)=>loadMatchPrefs(s,r)')(store,true)),{speed:'standard',view:'still'});
+ g('(s,p)=>saveMatchPrefs(s,p)')(store,{speed:'fast',view:'text'});
+ assert.deepEqual(plain(g('(s,r)=>loadMatchPrefs(s,r)')(store,true)),{speed:'fast',view:'text'});
+ store.v='{"speed":"constructor","view":9}';assert.deepEqual(plain(g('(s)=>loadMatchPrefs(s)')(store)),{speed:'standard',view:'whole'});
+});
+test('match clock shows stoppage time',()=>{
+ const c=load()('matchClock');assert.equal(c(65,1),'1:05');assert.equal(c(2700,1),'45+1');assert.equal(c(2780,2),'46:20');assert.equal(c(5480,2),'90+2');
+});
+test('pitch projection keeps every corner on the canvas at supported sizes',()=>{
+ const g=load();
+ for(const [w,h] of [[990,480],[1400,800],[1330,480],[359,260],[700,600],[620,120]]){
+  const r=g('(c,h)=>matchRenderer(c,h)')(stubCanvas(),{});r.resize(w,h,1);
+  for(const [x,y] of [[0,0],[105,0],[0,68],[105,68],[-2.2,30],[107.2,38]]){const p=r.project(x,y);assert.ok(p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h,w+'x'+h+' '+x+','+y);}
+ }
+});
+test('presentation modules contain no randomness',()=>{
+ for(const f of ['fm-match-timeline.js','fm-match-renderer.js','fm-match-presentation.js'])assert.doesNotMatch(fs.readFileSync(f,'utf8'),/Math\.random|matchRng|Date\.now/);
+});

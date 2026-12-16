@@ -4,6 +4,7 @@ on:
     paths:
       - 'tools/research/**'
       - 'fm-spatial-playback.js'
+      - 'fm-match-*.js'
       - 'index.html'
       - '.github/workflows/engine-trials.yml'
   workflow_dispatch:
@@ -64,6 +65,7 @@ jobs:
           cp ../tools/research/spatial-*.ts .
           node_modules/.bin/tsx spatial-adapter.test.ts
           node_modules/.bin/tsx spatial-playback.test.ts
+          node_modules/.bin/tsx spatial-presentation.test.ts
           set -o pipefail
           node --expose-gc --import tsx spatial-performance.ts | tee ../spatial-performance-results.log
           node_modules/.bin/esbuild spatial-worker.ts --bundle --platform=browser --format=esm --outfile=../spatial-worker.mjs
