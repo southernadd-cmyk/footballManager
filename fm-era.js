@@ -13,7 +13,7 @@ const ROLE_NAMES={GK:'Goalkeeper',D:'Defender',M:'Midfielder',A:'Attacker'};
 const FORMATIONS={'4-4-2':{GK:1,D:4,M:4,A:2},'4-3-3':{GK:1,D:4,M:3,A:3},'5-3-2':{GK:1,D:5,M:3,A:2},'3-5-2':{GK:1,D:3,M:5,A:2},'4-5-1':{GK:1,D:4,M:5,A:1},'4-2-4':{GK:1,D:4,M:2,A:4}};
 const XI_FORMATION=FORMATIONS['4-4-2'];
 function formationCounts(name){return Object.hasOwn(FORMATIONS,name)?FORMATIONS[name]:XI_FORMATION;}
-function eligiblePlayer(p){return p.energy>0&&!p.injured&&!(p.suspension>0);}
+function eligiblePlayer(p){return p.energy>0&&!p.injured&&!(p.injuryMatches>0)&&!(p.suspension>0);}
 function formationAvailable(players,name){return Object.entries(formationCounts(name)).every(([role,count])=>players.filter(p=>p.role===role&&eligiblePlayer(p)).length>=count);}
 function formationValid(players,name){return validXI(players)&&Object.entries(formationCounts(name)).every(([role,count])=>players.filter(p=>p.selected&&p.role===role).length===count);}
 function pickFormation(players,name){if(!formationAvailable(players,name))return false;players.forEach(p=>p.selected=false);for(const [role,count] of Object.entries(formationCounts(name)))players.filter(p=>p.role===role&&eligiblePlayer(p)).sort((a,b)=>b.skill*b.energy-a.skill*a.energy||b.skill-a.skill).slice(0,count).forEach(p=>p.selected=true);return formationValid(players,name);}
@@ -144,14 +144,30 @@ function cupDates(length,key){const start=key==='league'?1:6;return Array.from({
  }
  // Emergency academy cover prevents a ban from making the career impossible.
  function disciplinaryCover(players,team,division){
-  if(Object.keys(FORMATIONS).some(f=>Object.entries(formationCounts(f)).every(([role,count])=>players.filter(p=>p.role===role&&!(p.suspension>0)).length>=count)))return 0;
+  if(Object.keys(FORMATIONS).some(f=>Object.entries(formationCounts(f)).every(([role,count])=>players.filter(p=>p.role===role&&!(p.suspension>0)&&!(p.injuryMatches>0)).length>=count)))return 0;
   let added=0;
   for(const [role,count] of Object.entries(XI_FORMATION)){
-   while(players.filter(p=>p.role===role&&!(p.suspension>0)).length<count){
+   while(players.filter(p=>p.role===role&&!(p.suspension>0)&&!(p.injuryMatches>0)).length<count){
     let i=1;while(players.some(p=>p.id===team+':discipline-cover:'+i))i++;
     const skill=division===1?11:division===2?9:division===3?7:6;
     players.push({id:team+':discipline-cover:'+i,name:'Academy cover '+i,role,skill,energy:18,value:marketValue(role,skill,division),selected:false,injured:false,source:'fictional reserve',disciplinaryCover:true});added++;
    }
   }
   return added;
+ }
+
+ // Recovery measured in completed competitive fixtures; provisional gameplay durations.
+ function settleInjuries(players,events=[]){
+  for(const p of players){
+   p.injuryMatches=Math.max(0,(Number.isSafeInteger(p.injuryMatches)?p.injuryMatches:0)-1);
+   p.injured=p.energy<=0||p.injuryMatches>0;
+  }
+  for(const e of events){
+   if(e.side!=='my'||e.kind!=='injury')continue;
+   const p=players.find(p=>p.id===e.actorId);if(!p)continue;
+   const duration=e.outcome==='forced'?4:e.outcome==='minor'?2:0;
+   p.injuryMatches=Math.max(p.injuryMatches,duration);
+   if(duration)p.injured=true;
+  }
+  players.forEach(p=>{if(p.injured)p.selected=false;});
  }
