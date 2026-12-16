@@ -17,7 +17,7 @@ try{
  fs.copyFileSync(path.join(dir,'spatial-worker.mjs'),path.join(root,'spatial-worker.mjs'));
  const notice=fs.readFileSync(path.join(dir,'LICENSE'),'utf8');
  const eventsNotice=fs.readFileSync(path.join(dir,'node_modules/events/LICENSE'),'utf8');
- fs.writeFileSync(path.join(root,'spatial-worker-LICENSE.txt'),notice+'\\n\\nBundled events dependency:\\n'+eventsNotice);
+ fs.writeFileSync(path.join(root,'spatial-worker-LICENSE.txt'),notice+'\n\nBundled events dependency:\n'+eventsNotice);
 
  console.log('Built spatial-worker.mjs from '+pin[1]+' '+pin[2]);
 }finally{fs.rmSync(dir,{recursive:true,force:true});}
