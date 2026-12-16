@@ -89,7 +89,7 @@ test('US19 preferences validate, persist and default to still pictures for reduc
  store.v='{"speed":"constructor","view":9}';assert.deepEqual(plain(g('(s)=>loadMatchPrefs(s)')(store)),{speed:'standard',view:'whole'});
 });
 test('match clock shows stoppage time',()=>{
- const c=load()('matchClock');assert.equal(c(65,1),'1:05');assert.equal(c(2700,1),'45+1');assert.equal(c(2780,2),'46:20');assert.equal(c(5480,2),'90+2');
+ const c=load()('matchClock');assert.equal(c(65,1),'1:05');assert.equal(c(2700,1),'45:00');assert.equal(c(2701,1),'45+1');assert.equal(c(2700,2),'45:00');assert.equal(c(2780,2),'46:20');assert.equal(c(5480,2),'90+2');
 });
 test('pitch projection keeps every corner on the canvas at supported sizes',()=>{
  const g=load();
