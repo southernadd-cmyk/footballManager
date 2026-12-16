@@ -322,7 +322,7 @@
   <div id="s-teams" class="screen">
     <h2>Choose Your Club</h2>
     <p style="color:var(--dim);font-size:0.9rem;margin-bottom:14px">
-      You begin as manager of a <span style="color:var(--highlight)">Division 4</span> club. Other divisions shown for reference.
+      1990–91 league membership. Squads and ratings are provisional game data; academy reserves are fictional.
     </p>
     <div id="s2-grid"></div>
   </div>
@@ -483,6 +483,7 @@ function rnd(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
 function money(n) {
+  if(n<0)return '-'+money(-n);
   if (n >= 1000000) return '£' + (n / 1000000).toFixed(2) + 'm';
   if (n >= 1000)    return '£' + (n / 1000).toFixed(0) + 'k';
   return '£' + n;
@@ -696,7 +697,6 @@ function showSquad(fromHub) {
 
   function selCount() { return ST.players.filter(p => p.selected).length; }
   function validSquad() {
-    const s = ST.players.filter(p => p.selected);
     return validXI(ST.players);
   }
 
@@ -725,10 +725,10 @@ function showSquad(fromHub) {
           (player.selected ? ' sel' : '') +
           (injured ? ' injured' : '') + (injured && !player.selected ? ' disabled' : '');
         card.dataset.speak = `${player.name}, ${roleLabel[role]}, skill ${player.skill}, energy ${player.energy}` +
-          (player.selected ? ', selected' : '') + (injured ? ', injured' : '');
+          (player.selected ? ', selected' : '') + (injured ? ', injured' : '') + (player.source==='fictional reserve'?', fictional academy reserve':'');
         card.innerHTML = `
           <span class="dot"></span>
-          <span class="pname">${player.name}</span>
+          <span class="pname">${player.name}${player.source==='fictional reserve'?' (reserve)':''}</span>
           <span class="prole role-${role}">${role}</span>
           <span class="pstats">
             <span>Skill <span class="sv">${player.skill}</span></span>
@@ -1035,8 +1035,10 @@ function showTransfers() {
     ST.balance -= bid;
     if (ST.players.length >= 24) {
       // drop lowest-energy player (prefer energy 0, then lowest skill)
-      const sorted = [...ST.players].sort((a,b) => a.energy - b.energy || a.skill - b.skill);
-      ST.players.splice(ST.players.indexOf(sorted[0]), 1);
+      const counts=Object.fromEntries(Object.keys(XI_FORMATION).map(role=>[role,ST.players.filter(p=>p.role===role).length]));
+      const sorted=ST.players.filter(p=>p.role===role||counts[p.role]>XI_FORMATION[p.role]).sort((a,b)=>Number(a.selected)-Number(b.selected)||a.energy-b.energy||a.skill-b.skill);
+      if(!sorted.length){ST.balance+=bid;speak('No squad space');return;}
+      ST.players.splice(ST.players.indexOf(sorted[0]),1);
     }
     ST.players.push(player);
     save();
