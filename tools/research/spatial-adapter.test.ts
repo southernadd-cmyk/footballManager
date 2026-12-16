@@ -157,3 +157,27 @@ console.log('Manager halftime substitutions: both sides, two-change cap, no reen
   }
  }
  console.log('Continuous timeline, display clock and positional offside regression passed');
+
+ // 1990-91 keeper handling: both directions, exact box boundaries, same-team reception.
+ for(const period of [1,2])for(const side of ['home','away']){
+  const session=new SpatialSession(42,12,12,120,fixtures[0]);session.start();
+  const engine=(session as any).engine;engine.state.period=period;
+  const forward=(side==='home')===(period===1);
+  const x=(d:number)=>forward?d:105-d;
+  const players=engine.state.players.filter((p:any)=>p.side===side);
+  const keeper=players[0],sender=players[1];
+  assert.ok(engine.eraCanHandle(keeper,{x:x(16.5),y:34}));
+  assert.ok(!engine.eraCanHandle(keeper,{x:x(16.51),y:34}));
+  assert.ok(!engine.eraCanHandle(keeper,{x:x(5),y:55}));
+  assert.ok(!engine.eraCanHandle(sender,{x:x(5),y:34}));
+  engine.random=()=>0;
+  keeper.x=x(5);keeper.y=34;
+  const action={targetPlayer:keeper,from:sender,teamSide:side,quality:1,receiveDifficulty:0,route:'open_play',offsideCandidateIds:[]};
+  const result=engine.resolveFirstTouch(action);
+  assert.equal(result[0].outcome,'era_backpass_collected');
+  assert.equal(engine.state.ball.owner,keeper);
+  keeper.x=x(18);
+  const outside=engine.resolveFirstTouch(action);
+  assert.notEqual(outside[0].outcome,'era_backpass_collected');
+ }
+ console.log('Historical goalkeeper reception and handling boundaries passed');
