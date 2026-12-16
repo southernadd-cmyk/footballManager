@@ -13,9 +13,10 @@ const ROLE_NAMES={GK:'Goalkeeper',D:'Defender',M:'Midfielder',A:'Attacker'};
 const FORMATIONS={'4-4-2':{GK:1,D:4,M:4,A:2},'4-3-3':{GK:1,D:4,M:3,A:3},'5-3-2':{GK:1,D:5,M:3,A:2},'3-5-2':{GK:1,D:3,M:5,A:2},'4-5-1':{GK:1,D:4,M:5,A:1},'4-2-4':{GK:1,D:4,M:2,A:4}};
 const XI_FORMATION=FORMATIONS['4-4-2'];
 function formationCounts(name){return Object.hasOwn(FORMATIONS,name)?FORMATIONS[name]:XI_FORMATION;}
-function formationAvailable(players,name){return Object.entries(formationCounts(name)).every(([role,count])=>players.filter(p=>p.role===role&&p.energy>0).length>=count);}
+function eligiblePlayer(p){return p.energy>0&&!p.injured&&!(p.suspension>0);}
+function formationAvailable(players,name){return Object.entries(formationCounts(name)).every(([role,count])=>players.filter(p=>p.role===role&&eligiblePlayer(p)).length>=count);}
 function formationValid(players,name){return validXI(players)&&Object.entries(formationCounts(name)).every(([role,count])=>players.filter(p=>p.selected&&p.role===role).length===count);}
-function pickFormation(players,name){if(!formationAvailable(players,name))return false;players.forEach(p=>p.selected=false);for(const [role,count] of Object.entries(formationCounts(name)))players.filter(p=>p.role===role&&p.energy>0).sort((a,b)=>b.skill*b.energy-a.skill*a.energy||b.skill-a.skill).slice(0,count).forEach(p=>p.selected=true);return formationValid(players,name);}
+function pickFormation(players,name){if(!formationAvailable(players,name))return false;players.forEach(p=>p.selected=false);for(const [role,count] of Object.entries(formationCounts(name)))players.filter(p=>p.role===role&&eligiblePlayer(p)).sort((a,b)=>b.skill*b.energy-a.skill*a.energy||b.skill-a.skill).slice(0,count).forEach(p=>p.selected=true);return formationValid(players,name);}
 const SQUAD_TARGET={GK:2,D:6,M:6,A:6};
 const MIN_KEEPERS=2, MAX_KEEPERS=3;
 const ERA_INCOME={1:85000,2:34000,3:12000,4:4200}; // abstract match-week receipts (gate share and other income), game-balance estimates
@@ -46,14 +47,14 @@ function makeSquad(team,division){
 }
 function autoPickXI(players){
   players.forEach(p=>p.selected=false);
-  const fit=players.filter(p=>p.energy>0).sort((a,b)=>(b.skill*b.energy-a.skill*a.energy)||b.skill-a.skill);
+  const fit=players.filter(eligiblePlayer).sort((a,b)=>(b.skill*b.energy-a.skill*a.energy)||b.skill-a.skill);
   for(const [role,count] of Object.entries(XI_FORMATION))fit.filter(p=>p.role===role).slice(0,count).forEach(p=>p.selected=true);
   for(const p of fit)if(players.filter(q=>q.selected).length<11&&!p.selected&&p.role!=='GK')p.selected=true;
   return validXI(players);
 }
 function validXI(players){
   const xi=players.filter(p=>p.selected);
-  return xi.length===11&&xi.every(p=>p.energy>0)&&xi.filter(p=>p.role==='GK').length===1&&['D','M','A'].every(r=>xi.some(p=>p.role===r));
+  return xi.length===11&&xi.every(eligiblePlayer)&&xi.filter(p=>p.role==='GK').length===1&&['D','M','A'].every(r=>xi.some(p=>p.role===r));
 }
 function strength(players,role){return players.filter(p=>p.selected&&p.role===role).reduce((s,p)=>s+p.skill*(0.5+p.energy/40),0);}
 function leagueRows(teams){return teams.map(name=>({name,p:0,w:0,d:0,l:0,f:0,a:0,pts:0}));}
@@ -123,3 +124,34 @@ function advanceCup(cup,player,goals,against,rng=Math.random){
  return results.find(r=>r.home===player||r.away===player)||null;
 }
 function cupDates(length,key){const start=key==='league'?1:6;return Array.from({length:7},(_,i)=>Math.min(length,start+Math.floor(i*(length-start)/7)));}
+
+ // Provisional gameplay sanctions, not a verified 1990-91 FA disciplinary tariff.
+ function settleDiscipline(players,events=[]){
+  for(const p of players){
+   p.yellowCards=Number.isSafeInteger(p.yellowCards)&&p.yellowCards>=0?p.yellowCards:0;
+   p.redCards=Number.isSafeInteger(p.redCards)&&p.redCards>=0?p.redCards:0;
+   p.suspension=Math.max(0,(Number.isSafeInteger(p.suspension)?p.suspension:0)-1);
+  }
+  const seen=new Set();
+  for(const e of events){
+   if(e.side!=='my'||!['yellow_card','red_card'].includes(e.kind)||seen.has(e.id))continue;
+   seen.add(e.id);
+   const p=players.find(p=>p.id===e.actorId);if(!p)continue;
+   if(e.kind==='yellow_card'){p.yellowCards++;if(p.yellowCards%5===0)p.suspension=Math.max(p.suspension,1);}
+   else{p.redCards++;p.suspension=Math.max(p.suspension,e.outcome==='serious_foul_play'?3:1);}
+  }
+  players.forEach(p=>{if(p.suspension>0)p.selected=false;});
+ }
+ // Emergency academy cover prevents a ban from making the career impossible.
+ function disciplinaryCover(players,team,division){
+  if(Object.keys(FORMATIONS).some(f=>Object.entries(formationCounts(f)).every(([role,count])=>players.filter(p=>p.role===role&&!(p.suspension>0)).length>=count)))return 0;
+  let added=0;
+  for(const [role,count] of Object.entries(XI_FORMATION)){
+   while(players.filter(p=>p.role===role&&!(p.suspension>0)).length<count){
+    let i=1;while(players.some(p=>p.id===team+':discipline-cover:'+i))i++;
+    const skill=division===1?11:division===2?9:division===3?7:6;
+    players.push({id:team+':discipline-cover:'+i,name:'Academy cover '+i,role,skill,energy:18,value:marketValue(role,skill,division),selected:false,injured:false,source:'fictional reserve',disciplinaryCover:true});added++;
+   }
+  }
+  return added;
+ }

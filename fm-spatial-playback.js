@@ -21,7 +21,7 @@ function spatialPlayback(ownSide,initial){
    const side=e.side===ownSide?'my':e.side?'opp':null;
    const phrases={match_start:'Match starts.',kickoff:'Kick off.',half_time:'Half time.',full_time:'Full time.',pass:actor+' passes to '+target+'.',receive:e.outcome==='era_backpass_collected'?actor+' picks up a teammate’s back-pass.':actor+' receives the ball.',shot:actor+' shoots.',goal:'GOAL! '+actor+' scores.',goalkeeper_claim:e.outcome==='sweeper_foot_control'?actor+' controls the ball with his feet.':actor+' claims the ball.',save:actor+' saves.',miss:actor+' misses.',interception:actor+' intercepts.',tackle:actor+' tackles.',foul:actor+' commits a foul.',offside:actor+' is offside.',yellow_card:'Yellow card for '+actor+'.',red_card:'Red card for '+actor+(e.outcome==='second_yellow'?' — second booking.':e.outcome==='serious_foul_play'?' — serious foul play.':e.outcome==='denial_of_goalscoring_opportunity'?' — denying a goalscoring opportunity.':'.'),corner:'Corner kick.',throw_in:'Throw in.',goal_kick:'Goal kick.',free_kick:'Free kick.',penalty:'Penalty.',tactical_change:'Tactics changed.'};
    const text=phrases[e.kind]|| (e.actorId?actor+': ':'')+e.kind.replaceAll('_',' ')+'.';
-   out.push({id:'spatial:'+ ++seq,min,minuteLabel,sequence:seq,kind:e.kind,type:e.kind==='goal'?(side==='my'?'goal':'opp-goal'):'n',side,actorId:e.actorId,targetId:e.targetId,text,ms,os,position:e.position});
+   out.push({id:'spatial:'+ ++seq,min,minuteLabel,sequence:seq,kind:e.kind,type:e.kind==='goal'?(side==='my'?'goal':'opp-goal'):'n',side,outcome:e.outcome,actorId:e.actorId,targetId:e.targetId,text,ms,os,position:e.position});
   }
   const [my,opp]=score(f.score);if(my!==ms||opp!==os)throw Error('Frame score mismatch');
   return out;
