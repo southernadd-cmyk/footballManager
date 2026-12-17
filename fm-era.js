@@ -3659,8 +3659,58 @@ const FOURTH_DIVISION_CANDIDATES={
     }
   }
 };
+// Opening-day exclusions for documented later moves. Season candidate lists remain intact.
+const OPENING_DAY_TRANSFERS=[
+  {
+    "name": "Paul Birch",
+    "from": "Aston Villa",
+    "to": "Wolves",
+    "date": "1991-02-01",
+    "source": "https://www.11v11.com/players/paul-birch-38658/"
+  },
+  {
+    "name": "Gary Penrice",
+    "from": "Watford",
+    "to": "Aston Villa",
+    "date": "1991-03",
+    "source": "https://watfordlegends.com/interviews/gary-penrice/"
+  },
+  {
+    "name": "Jim Magilton",
+    "from": "Liverpool",
+    "to": "Oxford",
+    "date": "1990-10-02",
+    "source": "https://www.lfchistory.net/transfers/by-season/32"
+  },
+  {
+    "name": "Alex Watson",
+    "from": "Liverpool",
+    "to": "Bournemouth",
+    "date": "1991-01-14",
+    "source": "https://www.lfchistory.net/transfers/by-season/32"
+  },
+  {
+    "name": "Viv Anderson",
+    "from": "Man Utd",
+    "to": "Sheffield Wed",
+    "date": "1991-01",
+    "source": "https://www.mufcinfo.com/manupag/transfers/transfers_pages/1990-1999_manchester_united_transfers.htm"
+  },
+  {
+    "name": "Nigel Callaghan",
+    "from": "Aston Villa",
+    "to": "Watford",
+    "date": "1991-03",
+    "source": "https://www.sporting-heroes.net/football/aston-villa-fc/nigel-callaghan-9273/league-appearances_a13366/"
+  }
+];
+function openingDayCandidate(team,entry){
+ if(!entry)return null;
+ const excluded=new Set(OPENING_DAY_TRANSFERS.filter(t=>t.to===team).map(t=>t.name));
+ return {...entry,players:Object.fromEntries(Object.entries(entry.players).map(([role,names])=>[role,names.filter(name=>!excluded.has(name))]))};
+}
 function historicalSquad(team,division){
- const entry=HISTORICAL_STARTERS[team];if(!entry)return null;
+ const entry=openingDayCandidate(team,HISTORICAL_STARTERS[team]);if(!entry)return null;
  const key=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const archive=SQUAD_TEMPLATES[team]||[];
  const players=Object.entries(entry.players).flatMap(([role,names])=>names.map(name=>{
