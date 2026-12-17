@@ -4034,6 +4034,85 @@ const OPENING_DAY_LATE_ARRIVALS=[
     "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Brentford_F.C._season"
   }
 ];
+OPENING_DAY_LATE_ARRIVALS.push(...[
+  {
+    "team": "Oxford",
+    "name": "Ian Walker",
+    "date": "1990-08-31",
+    "from": "Tottenham",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Tottenham_Hotspur_F.C._season"
+  },
+  {
+    "team": "Gillingham",
+    "name": "David McDonald",
+    "date": "1990-09-27",
+    "from": "Tottenham",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Tottenham_Hotspur_F.C._season"
+  },
+  {
+    "team": "Port Vale",
+    "name": "Reuben Agboola",
+    "date": "1990-11",
+    "from": "Sunderland",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Port_Vale_F.C._season"
+  },
+  {
+    "team": "Port Vale",
+    "name": "Nicky Platnauer",
+    "date": "1991-01",
+    "from": "Notts County",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Port_Vale_F.C._season"
+  },
+  {
+    "team": "Blackburn",
+    "name": "Mark Grew",
+    "date": "1990-10",
+    "from": "Port Vale",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Port_Vale_F.C._season"
+  },
+  {
+    "team": "Hereford",
+    "name": "Paul Millar",
+    "date": "1990-10",
+    "from": "Port Vale",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Port_Vale_F.C._season"
+  },
+  {
+    "team": "Gillingham",
+    "name": "Gary West",
+    "date": "1990-11",
+    "from": "Port Vale",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Port_Vale_F.C._season"
+  },
+  {
+    "team": "Lincoln",
+    "name": "Gary West",
+    "date": "1991-01",
+    "from": "Port Vale",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Port_Vale_F.C._season"
+  },
+  {
+    "team": "Fulham",
+    "name": "Tony Parks",
+    "date": "1991-02",
+    "from": "Brentford",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Brentford_F.C._season"
+  },
+  {
+    "team": "Brentford",
+    "name": "Stuart Cash",
+    "date": "1990-09",
+    "from": "Nottm Forest",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Brentford_F.C._season"
+  },
+  {
+    "team": "Brentford",
+    "name": "Jim Carstairs",
+    "date": "1991-02",
+    "from": "Arsenal",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Brentford_F.C._season"
+  }
+]);
 function openingDayCandidate(team,entry){
  if(!entry)return null;
  const excluded=new Set([...OPENING_DAY_TRANSFERS.filter(t=>t.to===team).map(t=>t.name),...OPENING_DAY_LATE_ARRIVALS.filter(t=>t.team===team).map(t=>t.name)]);
