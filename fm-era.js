@@ -4113,10 +4113,221 @@ OPENING_DAY_LATE_ARRIVALS.push(...[
     "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Brentford_F.C._season"
   }
 ]);
+// Positive evidence of presence at the opening fixture or documented availability in its report.
+// Not a full registration list. Preserve primary roles unless independently verified.
+const OPENING_DAY_EVIDENCE={
+  "Aston Villa": {
+    "source": "https://www.11v11.com/matches/aston-villa-v-southampton-25-august-1990-89740/",
+    "names": [
+      "Nigel Spink",
+      "Derek Mountfield",
+      "Kent Nielsen",
+      "Chris Price",
+      "Stuart Gray",
+      "Paul McGrath",
+      "Gordon Cowans",
+      "David Platt",
+      "Tony Cascarino",
+      "Tony Daley",
+      "Ian Olney"
+    ]
+  },
+  "Southampton": {
+    "source": "https://www.11v11.com/matches/aston-villa-v-southampton-25-august-1990-89740/",
+    "names": [
+      "Tim Flowers",
+      "Aleksey Cherednik",
+      "Micky Adams",
+      "Russell Osman",
+      "Kevin Moore",
+      "Jimmy Case",
+      "Glenn Cockerill",
+      "Barry Horne",
+      "Matt Le Tissier",
+      "Paul Rideout",
+      "Rodney Wallace",
+      "Alan Shearer"
+    ]
+  },
+  "Chelsea": {
+    "source": "https://www.11v11.com/matches/chelsea-v-derby-county-25-august-1990-89741/",
+    "names": [
+      "Dave Beasant",
+      "Gareth Hall",
+      "Erland Johnsen",
+      "Graeme Le Saux",
+      "David Lee",
+      "Tony Dorigo",
+      "Peter Nicholas",
+      "Andy Townsend",
+      "Dennis Wise",
+      "Kerry Dixon",
+      "Kevin Wilson",
+      "Kevin McAllister"
+    ]
+  },
+  "Derby": {
+    "source": "https://www.11v11.com/matches/chelsea-v-derby-county-25-august-1990-89741/",
+    "names": [
+      "Peter Shilton",
+      "Mel Sage",
+      "Michael Forsyth",
+      "Mark Wright",
+      "Paul Williams",
+      "Jonathan Davidson",
+      "Gary Micklewhite",
+      "Craig Ramage",
+      "Geraint Williams",
+      "Mick Harford",
+      "Dean Saunders",
+      "Mark Patterson"
+    ]
+  },
+  "Man Utd": {
+    "source": "https://www.11v11.com/matches/manchester-united-v-coventry-city-25-august-1990-89744/",
+    "names": [
+      "Les Sealey",
+      "Mal Donaghy",
+      "Denis Irwin",
+      "Gary Pallister",
+      "Steve Bruce",
+      "Clayton Blackmore",
+      "Paul Ince",
+      "Brian McClair",
+      "Mike Phelan",
+      "Neil Webb",
+      "Mark Hughes"
+    ]
+  },
+  "Coventry": {
+    "source": "https://www.11v11.com/matches/manchester-united-v-coventry-city-25-august-1990-89744/",
+    "names": [
+      "Steve Ogrizović",
+      "Brian Borrows",
+      "Brian Kilcline",
+      "Trevor Peake",
+      "Tony Dobson",
+      "Paul Edwards",
+      "Lloyd McGrath",
+      "David Smith",
+      "Kevin Drinkell",
+      "Kevin Gallacher",
+      "David Speedie",
+      "Kevin MacDonald",
+      "Cyrille Regis"
+    ]
+  },
+  "Tottenham": {
+    "source": "https://www.11v11.com/matches/tottenham-hotspur-v-manchester-city-25-august-1990-89748/",
+    "names": [
+      "Erik Thorstvedt",
+      "Guðni Bergsson",
+      "Steve Sedgley",
+      "Pat van den Hauwe",
+      "Gary Mabbutt",
+      "Paul Allen",
+      "Paul Gascoigne",
+      "David Howells",
+      "Nayim",
+      "Paul Stewart",
+      "Gary Lineker",
+      "Vinny Samways"
+    ]
+  },
+  "Middlesbrough": {
+    "source": "https://www.11v11.com/matches/middlesbrough-v-west-ham-united-25-august-1990-124221/",
+    "names": [
+      "Stephen Pears",
+      "Alan Kernaghan",
+      "Colin Cooper",
+      "Tony Mowbray",
+      "Jimmy Phillips",
+      "Robbie Mustoe",
+      "Mark Proctor",
+      "John Wark",
+      "John Hendrie",
+      "Ian Baird",
+      "Bernie Slaven"
+    ]
+  },
+  "West Ham": {
+    "source": "https://www.11v11.com/matches/middlesbrough-v-west-ham-united-25-august-1990-124221/",
+    "names": [
+      "Luděk Mikloško",
+      "Steve Potts",
+      "Julian Dicks",
+      "Colin Foster",
+      "Alvin Martin",
+      "Martin Allen",
+      "Ian Bishop",
+      "Kevin Keen",
+      "Stuart Slater",
+      "Frank McAvennie",
+      "Trevor Morley"
+    ]
+  },
+  "Peterborough": {
+    "source": "https://www.theposhtrust.co.uk/matchesplayed/1009/garry-butterworth/19900825-wrexham?order=asc&sort=srt",
+    "names": [
+      "Kevin Dearden",
+      "Noel Luke",
+      "Phil Crosby",
+      "Mick Halsall",
+      "George Berry",
+      "Worrell Sterling",
+      "Keith Oakes",
+      "Kevin Bremner",
+      "David Riley",
+      "Garry Butterworth",
+      "Steve Osborne",
+      "Paul Culpin",
+      "Paul Bradshaw",
+      "Mark Hine"
+    ]
+  },
+  "Wrexham": {
+    "source": "https://www.theposhtrust.co.uk/matchesplayed/1009/garry-butterworth/19900825-wrexham?order=asc&sort=srt",
+    "names": [
+      "Vince O'Keefe",
+      "Wayne Phillips",
+      "Mark Sertori",
+      "Nigel Beaumont",
+      "Alan Kennedy",
+      "Graham Cooper",
+      "Andy Thackeray",
+      "Sean Reck",
+      "Jon Bowden",
+      "Gary Worthington",
+      "Andy Preece",
+      "Chris Armstrong"
+    ]
+  },
+  "Arsenal": {
+    "source": "https://www.11v11.com/matches/wimbledon-v-arsenal-25-august-1990-89749/",
+    "names": [
+      "David Seaman",
+      "Tony Adams",
+      "Steve Bould",
+      "Lee Dixon",
+      "Nigel Winterburn",
+      "Paul Davis",
+      "Anders Limpar",
+      "Paul Merson",
+      "David Rocastle",
+      "Michael Thomas",
+      "Alan Smith",
+      "Perry Groves"
+    ]
+  }
+};
+const OPENING_DAY_ADDITIONS={Middlesbrough:{D:["Alan Kernaghan"]}};
 function openingDayCandidate(team,entry){
  if(!entry)return null;
  const excluded=new Set([...OPENING_DAY_TRANSFERS.filter(t=>t.to===team).map(t=>t.name),...OPENING_DAY_LATE_ARRIVALS.filter(t=>t.team===team).map(t=>t.name)]);
- return {...entry,players:Object.fromEntries(Object.entries(entry.players).map(([role,names])=>[role,names.filter(name=>!excluded.has(name))]))};
+ const evidence=OPENING_DAY_EVIDENCE[team];
+ const confirmed=new Set(evidence?.names||[]);
+ const players=Object.fromEntries(Object.entries(entry.players).map(([role,names])=>[role,[...new Set([...names.filter(name=>!excluded.has(name)||confirmed.has(name)),...(OPENING_DAY_ADDITIONS[team]?.[role]||[])])]]));
+ return {...entry,players};
 }
 function historicalSquad(team,division){
  const entry=openingDayCandidate(team,HISTORICAL_STARTERS[team]);if(!entry)return null;
@@ -4125,7 +4336,7 @@ function historicalSquad(team,division){
  const players=Object.entries(entry.players).flatMap(([role,names])=>names.map(name=>{
   const old=archive.find(p=>key(p.name)===key(name));
   const skill=old?.skill??12;
-  return {name,role,skill,energy:18,value:marketValue(role,skill,division),selected:false,injured:false,source:'historical candidate',historicalSource:entry.source};
+  return {name,role,skill,energy:18,value:marketValue(role,skill,division),selected:false,injured:false,source:'historical candidate',historicalSource:entry.source,...(OPENING_DAY_EVIDENCE[team]?.names.includes(name)?{openingDaySource:OPENING_DAY_EVIDENCE[team].source}: {})};
  }));
  players.forEach((p,i)=>p.id=team+':'+i);autoPickXI(players);return players;
 }
