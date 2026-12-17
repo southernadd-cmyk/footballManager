@@ -1,0 +1,126 @@
+{
+  "cutoff": "1990-08-25",
+  "method": "External sources corroborate preferred assignments against listed competing clubs; not exhaustive loan or registration verification.",
+  "decisions": [
+    {
+      "name": "Fred Barber",
+      "dateOfBirth": "1963-08-26",
+      "playingClub": "Walsall",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Chester",
+        "Blackpool"
+      ],
+      "note": "Chester and Blackpool loans after August 1990",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Fred_Barber"
+      ]
+    },
+    {
+      "name": "Darren Morgan",
+      "dateOfBirth": "1967-11-05",
+      "playingClub": "Millwall",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Peterborough"
+      ],
+      "note": "Peterborough loan on 1991 transfer deadline day",
+      "sources": [
+        "https://www.theposhtrust.co.uk/player/darren-morgan"
+      ]
+    },
+    {
+      "name": "John MacPhail",
+      "dateOfBirth": "1955-12-07",
+      "playingClub": "Sunderland",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Hartlepool"
+      ],
+      "note": "Hartlepool loan on 16 September 1990",
+      "sources": [
+        "https://www.inthemadcrowd.co.uk/UI/OnThisDay.aspx?dd=16&mm=9&t=1"
+      ]
+    },
+    {
+      "name": "David Robinson",
+      "dateOfBirth": "1969-11-27",
+      "playingClub": "Newcastle",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Peterborough"
+      ],
+      "note": "Peterborough loan from 25 February 1991",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=6815",
+        "https://www.theposhtrust.co.uk/matchesplayed/1009/garry-butterworth/19910222-doncaster-rovers?order=asc&sort=srt"
+      ]
+    },
+    {
+      "name": "Ian McParland",
+      "dateOfBirth": "1961-10-04",
+      "playingClub": "Hull",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Walsall"
+      ],
+      "note": "Left Hull in March 1991; Walsall spell followed",
+      "sources": [
+        "https://www.oncloudseven.com/648-ian-mcparland/"
+      ]
+    },
+    {
+      "name": "Mark Kearney",
+      "dateOfBirth": "1962-06-12",
+      "playingClub": "Mansfield",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Bury"
+      ],
+      "note": "Joined Bury January 1991",
+      "sources": [
+        "https://www.hucknalldispatch.co.uk/sport/football/mansfield-town/the-best-mansfield-town-xi-ever-2186241"
+      ]
+    },
+    {
+      "name": "Kevin Megson",
+      "dateOfBirth": "1971-07-01",
+      "playingClub": "Bradford City",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Halifax"
+      ],
+      "note": "Halifax spell began in 1991",
+      "sources": [
+        "https://www.sporting-heroes.net/football/bradford-city-fc/kevin-megson-15830/league-appearances_a40863/"
+      ]
+    },
+    {
+      "name": "Kevin Rose",
+      "dateOfBirth": "1960-11-23",
+      "playingClub": "Bolton",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Rochdale"
+      ],
+      "note": "Rochdale loan in 1991; confirm other loan history before activation",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Kevin_Rose_%28footballer%2C_born_1960%29"
+      ]
+    },
+    {
+      "name": "Gary Chapman",
+      "dateOfBirth": "1964-05-01",
+      "playingClub": "Notts County",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Mansfield"
+      ],
+      "note": "Soccerbase dates Mansfield loan October 1990; Grecian Archive confirms loan before Exeter move",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=1410",
+        "https://grecianarchive.exeter.ac.uk/items/show/924"
+      ]
+    }
+  ]
+}
