@@ -1,10 +1,10 @@
 'use strict';
 // Deterministic diagnostic, not a claim of historical calibration.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const ctx=vm.createContext({});
+const ctx=vm.createContext({SEED:process.argv[2]||20261216});
 for(const f of ['fm-data.js','fm-era.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx);
 const report=vm.runInContext(`(()=>{
- let seed=20261216;
+ let seed=Number(SEED)>>>0;
  const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  const reports=[];
  for(const [division,clubs] of Object.entries(DIVS)){
@@ -15,7 +15,7 @@ const report=vm.runInContext(`(()=>{
    const rows=new Map(leagueRows(clubs).map(r=>[r.name,r]));
    for(const round of fixtures(clubs))for(const [home,away] of round){
     const x=computerExpectedGoals(profiles.get(home),profiles.get(away));
-    const h=poissonGoals(x.home,rng),a=poissonGoals(x.away,rng);
+    const {home:h,away:a}=computerScore(x,rng);
     updateLeagueRow(rows.get(home),h,a);updateLeagueRow(rows.get(away),a,h);
     games++;goals+=h+a;homeGoals+=h;awayGoals+=a;
     if(h>a)homeWins++;else if(a>h)awayWins++;else draws++;
@@ -35,6 +35,7 @@ const report=vm.runInContext(`(()=>{
 for(const r of report){
  assert.ok(Number.isFinite(r.goalsPerMatch)&&r.goalsPerMatch>0);
  assert.ok(Math.abs(r.homeWinRate+r.awayWinRate+r.drawRate-1)<1e-9);
+ if(r.division===1){assert.ok(r.goalsPerMatch>=2.55&&r.goalsPerMatch<=2.95,'top-flight scoring');assert.ok(r.homeWinRate>.4536,'home wins should improve');assert.ok(r.awayWinRate<.3243,'away wins should decline');assert.ok(r.drawRate>.222,'draw frequency should improve');}
  console.log(JSON.stringify(r));
 }
 console.log('Season benchmark complete: 160 seasons; rates are diagnostic, not historical acceptance thresholds.');
