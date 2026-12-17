@@ -196,14 +196,20 @@ function computerProfile(team,divisions=DIVS){
 }
 function computerExpectedGoals(home,away){
  const clamp=x=>Math.max(.15,Math.min(4.5,x));
- return {home:clamp(1.45*Math.exp((home.attack-away.defence)/8)),away:clamp(1.12*Math.exp((away.attack-home.defence)/8))};
+ return {home:clamp(1.62*Math.exp((home.attack-away.defence)/10)),away:clamp(0.94*Math.exp((away.attack-home.defence)/10))};
 }
 function poissonGoals(lambda,rng=Math.random){
  const limit=Math.exp(-lambda);let product=1,k=0;
  do{product*=Math.max(0,Math.min(1,rng()));k++;}while(product>limit&&k<16);
  return k-1;
 }
+// Shared scoring component allows correlated scores and more draws without
+// changing the expected total. Keep independent components non-negative.
+function computerScore(xg,rng=Math.random){
+ const shared=Math.min(.25,xg.home*.3,xg.away*.3);
+ const common=poissonGoals(shared,rng);
+ return {home:common+poissonGoals(xg.home-shared,rng),away:common+poissonGoals(xg.away-shared,rng)};
+}
 function computerResult(home,away,divisions=DIVS,rng=Math.random){
- const xg=computerExpectedGoals(computerProfile(home,divisions),computerProfile(away,divisions));
- return {home:poissonGoals(xg.home,rng),away:poissonGoals(xg.away,rng)};
+ return computerScore(computerExpectedGoals(computerProfile(home,divisions),computerProfile(away,divisions)),rng);
 }
