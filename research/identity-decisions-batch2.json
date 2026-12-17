@@ -1,0 +1,109 @@
+{
+  "cutoff": "1990-08-25",
+  "method": "Career histories checked against separate sources dating competing loans after cutoff. No gameplay activation.",
+  "decisions": [
+    {
+      "name": "Colin Pates",
+      "dateOfBirth": "1961-08-10",
+      "playingClub": "Arsenal",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Brighton"
+      ],
+      "note": "Brighton loan February 1991 per player interview",
+      "sources": [
+        "https://www.brightonandhovealbion.com/media-article/%27I-loved-the-club-and-the-fans-were-incredible%27",
+        "https://www.11v11.com/players/colin-pates-26148/"
+      ]
+    },
+    {
+      "name": "Mike Hooper",
+      "dateOfBirth": "1964-02-10",
+      "playingClub": "Liverpool",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Leicester"
+      ],
+      "note": "Leicester loan began 21 September 1990",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=3606",
+        "https://www.11v11.com/players/mike-hooper-25471/"
+      ]
+    },
+    {
+      "name": "Jason Beckford",
+      "dateOfBirth": "1970-02-14",
+      "playingClub": "Man City",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Blackburn",
+        "Chester"
+      ],
+      "note": "Blackburn loan began 14 March 1991; Chester record quarantined",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=546",
+        "https://www.11v11.com/players/jason-beckford-33077/"
+      ]
+    },
+    {
+      "name": "Wayne Clarke",
+      "dateOfBirth": "1961-02-28",
+      "playingClub": "Man City",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Chester",
+        "Shrewsbury",
+        "Stoke"
+      ],
+      "note": "Shrewsbury loan October 1990; Stoke loan March 1991; Chester quarantined",
+      "sources": [
+        "https://wolvescompletehistory.co.uk/clarke-wayne/",
+        "https://www.11v11.com/players/wayne-clarke-39078/"
+      ]
+    },
+    {
+      "name": "Franz Carr",
+      "dateOfBirth": "1966-09-24",
+      "playingClub": "Nottm Forest",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "West Ham"
+      ],
+      "note": "West Ham loan in 1991",
+      "sources": [
+        "https://www.westhamstats.info/westham.php?ham=113&united=Franz_Carr&west=2",
+        "https://www.11v11.com/players/franz-carr-35216/"
+      ]
+    },
+    {
+      "name": "Terry Fenwick",
+      "dateOfBirth": "1959-11-17",
+      "playingClub": "Tottenham",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Leicester"
+      ],
+      "note": "Leicester loan began 25 October 1990",
+      "sources": [
+        "https://www.foxestalk.co.uk/history/players/terry-fenwick/",
+        "https://www.11v11.com/players/terry-fenwick-35944/"
+      ]
+    },
+    {
+      "name": "Colin Gordon",
+      "dateOfBirth": "1963-01-17",
+      "playingClub": "Birmingham",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Bristol Rovers",
+        "Hereford",
+        "Walsall"
+      ],
+      "note": "Hereford loan 13 September 1990; Walsall December; Bristol Rovers January 1991",
+      "sources": [
+        "https://bristolroversmemorabilia.weebly.com/g-and-h.html",
+        "https://www.11v11.com/players/colin-gordon-37409/"
+      ]
+    }
+  ]
+}
