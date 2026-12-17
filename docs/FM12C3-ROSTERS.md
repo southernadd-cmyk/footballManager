@@ -1,0 +1,3 @@
+# Second Division final candidate batch
+
+330 factual named season candidates across 13 clubs from inspected 11v11 season pages, linked in data. All staged, not active. Own Goal placeholders excluded. Multi-position players assigned one coarse gameplay role. Season appearances do not establish opening-day registration. Notts County and Watford have only one evidenced goalkeeper in these lists; Sheffield Wednesday has four. Transfer chronology, non-appearing reserves, source reuse permissions and duplicate identities require review. All 24 second-tier clubs now have candidate records; no claim of full verified starting rosters. Some source lists may be incomplete. No gameplay changes.
