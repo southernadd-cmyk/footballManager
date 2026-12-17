@@ -4320,6 +4320,256 @@ const OPENING_DAY_EVIDENCE={
     ]
   }
 };
+Object.assign(OPENING_DAY_EVIDENCE,{
+  "Norwich": {
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+    "names": [
+      "Bryan Gunn",
+      "John Polston",
+      "Mark Bowen",
+      "Ian Butterworth",
+      "Tim Sherwood",
+      "Dale Gordon",
+      "Ruel Fox",
+      "Ian Crook",
+      "Robert Rosario",
+      "David Phillips"
+    ]
+  },
+  "Sunderland": {
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+    "names": [
+      "Tony Norman",
+      "John Kay",
+      "Reuben Agboola",
+      "Gary Bennett",
+      "John MacPhail",
+      "Gary Owers",
+      "Paul Bracewell",
+      "Gordon Armstrong",
+      "Peter Davenport",
+      "Marco Gabbiadini",
+      "Brian Atkinson",
+      "Thomas Hauser"
+    ]
+  },
+  "Sheffield Utd": {
+    "source": "https://www.lfchistory.net/games/1743",
+    "names": [
+      "Simon Tracey",
+      "John Pemberton",
+      "Paul Stancliffe",
+      "Colin Hill",
+      "David Barnes",
+      "Jamie Hoyland",
+      "Bob Booker",
+      "Wilf Rostron",
+      "Ian Bryson",
+      "Tony Agana",
+      "Brian Deane",
+      "Mark Morris",
+      "Paul Wood"
+    ]
+  },
+  "Liverpool": {
+    "source": "https://www.lfchistory.net/games/1743",
+    "names": [
+      "Bruce Grobbelaar",
+      "Glenn Hysén",
+      "David Burrows",
+      "Steve Nicol",
+      "Ronnie Whelan",
+      "Jan Mølby",
+      "Gary Gillespie",
+      "Ray Houghton",
+      "Ian Rush",
+      "John Barnes",
+      "Steve McMahon",
+      "Ronny Rosenthal",
+      "Barry Venison"
+    ]
+  },
+  "Man City": {
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+    "names": [
+      "Tony Coton",
+      "Ian Brightwell",
+      "Alan Harper",
+      "Colin Hendry",
+      "Peter Reid",
+      "David White",
+      "Paul Lake",
+      "Niall Quinn",
+      "Adrian Heath",
+      "Mark Ward",
+      "Steve Redmond",
+      "Clive Allen"
+    ]
+  },
+  "Wimbledon": {
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+    "names": [
+      "Hans Segers",
+      "Roger Joseph",
+      "Terry Phelan",
+      "Warren Barton",
+      "John Scales",
+      "Keith Curle",
+      "Alan Cork",
+      "Paul Miller",
+      "John Fashanu",
+      "Lawrie Sanchez"
+    ]
+  },
+  "Nottm Forest": {
+    "source": "https://thecityground.com/game.php?game_id=19900825",
+    "names": [
+      "Mark Crossley",
+      "Brian Laws",
+      "Brett Williams",
+      "Des Walker",
+      "Steve Chettle",
+      "Steve Hodge",
+      "Gary Crosby",
+      "Garry Parker",
+      "Nigel Clough",
+      "Nigel Jemson",
+      "Franz Carr",
+      "Darren Wassall"
+    ]
+  },
+  "QPR": {
+    "source": "https://thecityground.com/game.php?game_id=19900825",
+    "names": [
+      "Tony Roberts",
+      "David Bardsley",
+      "Alan McDonald",
+      "Kenny Sansom",
+      "Danny Maddix",
+      "Justin Channing",
+      "Andy Sinton",
+      "Ray Wilkins",
+      "Roy Wegerle",
+      "Mark Falco",
+      "Simon Barker",
+      "Les Ferdinand"
+    ]
+  },
+  "Luton": {
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+    "names": [
+      "Alec Chamberlain",
+      "Tim Breacker",
+      "Julian James",
+      "John Dreyer",
+      "Lars Elstrup",
+      "David Preece",
+      "Iain Dowie",
+      "Ceri Hughes",
+      "Kingsley Black",
+      "Jason Rees"
+    ]
+  },
+  "Crystal Palace": {
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+    "names": [
+      "Nigel Martyn",
+      "John Humphrey",
+      "Richard Shaw",
+      "Andy Gray",
+      "Eric Young",
+      "Andy Thorn",
+      "Geoff Thomas",
+      "John Salako",
+      "Ian Wright"
+    ]
+  },
+  "Everton": {
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+    "names": [
+      "Neville Southall",
+      "Neil McDonald",
+      "Andy Hinchcliffe",
+      "Martin Keown",
+      "Dave Watson",
+      "Mike Milligan",
+      "Pat Nevin",
+      "Stuart McCall",
+      "Graeme Sharp",
+      "Mike Newell",
+      "John Ebbrell",
+      "Kevin Sheedy"
+    ]
+  },
+  "Leeds": {
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+    "names": [
+      "John Lukic",
+      "Mel Sterland",
+      "Glynn Snodin",
+      "David Batty",
+      "Chris Fairclough",
+      "Chris Whyte",
+      "Gordon Strachan",
+      "Imre Váradi",
+      "Lee Chapman",
+      "Gary McAllister",
+      "Gary Speed",
+      "Chris Kamara"
+    ]
+  },
+  "Leicester": {
+    "source": "https://www.foxestalk.co.uk/history/matches/?mid=1013",
+    "names": [
+      "Carl Muggleton",
+      "Gary Mills",
+      "Rob Johnson",
+      "Ali Mauchlen",
+      "Steve Walsh",
+      "Alan Paris",
+      "Tommy Wright",
+      "David Oldfield",
+      "Marc North",
+      "David Kelly",
+      "Tony James",
+      "Ricky Hill"
+    ]
+  },
+  "Chesterfield": {
+    "source": "https://www.inthemadcrowd.co.uk/ui/Match.aspx?oid=3375",
+    "names": [
+      "Mick Leonard",
+      "Lee Francis",
+      "Lee Rogers",
+      "Sean Dyche",
+      "Tony Brien",
+      "Bryn Gunn",
+      "Calvin Plummer",
+      "Jamie Hewitt",
+      "Andy Rolph",
+      "John Cooke",
+      "Adrian Shaw"
+    ]
+  },
+  "Hartlepool": {
+    "source": "https://www.inthemadcrowd.co.uk/ui/Match.aspx?oid=3375",
+    "names": [
+      "Brian Cox",
+      "Paul Olsson",
+      "Rob McKinnon",
+      "John Tinkler",
+      "Mick Smith",
+      "Ian Bennyworth",
+      "Joe Allon",
+      "Steve Tupling",
+      "Paul Baker",
+      "Steve Fletcher",
+      "Paul Dalton",
+      "Brian Honour",
+      "Alan Lamb"
+    ]
+  }
+});
 const OPENING_DAY_ADDITIONS={Middlesbrough:{D:["Alan Kernaghan"]}};
 function openingDayCandidate(team,entry){
  if(!entry)return null;
