@@ -1,0 +1,127 @@
+{
+  "cutoff": "1990-08-25",
+  "method": "External career histories and dated loan/transfer evidence; preferred assignments corroborated, not a complete registration audit.",
+  "decisions": [
+    {
+      "name": "Paul Moran",
+      "dateOfBirth": "1968-05-22",
+      "playingClub": "Tottenham",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Newcastle",
+        "Southend"
+      ],
+      "note": "Both Newcastle and Southend loans listed in 1991.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Paul_Moran_%28English_footballer%29"
+      ]
+    },
+    {
+      "name": "Paul Williams",
+      "dateOfBirth": "1970-09-25",
+      "playingClub": "Sunderland",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Swansea"
+      ],
+      "note": "Paul Leslie Williams born 25 September 1970; Swansea loan listed in 1991.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Paul_Williams_%28footballer%2C_born_1970%29"
+      ]
+    },
+    {
+      "name": "Paul Goddard",
+      "dateOfBirth": "1959-10-12",
+      "playingClub": "Millwall",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Ipswich"
+      ],
+      "note": "Ipswich transfer January 1991.",
+      "sources": [
+        "https://prideofanglia.com/page.php?first=Paul&last=Goddard&page=playerProfile"
+      ]
+    },
+    {
+      "name": "Lawrie Madden",
+      "dateOfBirth": "1955-09-28",
+      "playingClub": "Sheffield Wed",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Leicester"
+      ],
+      "note": "Leicester loan began 17 January 1991.",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=4714"
+      ]
+    },
+    {
+      "name": "Kevin Summerfield",
+      "dateOfBirth": "1959-01-07",
+      "playingClub": "Plymouth",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Shrewsbury"
+      ],
+      "note": "Returned from Exeter loan before October 1990 move to Shrewsbury.",
+      "sources": [
+        "https://grecianarchive.exeter.ac.uk/items/show/728",
+        "https://www.soccerbase.com/players/player.sd?player_id=7719"
+      ]
+    },
+    {
+      "name": "Paul Futcher",
+      "dateOfBirth": "1956-09-25",
+      "playingClub": "Halifax",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Grimsby"
+      ],
+      "note": "Halifax August 1990 to January 1991; subsequent Grimsby move.",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=2701",
+        "https://gtfc.co.uk/the-mariners-files-an-oldham-connection/"
+      ]
+    },
+    {
+      "name": "Eddie Bishop",
+      "dateOfBirth": "1962-11-28",
+      "playingClub": "Tranmere",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Chester"
+      ],
+      "note": "Chester transfer December 1990.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Eddie_Bishop",
+        "https://www.soccerbase.com/players/player.sd?player_id=696"
+      ]
+    },
+    {
+      "name": "Gary Clayton",
+      "dateOfBirth": "1963-02-02",
+      "playingClub": "Cambridge",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Peterborough"
+      ],
+      "note": "Peterborough loan began 25 January 1991.",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=1505"
+      ]
+    },
+    {
+      "name": "David Byrne",
+      "dateOfBirth": "1961-03-05",
+      "playingClub": "Plymouth",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Watford"
+      ],
+      "note": "Plymouth archive last match November 1990, Watford move later; exact transfer date not asserted.",
+      "sources": [
+        "https://greensonscreen.co.uk/gosdb-players2.php?pid=133&scp=2%2C6"
+      ]
+    }
+  ]
+}
