@@ -1,0 +1,4076 @@
+{
+  "cutoff": "1990-08-25",
+  "rawBlob": "006918bd2b526cee3863526b9b14e331d8c61636",
+  "correctionBlob": "75b83c40a617b2b1ae6efb68da005c81fcc4fc7a",
+  "method": "Exact normalized name and birth date; openingDayMember true after correction overlay. Quarantined rows removed from candidate selection. Unique confirmed dated span or opening-day match URL can nominate preferred club only if competitors lack such evidence and are not confirmed. Match URL presence is not independently verified participation. No automatic activation; review competing loans and dates.",
+  "counts": {
+    "preferred-pending-review": 50,
+    "quarantine-resolved": 19,
+    "manual-review": 33
+  },
+  "groups": [
+    {
+      "name": "Colin Pates",
+      "dateOfBirth": "1961-08-10",
+      "status": "preferred-pending-review",
+      "preferredClub": "Arsenal",
+      "records": [
+        {
+          "club": "Arsenal",
+          "confidence": "confirmed",
+          "dateJoined": "1990-01-01",
+          "dateDeparted": "1993-08-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/colin-pates-26148/",
+            "https://www.11v11.com/teams/arsenal/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Arsenal_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-ARSFC764/y-1990",
+            "https://en.wikipedia.org/wiki/1990%E2%80%9391_Arsenal_F.C._season"
+          ],
+          "notes": "11v11 club history: 1990-01-01 to 1993-08-01; apps/goals per 11v11; same name registered at: Brighton (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Brighton",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/colin-pates-26148/",
+            "https://www.11v11.com/teams/brighton-and-hove-albion/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Arsenal (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Bernard Gallacher",
+      "dateOfBirth": "1967-03-22",
+      "status": "preferred-pending-review",
+      "preferredClub": "Aston Villa",
+      "records": [
+        {
+          "club": "Aston Villa",
+          "confidence": "confirmed",
+          "dateJoined": "1985-03-01",
+          "dateDeparted": "1991-09-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/bernard-gallacher-31205/",
+            "https://www.11v11.com/teams/aston-villa/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Aston_Villa_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-ASTVI909/y-1990"
+          ],
+          "notes": "11v11 club history: 1985-03-01 to 1991-09-01; wiki squad qualifier: Squad at end of season; apps/goals per 11v11; name variants: Bernard Gallacher / Bernie Gallacher; same name registered at: Blackburn (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Blackburn",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/bernard-gallacher-31205/",
+            "https://www.11v11.com/teams/blackburn-rovers/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Aston Villa (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Kevin MacDonald",
+      "dateOfBirth": "1960-11-22",
+      "status": "preferred-pending-review",
+      "preferredClub": "Coventry",
+      "records": [
+        {
+          "club": "Coventry",
+          "confidence": "confirmed",
+          "dateJoined": "1989-07-01",
+          "dateDeparted": "1991-07-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": true,
+          "sources": [
+            "https://www.11v11.com/matches/manchester-united-v-coventry-city-25-august-1990-89744/",
+            "https://www.11v11.com/players/kevin-macdonald-30997/",
+            "https://www.11v11.com/teams/coventry-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Coventry_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-COVCI139/y-1990"
+          ],
+          "notes": "11v11 club history: 1989-07-01 to 1991-07-01; apps/goals per 11v11; same name registered at: Cardiff (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Cardiff",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/kevin-macdonald-30997/",
+            "https://www.11v11.com/teams/cardiff-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Cardiff_City_F.C._season"
+          ],
+          "notes": "same name registered at: Coventry (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Mike Hooper",
+      "dateOfBirth": "1964-02-10",
+      "status": "preferred-pending-review",
+      "preferredClub": "Liverpool",
+      "records": [
+        {
+          "club": "Liverpool",
+          "confidence": "confirmed",
+          "dateJoined": "1985-10-01",
+          "dateDeparted": "1993-09-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/mike-hooper-25471/",
+            "https://www.11v11.com/teams/liverpool/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Liverpool_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-LIVFC212/y-1990",
+            "https://www.lfchistory.net/season-archive/squad/32"
+          ],
+          "notes": "11v11 club history: 1985-10-01 to 1993-09-01; apps/goals per 11v11; same name registered at: Leicester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Leicester",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/mike-hooper-25471/",
+            "https://www.11v11.com/teams/leicester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Leicester_City_F.C._season"
+          ],
+          "notes": "wiki: Liverpool; apps/goals per 11v11; same name registered at: Liverpool (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Tony Coton",
+      "dateOfBirth": "1961-05-19",
+      "status": "quarantine-resolved",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1990-07-01",
+          "dateDeparted": "1996-01-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/tony-coton-37907/",
+            "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "11v11 club history: 1990-07-01 to 1996-01-01; wiki squad qualifier: Squad at end of season; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Andy Dibble",
+      "dateOfBirth": "1965-05-08",
+      "status": "quarantine-resolved",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1988-07-01",
+          "dateDeparted": "1997-03-11",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/andy-dibble-10421/",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "11v11 club history: 1988-07-01 to 1997-03-11; wiki squad qualifier: Squad at end of season; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Martyn Margetson",
+      "dateOfBirth": "1971-09-08",
+      "status": "quarantine-resolved",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1990-07-05",
+          "dateDeparted": "1998-08-03",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/martyn-margetson-4020/",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "11v11 club history: 1990-07-05 to 1998-08-03; wiki squad qualifier: Squad at end of season; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Ian Brightwell",
+      "dateOfBirth": "1968-04-09",
+      "status": "quarantine-resolved",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1986-05-07",
+          "dateDeparted": "1998-07-02",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/ian-brightwell-4776/",
+            "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "11v11 club history: 1986-05-07 to 1998-07-02; wiki squad qualifier: Squad at end of season; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Alan Harper",
+      "dateOfBirth": "1960-11-01",
+      "status": "quarantine-resolved",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1989-12-01",
+          "dateDeparted": "1991-08-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/alan-harper-32024/",
+            "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "11v11 club history: 1989-12-01 to 1991-08-01; wiki squad qualifier: Squad at end of season; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Colin Hendry",
+      "dateOfBirth": "1965-12-07",
+      "status": "quarantine-resolved",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1989-11-16",
+          "dateDeparted": "1991-11-08",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/colin-hendry-3482/",
+            "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "11v11 club history: 1989-11-16 to 1991-11-08; wiki squad qualifier: Squad at end of season; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Neil Pointon",
+      "dateOfBirth": "1964-11-28",
+      "status": "quarantine-resolved",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1990-07-17",
+          "dateDeparted": "1992-07-10",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/neil-pointon-2152/",
+            "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "11v11 club history: 1990-07-17 to 1992-07-10; wiki squad qualifier: Squad at end of season; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Steve Redmond",
+      "dateOfBirth": "1967-11-02",
+      "status": "quarantine-resolved",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1984-12-03",
+          "dateDeparted": "1992-07-10",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/steve-redmond-4413/",
+            "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "11v11 club history: 1984-12-03 to 1992-07-10; wiki squad qualifier: Squad at end of season; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Mark Brennan",
+      "dateOfBirth": "1965-10-04",
+      "status": "quarantine-resolved",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/mark-brennan-11196/",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "wiki squad qualifier: Squad at end of season; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Michael Hughes",
+      "dateOfBirth": "1971-08-02",
+      "status": "quarantine-resolved",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1988-08-17",
+          "dateDeparted": "1992-07-28",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/michael-hughes-605/",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "11v11 club history: 1988-08-17 to 1992-07-28; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Paul Lake",
+      "dateOfBirth": "1968-10-28",
+      "status": "quarantine-resolved",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1987-05-01",
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-lake-27310/",
+            "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "11v11 club history: 1987-05-01 to still; wiki squad qualifier: Squad at end of season; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Gary Megson",
+      "dateOfBirth": "1959-05-02",
+      "status": "quarantine-resolved",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1989-01-01",
+          "dateDeparted": "1992-08-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/gary-megson-32983/",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "11v11 club history: 1989-01-01 to 1992-08-01; wiki squad qualifier: Squad at end of season; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Peter Reid",
+      "dateOfBirth": "1956-06-20",
+      "status": "quarantine-resolved",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1989-12-01",
+          "dateDeparted": "1993-09-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/peter-reid-30901/",
+            "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "wiki: player-manager; 11v11 club history: 1989-12-01 to 1993-09-01; wiki squad qualifier: Squad at end of season; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Mark Ward",
+      "dateOfBirth": "1962-10-10",
+      "status": "quarantine-resolved",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1989-12-01",
+          "dateDeparted": "1991-08-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/mark-ward-30905/",
+            "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "11v11 club history: 1989-12-01 to 1991-08-01; wiki squad qualifier: Squad at end of season; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Clive Allen",
+      "dateOfBirth": "1961-05-20",
+      "status": "quarantine-resolved",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1989-08-18",
+          "dateDeparted": "1991-12-06",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/clive-allen-37019/",
+            "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "11v11 club history: 1989-08-18 to 1991-12-06; wiki squad qualifier: Squad at end of season; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Jason Beckford",
+      "dateOfBirth": "1970-02-14",
+      "status": "preferred-pending-review",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1987-08-01",
+          "dateDeparted": "1992-01-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/jason-beckford-33077/",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "11v11 club history: 1987-08-01 to 1992-01-01; wiki squad qualifier: Squad at end of season; same name registered at: Blackburn, Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Blackburn",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/jason-beckford-33077/",
+            "https://www.11v11.com/teams/blackburn-rovers/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Chester, Man City (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Blackburn, Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Wayne Clarke",
+      "dateOfBirth": "1961-02-28",
+      "status": "preferred-pending-review",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1990-01-01",
+          "dateDeparted": "1992-07-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/wayne-clarke-39078/",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "11v11 club history: 1990-01-01 to 1992-07-01; wiki squad qualifier: Squad at end of season; same name registered at: Chester, Shrewsbury, Stoke (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City, Shrewsbury, Stoke (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Shrewsbury",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/wayne-clarke-39078/",
+            "https://www.11v11.com/teams/shrewsbury-town/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Chester, Man City, Stoke (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Stoke",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/wayne-clarke-39078/",
+            "https://www.11v11.com/teams/stoke-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Stoke_City_F.C._season"
+          ],
+          "notes": "apps/goals per wikipedia league; same name registered at: Chester, Man City, Shrewsbury (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Adrian Heath",
+      "dateOfBirth": "1961-01-11",
+      "status": "quarantine-resolved",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1990-02-01",
+          "dateDeparted": "1992-03-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/adrian-heath-37271/",
+            "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "11v11 club history: 1990-02-01 to 1992-03-01; wiki squad qualifier: Squad at end of season; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Niall Quinn",
+      "dateOfBirth": "1966-10-06",
+      "status": "quarantine-resolved",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1990-03-21",
+          "dateDeparted": "1996-08-17",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/niall-quinn-478/",
+            "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "11v11 club history: 1990-03-21 to 1996-08-17; wiki squad qualifier: Squad at end of season; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "David White",
+      "dateOfBirth": "1967-10-30",
+      "status": "quarantine-resolved",
+      "preferredClub": "Man City",
+      "records": [
+        {
+          "club": "Man City",
+          "confidence": "confirmed",
+          "dateJoined": "1985-10-01",
+          "dateDeparted": "1993-12-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/david-white-32874/",
+            "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+            "https://www.11v11.com/teams/manchester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Manchester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "11v11 club history: 1985-10-01 to 1993-12-01; wiki squad qualifier: Squad at end of season; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Man City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Jon Sheffield",
+      "dateOfBirth": "1969-02-01",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Norwich",
+          "confidence": "confirmed",
+          "dateJoined": "1987-02-16",
+          "dateDeparted": "1991-03-18",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/jon-sheffield-5254/",
+            "https://www.11v11.com/teams/norwich-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Norwich_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-NORCI871/y-1990"
+          ],
+          "notes": "wiki out: 1991-03-18 to Cambridge United; 11v11 club history: 1987-02-16 to 1991-03-18; same name registered at: Aldershot (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Aldershot",
+          "confidence": "confirmed",
+          "dateJoined": "1990-08-21",
+          "dateDeparted": "1990-11-21",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/jon-sheffield-5254/",
+            "https://www.11v11.com/teams/aldershot/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1990-08-21 to 1990-11-21 (loan); same name registered at: Norwich (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Franz Carr",
+      "dateOfBirth": "1966-09-24",
+      "status": "preferred-pending-review",
+      "preferredClub": "Nottm Forest",
+      "records": [
+        {
+          "club": "Nottm Forest",
+          "confidence": "confirmed",
+          "dateJoined": "1984-08-01",
+          "dateDeparted": "1991-06-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://thecityground.com/game.php?game_id=19900825",
+            "https://www.11v11.com/players/franz-carr-35216/",
+            "https://www.11v11.com/teams/nottingham-forest/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Nottingham_Forest_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-NOTFO877/y-1990"
+          ],
+          "notes": "wiki: league apps=13; 11v11 club history: 1984-08-01 to 1991-06-01; same name registered at: West Ham (distinct players or identity unresolved)"
+        },
+        {
+          "club": "West Ham",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/franz-carr-35216/",
+            "https://www.11v11.com/teams/west-ham-united/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_West_Ham_United_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-WESUN209/y-1990"
+          ],
+          "notes": "apps/goals per 11v11; same name registered at: Nottm Forest (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Brian Rice",
+      "dateOfBirth": "1963-10-11",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Nottm Forest",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/brian-rice-24217/",
+            "https://www.11v11.com/teams/nottingham-forest/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Nottingham_Forest_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-NOTFO877/y-1990"
+          ],
+          "notes": "wiki: league apps=0; same name registered at: Stoke (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Stoke",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/brian-rice-24217/",
+            "https://www.11v11.com/teams/stoke-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Stoke_City_F.C._season"
+          ],
+          "notes": "apps/goals per wikipedia league; same name registered at: Nottm Forest (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Tommy Gaynor",
+      "dateOfBirth": "1963-01-29",
+      "status": "preferred-pending-review",
+      "preferredClub": "Nottm Forest",
+      "records": [
+        {
+          "club": "Nottm Forest",
+          "confidence": "confirmed",
+          "dateJoined": "1987-10-01",
+          "dateDeparted": "1993-03-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/tommy-gaynor-31927/",
+            "https://www.11v11.com/teams/nottingham-forest/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Nottingham_Forest_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-NOTFO877/y-1990"
+          ],
+          "notes": "wiki: league apps=9; 11v11 club history: 1987-10-01 to 1993-03-01; name variants: Thomas Gaynor / Tommy Gaynor; same name registered at: Newcastle (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Newcastle",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/tommy-gaynor-31927/",
+            "https://www.11v11.com/teams/newcastle-united/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Newcastle_United_F.C._season"
+          ],
+          "notes": "apps/goals per 11v11; same name registered at: Nottm Forest (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Andy Sayer",
+      "dateOfBirth": "1966-06-06",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Sheffield Utd",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/andy-sayer-25273/",
+            "https://www.11v11.com/teams/sheffield-united/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Sheffield_United_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-SHEUN282/y-1990"
+          ],
+          "notes": "wiki: Leyton Orient; wiki: Leyton Orient; wiki squad qualifier: Squad at end of season; same name registered at: Leyton Orient (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Leyton Orient",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/andy-sayer-25273/",
+            "https://www.11v11.com/teams/leyton-orient/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Sheffield Utd (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Billy Whitehurst",
+      "dateOfBirth": "1959-06-10",
+      "status": "preferred-pending-review",
+      "preferredClub": "Sheffield Utd",
+      "records": [
+        {
+          "club": "Sheffield Utd",
+          "confidence": "confirmed",
+          "dateJoined": "1990-02-01",
+          "dateDeparted": "1991-02-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/billy-whitehurst-38000/",
+            "https://www.11v11.com/teams/sheffield-united/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Sheffield_United_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-SHEUN282/y-1990"
+          ],
+          "notes": "11v11 club history: 1990-02-01 to 1991-02-01; wiki squad qualifier: Squad at end of season; same name registered at: Stoke (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Stoke",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/billy-whitehurst-38000/",
+            "https://www.11v11.com/teams/stoke-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Stoke_City_F.C._season"
+          ],
+          "notes": "apps/goals per wikipedia league; same name registered at: Sheffield Utd (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Paul Wood",
+      "dateOfBirth": "1964-11-01",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Sheffield Utd",
+          "confidence": "confirmed",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-wood-11118/",
+            "https://www.lfchistory.net/games/1743",
+            "https://www.11v11.com/teams/sheffield-united/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Sheffield_United_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-SHEUN282/y-1990"
+          ],
+          "notes": "wiki squad qualifier: Squad at end of season; same name registered at: Bournemouth (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Bournemouth",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-wood-11118/",
+            "https://www.11v11.com/teams/afc-bournemouth/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Sheffield Utd (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Craig Maskell",
+      "dateOfBirth": "1968-04-10",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Southampton",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/craig-maskell-10777/",
+            "https://www.11v11.com/teams/southampton/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Southampton_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-SOUFC492/y-1990"
+          ],
+          "notes": "same name registered at: Reading (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Reading",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/craig-maskell-10777/",
+            "https://www.11v11.com/teams/reading/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Southampton (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "John MacPhail",
+      "dateOfBirth": "1955-12-07",
+      "status": "preferred-pending-review",
+      "preferredClub": "Sunderland",
+      "records": [
+        {
+          "club": "Sunderland",
+          "confidence": "confirmed",
+          "dateJoined": "1987-07-01",
+          "dateDeparted": "1990-09-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/john-macphail-27934/",
+            "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+            "https://www.11v11.com/teams/sunderland/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Sunderland_A.F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-SUNAF825/y-1990"
+          ],
+          "notes": "11v11 club history: 1987-07-01 to 1990-09-01; same name registered at: Hartlepool (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Hartlepool",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/john-macphail-27934/",
+            "https://www.11v11.com/teams/hartlepool-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Sunderland (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Brian Mooney",
+      "dateOfBirth": "1966-02-02",
+      "status": "preferred-pending-review",
+      "preferredClub": "Preston",
+      "records": [
+        {
+          "club": "Sunderland",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/brian-mooney-27831/",
+            "https://www.11v11.com/teams/sunderland/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Sunderland_A.F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-SUNAF825/y-1990"
+          ],
+          "notes": "same name registered at: Preston (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Preston",
+          "confidence": "confirmed",
+          "dateJoined": "1987-10-01",
+          "dateDeparted": "1991-02-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/brian-mooney-27831/",
+            "https://www.11v11.com/teams/preston-north-end/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Preston_North_End_F.C._season"
+          ],
+          "notes": "11v11 club history: 1987-10-01 to 1991-02-01; same name registered at: Sunderland (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Paul Williams",
+      "dateOfBirth": "1970-09-25",
+      "status": "preferred-pending-review",
+      "preferredClub": "Sunderland",
+      "records": [
+        {
+          "club": "Sunderland",
+          "confidence": "confirmed",
+          "dateJoined": "1989-07-01",
+          "dateDeparted": "1993-07-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-williams-32014/",
+            "https://www.11v11.com/teams/sunderland/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Sunderland_A.F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-SUNAF825/y-1990"
+          ],
+          "notes": "11v11 club history: 1989-07-01 to 1993-07-01; same name registered at: Derby, Sheffield Wed, Stockport, Swansea (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Swansea",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-williams-32014/",
+            "https://www.11v11.com/teams/swansea-city/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Derby, Sheffield Wed, Stockport, Sunderland (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Terry Fenwick",
+      "dateOfBirth": "1959-11-17",
+      "status": "preferred-pending-review",
+      "preferredClub": "Tottenham",
+      "records": [
+        {
+          "club": "Tottenham",
+          "confidence": "confirmed",
+          "dateJoined": "1987-12-01",
+          "dateDeparted": "1990-10-25",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/terry-fenwick-35944/",
+            "https://www.11v11.com/teams/tottenham-hotspur/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Tottenham_Hotspur_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-TOTHO276/y-1990"
+          ],
+          "notes": "wiki out: 1990-10-25 to Leicester City; 11v11 club history: 1987-12-01 to 1993-09-01; wiki squad qualifier: Squad at end of season; apps/goals per 11v11; same name registered at: Leicester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Leicester",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/terry-fenwick-35944/",
+            "https://www.11v11.com/teams/leicester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Leicester_City_F.C._season"
+          ],
+          "notes": "wiki: Tottenham Hotspur; apps/goals per 11v11; same name registered at: Tottenham (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Paul Moran",
+      "dateOfBirth": "1968-05-22",
+      "status": "preferred-pending-review",
+      "preferredClub": "Tottenham",
+      "records": [
+        {
+          "club": "Tottenham",
+          "confidence": "confirmed",
+          "dateJoined": "1985-07-01",
+          "dateDeparted": "1994-07-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-moran-28511/",
+            "https://www.11v11.com/teams/tottenham-hotspur/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Tottenham_Hotspur_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-TOTHO276/y-1990"
+          ],
+          "notes": "11v11 club history: 1985-07-01 to 1994-07-01; wiki squad qualifier: Squad at end of season; apps/goals per 11v11; same name registered at: Newcastle, Southend (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Newcastle",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-moran-28511/",
+            "https://www.11v11.com/teams/newcastle-united/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Newcastle_United_F.C._season"
+          ],
+          "notes": "apps/goals per 11v11; same name registered at: Southend, Tottenham (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Southend",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-moran-28511/",
+            "https://www.11v11.com/teams/southend-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Newcastle, Tottenham (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Kevin Dearden",
+      "dateOfBirth": "1970-03-08",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Tottenham",
+          "confidence": "unresolved",
+          "dateJoined": "1988-08-05",
+          "dateDeparted": "1991-01-10",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/kevin-dearden-1098/",
+            "https://www.11v11.com/teams/tottenham-hotspur/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Tottenham_Hotspur_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-TOTHO276/y-1990"
+          ],
+          "notes": "wiki out: 1991-01-10 to Hull City; 11v11 club history: 1988-08-05 to 1993-09-30; CONFLICT: transfer evidence says not registered at cutoff but other dated/line-up evidence indicates membership; EXCLUDED-claim: left Tottenham 1990-08-24 (day) before cutoff; wiki squad qualifier: Squad at end of season; apps/goals per 11v11; same name registered at: Peterborough (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Peterborough",
+          "confidence": "confirmed",
+          "dateJoined": "1990-08-24",
+          "dateDeparted": "1990-09-30",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/kevin-dearden-1098/",
+            "https://www.theposhtrust.co.uk/matchesplayed/1009/garry-butterworth/19900825-wrexham?order=asc&sort=srt",
+            "https://www.11v11.com/teams/peterborough-united/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1990-08-24 to 1990-09-30 (loan); same name registered at: Tottenham (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Russell Bromage",
+      "dateOfBirth": "1959-11-09",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Brighton",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/russell-bromage-37326/",
+            "https://www.11v11.com/teams/brighton-and-hove-albion/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Maidstone (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Maidstone",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/russell-bromage-37326/",
+            "https://www.11v11.com/teams/maidstone-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Brighton (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Adrian Owers",
+      "dateOfBirth": "1965-02-26",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Brighton",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/adrian-owers-26231/",
+            "https://www.11v11.com/teams/brighton-and-hove-albion/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Gillingham (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Gillingham",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/adrian-owers-26231/",
+            "https://www.11v11.com/teams/gillingham/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Gillingham_F.C._season"
+          ],
+          "notes": "same name registered at: Brighton (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Garry Nelson",
+      "dateOfBirth": "1961-01-16",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Brighton",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/garry-nelson-25251/",
+            "https://www.11v11.com/teams/brighton-and-hove-albion/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Notts County (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Notts County",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/garry-nelson-25251/",
+            "https://www.11v11.com/teams/notts-county/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Brighton (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Matt Bryant",
+      "dateOfBirth": "1970-09-21",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Bristol City",
+          "confidence": "confirmed",
+          "dateJoined": "1989-07-01",
+          "dateDeparted": "1996-08-08",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/matt-bryant-893/",
+            "https://www.11v11.com/teams/bristol-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Bristol_City_F.C._season"
+          ],
+          "notes": "11v11 club history: 1989-07-01 to 1996-08-08; same name registered at: Walsall (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Walsall",
+          "confidence": "confirmed",
+          "dateJoined": "1990-08-24",
+          "dateDeparted": "1990-10-28",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/matt-bryant-893/",
+            "https://www.11v11.com/teams/walsall/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1990-08-24 to 1990-10-28 (loan); same name registered at: Bristol City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Colin Gordon",
+      "dateOfBirth": "1963-01-17",
+      "status": "preferred-pending-review",
+      "preferredClub": "Birmingham",
+      "records": [
+        {
+          "club": "Bristol Rovers",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/colin-gordon-37409/",
+            "https://www.11v11.com/teams/bristol-rovers/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Bristol_Rovers_F.C._season"
+          ],
+          "notes": "same name registered at: Birmingham, Hereford, Walsall (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Birmingham",
+          "confidence": "confirmed",
+          "dateJoined": "1989-06-01",
+          "dateDeparted": "1991-07-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/colin-gordon-37409/",
+            "https://www.11v11.com/teams/birmingham-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Birmingham_City_F.C._season"
+          ],
+          "notes": "11v11 club history: 1989-06-01 to 1991-07-01; apps/goals per wikipedia league; same name registered at: Bristol Rovers, Hereford, Walsall (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Hereford",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/colin-gordon-37409/",
+            "https://www.11v11.com/teams/hereford-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Birmingham, Bristol Rovers, Walsall (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Walsall",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/colin-gordon-37409/",
+            "https://www.11v11.com/teams/walsall/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Birmingham, Bristol Rovers, Hereford (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "David Wilson",
+      "dateOfBirth": "1969-03-20",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Charlton",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/david-wilson-2680/",
+            "https://www.11v11.com/teams/charlton-athletic/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Lincoln (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Lincoln",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/david-wilson-2680/",
+            "https://www.11v11.com/teams/lincoln-city/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Charlton (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "David Norton",
+      "dateOfBirth": "1965-03-03",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Hull",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/david-norton-10045/",
+            "https://www.11v11.com/teams/hull-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Hull_City_A.F.C._season"
+          ],
+          "notes": "same name registered at: Notts County, Rochdale (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Notts County",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/david-norton-10045/",
+            "https://www.11v11.com/teams/notts-county/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Hull, Rochdale (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Rochdale",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/david-norton-10045/",
+            "https://www.11v11.com/teams/rochdale/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Rochdale_A.F.C._season"
+          ],
+          "notes": "same name registered at: Hull, Notts County (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Ken De Mange",
+      "dateOfBirth": "1964-09-03",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Hull",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/ken-de-mange-27771/",
+            "https://www.11v11.com/teams/hull-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Hull_City_A.F.C._season"
+          ],
+          "notes": "same name registered at: Cardiff (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Cardiff",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/ken-de-mange-27771/",
+            "https://www.11v11.com/teams/cardiff-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Cardiff_City_F.C._season"
+          ],
+          "notes": "same name registered at: Hull (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Steve Doyle",
+      "dateOfBirth": "1958-06-02",
+      "status": "preferred-pending-review",
+      "preferredClub": "Hull",
+      "records": [
+        {
+          "club": "Hull",
+          "confidence": "confirmed",
+          "dateJoined": "1989-08-01",
+          "dateDeparted": "1990-11-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/steve-doyle-33624/",
+            "https://www.11v11.com/teams/hull-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Hull_City_A.F.C._season"
+          ],
+          "notes": "11v11 club history: 1989-08-01 to 1990-11-01; same name registered at: Rochdale (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Rochdale",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/steve-doyle-33624/",
+            "https://www.11v11.com/teams/rochdale/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Rochdale_A.F.C._season"
+          ],
+          "notes": "same name registered at: Hull (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Ian McParland",
+      "dateOfBirth": "1961-10-04",
+      "status": "preferred-pending-review",
+      "preferredClub": "Hull",
+      "records": [
+        {
+          "club": "Hull",
+          "confidence": "confirmed",
+          "dateJoined": "1989-03-01",
+          "dateDeparted": "1992-08-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/ian-mcparland-28251/",
+            "https://www.11v11.com/teams/hull-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Hull_City_A.F.C._season"
+          ],
+          "notes": "11v11 club history: 1989-03-01 to 1992-08-01; same name registered at: Walsall (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Walsall",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/ian-mcparland-28251/",
+            "https://www.11v11.com/teams/walsall/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Hull (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Dave Hill",
+      "dateOfBirth": "1966-06-06",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Ipswich",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/dave-hill-12780/",
+            "https://www.11v11.com/teams/ipswich-town/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Scunthorpe (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Scunthorpe",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/dave-hill-12780/",
+            "https://www.11v11.com/teams/scunthorpe-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Ipswich (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Paul Goddard",
+      "dateOfBirth": "1959-10-12",
+      "status": "preferred-pending-review",
+      "preferredClub": "Millwall",
+      "records": [
+        {
+          "club": "Ipswich",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-goddard-30151/",
+            "https://www.11v11.com/teams/ipswich-town/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Millwall (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Millwall",
+          "confidence": "confirmed",
+          "dateJoined": "1989-12-01",
+          "dateDeparted": "1991-01-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-goddard-30151/",
+            "https://www.11v11.com/teams/millwall/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1989-12-01 to 1991-01-01; same name registered at: Ipswich (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Pat Gavin",
+      "dateOfBirth": "1967-06-05",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Leicester",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/pat-gavin-10756/",
+            "https://www.11v11.com/teams/leicester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Leicester_City_F.C._season"
+          ],
+          "notes": "apps/goals per 11v11; same name registered at: Peterborough (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Peterborough",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/pat-gavin-10756/",
+            "https://www.11v11.com/teams/peterborough-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Leicester (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Lawrie Madden",
+      "dateOfBirth": "1955-09-28",
+      "status": "preferred-pending-review",
+      "preferredClub": "Sheffield Wed",
+      "records": [
+        {
+          "club": "Leicester",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/lawrie-madden-29880/",
+            "https://www.11v11.com/teams/leicester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Leicester_City_F.C._season"
+          ],
+          "notes": "wiki: Sheffield Wed; apps/goals per 11v11; same name registered at: Sheffield Wed (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Sheffield Wed",
+          "confidence": "confirmed",
+          "dateJoined": "1983-08-01",
+          "dateDeparted": "1991-08-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/lawrie-madden-29880/",
+            "https://www.11v11.com/teams/sheffield-wednesday/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Sheffield_Wednesday_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-SHEWE286/y-1990"
+          ],
+          "notes": "11v11 club history: 1983-08-01 to 1991-08-01; same name registered at: Leicester (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Mike Fillery",
+      "dateOfBirth": "1960-09-17",
+      "status": "preferred-pending-review",
+      "preferredClub": "Portsmouth",
+      "records": [
+        {
+          "club": "Millwall",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/mike-fillery-33466/",
+            "https://www.11v11.com/teams/millwall/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Oldham, Portsmouth (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Oldham",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/mike-fillery-33466/",
+            "https://www.11v11.com/teams/oldham-athletic/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Oldham_Athletic_A.F.C._season"
+          ],
+          "notes": "same name registered at: Millwall, Portsmouth (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Portsmouth",
+          "confidence": "confirmed",
+          "dateJoined": "1987-07-01",
+          "dateDeparted": "1990-10-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/mike-fillery-33466/",
+            "https://www.11v11.com/teams/portsmouth/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1987-07-01 to 1990-10-01; same name registered at: Millwall, Oldham (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Darren Morgan",
+      "dateOfBirth": "1967-11-05",
+      "status": "preferred-pending-review",
+      "preferredClub": "Millwall",
+      "records": [
+        {
+          "club": "Millwall",
+          "confidence": "confirmed",
+          "dateJoined": "1985-11-01",
+          "dateDeparted": "1991-08-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/darren-morgan-25824/",
+            "https://www.11v11.com/teams/millwall/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1985-11-01 to 1991-08-01; same name registered at: Peterborough (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Peterborough",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/darren-morgan-25824/",
+            "https://www.11v11.com/teams/peterborough-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Millwall (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "David Robinson",
+      "dateOfBirth": "1969-11-27",
+      "status": "preferred-pending-review",
+      "preferredClub": "Newcastle",
+      "records": [
+        {
+          "club": "Newcastle",
+          "confidence": "confirmed",
+          "dateJoined": "1988-06-01",
+          "dateDeparted": "1992-03-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/david-robinson-33789/",
+            "https://www.11v11.com/teams/newcastle-united/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Newcastle_United_F.C._season"
+          ],
+          "notes": "11v11 club history: 1988-06-01 to 1992-03-01; apps/goals per 11v11; same name registered at: Peterborough (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Peterborough",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/david-robinson-33789/",
+            "https://www.11v11.com/teams/peterborough-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Newcastle (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Billy Askew",
+      "dateOfBirth": "1959-10-02",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Newcastle",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/billy-askew-22866/",
+            "https://www.11v11.com/teams/newcastle-united/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Newcastle_United_F.C._season"
+          ],
+          "notes": "apps/goals per 11v11; same name registered at: Shrewsbury (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Shrewsbury",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/billy-askew-22866/",
+            "https://www.11v11.com/teams/shrewsbury-town/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Newcastle (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Gary Brook",
+      "dateOfBirth": "1964-05-09",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Notts County",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/gary-brook-27428/",
+            "https://www.11v11.com/teams/notts-county/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Blackpool (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Blackpool",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/gary-brook-27428/",
+            "https://www.11v11.com/teams/blackpool/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Blackpool_F.C._season"
+          ],
+          "notes": "apps/goals per wikipedia league; same name registered at: Notts County (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Gary Chapman",
+      "dateOfBirth": "1964-05-01",
+      "status": "preferred-pending-review",
+      "preferredClub": "Notts County",
+      "records": [
+        {
+          "club": "Notts County",
+          "confidence": "confirmed",
+          "dateJoined": "1990-02-01",
+          "dateDeparted": "1991-09-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/gary-chapman-25148/",
+            "https://www.11v11.com/teams/notts-county/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1990-02-01 to 1991-09-01; same name registered at: Mansfield (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Mansfield",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/gary-chapman-25148/",
+            "https://www.11v11.com/teams/mansfield-town/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Mansfield_Town_F.C._season"
+          ],
+          "notes": "same name registered at: Notts County (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "David Byrne",
+      "dateOfBirth": "1961-03-05",
+      "status": "preferred-pending-review",
+      "preferredClub": "Plymouth",
+      "records": [
+        {
+          "club": "Plymouth",
+          "confidence": "confirmed",
+          "dateJoined": "1989-03-01",
+          "dateDeparted": "1990-11-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/david-byrne-30112/",
+            "https://www.11v11.com/teams/plymouth-argyle/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1989-03-01 to 1990-11-01; same name registered at: Watford (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Watford",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/david-byrne-30112/",
+            "https://www.11v11.com/teams/watford/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Plymouth (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Kevin Summerfield",
+      "dateOfBirth": "1959-01-07",
+      "status": "preferred-pending-review",
+      "preferredClub": "Plymouth",
+      "records": [
+        {
+          "club": "Plymouth",
+          "confidence": "confirmed",
+          "dateJoined": "1984-12-01",
+          "dateDeparted": "1990-10-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/kevin-summerfield-38398/",
+            "https://www.11v11.com/teams/plymouth-argyle/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1984-12-01 to 1990-10-01; same name registered at: Shrewsbury (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Shrewsbury",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/kevin-summerfield-38398/",
+            "https://www.11v11.com/teams/shrewsbury-town/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Plymouth (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Keith Edwards",
+      "dateOfBirth": "1957-07-16",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Plymouth",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/keith-edwards-33331/",
+            "https://www.11v11.com/teams/plymouth-argyle/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Huddersfield (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Huddersfield",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/keith-edwards-33331/",
+            "https://www.11v11.com/teams/huddersfield-town/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Huddersfield_Town_F.C._season"
+          ],
+          "notes": "apps/goals per wikipedia league; same name registered at: Plymouth (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Chris Pullan",
+      "dateOfBirth": "1967-12-11",
+      "status": "preferred-pending-review",
+      "preferredClub": "Watford",
+      "records": [
+        {
+          "club": "Watford",
+          "confidence": "confirmed",
+          "dateJoined": "1986-07-01",
+          "dateDeparted": "1991-03-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/chris-pullan-28058/",
+            "https://www.11v11.com/teams/watford/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1986-07-01 to 1991-03-01; same name registered at: Maidstone (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Maidstone",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/chris-pullan-28058/",
+            "https://www.11v11.com/teams/maidstone-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Watford (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Kevin Rose",
+      "dateOfBirth": "1960-11-23",
+      "status": "preferred-pending-review",
+      "preferredClub": "Bolton",
+      "records": [
+        {
+          "club": "Bolton",
+          "confidence": "confirmed",
+          "dateJoined": "1989-07-01",
+          "dateDeparted": "1991-11-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/kevin-rose-28555/",
+            "https://www.11v11.com/teams/bolton-wanderers/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Bolton_Wanderers_F.C._season"
+          ],
+          "notes": "11v11 club history: 1989-07-01 to 1991-11-01; same name registered at: Rochdale (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Rochdale",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/kevin-rose-28555/",
+            "https://www.11v11.com/teams/rochdale/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Rochdale_A.F.C._season"
+          ],
+          "notes": "same name registered at: Bolton (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Paul Miller",
+      "dateOfBirth": "1959-10-11",
+      "status": "preferred-pending-review",
+      "preferredClub": "Bournemouth",
+      "records": [
+        {
+          "club": "Bournemouth",
+          "confidence": "confirmed",
+          "dateJoined": "1989-08-01",
+          "dateDeparted": "1991-01-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-miller-37007/",
+            "https://www.11v11.com/teams/afc-bournemouth/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1989-08-01 to 1991-01-01; same name registered at: Swansea, Wimbledon (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Swansea",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-miller-37007/",
+            "https://www.11v11.com/teams/swansea-city/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Bournemouth, Wimbledon (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Kevin Megson",
+      "dateOfBirth": "1971-07-01",
+      "status": "preferred-pending-review",
+      "preferredClub": "Bradford City",
+      "records": [
+        {
+          "club": "Bradford City",
+          "confidence": "confirmed",
+          "dateJoined": "1989-07-01",
+          "dateDeparted": "1991-03-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/kevin-megson-29989/",
+            "https://www.11v11.com/teams/bradford-city/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1989-07-01 to 1991-03-01; same name registered at: Halifax (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Halifax",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/kevin-megson-29989/",
+            "https://www.11v11.com/teams/halifax-town/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Bradford City (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Andy Hill",
+      "dateOfBirth": "1965-01-20",
+      "status": "quarantine-resolved",
+      "preferredClub": "Bury",
+      "records": [
+        {
+          "club": "Bury",
+          "confidence": "confirmed",
+          "dateJoined": "1984-07-01",
+          "dateDeparted": "1990-12-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/andy-hill-32770/",
+            "https://www.11v11.com/teams/bury/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1984-07-01 to 1990-12-01; same name registered at: Chester (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Chester",
+          "confidence": "provisional",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": true,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Bury (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Mark Kearney",
+      "dateOfBirth": "1962-06-12",
+      "status": "preferred-pending-review",
+      "preferredClub": "Mansfield",
+      "records": [
+        {
+          "club": "Bury",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/mark-kearney-34502/",
+            "https://www.11v11.com/teams/bury/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Mansfield (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Mansfield",
+          "confidence": "confirmed",
+          "dateJoined": "1983-03-01",
+          "dateDeparted": "1991-01-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/mark-kearney-34502/",
+            "https://www.11v11.com/teams/mansfield-town/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Mansfield_Town_F.C._season"
+          ],
+          "notes": "11v11 club history: 1983-03-01 to 1991-01-01; apps/goals per wikipedia league; same name registered at: Bury (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Gary Clayton",
+      "dateOfBirth": "1963-02-02",
+      "status": "preferred-pending-review",
+      "preferredClub": "Cambridge",
+      "records": [
+        {
+          "club": "Cambridge",
+          "confidence": "confirmed",
+          "dateJoined": "1987-06-01",
+          "dateDeparted": "1994-02-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/gary-clayton-36024/",
+            "https://www.11v11.com/teams/cambridge-united/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1987-06-01 to 1994-02-01; same name registered at: Peterborough (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Peterborough",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/gary-clayton-36024/",
+            "https://www.11v11.com/teams/peterborough-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Cambridge (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Mike Cook",
+      "dateOfBirth": "1968-10-18",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Cambridge",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/mike-cook-37465/",
+            "https://www.11v11.com/teams/cambridge-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: York (distinct players or identity unresolved)"
+        },
+        {
+          "club": "York",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/mike-cook-37465/",
+            "https://www.11v11.com/teams/york-city/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Cambridge (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Fred Barber",
+      "dateOfBirth": "1963-08-26",
+      "status": "preferred-pending-review",
+      "preferredClub": "Walsall",
+      "records": [
+        {
+          "club": "Chester",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/fred-barber-28768/",
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Blackpool, Walsall (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Blackpool",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/fred-barber-28768/",
+            "https://www.11v11.com/teams/blackpool/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Blackpool_F.C._season"
+          ],
+          "notes": "apps/goals per wikipedia league; same name registered at: Chester, Walsall (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Walsall",
+          "confidence": "confirmed",
+          "dateJoined": "1986-10-01",
+          "dateDeparted": "1991-08-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/fred-barber-28768/",
+            "https://www.11v11.com/teams/walsall/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1986-10-01 to 1991-08-01; same name registered at: Blackpool, Chester (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Eddie Bishop",
+      "dateOfBirth": "1962-11-28",
+      "status": "preferred-pending-review",
+      "preferredClub": "Tranmere",
+      "records": [
+        {
+          "club": "Chester",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/eddie-bishop-32313/",
+            "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Chester_City_F.C._season",
+            "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+          ],
+          "notes": "same name registered at: Tranmere (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Tranmere",
+          "confidence": "confirmed",
+          "dateJoined": "1988-03-01",
+          "dateDeparted": "1990-12-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/eddie-bishop-32313/",
+            "https://www.11v11.com/teams/tranmere-rovers/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Tranmere_Rovers_F.C._season"
+          ],
+          "notes": "11v11 club history: 1988-03-01 to 1990-12-01; same name registered at: Chester (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Ian Scott",
+      "dateOfBirth": "1967-09-20",
+      "status": "preferred-pending-review",
+      "preferredClub": "Stoke",
+      "records": [
+        {
+          "club": "Crewe",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/ian-scott-35252/",
+            "https://www.11v11.com/teams/crewe-alexandra/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Stoke (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Stoke",
+          "confidence": "confirmed",
+          "dateJoined": "1989-07-01",
+          "dateDeparted": "1992-08-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/ian-scott-35252/",
+            "https://www.11v11.com/teams/stoke-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Stoke_City_F.C._season"
+          ],
+          "notes": "11v11 club history: 1989-07-01 to 1992-08-01; apps/goals per wikipedia league; same name registered at: Crewe (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Darren Foreman",
+      "dateOfBirth": "1968-02-12",
+      "status": "preferred-pending-review",
+      "preferredClub": "Crewe",
+      "records": [
+        {
+          "club": "Crewe",
+          "confidence": "confirmed",
+          "dateJoined": "1990-03-01",
+          "dateDeparted": "1991-03-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/darren-foreman-36705/",
+            "https://www.11v11.com/teams/crewe-alexandra/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1990-03-01 to 1991-03-01; same name registered at: Scarborough (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Scarborough",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/darren-foreman-36705/",
+            "https://www.11v11.com/teams/scarborough/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Crewe (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Darren Boughey",
+      "dateOfBirth": "1970-11-30",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Exeter",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/darren-boughey-37357/",
+            "https://www.11v11.com/teams/exeter-city/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Stoke, Wigan (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Wigan",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/darren-boughey-37357/",
+            "https://www.11v11.com/teams/wigan-athletic/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Exeter, Stoke (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Paul Eshelby",
+      "dateOfBirth": "1970-05-29",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Exeter",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-eshelby-10456/",
+            "https://www.11v11.com/teams/exeter-city/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Scarborough (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Scarborough",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-eshelby-10456/",
+            "https://www.11v11.com/teams/scarborough/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Exeter (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Gary Marshall",
+      "dateOfBirth": "1964-04-20",
+      "status": "preferred-pending-review",
+      "preferredClub": "Scunthorpe",
+      "records": [
+        {
+          "club": "Exeter",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/gary-marshall-25554/",
+            "https://www.11v11.com/teams/exeter-city/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Scunthorpe (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Scunthorpe",
+          "confidence": "confirmed",
+          "dateJoined": "1989-07-01",
+          "dateDeparted": "1990-10-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/gary-marshall-25554/",
+            "https://www.11v11.com/teams/scunthorpe-united/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1989-07-01 to 1990-10-01; same name registered at: Exeter (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Gordon Owen",
+      "dateOfBirth": "1959-06-14",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Exeter",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/gordon-owen-23787/",
+            "https://www.11v11.com/teams/exeter-city/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Blackpool, Carlisle (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Blackpool",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/gordon-owen-23787/",
+            "https://www.11v11.com/teams/blackpool/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Blackpool_F.C._season"
+          ],
+          "notes": "apps/goals per wikipedia league; same name registered at: Carlisle, Exeter (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Carlisle",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/gordon-owen-23787/",
+            "https://www.11v11.com/teams/carlisle-united/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Carlisle_United_F.C._season"
+          ],
+          "notes": "same name registered at: Blackpool, Exeter (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Paul Futcher",
+      "dateOfBirth": "1956-09-25",
+      "status": "preferred-pending-review",
+      "preferredClub": "Halifax",
+      "records": [
+        {
+          "club": "Grimsby",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-futcher-26275/",
+            "https://www.11v11.com/teams/grimsby-town/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Grimsby_Town_F.C._season"
+          ],
+          "notes": "same name registered at: Halifax (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Halifax",
+          "confidence": "confirmed",
+          "dateJoined": "1990-07-01",
+          "dateDeparted": "1991-01-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-futcher-26275/",
+            "https://www.11v11.com/teams/halifax-town/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1990-07-01 to 1991-01-01; same name registered at: Grimsby (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Neil Parsley",
+      "dateOfBirth": "1966-04-25",
+      "status": "preferred-pending-review",
+      "preferredClub": "Huddersfield",
+      "records": [
+        {
+          "club": "Huddersfield",
+          "confidence": "confirmed",
+          "dateJoined": "1990-07-01",
+          "dateDeparted": "1993-09-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/neil-parsley-32191/",
+            "https://www.11v11.com/teams/huddersfield-town/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Huddersfield_Town_F.C._season"
+          ],
+          "notes": "11v11 club history: 1990-07-01 to 1993-09-01; apps/goals per wikipedia league; same name registered at: Doncaster (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Doncaster",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/neil-parsley-32191/",
+            "https://www.11v11.com/teams/doncaster-rovers/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Huddersfield (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Peter Maguire",
+      "dateOfBirth": "1969-09-11",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Huddersfield",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/peter-maguire-6064/",
+            "https://www.11v11.com/teams/huddersfield-town/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Huddersfield_Town_F.C._season"
+          ],
+          "notes": "apps/goals per wikipedia league; same name registered at: Stockport (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Stockport",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/peter-maguire-6064/",
+            "https://www.11v11.com/teams/stockport-county/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Huddersfield (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Greg Fee",
+      "dateOfBirth": "1964-06-24",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Leyton Orient",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/greg-fee-29968/",
+            "https://www.11v11.com/teams/leyton-orient/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Mansfield, Northampton, Preston (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Mansfield",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/greg-fee-29968/",
+            "https://www.11v11.com/teams/mansfield-town/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Mansfield_Town_F.C._season"
+          ],
+          "notes": "apps/goals per wikipedia league; same name registered at: Leyton Orient, Northampton, Preston (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Preston",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/greg-fee-29968/",
+            "https://www.11v11.com/teams/preston-north-end/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Preston_North_End_F.C._season"
+          ],
+          "notes": "same name registered at: Leyton Orient, Mansfield, Northampton (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Northampton",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/greg-fee-29968/",
+            "https://www.11v11.com/teams/northampton-town/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Northampton_Town_F.C._season"
+          ],
+          "notes": "apps/goals per wikipedia league; same name registered at: Leyton Orient, Mansfield, Preston (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Ian Hathaway",
+      "dateOfBirth": "1968-08-22",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Mansfield",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/ian-hathaway-11105/",
+            "https://www.11v11.com/teams/mansfield-town/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Mansfield_Town_F.C._season"
+          ],
+          "notes": "apps/goals per wikipedia league; same name registered at: Rotherham (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Rotherham",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/ian-hathaway-11105/",
+            "https://www.11v11.com/teams/rotherham-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Mansfield (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Tony Lowery",
+      "dateOfBirth": "1961-07-06",
+      "status": "preferred-pending-review",
+      "preferredClub": "Mansfield",
+      "records": [
+        {
+          "club": "Mansfield",
+          "confidence": "confirmed",
+          "dateJoined": "1983-04-01",
+          "dateDeparted": "1991-10-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/tony-lowery-38347/",
+            "https://www.11v11.com/teams/mansfield-town/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Mansfield_Town_F.C._season"
+          ],
+          "notes": "11v11 club history: 1983-04-01 to 1991-10-01; apps/goals per wikipedia league; same name registered at: Walsall (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Walsall",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/tony-lowery-38347/",
+            "https://www.11v11.com/teams/walsall/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Mansfield (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Mark Smith",
+      "dateOfBirth": "1964-12-16",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Mansfield",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/mark-smith-24230/",
+            "https://www.11v11.com/teams/mansfield-town/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Mansfield_Town_F.C._season"
+          ],
+          "notes": "apps/goals per wikipedia league; same name registered at: Barnsley, Huddersfield, Reading (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Reading",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/mark-smith-24230/",
+            "https://www.11v11.com/teams/reading/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Barnsley, Huddersfield, Mansfield (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Stewart Evans",
+      "dateOfBirth": "1960-11-15",
+      "status": "preferred-pending-review",
+      "preferredClub": "Rotherham",
+      "records": [
+        {
+          "club": "Rotherham",
+          "confidence": "confirmed",
+          "dateJoined": "1988-11-01",
+          "dateDeparted": "1991-09-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/stewart-evans-32748/",
+            "https://www.11v11.com/teams/rotherham-united/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1988-11-01 to 1991-09-01; same name registered at: Torquay (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Torquay",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/stewart-evans-32748/",
+            "https://www.11v11.com/teams/torquay-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Rotherham (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Paul Wimbleton",
+      "dateOfBirth": "1964-11-13",
+      "status": "preferred-pending-review",
+      "preferredClub": "Shrewsbury",
+      "records": [
+        {
+          "club": "Shrewsbury",
+          "confidence": "confirmed",
+          "dateJoined": "1990-01-01",
+          "dateDeparted": "1991-09-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-wimbleton-30295/",
+            "https://www.11v11.com/teams/shrewsbury-town/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1990-01-01 to 1991-09-01; same name registered at: Maidstone (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Maidstone",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-wimbleton-30295/",
+            "https://www.11v11.com/teams/maidstone-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Shrewsbury (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "David Kevan",
+      "dateOfBirth": "1968-08-31",
+      "status": "preferred-pending-review",
+      "preferredClub": "Stoke",
+      "records": [
+        {
+          "club": "Stoke",
+          "confidence": "confirmed",
+          "dateJoined": "1990-01-01",
+          "dateDeparted": "1994-03-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/david-kevan-38911/",
+            "https://www.11v11.com/teams/stoke-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Stoke_City_F.C._season"
+          ],
+          "notes": "11v11 club history: 1990-01-01 to 1994-03-01; apps/goals per wikipedia league; name variants: Dave Kevan / David Kevan; same name registered at: Maidstone (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Maidstone",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/david-kevan-38911/",
+            "https://www.11v11.com/teams/maidstone-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Stoke (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Ian Griffiths",
+      "dateOfBirth": "1960-04-17",
+      "status": "preferred-pending-review",
+      "preferredClub": "Wigan",
+      "records": [
+        {
+          "club": "Wigan",
+          "confidence": "confirmed",
+          "dateJoined": "1990-08-01",
+          "dateDeparted": "1991-03-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/ian-griffiths-24420/",
+            "https://www.11v11.com/teams/wigan-athletic/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1990-08-01 to 1991-03-01; same name registered at: Wrexham (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Wrexham",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/ian-griffiths-24420/",
+            "https://www.11v11.com/teams/wrexham/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Wigan (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Paul Smalley",
+      "dateOfBirth": "1966-11-17",
+      "status": "preferred-pending-review",
+      "preferredClub": "Scunthorpe",
+      "records": [
+        {
+          "club": "Blackpool",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-smalley-34385/",
+            "https://www.11v11.com/teams/blackpool/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Blackpool_F.C._season"
+          ],
+          "notes": "apps/goals per wikipedia league; same name registered at: Doncaster, Scunthorpe (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Doncaster",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-smalley-34385/",
+            "https://www.11v11.com/teams/doncaster-rovers/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Blackpool, Scunthorpe (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Scunthorpe",
+          "confidence": "confirmed",
+          "dateJoined": "1988-09-01",
+          "dateDeparted": "1990-12-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-smalley-34385/",
+            "https://www.11v11.com/teams/scunthorpe-united/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1988-09-01 to 1990-12-01; same name registered at: Blackpool, Doncaster (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Mark Taylor",
+      "dateOfBirth": "1964-11-20",
+      "status": "preferred-pending-review",
+      "preferredClub": "Blackpool",
+      "records": [
+        {
+          "club": "Blackpool",
+          "confidence": "confirmed",
+          "dateJoined": "1986-08-01",
+          "dateDeparted": "1992-03-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/mark-taylor-30245/",
+            "https://www.11v11.com/teams/blackpool/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Blackpool_F.C._season"
+          ],
+          "notes": "11v11 club history: 1986-08-01 to 1992-03-01; apps/goals per wikipedia league; same name registered at: Cardiff (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Cardiff",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/mark-taylor-30245/",
+            "https://www.11v11.com/teams/cardiff-city/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Cardiff_City_F.C._season"
+          ],
+          "notes": "same name registered at: Blackpool (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Colin Methven",
+      "dateOfBirth": "1955-12-10",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Carlisle",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/colin-methven-30964/",
+            "https://www.11v11.com/teams/carlisle-united/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Carlisle_United_F.C._season"
+          ],
+          "notes": "same name registered at: Walsall (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Walsall",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/colin-methven-30964/",
+            "https://www.11v11.com/teams/walsall/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Carlisle (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Jason Lillis",
+      "dateOfBirth": "1969-10-01",
+      "status": "preferred-pending-review",
+      "preferredClub": "Maidstone",
+      "records": [
+        {
+          "club": "Carlisle",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/jason-lillis-26203/",
+            "https://www.11v11.com/teams/carlisle-united/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Carlisle_United_F.C._season"
+          ],
+          "notes": "same name registered at: Maidstone (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Maidstone",
+          "confidence": "confirmed",
+          "dateJoined": "1989-07-01",
+          "dateDeparted": "1993-10-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/jason-lillis-26203/",
+            "https://www.11v11.com/teams/maidstone-united/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1989-07-01 to 1993-10-01; same name registered at: Carlisle (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Nigel Hart",
+      "dateOfBirth": "1958-10-01",
+      "status": "preferred-pending-review",
+      "preferredClub": "Chesterfield",
+      "records": [
+        {
+          "club": "Chesterfield",
+          "confidence": "confirmed",
+          "dateJoined": "1989-08-01",
+          "dateDeparted": "1991-02-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/nigel-hart-29618/",
+            "https://www.11v11.com/teams/chesterfield/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1989-08-01 to 1991-02-01; same name registered at: York (distinct players or identity unresolved)"
+        },
+        {
+          "club": "York",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/nigel-hart-29618/",
+            "https://www.11v11.com/teams/york-city/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Chesterfield (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Lee Turnbull",
+      "dateOfBirth": "1967-09-27",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Chesterfield",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/lee-turnbull-10667/",
+            "https://www.11v11.com/teams/chesterfield/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Doncaster (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Doncaster",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/lee-turnbull-10667/",
+            "https://www.11v11.com/teams/doncaster-rovers/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Chesterfield (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Peter Gleasure",
+      "dateOfBirth": "1960-10-08",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Gillingham",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/peter-gleasure-32664/",
+            "https://www.11v11.com/teams/gillingham/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Gillingham_F.C._season"
+          ],
+          "notes": "same name registered at: Northampton (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Northampton",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/peter-gleasure-32664/",
+            "https://www.11v11.com/teams/northampton-town/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Northampton_Town_F.C._season"
+          ],
+          "notes": "apps/goals per wikipedia league; same name registered at: Gillingham (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Graham Cooper",
+      "dateOfBirth": "1962-05-22",
+      "status": "preferred-pending-review",
+      "preferredClub": "Wrexham",
+      "records": [
+        {
+          "club": "Halifax",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/graham-cooper-30767/",
+            "https://www.11v11.com/teams/halifax-town/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Wrexham, York (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Wrexham",
+          "confidence": "confirmed",
+          "dateJoined": "1988-08-01",
+          "dateDeparted": "1991-01-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/graham-cooper-30767/",
+            "https://www.theposhtrust.co.uk/matchesplayed/1009/garry-butterworth/19900825-wrexham?order=asc&sort=srt",
+            "https://www.11v11.com/teams/wrexham/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1988-08-01 to 1991-01-01; same name registered at: Halifax, York (distinct players or identity unresolved)"
+        },
+        {
+          "club": "York",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/graham-cooper-30767/",
+            "https://www.11v11.com/teams/york-city/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Halifax, Wrexham (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Paul Dobson",
+      "dateOfBirth": "1962-12-17",
+      "status": "preferred-pending-review",
+      "preferredClub": "Scarborough",
+      "records": [
+        {
+          "club": "Halifax",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-dobson-30211/",
+            "https://www.11v11.com/teams/halifax-town/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Hereford, Scarborough (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Hereford",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-dobson-30211/",
+            "https://www.11v11.com/teams/hereford-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Halifax, Scarborough (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Scarborough",
+          "confidence": "confirmed",
+          "dateJoined": "1989-02-01",
+          "dateDeparted": "1991-01-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-dobson-30211/",
+            "https://www.11v11.com/teams/scarborough/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1989-02-01 to 1991-01-01; same name registered at: Halifax, Hereford (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Andy Duggan",
+      "dateOfBirth": "1967-09-19",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Hartlepool",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/andy-duggan-25128/",
+            "https://www.11v11.com/teams/hartlepool-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Rochdale (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Rochdale",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/andy-duggan-25128/",
+            "https://www.11v11.com/teams/rochdale/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Rochdale_A.F.C._season"
+          ],
+          "notes": "same name registered at: Hartlepool (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Paul Ward",
+      "dateOfBirth": "1963-09-15",
+      "status": "preferred-pending-review",
+      "preferredClub": "Scunthorpe",
+      "records": [
+        {
+          "club": "Lincoln",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-ward-28792/",
+            "https://www.11v11.com/teams/lincoln-city/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Scunthorpe (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Scunthorpe",
+          "confidence": "confirmed",
+          "dateJoined": "1989-10-01",
+          "dateDeparted": "1991-03-01",
+          "quarantined": false,
+          "datedSpan": true,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/paul-ward-28792/",
+            "https://www.11v11.com/teams/scunthorpe-united/tab/players/season/1991/"
+          ],
+          "notes": "11v11 club history: 1989-10-01 to 1991-03-01; same name registered at: Lincoln (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Gary Powell",
+      "dateOfBirth": "1969-04-02",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Lincoln",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/gary-powell-30684/",
+            "https://www.11v11.com/teams/lincoln-city/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Scunthorpe (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Scunthorpe",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/gary-powell-30684/",
+            "https://www.11v11.com/teams/scunthorpe-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Lincoln (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Ian McInerney",
+      "dateOfBirth": "1964-01-26",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Rochdale",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/ian-mcinerney-32457/",
+            "https://www.11v11.com/teams/rochdale/tab/players/season/1991/",
+            "https://en.wikipedia.org/wiki/1990–91_Rochdale_A.F.C._season"
+          ],
+          "notes": "same name registered at: Stockport (distinct players or identity unresolved)"
+        },
+        {
+          "club": "Stockport",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/ian-mcinerney-32457/",
+            "https://www.11v11.com/teams/stockport-county/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Rochdale (distinct players or identity unresolved)"
+        }
+      ]
+    },
+    {
+      "name": "Steve Lister",
+      "dateOfBirth": "1961-11-17",
+      "status": "manual-review",
+      "preferredClub": null,
+      "records": [
+        {
+          "club": "Scunthorpe",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/steve-lister-27469/",
+            "https://www.11v11.com/teams/scunthorpe-united/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: York (distinct players or identity unresolved)"
+        },
+        {
+          "club": "York",
+          "confidence": "strongly supported",
+          "dateJoined": null,
+          "dateDeparted": null,
+          "quarantined": false,
+          "datedSpan": false,
+          "openingMatchSource": false,
+          "sources": [
+            "https://www.11v11.com/players/steve-lister-27469/",
+            "https://www.11v11.com/teams/york-city/tab/players/season/1991/"
+          ],
+          "notes": "same name registered at: Scunthorpe (distinct players or identity unresolved)"
+        }
+      ]
+    }
+  ]
+}
