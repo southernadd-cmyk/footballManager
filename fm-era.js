@@ -4113,6 +4113,30 @@ OPENING_DAY_LATE_ARRIVALS.push(...[
     "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Brentford_F.C._season"
   }
 ]);
+Object.assign(OPENING_DAY_LATE_ARRIVALS.find(t=>t.name==="Chris Hughton"),{date:"1990-12-31",source:"https://en.wikipedia.org/wiki/1990%E2%80%9391_Tottenham_Hotspur_F.C._season"});
+OPENING_DAY_LATE_ARRIVALS.push(...[
+  {
+    "team": "Blackburn",
+    "name": "Jim Beglin",
+    "from": "Leeds",
+    "date": "1990-12-01",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Leeds_United_A.F.C._season"
+  },
+  {
+    "team": "Stoke",
+    "name": "Vince Hilaire",
+    "from": "Leeds",
+    "date": "1990-11-01",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Leeds_United_A.F.C._season"
+  },
+  {
+    "team": "Bolton",
+    "name": "Sammy Lee",
+    "from": "Southampton",
+    "date": "1990-10",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Southampton_F.C._season"
+  }
+]);
 function openingDayCandidate(team,entry){
  if(!entry)return null;
  const excluded=new Set([...OPENING_DAY_TRANSFERS.filter(t=>t.to===team).map(t=>t.name),...OPENING_DAY_LATE_ARRIVALS.filter(t=>t.team===team).map(t=>t.name)]);
