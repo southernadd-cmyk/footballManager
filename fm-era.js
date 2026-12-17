@@ -1166,6 +1166,7 @@ const SECOND_DIVISION_BATCH_2={
         "Ian Bennett"
       ],
       "D": [
+        "John Anderson",
         "Darren Bradshaw",
         "Robbie Elliott",
         "Steve Howey",
@@ -1179,6 +1180,7 @@ const SECOND_DIVISION_BATCH_2={
         "Steve Watson"
       ],
       "M": [
+        "Roy Aitken",
         "Kevin Brock",
         "Lee Clark",
         "Kevin Dillon",
@@ -4638,6 +4640,39 @@ Object.assign(OPENING_DAY_EVIDENCE,{
       "Willie Donachie",
       "Roger Palmer",
       "Rick Holden"
+    ]
+  }
+});
+Object.assign(OPENING_DAY_EVIDENCE,{
+  "Newcastle": {
+    "source": "https://www.11v11.com/matches/newcastle-united-v-plymouth-argyle-25-august-1990-124222/",
+    "names": [
+      "John Burridge",
+      "Ray Ranson",
+      "John Anderson",
+      "Bjorn Kristensen",
+      "Kevin Scott",
+      "Steve Howey",
+      "Paul Sweeney",
+      "Roy Aitken",
+      "Kevin Dillon",
+      "Liam O'Brien",
+      "Mick Quinn"
+    ]
+  },
+  "Swindon": {
+    "source": "https://www.youtube.com/watch?v=IVUqZwAS-p8",
+    "names": [
+      "Paul Bodin",
+      "Duncan Shearer"
+    ]
+  },
+  "Bristol City": {
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Bristol_City_F.C._season",
+    "names": [
+      "Bob Taylor",
+      "Mark Aizlewood",
+      "Nicky Morgan"
     ]
   }
 });
