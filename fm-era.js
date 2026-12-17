@@ -2297,6 +2297,373 @@ const THIRD_DIVISION_CANDIDATES={
     }
   }
 };
+Object.assign(THIRD_DIVISION_CANDIDATES,{
+  "Preston": {
+    "source": "https://www.11v11.com/teams/preston-north-end/tab/players/season/1991/",
+    "status": "staged: season listing, opening-day registration and reserve verification pending",
+    "players": {
+      "GK": [
+        "Simon Farnworth",
+        "Alan Kelly"
+      ],
+      "D": [
+        "Greg Fee",
+        "Mike Flynn",
+        "Steve Greaves",
+        "Steve Harper",
+        "Adrian Hughes",
+        "Matt Jackson",
+        "Martin James",
+        "Matthew Lambert",
+        "Mick Rathbone",
+        "Steve Senior",
+        "Neil Williams",
+        "Jeff Wrightson"
+      ],
+      "M": [
+        "Ian Bogie",
+        "Graham Easter",
+        "David Eaves",
+        "Warren Joyce",
+        "Jason Kerfoot",
+        "Brian Mooney",
+        "Gary Swann",
+        "Dave Thompson"
+      ],
+      "A": [
+        "Nigel Greenwood",
+        "Ronnie Jepson",
+        "Nathan Peel",
+        "Graham Shaw",
+        "John Thomas"
+      ]
+    }
+  },
+  "Reading": {
+    "source": "https://www.11v11.com/teams/reading/tab/players/season/1991/",
+    "status": "staged: season listing, opening-day registration and reserve verification pending",
+    "players": {
+      "GK": [
+        "Phil Burns",
+        "Steve Francis"
+      ],
+      "D": [
+        "Martin Hicks",
+        "Linden Jones",
+        "Keith McPherson",
+        "Steve Morrow",
+        "Steve Richardson",
+        "Brian Statham",
+        "Floyd Streete",
+        "Adrian Williams"
+      ],
+      "M": [
+        "Danny Bailey",
+        "Garry Brooke",
+        "Matthew Edwards",
+        "George Friel",
+        "Michael Gilkes",
+        "Mick Gooding",
+        "Keith Knight",
+        "Stuart Lovell",
+        "Chris Seymour",
+        "Mark Smith",
+        "Scott Taylor"
+      ],
+      "A": [
+        "Mick Conroy",
+        "David Leworthy",
+        "Craig Maskell",
+        "Steve Moran",
+        "Trevor Senior"
+      ]
+    }
+  },
+  "Rotherham": {
+    "source": "https://www.11v11.com/teams/rotherham-united/tab/players/season/1991/",
+    "status": "staged: season listing, opening-day registration and reserve verification pending",
+    "players": {
+      "GK": [
+        "Stuart Ford",
+        "Billy Mercer",
+        "Kelham O'Hanlon"
+      ],
+      "D": [
+        "Andy Barnsley",
+        "Dean Barrick",
+        "Stewart Evans",
+        "Gerry Forrest",
+        "Mark Hodges",
+        "Nigel Johnson",
+        "Nicky Law",
+        "Ally Pickering",
+        "Ronnie Robinson",
+        "Billy Russell",
+        "Martin Scott",
+        "Paul Stancliffe",
+        "Andy Taylor",
+        "Simon Thompson",
+        "Julian Watts"
+      ],
+      "M": [
+        "John Buckley",
+        "Tony Cullen",
+        "Mark Dempsey",
+        "Shaun Goodwin",
+        "Ian Hathaway",
+        "Des Hazel",
+        "Leigh Jenkinson",
+        "Steve Spooner"
+      ],
+      "A": [
+        "Peter Duffield",
+        "Shaun Goater",
+        "Jon Howard",
+        "John Pearson",
+        "Bobbie Williamson"
+      ]
+    }
+  },
+  "Shrewsbury": {
+    "source": "https://www.11v11.com/teams/shrewsbury-town/tab/players/season/1991/",
+    "status": "staged: season listing, opening-day registration and reserve verification pending",
+    "players": {
+      "GK": [
+        "Ken Hughes",
+        "Steve Perks"
+      ],
+      "D": [
+        "Mark Blake",
+        "Kenny Clements",
+        "Richard Green",
+        "Mick Heathcote",
+        "Graeme Worsley"
+      ],
+      "M": [
+        "Billy Askew",
+        "Micky Burton",
+        "Russell Coughlin",
+        "Paul Gorman",
+        "Asa Hartford",
+        "Tony Kelly",
+        "Tommy Lynch",
+        "Neil Lyne",
+        "Willie Naughton",
+        "Pat O'Toole",
+        "Sean Parrish",
+        "Darren Ryan",
+        "Kevin Summerfield",
+        "Mark Taylor",
+        "Billy Weir",
+        "Paul Wimbleton"
+      ],
+      "A": [
+        "Mickey Brown",
+        "Wayne Clarke",
+        "Carl Griffiths",
+        "John Moore",
+        "Gary Shaw"
+      ]
+    }
+  },
+  "Southend": {
+    "source": "https://www.11v11.com/teams/southend-united/tab/players/season/1991/",
+    "status": "staged: season listing, opening-day registration and reserve verification pending",
+    "players": {
+      "GK": [
+        "Paul Sansome"
+      ],
+      "D": [
+        "Pete Cawley",
+        "Paul Clark",
+        "Andy Edwards",
+        "Chris Hyslop",
+        "Adam Locke",
+        "Chris Powell",
+        "Spencer Prior",
+        "Pat Scully"
+      ],
+      "M": [
+        "Andy Ansah",
+        "Peter Butler",
+        "Jason Cook",
+        "John Cornwell",
+        "Martin Ling",
+        "David Martin",
+        "Paul Smith",
+        "Steve Tilson"
+      ],
+      "A": [
+        "Brett Angell",
+        "Ian Benjamin",
+        "Paul Moran"
+      ]
+    }
+  },
+  "Stoke": {
+    "source": "https://www.11v11.com/teams/stoke-city/tab/players/season/1991/",
+    "status": "staged: season listing, opening-day registration and reserve verification pending",
+    "players": {
+      "GK": [
+        "Scott Barrett",
+        "Peter Fox",
+        "Danny Noble"
+      ],
+      "D": [
+        "Noel Blake",
+        "Cliff Carr",
+        "Ian Cranson",
+        "Mark Devlin",
+        "Lee Fowler",
+        "Tony Gallimore",
+        "Paul Rennie",
+        "Lee Sandford",
+        "Derek Statham",
+        "Ian Wright"
+      ],
+      "M": [
+        "Paul Baines",
+        "Carl Beeston",
+        "John Butler",
+        "Tony Henry",
+        "Vince Hilaire",
+        "Tony Kelly",
+        "Mick Kennedy",
+        "David Kevan",
+        "Brian Rice",
+        "Ian Scott",
+        "Mickey Thomas",
+        "Paul Ware"
+      ],
+      "A": [
+        "Paul Barnes",
+        "Wayne Biggins",
+        "Dave Bright",
+        "Wayne Clarke",
+        "Tony Ellis",
+        "Gareth Evans",
+        "Mark Sale",
+        "Billy Whitehurst"
+      ]
+    }
+  },
+  "Swansea": {
+    "source": "https://www.11v11.com/teams/swansea-city/tab/players/season/1991/",
+    "status": "staged: season listing, opening-day registration and reserve verification pending",
+    "players": {
+      "GK": [
+        "Lee Bracey",
+        "Mark Kendall"
+      ],
+      "D": [
+        "Chris Coleman",
+        "Clive Freeman",
+        "Mark Harris",
+        "Chris Honor",
+        "David Hough",
+        "Steve Jenkins",
+        "Andy Legg",
+        "Paul Miller",
+        "Des Trick",
+        "Keith Walker",
+        "Paul Williams"
+      ],
+      "M": [
+        "Jason Bowen",
+        "Russell Coughlin",
+        "David D'Auria",
+        "Simon Davey",
+        "Alan Davies",
+        "Tommy Hutchison",
+        "David Penney",
+        "Paul Raynor",
+        "Steve Thornber",
+        "Andy Watson"
+      ],
+      "A": [
+        "Paul Chalmers",
+        "Terry Connor",
+        "Jimmy Gilligan"
+      ]
+    }
+  },
+  "Tranmere": {
+    "source": "https://www.11v11.com/teams/tranmere-rovers/tab/players/season/1991/",
+    "status": "staged: season listing, opening-day registration and reserve verification pending",
+    "players": {
+      "GK": [
+        "Paul Collings",
+        "Eric Nixon"
+      ],
+      "D": [
+        "Ged Brannan",
+        "Shaun Garnett",
+        "Dave Higgins",
+        "Mark Hughes",
+        "Mark McCarrick",
+        "John McGreal",
+        "Steve Mungall",
+        "Tony Thomas"
+      ],
+      "M": [
+        "Eddie Bishop",
+        "Jimmy Harvey",
+        "Kenny Irons",
+        "Dave Martindale",
+        "Neil McNab",
+        "John Morrissey"
+      ],
+      "A": [
+        "Steve Cooper",
+        "Chris Malkin",
+        "Ian Muir",
+        "Jim Steel"
+      ]
+    }
+  },
+  "Wigan": {
+    "source": "https://www.11v11.com/teams/wigan-athletic/tab/players/season/1991/",
+    "status": "staged: season listing, opening-day registration and reserve verification pending",
+    "players": {
+      "GK": [
+        "Nigel Adkins",
+        "Phil Hughes",
+        "Joe Paladino",
+        "Tony Pennock"
+      ],
+      "D": [
+        "Steve Appleton",
+        "Peter Atherton",
+        "Alan Johnson",
+        "Phil Jones",
+        "Darren Patterson",
+        "Allen Tankard"
+      ],
+      "M": [
+        "Darren Boughey",
+        "Jimmy Carberry",
+        "Bryan Griffiths",
+        "Ian Griffiths",
+        "Ronnie Hildersley",
+        "Kevin Langley",
+        "Joe Parkinson",
+        "Andy Pilling",
+        "Neill Rimmer",
+        "Lee Rogerson",
+        "Danny Sonner",
+        "Ray Woods"
+      ],
+      "A": [
+        "Phil Daley",
+        "David Fairclough",
+        "Steve Nugent",
+        "Don Page",
+        "Gary Powell",
+        "Gary Worthington"
+      ]
+    }
+  }
+});
 function historicalSquad(team,division){
  const entry=HISTORICAL_STARTERS[team];if(!entry)return null;
  const key=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
