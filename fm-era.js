@@ -4570,6 +4570,77 @@ Object.assign(OPENING_DAY_EVIDENCE,{
     ]
   }
 });
+Object.assign(OPENING_DAY_EVIDENCE,{
+  "Ipswich": {
+    "source": "https://www.prideofanglia.com/page.php?day=25&level=1&month=8&page=matchReport&sequence=0&year=1990",
+    "names": [
+      "Craig Forrest",
+      "Frank Yallop",
+      "Neil Thompson",
+      "Micky Stockwell",
+      "Brian Gayle",
+      "David Linighan",
+      "David Lowe",
+      "Tony Humes",
+      "Ian Redford",
+      "Chris Kiwomya",
+      "Romeo Zondervan",
+      "Jason Dozzell"
+    ]
+  },
+  "Sheffield Wed": {
+    "source": "https://www.prideofanglia.com/page.php?day=25&level=1&month=8&page=matchReport&sequence=0&year=1990",
+    "names": [
+      "Kevin Pressman",
+      "Roland Nilsson",
+      "Phil King",
+      "Carlton Palmer",
+      "Peter Shirtliff",
+      "Nigel Pearson",
+      "Danny Wilson",
+      "John Sheridan",
+      "David Hirst",
+      "Paul A Williams",
+      "Nigel Worthington"
+    ]
+  },
+  "Wolves": {
+    "source": "https://wolvescompletehistory.co.uk/oldham-athletic-h-1990-91/",
+    "names": [
+      "Mike Stowell",
+      "Brian Roberts",
+      "Mark Venus",
+      "Gary Bellamy",
+      "Rob Hindmarch",
+      "Keith Downing",
+      "Andy Thompson",
+      "Paul Cook",
+      "Steve Bull",
+      "Andy Mutch",
+      "Robbie Dennison",
+      "Tom Bennett",
+      "John Paskin"
+    ]
+  },
+  "Oldham": {
+    "source": "https://wolvescompletehistory.co.uk/oldham-athletic-h-1990-91/",
+    "names": [
+      "Jon Hallworth",
+      "Paul Warhurst",
+      "Andy Barlow",
+      "Neil Redfearn",
+      "Earl Barrett",
+      "Andy Holden",
+      "Neil Adams",
+      "Paul Moulden",
+      "Andy Ritchie",
+      "Ian Marshall",
+      "Willie Donachie",
+      "Roger Palmer",
+      "Rick Holden"
+    ]
+  }
+});
 const OPENING_DAY_ADDITIONS={Middlesbrough:{D:["Alan Kernaghan"]}};
 Object.assign(OPENING_DAY_LATE_ARRIVALS.find(t=>t.name==="Chris Hughton"),{date:"1990-12-31",source:"https://en.wikipedia.org/wiki/1990%E2%80%9391_Tottenham_Hotspur_F.C._season"});
 OPENING_DAY_LATE_ARRIVALS.push(...[
