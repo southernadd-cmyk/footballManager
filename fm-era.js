@@ -98,6 +98,666 @@ const HISTORICAL_STARTERS={
     }
   }
 };
+const FIRST_DIVISION_CANDIDATES={
+  "Aston Villa": {
+    "source": "https://www.statscrew.com/worldfootball/roster/t-ASTVI909/y-1990",
+    "players": {
+      "GK": [
+        "Lee Butler",
+        "Nigel Spink"
+      ],
+      "D": [
+        "Andrew Comyn",
+        "Bernard Gallacher",
+        "Stuart Gray",
+        "Paul McGrath",
+        "Derek Mountfield",
+        "Kent Nielsen",
+        "Chris Price"
+      ],
+      "M": [
+        "Paul Birch",
+        "Mark Blake",
+        "Nigel Callaghan",
+        "Gordon Cowans",
+        "Tony Daley",
+        "Kevin Gage",
+        "David Platt"
+      ],
+      "A": [
+        "Tony Cascarino",
+        "Ian Olney",
+        "Ian Ormondroyd",
+        "Gary Penrice",
+        "Dwight Yorke"
+      ]
+    }
+  },
+  "Chelsea": {
+    "source": "https://www.statscrew.com/worldfootball/roster/t-CHEFC932/y-1990",
+    "players": {
+      "GK": [
+        "Dave Beasant",
+        "Kevin Hitchcock"
+      ],
+      "D": [
+        "Steve Clarke",
+        "Jason Cundy",
+        "Tony Dorigo",
+        "Gareth Hall",
+        "Erland Johnsen",
+        "David Lee",
+        "Ken Monkou",
+        "Andy Myers",
+        "Ian Pearce",
+        "Frank Sinclair"
+      ],
+      "M": [
+        "John Bumstead",
+        "Craig Burley",
+        "Alan Dickens",
+        "Graeme Le Saux",
+        "Damian Matthew",
+        "Kevin McAllister",
+        "Peter Nicholas",
+        "Graham Stuart",
+        "Andy Townsend",
+        "Dennis Wise"
+      ],
+      "A": [
+        "Kerry Dixon",
+        "Gordon Durie",
+        "David Mitchell",
+        "Kevin Wilson"
+      ]
+    }
+  },
+  "Coventry": {
+    "source": "https://www.statscrew.com/worldfootball/roster/t-COVCI139/y-1990",
+    "players": {
+      "GK": [
+        "Steve Ogrizović"
+      ],
+      "D": [
+        "Peter Billing",
+        "Brian Borrows",
+        "Terry Butcher",
+        "Tony Dobson",
+        "Paul Edwards",
+        "Brian Kilcline",
+        "Trevor Peake",
+        "Andy Pearce",
+        "David Titterton"
+      ],
+      "M": [
+        "Howard Clark",
+        "Dean Emerson",
+        "Terry Fleming",
+        "Micky Gynn",
+        "Lee Hurst",
+        "Kevin MacDonald",
+        "Lloyd McGrath",
+        "José Perdomo",
+        "Stewart Robson",
+        "David Smith",
+        "Ray Woods"
+      ],
+      "A": [
+        "Kevin Drinkell",
+        "Kevin Gallacher",
+        "Steve Livingstone",
+        "Cyrille Regis",
+        "David Speedie",
+        "Keith Thompson"
+      ]
+    },
+    "status": "staged: reserve keeper and transfer chronology unresolved"
+  },
+  "Crystal Palace": {
+    "source": "https://www.statscrew.com/worldfootball/roster/t-CRYPA181/y-1990",
+    "players": {
+      "GK": [
+        "Nigel Martyn",
+        "Perry Suckling"
+      ],
+      "D": [
+        "Mark Dennis",
+        "Rudi Hedman",
+        "John Humphrey",
+        "Richard Shaw",
+        "Andy Thorn",
+        "Eric Young"
+      ],
+      "M": [
+        "Phil Barber",
+        "Andy Gray",
+        "Eddie McGoldrick",
+        "Simon Osborn",
+        "Alan Pardew",
+        "John Salako",
+        "Gareth Southgate",
+        "Geoff Thomas",
+        "Glyn Hodges"
+      ],
+      "A": [
+        "Mark Bright",
+        "Stan Collymore",
+        "Garry Thompson",
+        "Ian Wright"
+      ]
+    }
+  },
+  "Derby": {
+    "source": "https://www.statscrew.com/worldfootball/roster/t-DERCO388/y-1990",
+    "players": {
+      "GK": [
+        "Peter Shilton",
+        "Martin Taylor"
+      ],
+      "D": [
+        "Robert Briscoe",
+        "Michael Forsyth",
+        "Jason Kavanagh",
+        "Justin Phillips",
+        "Mel Sage",
+        "Paul Williams",
+        "Mark Wright"
+      ],
+      "M": [
+        "Steve Cross",
+        "Jonathan Davidson",
+        "Steven Hayward",
+        "Trevor Hebberd",
+        "Ted McMinn",
+        "Gary Micklewhite",
+        "Mark Patterson",
+        "Nick Pickering",
+        "Craig Ramage",
+        "Geraint Williams",
+        "Ian Wilson"
+      ],
+      "A": [
+        "Kevin Francis",
+        "Phil Gee",
+        "Mick Harford",
+        "Dean Saunders"
+      ]
+    }
+  },
+  "Everton": {
+    "source": "https://www.statscrew.com/worldfootball/roster/t-EVEFC735/y-1990",
+    "players": {
+      "GK": [
+        "Neville Southall",
+        "Jason Kearton"
+      ],
+      "D": [
+        "Andy Hinchcliffe",
+        "Iain Jenkins",
+        "Martin Keown",
+        "Neil McDonald",
+        "Kevin Ratcliffe",
+        "Ian Snodin",
+        "Dave Watson",
+        "Eddie Youds"
+      ],
+      "M": [
+        "Raymond Atteveld",
+        "Peter Beagrie",
+        "John Ebbrell",
+        "Stuart McCall",
+        "Mike Milligan",
+        "Pat Nevin",
+        "Kevin Sheedy",
+        "Norman Whiteside"
+      ],
+      "A": [
+        "Stuart Barlow",
+        "Tony Cottee",
+        "Mike Newell",
+        "Graeme Sharp"
+      ]
+    }
+  },
+  "Leeds": {
+    "source": "https://www.statscrew.com/worldfootball/roster/t-LEEUN127/y-1990",
+    "players": {
+      "GK": [
+        "John Lukic",
+        "Mervyn Day"
+      ],
+      "D": [
+        "Chris Fairclough",
+        "Peter Haddock",
+        "John McClelland",
+        "Glynn Snodin",
+        "Mel Sterland",
+        "Mike Whitlow",
+        "Chris Whyte"
+      ],
+      "M": [
+        "David Batty",
+        "Vinnie Jones",
+        "Chris Kamara",
+        "Gary McAllister",
+        "Gary Speed",
+        "Gordon Strachan",
+        "Andy Williams"
+      ],
+      "A": [
+        "Lee Chapman",
+        "Bobby Davison",
+        "John Pearson",
+        "Carl Shutt",
+        "Imre Váradi"
+      ]
+    }
+  },
+  "Luton": {
+    "source": "https://www.statscrew.com/worldfootball/roster/t-LUTTO302/y-1990",
+    "players": {
+      "GK": [
+        "Alec Chamberlain"
+      ],
+      "D": [
+        "Dave Beaumont",
+        "Tim Breacker",
+        "John Dreyer",
+        "Richard Harvey",
+        "Matt Jackson",
+        "Julian James",
+        "Marvin Johnson",
+        "Darron McDonough",
+        "Graham Rodger"
+      ],
+      "M": [
+        "Kingsley Black",
+        "Paul Holsgrove",
+        "Ceri Hughes",
+        "Mark Pembridge",
+        "David Preece",
+        "Jason Rees",
+        "Paul Telfer",
+        "Steve Williams"
+      ],
+      "A": [
+        "Iain Dowie",
+        "Lars Elstrup",
+        "Sean Farrell",
+        "Kurt Nogan"
+      ]
+    },
+    "status": "staged: reserve keeper unresolved"
+  },
+  "Man City": {
+    "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990",
+    "players": {
+      "GK": [
+        "Tony Coton",
+        "Andy Dibble",
+        "Martyn Margetson"
+      ],
+      "D": [
+        "Ian Brightwell",
+        "Alan Harper",
+        "Colin Hendry",
+        "Neil Pointon",
+        "Steve Redmond"
+      ],
+      "M": [
+        "Mark Brennan",
+        "Michael Hughes",
+        "Paul Lake",
+        "Gary Megson",
+        "Peter Reid",
+        "Mark Ward"
+      ],
+      "A": [
+        "Clive Allen",
+        "Jason Beckford",
+        "Wayne Clarke",
+        "Adrian Heath",
+        "Niall Quinn",
+        "David White"
+      ]
+    }
+  },
+  "Man Utd": {
+    "source": "https://www.statscrew.com/worldfootball/roster/t-MANUN373/y-1990",
+    "players": {
+      "GK": [
+        "Mark Bosnich",
+        "Les Sealey",
+        "Gary Walsh"
+      ],
+      "D": [
+        "Viv Anderson",
+        "Clayton Blackmore",
+        "Steve Bruce",
+        "Mal Donaghy",
+        "Denis Irwin",
+        "Lee Martin",
+        "Gary Pallister"
+      ],
+      "M": [
+        "Russell Beardsmore",
+        "Darren Ferguson",
+        "Ryan Giggs",
+        "Paul Ince",
+        "Mike Phelan",
+        "Bryan Robson",
+        "Lee Sharpe",
+        "Neil Webb",
+        "Paul Wratten"
+      ],
+      "A": [
+        "Mark Hughes",
+        "Brian McClair",
+        "Mark Robins",
+        "Danny Wallace"
+      ]
+    }
+  },
+  "Norwich": {
+    "source": "https://www.statscrew.com/worldfootball/roster/t-NORCI871/y-1990",
+    "players": {
+      "GK": [
+        "Bryan Gunn",
+        "Mark Walton"
+      ],
+      "D": [
+        "Paul Blades",
+        "Mark Bowen",
+        "Ian Butterworth",
+        "Ian Culverhouse",
+        "John Polston",
+        "Daryl Sutch",
+        "Robert Ullathorne",
+        "Colin Woodthorpe"
+      ],
+      "M": [
+        "Ian Crook",
+        "Ruel Fox",
+        "Dale Gordon",
+        "Jeremy Goss",
+        "Jason Minett",
+        "David Phillips",
+        "Tim Sherwood",
+        "Dave Smith"
+      ],
+      "A": [
+        "Robert Fleck",
+        "Henrik Mortensen",
+        "Lee Power",
+        "Robert Rosario",
+        "Chris Sutton"
+      ]
+    }
+  },
+  "Nottm Forest": {
+    "source": "https://www.statscrew.com/worldfootball/roster/t-NOTFO877/y-1990",
+    "players": {
+      "GK": [
+        "Mark Crossley",
+        "Steve Sutton"
+      ],
+      "D": [
+        "Gary Charles",
+        "Steve Chettle",
+        "Brian Laws",
+        "Stuart Pearce",
+        "Des Walker",
+        "Darren Wassall",
+        "Brett Williams",
+        "Terry Wilson"
+      ],
+      "M": [
+        "Franz Carr",
+        "Gary Crosby",
+        "Scott Gemmill",
+        "Steve Hodge",
+        "Roy Keane",
+        "Garry Parker",
+        "Brian Rice",
+        "Ian Woan"
+      ],
+      "A": [
+        "Nigel Clough",
+        "Tommy Gaynor",
+        "Lee Glover",
+        "Nigel Jemson",
+        "Tony Loughlan",
+        "Phil Starbuck"
+      ]
+    }
+  },
+  "QPR": {
+    "source": "https://www.statscrew.com/worldfootball/roster/t-QUERA447/y-1990",
+    "players": {
+      "GK": [
+        "Tony Roberts",
+        "Jan Stejskal"
+      ],
+      "D": [
+        "David Bardsley",
+        "Gus Caesar",
+        "Brian Law",
+        "Danny Maddix",
+        "Alan McCarthy",
+        "Alan McDonald",
+        "Paul Parker",
+        "Darren Peacock",
+        "Kenny Sansom",
+        "Andy Tillson"
+      ],
+      "M": [
+        "Simon Barker",
+        "Justin Channing",
+        "Roberto Herrera",
+        "Michael Meaker",
+        "Andy Sinton",
+        "Ray Wilkins"
+      ],
+      "A": [
+        "Bradley Allen",
+        "Mark Falco",
+        "Les Ferdinand",
+        "Dominic Iorfa",
+        "Roy Wegerle"
+      ]
+    }
+  },
+  "Sheffield Utd": {
+    "source": "https://www.statscrew.com/worldfootball/roster/t-SHEUN282/y-1990",
+    "players": {
+      "GK": [
+        "Phil Kite",
+        "Simon Tracey"
+      ],
+      "D": [
+        "David Barnes",
+        "Paul Beesley",
+        "Carl Bradshaw",
+        "Colin Hill",
+        "Richard Lucas",
+        "Mark Morris",
+        "John Pemberton",
+        "Wilf Rostron",
+        "Paul Stancliffe",
+        "Chris Wilder"
+      ],
+      "M": [
+        "Bob Booker",
+        "Ian Bryson",
+        "John Gannon",
+        "Jamie Hoyland",
+        "Mike Lake",
+        "Brian Marwood",
+        "Mark Todd",
+        "Mitch Ward",
+        "Dane Whitehouse"
+      ],
+      "A": [
+        "Tony Agana",
+        "Brian Deane",
+        "Peter Duffield",
+        "Andy Sayer",
+        "Billy Whitehurst",
+        "Paul Wood"
+      ]
+    }
+  },
+  "Southampton": {
+    "source": "https://www.statscrew.com/worldfootball/roster/t-SOUFC492/y-1990",
+    "players": {
+      "GK": [
+        "Ian Andrews",
+        "Tim Flowers"
+      ],
+      "D": [
+        "Micky Adams",
+        "Francis Benali",
+        "Aleksey Cherednik",
+        "Andy Cook",
+        "Steve Davis",
+        "Jason Dodd",
+        "Jon Gittens",
+        "Jeff Kenna",
+        "Kevin Moore",
+        "Russell Osman",
+        "Neil Ruddock"
+      ],
+      "M": [
+        "Jimmy Case",
+        "Glenn Cockerill",
+        "Sergey Gotsmanov",
+        "Barry Horne",
+        "Matt Le Tissier",
+        "Neil Maddison"
+      ],
+      "A": [
+        "Nicky Banger",
+        "Paul Rideout",
+        "Alan Shearer",
+        "Rodney Wallace"
+      ]
+    }
+  },
+  "Sunderland": {
+    "source": "https://www.statscrew.com/worldfootball/roster/t-SUNAF825/y-1990",
+    "players": {
+      "GK": [
+        "Tim Carter",
+        "Tony Norman"
+      ],
+      "D": [
+        "Reuben Agboola",
+        "Kevin Ball",
+        "Gary Bennett",
+        "Paul Hardyman",
+        "John Kay",
+        "John MacPhail",
+        "Richard Ord",
+        "Anthony Smith"
+      ],
+      "M": [
+        "Gordon Armstrong",
+        "Brian Atkinson",
+        "Paul Bracewell",
+        "Kieron Brady",
+        "John Cornforth",
+        "Anthony Cullen",
+        "Brian Mooney",
+        "Gary Owers",
+        "Colin Pascoe"
+      ],
+      "A": [
+        "Peter Davenport",
+        "Marco Gabbiadini",
+        "Thomas Hauser",
+        "Warren Hawke",
+        "David Rush",
+        "Paul Williams"
+      ]
+    }
+  },
+  "Tottenham": {
+    "source": "https://www.statscrew.com/worldfootball/roster/t-TOTHO276/y-1990",
+    "players": {
+      "GK": [
+        "Erik Thorstvedt",
+        "Ian Walker"
+      ],
+      "D": [
+        "Guðni Bergsson",
+        "Justin Edinburgh",
+        "Terry Fenwick",
+        "Ian Hendon",
+        "Gary Mabbutt",
+        "Mitchell Thomas",
+        "David Tuttle",
+        "Pat van den Hauwe"
+      ],
+      "M": [
+        "Paul Allen",
+        "Peter Garland",
+        "Paul Gascoigne",
+        "David Howells",
+        "John Moncur",
+        "Nayim",
+        "Vinny Samways",
+        "Steve Sedgley",
+        "Paul Stewart"
+      ],
+      "A": [
+        "Phil Gray",
+        "John Hendry",
+        "Gary Lineker",
+        "Paul Moran",
+        "Paul Walsh"
+      ]
+    }
+  },
+  "Wimbledon": {
+    "source": "https://www.statscrew.com/worldfootball/roster/t-WIMFC247/y-1990",
+    "players": {
+      "GK": [
+        "Hans Segers",
+        "Neil Sullivan"
+      ],
+      "D": [
+        "Warren Barton",
+        "Mickey Bennett",
+        "Dean Blackwell",
+        "Keith Curle",
+        "Roger Joseph",
+        "Paul Miller",
+        "Terry Phelan",
+        "John Scales"
+      ],
+      "M": [
+        "Neal Ardley",
+        "Gary Elkins",
+        "Carlton Fairweather",
+        "Detsi Kruszyński",
+        "Vaughan Ryan",
+        "Lawrie Sanchez"
+      ],
+      "A": [
+        "Steve Anthrobus",
+        "Andy Clarke",
+        "Alan Cork",
+        "Steve Cotterill",
+        "John Fashanu",
+        "John Gayle",
+        "Terry Gibson",
+        "Paul McGee",
+        "Aidan Newhouse"
+      ]
+    }
+  }
+};
+for(const [team,entry] of Object.entries(FIRST_DIVISION_CANDIDATES))if(!entry.status)HISTORICAL_STARTERS[team]=entry;
 function historicalSquad(team,division){
  const entry=HISTORICAL_STARTERS[team];if(!entry)return null;
  const key=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
