@@ -758,6 +758,125 @@ const FIRST_DIVISION_CANDIDATES={
   }
 };
 for(const [team,entry] of Object.entries(FIRST_DIVISION_CANDIDATES))if(!entry.status)HISTORICAL_STARTERS[team]=entry;
+const SECOND_DIVISION_CANDIDATES={
+  "Barnsley": {
+    "source": "https://www.11v11.com/teams/barnsley/tab/players/season/1991/",
+    "players": {
+      "GK": [
+        "Clive Baker",
+        "Phil Whitehead"
+      ],
+      "D": [
+        "Paul Cross",
+        "Gary Fleming",
+        "Joe Joyce",
+        "Brian McCord",
+        "Mark Robinson",
+        "Mark Smith",
+        "Gerry Taggart"
+      ],
+      "M": [
+        "Steve Agnew",
+        "Owen Archdeacon",
+        "Ian Banks",
+        "Dino Connelly",
+        "Jim Dobbin",
+        "Phil Gridelet",
+        "Brendan O'Connell"
+      ],
+      "A": [
+        "Steve Cooper",
+        "John Deehan",
+        "Colin Marshall",
+        "Andy Rammell",
+        "Stuart Rimmer",
+        "Andy Saville"
+      ]
+    }
+  },
+  "Charlton": {
+    "source": "https://www.11v11.com/teams/charlton-athletic/tab/players/season/1991/",
+    "players": {
+      "GK": [
+        "Bob Bolder",
+        "Lee Harrison",
+        "Mike Salmon"
+      ],
+      "D": [
+        "Stuart Balmer",
+        "Anthony Barness",
+        "Steve Brown",
+        "Tommy Caton",
+        "Alex Dyer",
+        "Alan Kernaghan",
+        "Scott Minto",
+        "Mark Reid",
+        "Andy Salako",
+        "Simon Webster",
+        "Chris Wilder"
+      ],
+      "M": [
+        "Paul Bacon",
+        "Alan Curbishley",
+        "Steve Gritt",
+        "Rob Lee",
+        "Steve MacKenzie",
+        "Paul Mortimer",
+        "Andy Peake",
+        "Darren Pitcher",
+        "Colin Walsh",
+        "David Wilson"
+      ],
+      "A": [
+        "Garth Crooks",
+        "Paul Gorman",
+        "Kim Grant",
+        "Andy Jones",
+        "Jason Lee",
+        "Gordon Watson"
+      ]
+    }
+  },
+  "West Ham": {
+    "source": "https://www.11v11.com/teams/west-ham-united/tab/players/season/1991/",
+    "status": "staged: reserve goalkeeper and transfers unresolved",
+    "players": {
+      "GK": [
+        "Luděk Mikloško"
+      ],
+      "D": [
+        "Tim Breacker",
+        "Julian Dicks",
+        "Colin Foster",
+        "Tony Gale",
+        "Chris Hughton",
+        "Alvin Martin",
+        "Steve Potts",
+        "Ray Stewart"
+      ],
+      "M": [
+        "Martin Allen",
+        "Ian Bishop",
+        "Franz Carr",
+        "Simon Clarke",
+        "Kevin Keen",
+        "Simon Livett",
+        "George Parris",
+        "Stewart Robson",
+        "Matthew Rush",
+        "Stuart Slater"
+      ],
+      "A": [
+        "Iain Dowie",
+        "Frank McAvennie",
+        "Trevor Morley",
+        "Jimmy Quinn",
+        "Leroy Rosenior"
+      ]
+    }
+  }
+};
+for(const [team,entry] of Object.entries(SECOND_DIVISION_CANDIDATES))if(!entry.status)HISTORICAL_STARTERS[team]=entry;
 function historicalSquad(team,division){
  const entry=HISTORICAL_STARTERS[team];if(!entry)return null;
  const key=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
