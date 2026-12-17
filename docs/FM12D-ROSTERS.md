@@ -1,0 +1,3 @@
+# Third Division candidate batch 1
+
+366 named records across 15 clubs, transcribed from inspected 11v11 season tables with source URLs. Some table tails were not available in the retrieved excerpts; lists are partial. Coarse roles are gameplay mappings. No opening-day registration, reserve completeness or cross-club transfer verification yet; all staged, no gameplay changes. Nine Third Division clubs remain: Preston, Reading, Rotherham, Shrewsbury, Southend, Stoke, Swansea, Tranmere, Wigan. Source reuse permission remains unconfirmed.
