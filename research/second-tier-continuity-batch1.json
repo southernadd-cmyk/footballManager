@@ -1,0 +1,227 @@
+{
+  "cutoff": "1990-08-25",
+  "method": "1989/90 archive compared against existing 1990/91 repository candidates, not independently refreshed current-season lists; exact name matches only; provisional, no registration inference",
+  "clubs": [
+    {
+      "club": "Barnsley",
+      "previousSource": "https://www.11v11.com/teams/barnsley/tab/players/season/1990/",
+      "currentCandidateSource": "https://www.11v11.com/teams/barnsley/tab/players/season/1991/",
+      "overlap": [
+        "Steve Agnew",
+        "Owen Archdeacon",
+        "Clive Baker",
+        "Ian Banks",
+        "Steve Cooper",
+        "Paul Cross",
+        "Jim Dobbin",
+        "Gary Fleming",
+        "Joe Joyce",
+        "Colin Marshall",
+        "Brian McCord",
+        "Brendan O'Connell",
+        "Mark Robinson",
+        "Andy Saville",
+        "Mark Smith",
+        "Gerry Taggart",
+        "Phil Whitehead"
+      ],
+      "priorOnly": [
+        "Julian Broddle",
+        "Gary Coatsworth",
+        "David Currie",
+        "Sean Dunphy",
+        "Darren Foreman",
+        "Paul Futcher",
+        "Lee Glover",
+        "Phil Gray",
+        "Steve Lowndes",
+        "John Macdonald",
+        "Malcolm Shotton",
+        "Gwyn Thomas",
+        "Ian Wardle"
+      ],
+      "currentOnly": [
+        "Dino Connelly",
+        "Phil Gridelet",
+        "John Deehan",
+        "Andy Rammell",
+        "Stuart Rimmer"
+      ]
+    },
+    {
+      "club": "Blackburn",
+      "previousSource": "https://www.11v11.com/teams/blackburn-rovers/tab/players/season/1990/",
+      "currentCandidateSource": "https://www.11v11.com/teams/blackburn-rovers/tab/players/season/1991/",
+      "overlap": [
+        "Mark Atkins",
+        "Darren Collier",
+        "Simon Garner",
+        "Howard Gayle",
+        "Terry Gennoe",
+        "Keith Hill",
+        "Alan Irvine",
+        "Lenny Johnrose",
+        "David May",
+        "John Millar",
+        "Kevin Moran",
+        "Neil Oliver",
+        "Nicky Reid",
+        "Scott Sellars",
+        "Craig Skinner",
+        "Frank Stapleton",
+        "Chris Sulley",
+        "Jason Wilcox"
+      ],
+      "priorOnly": [
+        "Ally Dawson",
+        "Tony Finnigan",
+        "Colin Hendry",
+        "Ronnie Hildersley",
+        "Andy Kennedy",
+        "David Mail",
+        "Andy Marriott",
+        "Bobby Mimms"
+      ],
+      "currentOnly": [
+        "Mark Grew",
+        "Jim Beglin",
+        "Rob Dewhurst",
+        "Mike Duxbury",
+        "Bernard Gallacher",
+        "Lee Richardson",
+        "Paul Shepstone",
+        "Darren Donnelly",
+        "Phil Starbuck"
+      ]
+    },
+    {
+      "club": "Brighton",
+      "previousSource": "https://www.11v11.com/teams/brighton-and-hove-albion/tab/players/season/1990/",
+      "currentCandidateSource": "https://www.11v11.com/teams/brighton-and-hove-albion/tab/players/season/1991/",
+      "overlap": [
+        "Mark Barham",
+        "Nicky Bissett",
+        "Ian Chapman",
+        "Gary Chivers",
+        "Robert Codner",
+        "John Crumplin",
+        "Perry Digweed",
+        "Steve Gatting",
+        "Paul McCarthy",
+        "Derek McGrath",
+        "Garry Nelson",
+        "Adrian Owers",
+        "John Robinson",
+        "Wayne Stemp",
+        "Dean Wilkins"
+      ],
+      "priorOnly": [
+        "Kevin Bremner",
+        "Alan Curbishley",
+        "Keith Dublin",
+        "Alistair Edwards",
+        "Riccardo Gabbiadini",
+        "Sergei Gotsmanov",
+        "John Keeley",
+        "Martin Lambert",
+        "Paul Wood"
+      ],
+      "currentOnly": [
+        "Mark Beeney",
+        "Brian McKenna",
+        "Russell Bromage",
+        "Stuart Munday",
+        "Dave Savage",
+        "Clive Walker",
+        "John Byrne",
+        "Mike Small",
+        "Bryan Wade"
+      ]
+    },
+    {
+      "club": "Bristol City",
+      "previousSource": "https://www.11v11.com/teams/bristol-city/tab/players/season/1990/",
+      "currentCandidateSource": "https://www.11v11.com/teams/bristol-city/tab/players/season/1991/",
+      "overlap": [
+        "John Bailey",
+        "Junior Bent",
+        "Matt Bryant",
+        "Glenn Humphries",
+        "Andy Leaning",
+        "Andy Llewellyn",
+        "Paul Mardon",
+        "Micky Mellon",
+        "Nicky Morgan",
+        "Rob Newman",
+        "David Rennie",
+        "Gary Shelton",
+        "Ronnie Sinclair",
+        "David Smith",
+        "Bob Taylor"
+      ],
+      "priorOnly": [
+        "Russell Bromage",
+        "Mark Cooper",
+        "Jason Eaton",
+        "Iain Ferguson",
+        "Mark Gavin",
+        "Chris Honor",
+        "Dean Horrix",
+        "Andy Jones",
+        "Joe Jordan",
+        "Paul Miller",
+        "John Pender",
+        "Robbie Turner",
+        "Paul Wimbleton"
+      ],
+      "currentOnly": [
+        "Mark Aizlewood",
+        "Rob W Edwards",
+        "Martin Scott",
+        "Louie Donowa",
+        "Andy May",
+        "Wayne Allison",
+        "Miquel De Souza"
+      ]
+    },
+    {
+      "club": "Bristol Rovers",
+      "previousSource": "https://www.11v11.com/teams/bristol-rovers/tab/players/season/1990/",
+      "currentCandidateSource": "https://www.11v11.com/teams/bristol-rovers/tab/players/season/1991/",
+      "overlap": [
+        "Jock Alexander",
+        "Bob Bloomer",
+        "Marcus Browning",
+        "Billy Clark",
+        "Ian Hazel",
+        "Ian Holloway",
+        "Vaughan Jones",
+        "Christian McClean",
+        "David Mehew",
+        "Paul Nixon",
+        "Brian Parkin",
+        "Phil Purnell",
+        "Andy Reece",
+        "Carl Saunders",
+        "Tony Sealy",
+        "Geoff Twentyman",
+        "Devon White",
+        "Ian Willmott",
+        "Steve Yates"
+      ],
+      "priorOnly": [
+        "David Byrne",
+        "Pete Cawley",
+        "Nigel Martyn",
+        "Gary Penrice"
+      ],
+      "currentOnly": [
+        "Gavin Kelly",
+        "Aidy Boothroyd",
+        "Tony Pounder",
+        "Dennis Bailey",
+        "Colin Gordon"
+      ]
+    }
+  ]
+}
