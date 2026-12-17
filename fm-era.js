@@ -3875,6 +3875,64 @@ OPENING_DAY_TRANSFERS.push(...[
     "source": "https://bounder.friardale.co.uk/Appearances/Na-Nz.htm"
   }
 ]);
+OPENING_DAY_TRANSFERS.push(...[
+  {
+    "name": "Kevin Ashley",
+    "from": "Birmingham",
+    "to": "Wolves",
+    "date": "1990-09",
+    "source": "https://wolvescompletehistory.co.uk/ashley-kevin/"
+  },
+  {
+    "name": "Simon Morgan",
+    "from": "Leicester",
+    "to": "Fulham",
+    "date": "1990-10-12",
+    "source": "https://www.soccerbase.com/players/player.sd?player_id=5585"
+  },
+  {
+    "name": "Alan Paris",
+    "from": "Leicester",
+    "to": "Notts County",
+    "date": "1991-03",
+    "source": "https://www.lcfc.com/media-article/Former-Player-Remembers%3A-Alan-Paris"
+  },
+  {
+    "name": "Dave Bamber",
+    "from": "Hull",
+    "to": "Blackpool",
+    "date": "1990-11",
+    "source": "https://www.oncloudseven.com/656-dave-bamber/"
+  },
+  {
+    "name": "Mark Beeney",
+    "from": "Maidstone",
+    "to": "Brighton",
+    "date": "1991-03",
+    "source": "https://www.ozwhitelufc.net.au/players_profiles/B/BeeneyMR.php"
+  },
+  {
+    "name": "Gary Ford",
+    "from": "Port Vale",
+    "to": "Mansfield",
+    "date": "1991-03",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Port_Vale_F.C._season"
+  },
+  {
+    "name": "Kevin Kent",
+    "from": "Mansfield",
+    "to": "Port Vale",
+    "date": "1991-03",
+    "source": "https://en.wikipedia.org/wiki/Gary_Ford"
+  },
+  {
+    "name": "David Penney",
+    "from": "Oxford",
+    "to": "Swansea",
+    "date": "1994-03",
+    "source": "https://www.independent.co.uk/sport/football-on-the-move-1431872.html"
+  }
+]);
 function openingDayCandidate(team,entry){
  if(!entry)return null;
  const excluded=new Set(OPENING_DAY_TRANSFERS.filter(t=>t.to===team).map(t=>t.name));
