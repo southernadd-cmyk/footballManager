@@ -24,7 +24,93 @@ const ERA_RENT={1:5000,2:2000,3:750,4:300};
 function marketValue(role,skill,division){return Math.max(1000,Math.round(VALUE_SCALE[role][division]*skill/20/100)*100);}
 function weeklyWage(player,division){const r=WAGES_PER_WEEK[division];return Math.round((r.min+(r.max-r.min)*(Math.max(1,Math.min(20,player.skill))-1)/19)/10)*10;}
 function clubFinance(players,division){const wages=players.reduce((s,p)=>s+weeklyWage(p,division),0),rent=ERA_RENT[division],income=ERA_INCOME[division];return {wages,rent,income,net:income-wages-rent};}
+// Independently compiled historical starting-roster candidates; not a complete registration census.
+// See docs/FM12B1-ROSTERS.md for evidence and exclusions.
+const HISTORICAL_STARTERS={
+  "Arsenal": {
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Arsenal_F.C._season",
+    "players": {
+      "GK": [
+        "David Seaman",
+        "Alan Miller"
+      ],
+      "D": [
+        "Tony Adams",
+        "Steve Bould",
+        "Lee Dixon",
+        "Nigel Winterburn",
+        "Andy Linighan",
+        "David O'Leary",
+        "Colin Pates"
+      ],
+      "M": [
+        "Paul Davis",
+        "David Hillier",
+        "Anders Limpar",
+        "David Rocastle",
+        "Michael Thomas",
+        "Sigurður Jónsson"
+      ],
+      "A": [
+        "Kevin Campbell",
+        "Andy Cole",
+        "Perry Groves",
+        "Paul Merson",
+        "Alan Smith"
+      ]
+    }
+  },
+  "Liverpool": {
+    "source": "https://www.lfchistory.net/season-archive/squad/32",
+    "players": {
+      "GK": [
+        "Bruce Grobbelaar",
+        "Mike Hooper",
+        "Robbie Holcroft"
+      ],
+      "D": [
+        "Gary Ablett",
+        "David Burrows",
+        "Gary Gillespie",
+        "Steve Harkness",
+        "Glenn Hysén",
+        "Steve Nicol",
+        "Steve Staunton",
+        "Nick Tanner",
+        "Barry Venison",
+        "Alex Watson"
+      ],
+      "M": [
+        "John Barnes",
+        "Ray Houghton",
+        "Jim Magilton",
+        "Mike Marsh",
+        "Steve McMahon",
+        "Steve McManaman",
+        "Jan Mølby",
+        "Ronnie Whelan"
+      ],
+      "A": [
+        "Peter Beardsley",
+        "Ronny Rosenthal",
+        "Ian Rush"
+      ]
+    }
+  }
+};
+function historicalSquad(team,division){
+ const entry=HISTORICAL_STARTERS[team];if(!entry)return null;
+ const key=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const archive=SQUAD_TEMPLATES[team]||[];
+ const players=Object.entries(entry.players).flatMap(([role,names])=>names.map(name=>{
+  const old=archive.find(p=>key(p.name)===key(name));
+  const skill=old?.skill??12;
+  return {name,role,skill,energy:18,value:marketValue(role,skill,division),selected:false,injured:false,source:'historical candidate',historicalSource:entry.source};
+ }));
+ players.forEach((p,i)=>p.id=team+':'+i);autoPickXI(players);return players;
+}
 function makeSquad(team,division){
+  const historical=historicalSquad(team,division);if(historical)return historical;
   const seen=new Set(), players=[];
   for(const p of SQUAD_TEMPLATES[team]||[]){
     const key=p.name.trim().toLowerCase();
