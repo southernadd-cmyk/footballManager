@@ -1719,6 +1719,584 @@ const SECOND_DIVISION_BATCH_3={
   }
 };
 Object.assign(SECOND_DIVISION_CANDIDATES,SECOND_DIVISION_BATCH_3);
+const THIRD_DIVISION_CANDIDATES={
+  "Bradford City": {
+    "source": "https://www.11v11.com/teams/bradford-city/tab/players/season/1991/",
+    "status": "staged: partial season listing, registration and role verification pending",
+    "players": {
+      "GK": [
+        "Mark Evans",
+        "Paul Tomlinson"
+      ],
+      "D": [
+        "Phil Babb",
+        "Mark Jules",
+        "Craig Lawford",
+        "Kevin Megson",
+        "Brian Mitchell",
+        "Gavin Oliver",
+        "Lee Sinnott",
+        "Brian Tinnion"
+      ],
+      "M": [
+        "Greg Abbott",
+        "Lee Duxbury",
+        "Robbie James",
+        "Paul Jewell",
+        "Wesley Reid",
+        "Mark Stuart",
+        "Darren Treacy"
+      ],
+      "A": [
+        "Tony Adcock",
+        "Mark Leonard",
+        "Sean McCarthy",
+        "Michael McHugh",
+        "Steve Torpey"
+      ]
+    }
+  },
+  "Bournemouth": {
+    "source": "https://www.11v11.com/teams/afc-bournemouth/tab/players/season/1991/",
+    "status": "staged: partial season listing, registration and role verification pending",
+    "players": {
+      "GK": [
+        "Peter Guthrie",
+        "Gerry Peyton"
+      ],
+      "D": [
+        "Kevin Bond",
+        "David Coleman",
+        "Paul Miller",
+        "Paul Morrell",
+        "David Morris",
+        "Denny Mundee",
+        "Tony Pulis",
+        "Keith Rowland",
+        "Shaun Teale",
+        "Alex Watson"
+      ],
+      "M": [
+        "Shaun Brooks",
+        "Richard Cooke",
+        "Wayne Fereday",
+        "Matty Holmes",
+        "George Lawrence",
+        "Paul Mitchell",
+        "Sean O'Driscoll",
+        "Gavin Peacock",
+        "Jamie Redknapp",
+        "Peter Shearer"
+      ],
+      "A": [
+        "Trevor Aylott",
+        "Luther Blissett",
+        "Efan Ekoku",
+        "Andy Jones",
+        "Paul Wood"
+      ]
+    }
+  },
+  "Brentford": {
+    "source": "https://www.11v11.com/teams/brentford/tab/players/season/1991/",
+    "status": "staged: partial season listing, registration and role verification pending",
+    "players": {
+      "GK": [
+        "Ashley Bayes",
+        "Graham Benstead",
+        "Tony Parks"
+      ],
+      "D": [
+        "Jamie Bates",
+        "Jim Carstairs",
+        "Stuart Cash",
+        "Jason Cousins",
+        "Terry Evans",
+        "Mark Fleming",
+        "Clive Goodyear",
+        "Eddie May",
+        "Keith Millen",
+        "Wilf Rostron"
+      ],
+      "M": [
+        "Garry Brooke",
+        "Paul Buckle",
+        "Allan Cockram",
+        "Andy Driscoll",
+        "Kevin Godfrey",
+        "Keith Jones",
+        "Rob Peters",
+        "Simon Ratcliffe",
+        "Neil Smillie"
+      ],
+      "A": [
+        "Gary Blissett",
+        "Richard Cadette",
+        "Marcus Gayle",
+        "Dean Holdsworth"
+      ]
+    }
+  },
+  "Bolton": {
+    "source": "https://www.11v11.com/teams/bolton-wanderers/tab/players/season/1991/",
+    "status": "staged: partial season listing, registration and role verification pending",
+    "players": {
+      "GK": [
+        "David Felgate",
+        "Kevin Rose"
+      ],
+      "D": [
+        "Phil Brown",
+        "David Burke",
+        "Mark Came",
+        "Barry Cowdrill",
+        "Dean Crombie",
+        "Scott Green",
+        "Mark Seagraves",
+        "Alan Stubbs"
+      ],
+      "M": [
+        "Paul Comstive",
+        "Julian Darby",
+        "Neil Fisher",
+        "Gary Henshaw",
+        "Sammy Lee",
+        "Mark Patterson",
+        "Andy Roscoe",
+        "Nicky Spooner",
+        "Stuart Storer",
+        "Steve Thompson"
+      ],
+      "A": [
+        "Tony Cunningham",
+        "Mike Jeffrey",
+        "Tony Philliskirk",
+        "David Reeves",
+        "Ian Stevens"
+      ]
+    }
+  },
+  "Fulham": {
+    "source": "https://www.11v11.com/teams/fulham/tab/players/season/1991/",
+    "status": "staged: partial season listing, registration and role verification pending",
+    "players": {
+      "GK": [
+        "George Batty",
+        "Tony Parks"
+      ],
+      "D": [
+        "Jeff Eckhardt",
+        "John Finch",
+        "Richard Langley",
+        "John Marshall",
+        "Simon Morgan",
+        "Gavin Nebbeling",
+        "Mark Newson",
+        "Stacey North",
+        "Martin Pike"
+      ],
+      "M": [
+        "Graham Baker",
+        "Gary Cobb",
+        "Martin Ferney",
+        "Julian Hails",
+        "Mark Kelly",
+        "Udo Onwere",
+        "Peter Scott",
+        "Justin Skinner"
+      ],
+      "A": [
+        "Gary Brazil",
+        "Michael Cole",
+        "Gordon Davies",
+        "Phil Gray",
+        "Kelly Haag",
+        "Francis Joseph",
+        "Steve Milton",
+        "Leroy Rosenior"
+      ]
+    }
+  },
+  "Bury": {
+    "source": "https://www.11v11.com/teams/bury/tab/players/season/1991/",
+    "status": "staged: partial season listing, registration and role verification pending",
+    "players": {
+      "GK": [
+        "Aidan Davison",
+        "Gareth Kelly"
+      ],
+      "D": [
+        "Paul Atkin",
+        "Charlie Bishop",
+        "Pat Bradley",
+        "Andy Feeley",
+        "Colin Greenall",
+        "Andy Hill",
+        "Alan Knill",
+        "Roger Stanislaus",
+        "Peter Valentine"
+      ],
+      "M": [
+        "Kevin Hulme",
+        "Mark Kearney",
+        "Ronnie Mauge",
+        "Phil Parkinson",
+        "Mark Patterson",
+        "Gareth Price"
+      ],
+      "A": [
+        "Tony Cunningham",
+        "David Lee",
+        "John McGinlay",
+        "Liam Robinson",
+        "Mike Sheron"
+      ]
+    }
+  },
+  "Leyton Orient": {
+    "source": "https://www.11v11.com/teams/leyton-orient/tab/players/season/1991/",
+    "status": "staged: partial season listing, registration and role verification pending",
+    "players": {
+      "GK": [
+        "Paul Heald",
+        "Paul Newell"
+      ],
+      "D": [
+        "Keith Day",
+        "Kevin Dickenson",
+        "Greg Fee",
+        "Warren Hackett",
+        "Lee Harvey",
+        "Terry Howard",
+        "John Sitton"
+      ],
+      "M": [
+        "Kenny Achampong",
+        "Steve Baker",
+        "Chris Bart-Williams",
+        "Greg Berry",
+        "Wayne Burnett",
+        "Danny Carter",
+        "Steve Castle",
+        "Kevin Hales",
+        "Carl Hoddle",
+        "Ricky Otto",
+        "Geoff Pike",
+        "Micky Tomlinson"
+      ],
+      "A": [
+        "Paul Cobb",
+        "Mark Cooper",
+        "Alan Hull",
+        "Kevin Nugent",
+        "Andy Sayer",
+        "Robert Taylor"
+      ]
+    }
+  },
+  "Mansfield": {
+    "source": "https://www.11v11.com/teams/mansfield-town/tab/players/season/1991/",
+    "status": "staged: partial season listing, registration and role verification pending",
+    "players": {
+      "GK": [
+        "Andy Beasley",
+        "Jason Pearcey"
+      ],
+      "D": [
+        "Wayne Fairclough",
+        "Greg Fee",
+        "George Foster",
+        "Kevin Gray",
+        "Malcolm Murray",
+        "Steve Prindiville",
+        "Mark Smalley",
+        "Chris Withe"
+      ],
+      "M": [
+        "Steve Chambers",
+        "Steve Charles",
+        "Martin Clark",
+        "Gary Ford",
+        "Ian Hathaway",
+        "David Hodges",
+        "Mark Kearney",
+        "Kevin Kent",
+        "Martin Ling",
+        "Tony Lowery",
+        "Mark Smith",
+        "Steve Spooner"
+      ],
+      "A": [
+        "Gary Chapman",
+        "Trevor Christie",
+        "Graham Leishman",
+        "Ian Stringfellow",
+        "Steve Wilkinson"
+      ]
+    }
+  },
+  "Grimsby": {
+    "source": "https://www.11v11.com/teams/grimsby-town/tab/players/season/1991/",
+    "status": "staged: partial season listing, registration and role verification pending",
+    "players": {
+      "GK": [
+        "Paul Reece",
+        "Steve Sherwood"
+      ],
+      "D": [
+        "Paul Agnew",
+        "Ian Baraclough",
+        "Paul Futcher",
+        "Ian Knight",
+        "Mark Lever",
+        "John McDermott",
+        "Andy Tillson"
+      ],
+      "M": [
+        "Gary Childs",
+        "John Cockerill",
+        "Shaun Cunnington",
+        "Dave Gilbert",
+        "Chris Hargreaves",
+        "Kevin Jobling",
+        "Mark Smith",
+        "Tommy Watson"
+      ],
+      "A": [
+        "Keith Alexander",
+        "Garry Birtles",
+        "Tony Rees",
+        "Neil Woods"
+      ]
+    }
+  },
+  "Birmingham": {
+    "source": "https://www.11v11.com/teams/birmingham-city/tab/players/season/1991/",
+    "status": "staged: partial season listing, registration and role verification pending",
+    "players": {
+      "GK": [
+        "Martin Thomas"
+      ],
+      "D": [
+        "Kevin Ashley",
+        "Ian Clarkson",
+        "Greg Downs",
+        "Matthew Fox",
+        "John Frain",
+        "Trevor Matthewson",
+        "Gary O'Reilly",
+        "Vince Overson"
+      ],
+      "M": [
+        "Duggie Bell",
+        "Nigel Gleghorn",
+        "Robert Hopkins",
+        "Dean Peer",
+        "Ian Rodgerson",
+        "Mark Rutherford",
+        "Paul Tait"
+      ],
+      "A": [
+        "Trevor Aylott",
+        "Dennis Bailey",
+        "Eamonn Dolan",
+        "Sean Francis",
+        "John Gayle",
+        "Colin Gordon",
+        "Richie Moran",
+        "Simon Sturridge"
+      ]
+    }
+  },
+  "Cambridge": {
+    "source": "https://www.11v11.com/teams/cambridge-united/tab/players/season/1991/",
+    "status": "staged: partial season listing, registration and role verification pending",
+    "players": {
+      "GK": [
+        "Steve Berryman",
+        "John Vaughan"
+      ],
+      "D": [
+        "Phil Chapple",
+        "Liam Daish",
+        "Andy Fensome",
+        "Jamie Kearns",
+        "Alan Kimble",
+        "Danny O'Shea",
+        "Steve Welsh"
+      ],
+      "M": [
+        "Colin Bailie",
+        "Michael Cheetham",
+        "Gary Clayton",
+        "Mike Cook",
+        "Tony Dennis",
+        "Chris Leadbitter",
+        "Lee Philpott",
+        "Richard Wilkins"
+      ],
+      "A": [
+        "Steve Claridge",
+        "Dion Dublin",
+        "John Taylor"
+      ]
+    }
+  },
+  "Huddersfield": {
+    "source": "https://www.11v11.com/teams/huddersfield-town/tab/players/season/1991/",
+    "status": "staged: partial season listing, registration and role verification pending",
+    "players": {
+      "GK": [
+        "Steve Hardwick",
+        "Lee B Martin"
+      ],
+      "D": [
+        "David Campbell",
+        "Simon Charlton",
+        "Jon Dyson",
+        "Peter Jackson",
+        "Dudley Lewis",
+        "Graham Mitchell",
+        "Ken O'Doherty",
+        "Kieran O'Regan",
+        "Neil Parsley",
+        "Simon Trevitt"
+      ],
+      "M": [
+        "Gary Barnett",
+        "Kevin Donovan",
+        "Simon Ireland",
+        "John Kelly",
+        "Peter Maguire",
+        "Chris Marsden",
+        "Mark Smith"
+      ],
+      "A": [
+        "Keith Edwards",
+        "Garry Haylock",
+        "Iffy Onuora",
+        "Phil Quinlan",
+        "Iwan Roberts",
+        "Phil Stant"
+      ]
+    }
+  },
+  "Crewe": {
+    "source": "https://www.11v11.com/teams/crewe-alexandra/tab/players/season/1991/",
+    "status": "staged: partial season listing, registration and role verification pending",
+    "players": {
+      "GK": [
+        "Marlon Beresford",
+        "Paul Edwards",
+        "Andy Gorton",
+        "Dean Greygoose"
+      ],
+      "D": [
+        "Aaron Callaghan",
+        "Darren Carr",
+        "Chris Curran",
+        "Rob Edwards",
+        "Mark Gardiner",
+        "Rob Jones",
+        "David McKearney",
+        "Jason Smart"
+      ],
+      "M": [
+        "Maurice Doyle",
+        "Andy Gunn",
+        "Craig Hignett",
+        "Dale Jasper",
+        "Neil Lennon",
+        "Aidan Murphy",
+        "Colin Rose",
+        "Ian Scott"
+      ],
+      "A": [
+        "Paul Clayton",
+        "Martin Disley",
+        "Darren Foreman",
+        "Riccardo Gabbiadini",
+        "John Moore",
+        "Tony Naylor"
+      ]
+    }
+  },
+  "Exeter": {
+    "source": "https://www.11v11.com/teams/exeter-city/tab/players/season/1991/",
+    "status": "staged: partial season listing, registration and role verification pending",
+    "players": {
+      "GK": [
+        "Kevin Miller"
+      ],
+      "D": [
+        "Jon Brown",
+        "Pete Cawley",
+        "Richard Dryden",
+        "Tony Frankland",
+        "Scott Hiley",
+        "Tom Kelly",
+        "Jim McNichol",
+        "Lee Rogers",
+        "Shaun Taylor"
+      ],
+      "M": [
+        "Danny Bailey",
+        "Paul Batty",
+        "Darren Boughey",
+        "Mark Cooper",
+        "Paul Eshelby",
+        "Gary Marshall",
+        "Brian McDermott",
+        "Steve Neville",
+        "Pat O'Toole",
+        "Gordon Owen",
+        "Clive Whitehead"
+      ],
+      "A": [
+        "Gordon Hobson",
+        "Murray Jones",
+        "Trevor Morgan",
+        "Ben Rowe",
+        "Richard Young"
+      ]
+    }
+  },
+  "Chester": {
+    "source": "https://www.11v11.com/teams/chester-city/tab/players/season/1991/",
+    "status": "staged: partial season listing, registration and role verification pending",
+    "players": {
+      "GK": [
+        "Fred Barber",
+        "Billy Stewart"
+      ],
+      "D": [
+        "Graham Abel",
+        "David Brightwell",
+        "Martin Lane",
+        "Chris Lightfoot",
+        "Sean Lundon",
+        "Alan Reeves",
+        "Spencer Whelan",
+        "Chris Withe"
+      ],
+      "M": [
+        "Graham Barrow",
+        "Eddie Bishop",
+        "Barry Butler",
+        "Brian Croft",
+        "Neil Ellis",
+        "Neil Morton",
+        "Robbie Painter"
+      ],
+      "A": [
+        "Gary Bennett",
+        "Keith Bertschin",
+        "Carl Dale",
+        "David Pugh"
+      ]
+    }
+  }
+};
 function historicalSquad(team,division){
  const entry=HISTORICAL_STARTERS[team];if(!entry)return null;
  const key=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
