@@ -3704,6 +3704,85 @@ const OPENING_DAY_TRANSFERS=[
     "source": "https://www.sporting-heroes.net/football/aston-villa-fc/nigel-callaghan-9273/league-appearances_a13366/"
   }
 ];
+OPENING_DAY_TRANSFERS.push(...[
+  {
+    "name": "Tim Breacker",
+    "from": "Luton",
+    "to": "West Ham",
+    "date": "1990-10-12",
+    "source": "https://www.11v11.com/players/tim-breacker-4100/"
+  },
+  {
+    "name": "Iain Dowie",
+    "from": "Luton",
+    "to": "West Ham",
+    "date": "1991-03-22",
+    "source": "https://www.sporting-heroes.net/football/luton-town-fc/iain-dowie-7116/league-appearances_a14158/"
+  },
+  {
+    "name": "Chris Wilder",
+    "from": "Sheffield Utd",
+    "to": "Charlton",
+    "date": "1990-10-12",
+    "source": "https://www.11v11.com/players/chris-wilder-5060/"
+  },
+  {
+    "name": "Gordon Watson",
+    "from": "Charlton",
+    "to": "Sheffield Wed",
+    "date": "1991-02-20",
+    "source": "https://www.11v11.com/players/gordon-watson-4309/"
+  },
+  {
+    "name": "Jon Gittens",
+    "from": "Swindon",
+    "to": "Southampton",
+    "date": "1991-03",
+    "source": "https://en.wikipedia.org/wiki/Jon_Gittens"
+  },
+  {
+    "name": "Kevin Francis",
+    "from": "Derby",
+    "to": "Stockport",
+    "date": "1991-02-21",
+    "source": "https://www.11v11.com/players/kevin-francis-4203/"
+  },
+  {
+    "name": "Matt Jackson",
+    "from": "Luton",
+    "to": "Preston",
+    "date": "1991-03-27",
+    "source": "https://www.11v11.com/players/matt-jackson-1523/"
+  },
+  {
+    "name": "Gavin Peacock",
+    "from": "Bournemouth",
+    "to": "Newcastle",
+    "date": "1990-11-30",
+    "source": "https://www.soccerbase.com/players/player.sd?player_id=6198"
+  },
+  {
+    "name": "Richard Jobson",
+    "from": "Hull",
+    "to": "Oldham",
+    "date": "1990-08-30",
+    "source": "https://www.11v11.com/players/richard-jobson-1550/"
+  },
+  {
+    "name": "Andy Tillson",
+    "from": "Grimsby",
+    "to": "QPR",
+    "date": "1990-12-21",
+    "source": "https://www.11v11.com/players/andy-tillson-4786/"
+  },
+  {
+    "name": "John Pearson",
+    "from": "Leeds",
+    "to": "Rotherham",
+    "date": "1991-03-01",
+    "source": "https://www.leeds-fans.org.uk/leeds/players/319.html"
+  }
+]);
 function openingDayCandidate(team,entry){
  if(!entry)return null;
  const excluded=new Set(OPENING_DAY_TRANSFERS.filter(t=>t.to===team).map(t=>t.name));
