@@ -1,0 +1,151 @@
+{
+  "cutoff": "1990-08-25",
+  "method": "External source evidence corroborates listed competing club assignments, not exhaustive registration verification.",
+  "decisions": [
+    {
+      "name": "Gary Marshall",
+      "dateOfBirth": "1964-04-20",
+      "playingClub": "Scunthorpe",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Exeter"
+      ],
+      "note": "Exeter transfer October 1990",
+      "sources": [
+        "https://grecianarchive.exeter.ac.uk/items/show/1358"
+      ]
+    },
+    {
+      "name": "Neil Parsley",
+      "dateOfBirth": "1966-04-25",
+      "playingClub": "Huddersfield",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Doncaster"
+      ],
+      "note": "Doncaster loan 20 February 1991",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=6136"
+      ]
+    },
+    {
+      "name": "Stewart Evans",
+      "dateOfBirth": "1960-11-15",
+      "playingClub": "Rotherham",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Torquay"
+      ],
+      "note": "Torquay loan in 1991",
+      "sources": [
+        "https://greensonscreen.co.uk/gosdb-players2.php?pid=280"
+      ]
+    },
+    {
+      "name": "Steve Doyle",
+      "dateOfBirth": "1958-06-02",
+      "playingClub": "Hull",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Rochdale"
+      ],
+      "note": "Hull archive records last appearance 10 November 1990 and Rochdale as next club",
+      "sources": [
+        "https://tigerbase.hullcity.com/tigers-players.php?select_col=gls_lc"
+      ]
+    },
+    {
+      "name": "Tony Lowery",
+      "dateOfBirth": "1961-07-06",
+      "playingClub": "Mansfield",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Walsall"
+      ],
+      "note": "Walsall loan September 1990",
+      "sources": [
+        "https://mickysix.wordpress.com/2015/07/11/"
+      ]
+    },
+    {
+      "name": "Ian Griffiths",
+      "dateOfBirth": "1960-04-17",
+      "playingClub": "Wigan",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Wrexham"
+      ],
+      "note": "Club heritage archive explicitly records opening-day appearance",
+      "sources": [
+        "https://www.wiganathleticheritage.co.uk/player-profile/174/ian-griffiths"
+      ]
+    },
+    {
+      "name": "Paul Smalley",
+      "dateOfBirth": "1966-11-17",
+      "playingClub": "Scunthorpe",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Blackpool",
+        "Doncaster"
+      ],
+      "note": "Blackpool October 1990 and Doncaster March 1991",
+      "sources": [
+        "https://www.weltfussball.de/person/pe1606094/"
+      ]
+    },
+    {
+      "name": "Nigel Hart",
+      "dateOfBirth": "1958-10-01",
+      "playingClub": "Chesterfield",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "York"
+      ],
+      "note": "York spell in 1991",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Nigel_Hart"
+      ]
+    },
+    {
+      "name": "Paul Dobson",
+      "dateOfBirth": "1962-12-17",
+      "playingClub": "Scarborough",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Halifax",
+        "Hereford"
+      ],
+      "note": "Halifax loan October 1990 and Hereford November",
+      "sources": [
+        "https://gatesheadfcfanzine.wordpress.com/former-notable-players/",
+        "https://www.thescarboroughnews.co.uk/sport/football/tributes-paid-to-former-scarborough-fc-striker-paul-dobson-8775334"
+      ]
+    },
+    {
+      "name": "Paul Ward",
+      "dateOfBirth": "1963-09-15",
+      "playingClub": "Scunthorpe",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Lincoln"
+      ],
+      "note": "Lincoln spell began 1991; Scunthorpe match 8 September 1990",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Paul_Ward_%28footballer%29",
+        "https://www.theposhtrust.co.uk/matchesplayed/1009/paul-culpin/19900908-scunthorpe-united"
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "name": "Jason Lillis",
+      "reason": "Soccerbase and career biography date Carlisle loan February 1991; Kent Schools FA gives conflicting year 1990, further review advised",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=4518",
+        "https://en.wikipedia.org/wiki/Jason_Lillis",
+        "https://ksfa.org.uk/information/ksfa-past-players/"
+      ]
+    }
+  ]
+}
