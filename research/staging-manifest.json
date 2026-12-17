@@ -1,0 +1,31 @@
+{
+  "cutoff": "1990-08-25",
+  "status": "awaiting raw file upload",
+  "files": [
+    {
+      "name": "squads_1990_91.json",
+      "bytes": 1729698,
+      "sha256": "92595c80a11b7d51f9bd11c8db6474afca2d184f94c4c519b9bd547d57f9bde5"
+    },
+    {
+      "name": "squads_1990_91.csv",
+      "bytes": 877727,
+      "sha256": "93720a77c1a1dc37d5dc4604cbbf243379587d0766a87c2f61b23c7f19b30f41"
+    },
+    {
+      "name": "club_summaries_1990_91.json",
+      "bytes": 206931,
+      "sha256": "2dbc020ad1b6ef23a83bc4fb183ad7491d48371391a0bf531afad47a5680a7e0"
+    }
+  ],
+  "records": 2582,
+  "clubs": 92,
+  "openingDayMembers": 2191,
+  "confidence": {
+    "confirmed": 1622,
+    "strongly supported": 490,
+    "excluded": 391,
+    "provisional": 70,
+    "unresolved": 9
+  }
+}
