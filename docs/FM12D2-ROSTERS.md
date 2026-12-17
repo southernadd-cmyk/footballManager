@@ -1,0 +1,3 @@
+# Third Division final candidate batch
+
+239 named season entries across nine clubs, from inspected 11v11 1990–91 squad tables; per-club links in fm-era.js. Wingers mapped to M, mixed positions to one coarse role. These are season squad lists, not opening-day registrations. Southend has one listed goalkeeper, Wigan four. Cross-club duplicates, transfers, non-appearing reserves and reuse permissions remain unresolved. No activation or gameplay changes. All 24 Third Division clubs now have candidate lists; earlier partial lists still require completion.
