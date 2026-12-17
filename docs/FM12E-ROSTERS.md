@@ -1,0 +1,3 @@
+# Fourth Division candidates
+
+657 named season entries across all 24 clubs from inspected 11v11 1990–91 player tables (individual links in data). Coarse roles are gameplay mappings. Peterborough has two source entries named David Robinson with different positions; retain both staged until identity resolution. Some lists contain only one keeper and others four. York includes David Longhurst as a season record, not a decision about subsequent career availability. All remain staged. No opening-day registration, transfer, reserve or reuse permission certification. The source lists are not proof of exhaustive registration. No gameplay changes.
