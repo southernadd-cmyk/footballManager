@@ -4113,6 +4113,464 @@ OPENING_DAY_LATE_ARRIVALS.push(...[
     "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Brentford_F.C._season"
   }
 ]);
+// Positive evidence of presence at the opening fixture or documented availability in its report.
+// Not a full registration list. Preserve primary roles unless independently verified.
+const OPENING_DAY_EVIDENCE={
+  "Aston Villa": {
+    "source": "https://www.11v11.com/matches/aston-villa-v-southampton-25-august-1990-89740/",
+    "names": [
+      "Nigel Spink",
+      "Derek Mountfield",
+      "Kent Nielsen",
+      "Chris Price",
+      "Stuart Gray",
+      "Paul McGrath",
+      "Gordon Cowans",
+      "David Platt",
+      "Tony Cascarino",
+      "Tony Daley",
+      "Ian Olney"
+    ]
+  },
+  "Southampton": {
+    "source": "https://www.11v11.com/matches/aston-villa-v-southampton-25-august-1990-89740/",
+    "names": [
+      "Tim Flowers",
+      "Aleksey Cherednik",
+      "Micky Adams",
+      "Russell Osman",
+      "Kevin Moore",
+      "Jimmy Case",
+      "Glenn Cockerill",
+      "Barry Horne",
+      "Matt Le Tissier",
+      "Paul Rideout",
+      "Rodney Wallace",
+      "Alan Shearer"
+    ]
+  },
+  "Chelsea": {
+    "source": "https://www.11v11.com/matches/chelsea-v-derby-county-25-august-1990-89741/",
+    "names": [
+      "Dave Beasant",
+      "Gareth Hall",
+      "Erland Johnsen",
+      "Graeme Le Saux",
+      "David Lee",
+      "Tony Dorigo",
+      "Peter Nicholas",
+      "Andy Townsend",
+      "Dennis Wise",
+      "Kerry Dixon",
+      "Kevin Wilson",
+      "Kevin McAllister"
+    ]
+  },
+  "Derby": {
+    "source": "https://www.11v11.com/matches/chelsea-v-derby-county-25-august-1990-89741/",
+    "names": [
+      "Peter Shilton",
+      "Mel Sage",
+      "Michael Forsyth",
+      "Mark Wright",
+      "Paul Williams",
+      "Jonathan Davidson",
+      "Gary Micklewhite",
+      "Craig Ramage",
+      "Geraint Williams",
+      "Mick Harford",
+      "Dean Saunders",
+      "Mark Patterson"
+    ]
+  },
+  "Man Utd": {
+    "source": "https://www.11v11.com/matches/manchester-united-v-coventry-city-25-august-1990-89744/",
+    "names": [
+      "Les Sealey",
+      "Mal Donaghy",
+      "Denis Irwin",
+      "Gary Pallister",
+      "Steve Bruce",
+      "Clayton Blackmore",
+      "Paul Ince",
+      "Brian McClair",
+      "Mike Phelan",
+      "Neil Webb",
+      "Mark Hughes"
+    ]
+  },
+  "Coventry": {
+    "source": "https://www.11v11.com/matches/manchester-united-v-coventry-city-25-august-1990-89744/",
+    "names": [
+      "Steve Ogrizović",
+      "Brian Borrows",
+      "Brian Kilcline",
+      "Trevor Peake",
+      "Tony Dobson",
+      "Paul Edwards",
+      "Lloyd McGrath",
+      "David Smith",
+      "Kevin Drinkell",
+      "Kevin Gallacher",
+      "David Speedie",
+      "Kevin MacDonald",
+      "Cyrille Regis"
+    ]
+  },
+  "Tottenham": {
+    "source": "https://www.11v11.com/matches/tottenham-hotspur-v-manchester-city-25-august-1990-89748/",
+    "names": [
+      "Erik Thorstvedt",
+      "Guðni Bergsson",
+      "Steve Sedgley",
+      "Pat van den Hauwe",
+      "Gary Mabbutt",
+      "Paul Allen",
+      "Paul Gascoigne",
+      "David Howells",
+      "Nayim",
+      "Paul Stewart",
+      "Gary Lineker",
+      "Vinny Samways"
+    ]
+  },
+  "Middlesbrough": {
+    "source": "https://www.11v11.com/matches/middlesbrough-v-west-ham-united-25-august-1990-124221/",
+    "names": [
+      "Stephen Pears",
+      "Alan Kernaghan",
+      "Colin Cooper",
+      "Tony Mowbray",
+      "Jimmy Phillips",
+      "Robbie Mustoe",
+      "Mark Proctor",
+      "John Wark",
+      "John Hendrie",
+      "Ian Baird",
+      "Bernie Slaven"
+    ]
+  },
+  "West Ham": {
+    "source": "https://www.11v11.com/matches/middlesbrough-v-west-ham-united-25-august-1990-124221/",
+    "names": [
+      "Luděk Mikloško",
+      "Steve Potts",
+      "Julian Dicks",
+      "Colin Foster",
+      "Alvin Martin",
+      "Martin Allen",
+      "Ian Bishop",
+      "Kevin Keen",
+      "Stuart Slater",
+      "Frank McAvennie",
+      "Trevor Morley"
+    ]
+  },
+  "Peterborough": {
+    "source": "https://www.theposhtrust.co.uk/matchesplayed/1009/garry-butterworth/19900825-wrexham?order=asc&sort=srt",
+    "names": [
+      "Kevin Dearden",
+      "Noel Luke",
+      "Phil Crosby",
+      "Mick Halsall",
+      "George Berry",
+      "Worrell Sterling",
+      "Keith Oakes",
+      "Kevin Bremner",
+      "David Riley",
+      "Garry Butterworth",
+      "Steve Osborne",
+      "Paul Culpin",
+      "Paul Bradshaw",
+      "Mark Hine"
+    ]
+  },
+  "Wrexham": {
+    "source": "https://www.theposhtrust.co.uk/matchesplayed/1009/garry-butterworth/19900825-wrexham?order=asc&sort=srt",
+    "names": [
+      "Vince O'Keefe",
+      "Wayne Phillips",
+      "Mark Sertori",
+      "Nigel Beaumont",
+      "Alan Kennedy",
+      "Graham Cooper",
+      "Andy Thackeray",
+      "Sean Reck",
+      "Jon Bowden",
+      "Gary Worthington",
+      "Andy Preece",
+      "Chris Armstrong"
+    ]
+  },
+  "Arsenal": {
+    "source": "https://www.11v11.com/matches/wimbledon-v-arsenal-25-august-1990-89749/",
+    "names": [
+      "David Seaman",
+      "Tony Adams",
+      "Steve Bould",
+      "Lee Dixon",
+      "Nigel Winterburn",
+      "Paul Davis",
+      "Anders Limpar",
+      "Paul Merson",
+      "David Rocastle",
+      "Michael Thomas",
+      "Alan Smith",
+      "Perry Groves"
+    ]
+  }
+};
+Object.assign(OPENING_DAY_EVIDENCE,{
+  "Norwich": {
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+    "names": [
+      "Bryan Gunn",
+      "John Polston",
+      "Mark Bowen",
+      "Ian Butterworth",
+      "Tim Sherwood",
+      "Dale Gordon",
+      "Ruel Fox",
+      "Ian Crook",
+      "Robert Rosario",
+      "David Phillips"
+    ]
+  },
+  "Sunderland": {
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+    "names": [
+      "Tony Norman",
+      "John Kay",
+      "Reuben Agboola",
+      "Gary Bennett",
+      "John MacPhail",
+      "Gary Owers",
+      "Paul Bracewell",
+      "Gordon Armstrong",
+      "Peter Davenport",
+      "Marco Gabbiadini",
+      "Brian Atkinson",
+      "Thomas Hauser"
+    ]
+  },
+  "Sheffield Utd": {
+    "source": "https://www.lfchistory.net/games/1743",
+    "names": [
+      "Simon Tracey",
+      "John Pemberton",
+      "Paul Stancliffe",
+      "Colin Hill",
+      "David Barnes",
+      "Jamie Hoyland",
+      "Bob Booker",
+      "Wilf Rostron",
+      "Ian Bryson",
+      "Tony Agana",
+      "Brian Deane",
+      "Mark Morris",
+      "Paul Wood"
+    ]
+  },
+  "Liverpool": {
+    "source": "https://www.lfchistory.net/games/1743",
+    "names": [
+      "Bruce Grobbelaar",
+      "Glenn Hysén",
+      "David Burrows",
+      "Steve Nicol",
+      "Ronnie Whelan",
+      "Jan Mølby",
+      "Gary Gillespie",
+      "Ray Houghton",
+      "Ian Rush",
+      "John Barnes",
+      "Steve McMahon",
+      "Ronny Rosenthal",
+      "Barry Venison"
+    ]
+  },
+  "Man City": {
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+    "names": [
+      "Tony Coton",
+      "Ian Brightwell",
+      "Alan Harper",
+      "Colin Hendry",
+      "Peter Reid",
+      "David White",
+      "Paul Lake",
+      "Niall Quinn",
+      "Adrian Heath",
+      "Mark Ward",
+      "Steve Redmond",
+      "Clive Allen"
+    ]
+  },
+  "Wimbledon": {
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+    "names": [
+      "Hans Segers",
+      "Roger Joseph",
+      "Terry Phelan",
+      "Warren Barton",
+      "John Scales",
+      "Keith Curle",
+      "Alan Cork",
+      "Paul Miller",
+      "John Fashanu",
+      "Lawrie Sanchez"
+    ]
+  },
+  "Nottm Forest": {
+    "source": "https://thecityground.com/game.php?game_id=19900825",
+    "names": [
+      "Mark Crossley",
+      "Brian Laws",
+      "Brett Williams",
+      "Des Walker",
+      "Steve Chettle",
+      "Steve Hodge",
+      "Gary Crosby",
+      "Garry Parker",
+      "Nigel Clough",
+      "Nigel Jemson",
+      "Franz Carr",
+      "Darren Wassall"
+    ]
+  },
+  "QPR": {
+    "source": "https://thecityground.com/game.php?game_id=19900825",
+    "names": [
+      "Tony Roberts",
+      "David Bardsley",
+      "Alan McDonald",
+      "Kenny Sansom",
+      "Danny Maddix",
+      "Justin Channing",
+      "Andy Sinton",
+      "Ray Wilkins",
+      "Roy Wegerle",
+      "Mark Falco",
+      "Simon Barker",
+      "Les Ferdinand"
+    ]
+  },
+  "Luton": {
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+    "names": [
+      "Alec Chamberlain",
+      "Tim Breacker",
+      "Julian James",
+      "John Dreyer",
+      "Lars Elstrup",
+      "David Preece",
+      "Iain Dowie",
+      "Ceri Hughes",
+      "Kingsley Black",
+      "Jason Rees"
+    ]
+  },
+  "Crystal Palace": {
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+    "names": [
+      "Nigel Martyn",
+      "John Humphrey",
+      "Richard Shaw",
+      "Andy Gray",
+      "Eric Young",
+      "Andy Thorn",
+      "Geoff Thomas",
+      "John Salako",
+      "Ian Wright"
+    ]
+  },
+  "Everton": {
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+    "names": [
+      "Neville Southall",
+      "Neil McDonald",
+      "Andy Hinchcliffe",
+      "Martin Keown",
+      "Dave Watson",
+      "Mike Milligan",
+      "Pat Nevin",
+      "Stuart McCall",
+      "Graeme Sharp",
+      "Mike Newell",
+      "John Ebbrell",
+      "Kevin Sheedy"
+    ]
+  },
+  "Leeds": {
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2024/12/Weeks-01-38-1.pdf#page=1",
+    "names": [
+      "John Lukic",
+      "Mel Sterland",
+      "Glynn Snodin",
+      "David Batty",
+      "Chris Fairclough",
+      "Chris Whyte",
+      "Gordon Strachan",
+      "Imre Váradi",
+      "Lee Chapman",
+      "Gary McAllister",
+      "Gary Speed",
+      "Chris Kamara"
+    ]
+  },
+  "Leicester": {
+    "source": "https://www.foxestalk.co.uk/history/matches/?mid=1013",
+    "names": [
+      "Carl Muggleton",
+      "Gary Mills",
+      "Rob Johnson",
+      "Ali Mauchlen",
+      "Steve Walsh",
+      "Alan Paris",
+      "Tommy Wright",
+      "David Oldfield",
+      "Marc North",
+      "David Kelly",
+      "Tony James",
+      "Ricky Hill"
+    ]
+  },
+  "Chesterfield": {
+    "source": "https://www.inthemadcrowd.co.uk/ui/Match.aspx?oid=3375",
+    "names": [
+      "Mick Leonard",
+      "Lee Francis",
+      "Lee Rogers",
+      "Sean Dyche",
+      "Tony Brien",
+      "Bryn Gunn",
+      "Calvin Plummer",
+      "Jamie Hewitt",
+      "Andy Rolph",
+      "John Cooke",
+      "Adrian Shaw"
+    ]
+  },
+  "Hartlepool": {
+    "source": "https://www.inthemadcrowd.co.uk/ui/Match.aspx?oid=3375",
+    "names": [
+      "Brian Cox",
+      "Paul Olsson",
+      "Rob McKinnon",
+      "John Tinkler",
+      "Mick Smith",
+      "Ian Bennyworth",
+      "Joe Allon",
+      "Steve Tupling",
+      "Paul Baker",
+      "Steve Fletcher",
+      "Paul Dalton",
+      "Brian Honour",
+      "Alan Lamb"
+    ]
+  }
+});
+const OPENING_DAY_ADDITIONS={Middlesbrough:{D:["Alan Kernaghan"]}};
 Object.assign(OPENING_DAY_LATE_ARRIVALS.find(t=>t.name==="Chris Hughton"),{date:"1990-12-31",source:"https://en.wikipedia.org/wiki/1990%E2%80%9391_Tottenham_Hotspur_F.C._season"});
 OPENING_DAY_LATE_ARRIVALS.push(...[
   {
@@ -4140,7 +4598,10 @@ OPENING_DAY_LATE_ARRIVALS.push(...[
 function openingDayCandidate(team,entry){
  if(!entry)return null;
  const excluded=new Set([...OPENING_DAY_TRANSFERS.filter(t=>t.to===team).map(t=>t.name),...OPENING_DAY_LATE_ARRIVALS.filter(t=>t.team===team).map(t=>t.name)]);
- return {...entry,players:Object.fromEntries(Object.entries(entry.players).map(([role,names])=>[role,names.filter(name=>!excluded.has(name))]))};
+ const evidence=OPENING_DAY_EVIDENCE[team];
+ const confirmed=new Set(evidence?.names||[]);
+ const players=Object.fromEntries(Object.entries(entry.players).map(([role,names])=>[role,[...new Set([...names.filter(name=>!excluded.has(name)||confirmed.has(name)),...(OPENING_DAY_ADDITIONS[team]?.[role]||[])])]]));
+ return {...entry,players};
 }
 function historicalSquad(team,division){
  const entry=openingDayCandidate(team,HISTORICAL_STARTERS[team]);if(!entry)return null;
@@ -4149,7 +4610,7 @@ function historicalSquad(team,division){
  const players=Object.entries(entry.players).flatMap(([role,names])=>names.map(name=>{
   const old=archive.find(p=>key(p.name)===key(name));
   const skill=old?.skill??12;
-  return {name,role,skill,energy:18,value:marketValue(role,skill,division),selected:false,injured:false,source:'historical candidate',historicalSource:entry.source};
+  return {name,role,skill,energy:18,value:marketValue(role,skill,division),selected:false,injured:false,source:'historical candidate',historicalSource:entry.source,...(OPENING_DAY_EVIDENCE[team]?.names.includes(name)?{openingDaySource:OPENING_DAY_EVIDENCE[team].source}: {})};
  }));
  players.forEach((p,i)=>p.id=team+':'+i);autoPickXI(players);return players;
 }
