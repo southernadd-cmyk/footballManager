@@ -877,6 +877,333 @@ const SECOND_DIVISION_CANDIDATES={
   }
 };
 for(const [team,entry] of Object.entries(SECOND_DIVISION_CANDIDATES))if(!entry.status)HISTORICAL_STARTERS[team]=entry;
+const SECOND_DIVISION_BATCH_2={
+  "Blackburn": {
+    "source": "https://www.11v11.com/teams/blackburn-rovers/tab/players/season/1991/",
+    "players": {
+      "GK": [
+        "Darren Collier",
+        "Terry Gennoe",
+        "Mark Grew"
+      ],
+      "D": [
+        "Jim Beglin",
+        "Rob Dewhurst",
+        "Mike Duxbury",
+        "Bernard Gallacher",
+        "Keith Hill",
+        "David May",
+        "Kevin Moran",
+        "Neil Oliver",
+        "Nicky Reid",
+        "Chris Sulley"
+      ],
+      "M": [
+        "Mark Atkins",
+        "Howard Gayle",
+        "Alan Irvine",
+        "Lenny Johnrose",
+        "John Millar",
+        "Lee Richardson",
+        "Scott Sellars",
+        "Paul Shepstone",
+        "Craig Skinner",
+        "Jason Wilcox"
+      ],
+      "A": [
+        "Darren Donnelly",
+        "Simon Garner",
+        "Frank Stapleton",
+        "Phil Starbuck"
+      ]
+    },
+    "status": "staged: season evidence; opening-day chronology and reserve completeness pending"
+  },
+  "Brighton": {
+    "source": "https://www.11v11.com/teams/brighton-and-hove-albion/tab/players/season/1991/",
+    "players": {
+      "GK": [
+        "Mark Beeney",
+        "Perry Digweed",
+        "Brian McKenna"
+      ],
+      "D": [
+        "Nicky Bissett",
+        "Russell Bromage",
+        "Ian Chapman",
+        "Gary Chivers",
+        "John Crumplin",
+        "Steve Gatting",
+        "Paul McCarthy",
+        "Stuart Munday",
+        "Wayne Stemp"
+      ],
+      "M": [
+        "Mark Barham",
+        "Robert Codner",
+        "Derek McGrath",
+        "Adrian Owers",
+        "John Robinson",
+        "Dave Savage",
+        "Clive Walker",
+        "Dean Wilkins"
+      ],
+      "A": [
+        "John Byrne",
+        "Garry Nelson",
+        "Mike Small",
+        "Bryan Wade"
+      ]
+    },
+    "status": "staged: season evidence; opening-day chronology and reserve completeness pending"
+  },
+  "Hull": {
+    "source": "https://www.11v11.com/teams/hull-city/tab/players/season/1991/",
+    "players": {
+      "GK": [
+        "Iain Hesford",
+        "Steve Wilson"
+      ],
+      "D": [
+        "Neil Allison",
+        "Nicky Brown",
+        "Neil Buckley",
+        "Gary Hobson",
+        "Dave Hockaday",
+        "Wayne Jacobs",
+        "Richard Jobson",
+        "David Mail",
+        "David Norton",
+        "Malcolm Shotton",
+        "Les Thompson",
+        "Lee Warren",
+        "Russ Wilcox"
+      ],
+      "M": [
+        "Graeme Atkinson",
+        "Mark Calvert",
+        "Ken De Mange",
+        "Steve Doyle",
+        "Tony Finnigan",
+        "Leigh Jenkinson",
+        "Leigh Palin",
+        "Garreth Roberts",
+        "Michael Smith",
+        "Gwyn Thomas",
+        "Paul Waites"
+      ],
+      "A": [
+        "Dave Bamber",
+        "Paul Hunter",
+        "Ian McParland",
+        "Herry Ngata",
+        "Andy Payton",
+        "Peter Swan",
+        "David Walmsley"
+      ]
+    },
+    "status": "staged: season evidence; opening-day chronology and reserve completeness pending"
+  },
+  "Ipswich": {
+    "source": "https://www.11v11.com/teams/ipswich-town/tab/players/season/1991/",
+    "players": {
+      "GK": [
+        "Craig Forrest",
+        "Phil Parkes"
+      ],
+      "D": [
+        "Brian Gayle",
+        "Dave Hill",
+        "Tony Humes",
+        "David Linighan",
+        "Steve Palmer",
+        "Chris Swailes",
+        "Neil Thompson",
+        "Phil Whelan",
+        "Frank Yallop"
+      ],
+      "M": [
+        "Jason Dozzell",
+        "David Gregory",
+        "Scott Houghton",
+        "Gavin Johnson",
+        "Simon Milton",
+        "Glenn Pennyfather",
+        "Ian Redford",
+        "Micky Stockwell",
+        "Steve Whitton",
+        "Romeo Zondervan"
+      ],
+      "A": [
+        "Paul Goddard",
+        "Chris Kiwomya",
+        "David Lowe"
+      ]
+    },
+    "status": "staged: season evidence; opening-day chronology and reserve completeness pending"
+  },
+  "Leicester": {
+    "source": "https://www.11v11.com/teams/leicester-city/tab/players/season/1991/",
+    "players": {
+      "GK": [
+        "Martin Hodge",
+        "Carl Muggleton",
+        "Russell Hoult"
+      ],
+      "D": [
+        "Tony James",
+        "Rob Johnson",
+        "Des Linton",
+        "Alan Paris",
+        "Paul Ramsey",
+        "Richard Smith",
+        "Tony Spearing",
+        "Steve Walsh",
+        "Ian Baraclough",
+        "Des Lyttle",
+        "Simon Morgan"
+      ],
+      "M": [
+        "William Davies",
+        "Ricky Hill",
+        "Ali Mauchlen",
+        "Gary Mills",
+        "David Oldfield",
+        "Jason Peake",
+        "Paul Reid",
+        "Kevin Russell",
+        "Tommy Wright"
+      ],
+      "A": [
+        "Pat Gavin",
+        "David Kelly",
+        "Paul Kitson",
+        "Marc North",
+        "Scott Oakes"
+      ]
+    },
+    "status": "staged: season evidence; opening-day chronology and reserve completeness pending"
+  },
+  "Middlesbrough": {
+    "source": "https://www.11v11.com/teams/middlesbrough/tab/players/season/1991/",
+    "players": {
+      "GK": [
+        "Stephen Pears",
+        "Kevin Poole"
+      ],
+      "D": [
+        "Simon Coleman",
+        "Colin Cooper",
+        "Owen McGee",
+        "Tony Mowbray",
+        "Gary Parkinson",
+        "Jimmy Phillips",
+        "Nicky Mohan"
+      ],
+      "M": [
+        "John Hendrie",
+        "Robbie Mustoe",
+        "Jamie Pollock",
+        "Mark Proctor",
+        "Trevor Putney",
+        "Stuart Ripley",
+        "Martin Russell",
+        "John Wark"
+      ],
+      "A": [
+        "Ian Arnold",
+        "Ian Baird",
+        "Bernie Slaven"
+      ]
+    },
+    "status": "staged: season evidence; opening-day chronology and reserve completeness pending"
+  },
+  "Millwall": {
+    "source": "https://www.11v11.com/teams/millwall/tab/players/season/1991/",
+    "players": {
+      "GK": [
+        "Keith Branagan",
+        "Brian Horne"
+      ],
+      "D": [
+        "Kenny Cunningham",
+        "Ian Dawes",
+        "Alan Dowson",
+        "Mark Foran",
+        "Mick McCarthy",
+        "Alan McLeary",
+        "Keith Stevens",
+        "Dave Thompson",
+        "Steve Wood"
+      ],
+      "M": [
+        "Les Briley",
+        "Jimmy Carter",
+        "Mike Fillery",
+        "John McGlashan",
+        "Darren Morgan",
+        "Kevin O'Callaghan",
+        "Alex Rae",
+        "Paul Stephenson",
+        "Gary Waddock"
+      ],
+      "A": [
+        "Malcolm Allen",
+        "Jon Goodman",
+        "John Humphrey",
+        "John McGinlay",
+        "Teddy Sheringham",
+        "Steve Torpey"
+      ]
+    },
+    "status": "staged: season evidence; opening-day chronology and reserve completeness pending"
+  },
+  "Newcastle": {
+    "source": "https://www.11v11.com/teams/newcastle-united/tab/players/season/1991/",
+    "players": {
+      "GK": [
+        "John Burridge",
+        "Ian Bennett"
+      ],
+      "D": [
+        "Darren Bradshaw",
+        "Robbie Elliott",
+        "Steve Howey",
+        "Bjorn Kristensen",
+        "Alan Neilson",
+        "Ray Ranson",
+        "Kevin Scott",
+        "Mark Stimson",
+        "Paul Sweeney",
+        "John Watson",
+        "Steve Watson"
+      ],
+      "M": [
+        "Kevin Brock",
+        "Lee Clark",
+        "Kevin Dillon",
+        "Wayne Fereday",
+        "John Gallacher",
+        "Archie Gourlay",
+        "Lee Makel",
+        "Liam O'Brien",
+        "Gavin Peacock",
+        "David Roche",
+        "Neil Simpson",
+        "Alan Thompson"
+      ],
+      "A": [
+        "Andy Hunt",
+        "Mark McGhee",
+        "Mick Quinn",
+        "David Robinson",
+        "Scott Sloan"
+      ]
+    },
+    "status": "staged: season evidence; opening-day chronology and reserve completeness pending"
+  }
+};
+Object.assign(SECOND_DIVISION_CANDIDATES,SECOND_DIVISION_BATCH_2);
 function historicalSquad(team,division){
  const entry=HISTORICAL_STARTERS[team];if(!entry)return null;
  const key=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
