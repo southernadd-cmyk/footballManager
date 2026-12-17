@@ -3841,6 +3841,40 @@ OPENING_DAY_TRANSFERS.push(...[
     "source": "https://www.11v11.com/players/peter-duffield-1155/"
   }
 ]);
+// Snapshot convention: 25 August 1990, first league matchday.
+const HISTORICAL_OPENING_DATE="1990-08-25";
+Object.assign(OPENING_DAY_TRANSFERS.find(t=>t.name==="Jon Gittens"),{date:"1991-03-28",source:"https://www.11v11.com/players/jon-gittens-1324/"});
+Object.assign(OPENING_DAY_TRANSFERS.find(t=>t.name==="Matt Jackson"),{source:"https://www.soccerbase.com/players/player.sd?player_id=3856"});
+OPENING_DAY_TRANSFERS.push(...[
+  {
+    "name": "Nick Tanner",
+    "from": "Liverpool",
+    "to": "Swindon",
+    "date": "1990-09-28",
+    "source": "https://bristolroversmemorabilia.weebly.com/s-t-and-u.html"
+  },
+  {
+    "name": "Stewart Robson",
+    "from": "West Ham",
+    "to": "Coventry",
+    "date": "1991-03-01",
+    "source": "https://www.11v11.com/players/stewart-robson-24329/"
+  },
+  {
+    "name": "Ray Woods",
+    "from": "Wigan",
+    "to": "Coventry",
+    "date": "1991-01-30",
+    "source": "https://www.wiganathleticheritage.co.uk/player-profile/480/ray-woods"
+  },
+  {
+    "name": "Peter Nicholas",
+    "from": "Chelsea",
+    "to": "Watford",
+    "date": "1991-03-07",
+    "source": "https://bounder.friardale.co.uk/Appearances/Na-Nz.htm"
+  }
+]);
 function openingDayCandidate(team,entry){
  if(!entry)return null;
  const excluded=new Set(OPENING_DAY_TRANSFERS.filter(t=>t.to===team).map(t=>t.name));
