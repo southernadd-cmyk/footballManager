@@ -3783,6 +3783,64 @@ OPENING_DAY_TRANSFERS.push(...[
     "source": "https://www.leeds-fans.org.uk/leeds/players/319.html"
   }
 ]);
+OPENING_DAY_TRANSFERS.push(...[
+  {
+    "name": "Paul Stancliffe",
+    "from": "Sheffield Utd",
+    "to": "Rotherham",
+    "date": "1990-09",
+    "source": "https://wolvescompletehistory.co.uk/stancliffe-paul/"
+  },
+  {
+    "name": "Paul Stancliffe",
+    "from": "Sheffield Utd",
+    "to": "Wolves",
+    "date": "1990-11",
+    "source": "https://wolvescompletehistory.co.uk/stancliffe-paul/"
+  },
+  {
+    "name": "Paul Rideout",
+    "from": "Southampton",
+    "to": "Swindon",
+    "date": "1991-03-28",
+    "source": "https://www.soccerbase.com/players/player.sd?player_id=6723"
+  },
+  {
+    "name": "Mike Milligan",
+    "from": "Everton",
+    "to": "Oldham",
+    "date": "1991-07-17",
+    "source": "https://www.sporting-heroes.net/football/everton-fc/mike-milligan-9030/league-appearances_a16716/"
+  },
+  {
+    "name": "Phil Gray",
+    "from": "Tottenham",
+    "to": "Fulham",
+    "date": "1990-11-08",
+    "source": "https://www.11v11.com/players/phil-gray-3928/"
+  },
+  {
+    "name": "John Gayle",
+    "from": "Wimbledon",
+    "to": "Birmingham",
+    "date": "1990-11",
+    "source": "https://en.wikipedia.org/wiki/John_Gayle_(footballer)"
+  },
+  {
+    "name": "Wilf Rostron",
+    "from": "Sheffield Utd",
+    "to": "Brentford",
+    "date": "1991-01",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Brentford_F.C._season"
+  },
+  {
+    "name": "Peter Duffield",
+    "from": "Sheffield Utd",
+    "to": "Rotherham",
+    "date": "1991-03-07",
+    "source": "https://www.11v11.com/players/peter-duffield-1155/"
+  }
+]);
 function openingDayCandidate(team,entry){
  if(!entry)return null;
  const excluded=new Set(OPENING_DAY_TRANSFERS.filter(t=>t.to===team).map(t=>t.name));
