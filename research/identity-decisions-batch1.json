@@ -1,0 +1,71 @@
+{
+  "cutoff": "1990-08-25",
+  "method": "Independent dated career records; active loan assigned to playing club, parent club preserved. No gameplay activation.",
+  "decisions": [
+    {
+      "name": "Jon Sheffield",
+      "dateOfBirth": "1969-02-01",
+      "playingClub": "Aldershot",
+      "parentClub": "Norwich",
+      "otherCandidateClubs": [
+        "Norwich"
+      ],
+      "note": "Loan from Norwich began 21 August 1990; playing squad assignment Aldershot.",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=7225"
+      ]
+    },
+    {
+      "name": "Craig Maskell",
+      "dateOfBirth": "1968-04-10",
+      "playingClub": "Reading",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Southampton"
+      ],
+      "note": "Joined Reading from Huddersfield 7 August 1990.",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=4880&season_id=128"
+      ]
+    },
+    {
+      "name": "Garry Nelson",
+      "dateOfBirth": "1961-01-16",
+      "playingClub": "Brighton",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Notts County"
+      ],
+      "note": "Notts County loan began 8 November 1990.",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=5810"
+      ]
+    },
+    {
+      "name": "Keith Edwards",
+      "dateOfBirth": "1957-07-16",
+      "playingClub": "Huddersfield",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Plymouth"
+      ],
+      "note": "Plymouth loan began December 1990.",
+      "sources": [
+        "https://www.leeds-fans.org.uk/leeds/players/110.html"
+      ]
+    },
+    {
+      "name": "Billy Askew",
+      "dateOfBirth": "1959-10-02",
+      "playingClub": "Newcastle",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Shrewsbury"
+      ],
+      "note": "Joined Newcastle in 1990; Shrewsbury loan in 1991.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Billy_Askew"
+      ]
+    }
+  ]
+}
