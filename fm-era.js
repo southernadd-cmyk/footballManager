@@ -3933,9 +3933,110 @@ OPENING_DAY_TRANSFERS.push(...[
     "source": "https://www.independent.co.uk/sport/football-on-the-move-1431872.html"
   }
 ]);
+// Later arrivals supported by club transfer histories; origin need not appear in candidate lists.
+const OPENING_DAY_LATE_ARRIVALS=[
+  {
+    "team": "Wolves",
+    "name": "Mark Blake",
+    "date": "1991-01-17",
+    "from": "Aston Villa",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Wolverhampton_Wanderers_F.C._season"
+  },
+  {
+    "team": "Wolves",
+    "name": "Mark Todd",
+    "date": "1991-03",
+    "from": "Sheffield Utd",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Wolverhampton_Wanderers_F.C._season"
+  },
+  {
+    "team": "Notts County",
+    "name": "Steve Davis",
+    "date": "1991-03",
+    "from": "Southampton",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Southampton_F.C._season"
+  },
+  {
+    "team": "Grimsby",
+    "name": "Ian Baraclough",
+    "date": "1991-08-13",
+    "from": "Leicester",
+    "source": "https://en.wikipedia.org/wiki/1991%E2%80%9392_Leicester_City_F.C._season"
+  },
+  {
+    "team": "Oldham",
+    "name": "Derek Brazil",
+    "date": "1990-11-20",
+    "from": "Man Utd",
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2025/01/Teams-4.pdf#page=3"
+  },
+  {
+    "team": "Barnsley",
+    "name": "Andy Rammell",
+    "date": "1990-09-13",
+    "from": "Man Utd",
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2025/01/Teams-4.pdf#page=3"
+  },
+  {
+    "team": "Port Vale",
+    "name": "Colin Gibson",
+    "date": "1990-09-01",
+    "from": "Man Utd",
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2025/01/Teams-4.pdf#page=3"
+  },
+  {
+    "team": "Hartlepool",
+    "name": "John Shotton",
+    "date": "1990-09-01",
+    "from": "Man Utd",
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2025/01/Teams-4.pdf#page=3"
+  },
+  {
+    "team": "Wrexham",
+    "name": "Brian Carey",
+    "date": "1991-01-17",
+    "from": "Man Utd",
+    "source": "https://www.historical-lineups.com/wp-content/uploads/2025/01/Teams-4.pdf#page=3"
+  },
+  {
+    "team": "West Ham",
+    "name": "Chris Hughton",
+    "date": "1990-11",
+    "from": "Tottenham",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Tottenham_Hotspur_F.C._season"
+  },
+  {
+    "team": "Portsmouth",
+    "name": "Guy Butters",
+    "date": "1990-09-28",
+    "from": "Tottenham",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Tottenham_Hotspur_F.C._season"
+  },
+  {
+    "team": "Reading",
+    "name": "Brian Statham",
+    "date": "1991-03-28",
+    "from": "Tottenham",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Tottenham_Hotspur_F.C._season"
+  },
+  {
+    "team": "Southampton",
+    "name": "Sergey Gotsmanov",
+    "date": "1990-09",
+    "from": "Brighton",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Southampton_F.C._season"
+  },
+  {
+    "team": "Brentford",
+    "name": "Clive Goodyear",
+    "date": "1991-03",
+    "from": "Wimbledon",
+    "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Brentford_F.C._season"
+  }
+];
 function openingDayCandidate(team,entry){
  if(!entry)return null;
- const excluded=new Set(OPENING_DAY_TRANSFERS.filter(t=>t.to===team).map(t=>t.name));
+ const excluded=new Set([...OPENING_DAY_TRANSFERS.filter(t=>t.to===team).map(t=>t.name),...OPENING_DAY_LATE_ARRIVALS.filter(t=>t.team===team).map(t=>t.name)]);
  return {...entry,players:Object.fromEntries(Object.entries(entry.players).map(([role,names])=>[role,names.filter(name=>!excluded.has(name))]))};
 }
 function historicalSquad(team,division){
