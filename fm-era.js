@@ -44,6 +44,7 @@ const HISTORICAL_STARTERS={
         "Colin Pates"
       ],
       "M": [
+        "Kwame Ampadu",
         "Paul Davis",
         "David Hillier",
         "Anders Limpar",
@@ -176,9 +177,11 @@ const FIRST_DIVISION_CANDIDATES={
     "source": "https://www.statscrew.com/worldfootball/roster/t-COVCI139/y-1990",
     "players": {
       "GK": [
+        "Keith Waugh",
         "Steve Ogrizović"
       ],
       "D": [
+        "Martyn Booty",
         "Peter Billing",
         "Brian Borrows",
         "Terry Butcher",
@@ -357,6 +360,7 @@ const FIRST_DIVISION_CANDIDATES={
     "source": "https://www.statscrew.com/worldfootball/roster/t-LUTTO302/y-1990",
     "players": {
       "GK": [
+        "Andy Petterson",
         "Alec Chamberlain"
       ],
       "D": [
@@ -4733,6 +4737,45 @@ OPENING_DAY_LATE_ARRIVALS.push(...[
     "source": "https://en.wikipedia.org/wiki/1990%E2%80%9391_Southampton_F.C._season"
   }
 ]);
+// Dated roster evidence; not an opening-day appearance or proof of registration.
+const FOOTBALLDATABASE_ROSTER_EVIDENCE=[
+  {
+    "team": "Arsenal",
+    "name": "Kwame Ampadu",
+    "role": "M",
+    "arrival": "1988-07-01",
+    "departure": "1990-10-31",
+    "source": "https://www.footballdatabase.eu/en/club/team/31-arsenal/1990-1991",
+    "confidence": "provisional: dated roster, not registration proof"
+  },
+  {
+    "team": "Coventry",
+    "name": "Keith Waugh",
+    "role": "GK",
+    "arrival": "1989-07-01",
+    "departure": "1991-07-01",
+    "source": "https://www.footballdatabase.eu/en/club/team/184-coventry/1990-1991",
+    "confidence": "provisional: dated roster, not registration proof"
+  },
+  {
+    "team": "Coventry",
+    "name": "Martyn Booty",
+    "role": "D",
+    "arrival": "1989-05-30",
+    "departure": "1993-10-07",
+    "source": "https://www.footballdatabase.eu/en/club/team/184-coventry/1990-1991",
+    "confidence": "provisional: dated roster, not registration proof"
+  },
+  {
+    "team": "Luton",
+    "name": "Andy Petterson",
+    "role": "GK",
+    "arrival": "1989-01-01",
+    "departure": "1993-03-01",
+    "source": "https://www.footballdatabase.eu/en/club/team/281-luton_town/1990-1991",
+    "confidence": "provisional: dated roster, not registration proof"
+  }
+];
 function openingDayCandidate(team,entry){
  if(!entry)return null;
  const excluded=new Set([...OPENING_DAY_TRANSFERS.filter(t=>t.to===team).map(t=>t.name),...OPENING_DAY_LATE_ARRIVALS.filter(t=>t.team===team).map(t=>t.name)]);
