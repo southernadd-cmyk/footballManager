@@ -4705,6 +4705,9 @@ for(const [team,names] of Object.entries(OPENING_DAY_SUPPLEMENT)){
  if(!evidence)throw Error('Missing opening-day evidence: '+team);
  evidence.names=[...new Set([...evidence.names,...names])];
 }
+// Watford: competitive opening-day evidence only; pre-season appearances do not prove registration.
+OPENING_DAY_EVIDENCE.Watford={source:"https://www.watfordfcarchive.co.uk/downloads/seasons/Seasons1990to2000.pdf#page=1",names:["Alan Devonshire","Andy Kennedy"]};
+OPENING_DAY_LATE_ARRIVALS.push({team:"Watford",name:"David Byrne",from:"Plymouth",date:"1990-11",source:"https://www.watfordfcarchive.co.uk/downloads/players/%2BBurgess-Chung.pdf#page=9"});
 const OPENING_DAY_ADDITIONS={Middlesbrough:{D:["Alan Kernaghan"]},QPR:{M:["Clive Wilson"]}};
 Object.assign(OPENING_DAY_LATE_ARRIVALS.find(t=>t.name==="Chris Hughton"),{date:"1990-12-31",source:"https://en.wikipedia.org/wiki/1990%E2%80%9391_Tottenham_Hotspur_F.C._season"});
 OPENING_DAY_LATE_ARRIVALS.push(...[
