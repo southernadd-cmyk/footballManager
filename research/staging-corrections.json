@@ -1,0 +1,268 @@
+{
+  "cutoff": "1990-08-25",
+  "rawBlob": "006918bd2b526cee3863526b9b14e331d8c61636",
+  "quarantine": [
+    {
+      "club": "Chester",
+      "name": "Clive Allen",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Jason Beckford",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Mark Brennan",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Ian Brightwell",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Wayne Clarke",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Tony Coton",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Andy Dibble",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Alan Harper",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Adrian Heath",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Colin Hendry",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Andy Hill",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Michael Hughes",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Paul Lake",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Martyn Margetson",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Gary Megson",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Neil Pointon",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Niall Quinn",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Steve Redmond",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Peter Reid",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "Mark Ward",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    },
+    {
+      "club": "Chester",
+      "name": "David White",
+      "reason": "Wrong-club StatsCrew source; do not activate from this row",
+      "source": "https://www.statscrew.com/worldfootball/roster/t-MANCI369/y-1990"
+    }
+  ],
+  "corrections": [
+    {
+      "club": "Coventry",
+      "name": "Tony Dobson",
+      "before": {
+        "dateJoined": "1991-01-17",
+        "dateDeparted": "1991-01-17",
+        "confidence": "unresolved"
+      },
+      "after": {
+        "dateJoined": "1986-07-07",
+        "dateDeparted": "1991-01-17",
+        "openingDayMember": true,
+        "confidence": "confirmed"
+      },
+      "sources": [
+        "https://www.11v11.com/players/tony-dobson-4531/"
+      ],
+      "note": "Dated career history spans cutoff."
+    },
+    {
+      "club": "Coventry",
+      "name": "Steve Livingstone",
+      "before": {
+        "dateJoined": "1991-01-17",
+        "dateDeparted": "1991-01-17",
+        "confidence": "unresolved"
+      },
+      "after": {
+        "dateJoined": "1986-07-16",
+        "dateDeparted": "1991-01-17",
+        "openingDayMember": true,
+        "confidence": "confirmed"
+      },
+      "sources": [
+        "https://www.11v11.com/players/steve-livingstone-4008/"
+      ],
+      "note": "Dated career history spans cutoff."
+    },
+    {
+      "club": "Coventry",
+      "name": "David Speedie",
+      "before": {
+        "dateJoined": "1991-01",
+        "dateDeparted": "1991-02-01",
+        "confidence": "unresolved"
+      },
+      "after": {
+        "dateJoined": "1987-07-01",
+        "dateDeparted": null,
+        "openingDayMember": true,
+        "confidence": "confirmed"
+      },
+      "sources": [
+        "https://www.11v11.com/players/david-speedie-29598/",
+        "https://en.wikipedia.org/wiki/David_Speedie"
+      ],
+      "note": "11v11 records February 1 departure; other histories cite January, so precise transfer date remains uncertain; both after cutoff."
+    },
+    {
+      "club": "QPR",
+      "name": "Kenny Sansom",
+      "before": {
+        "dateJoined": "1989-06-01",
+        "dateDeparted": "1989-06",
+        "confidence": "unresolved"
+      },
+      "after": {
+        "dateJoined": "1989-06-01",
+        "dateDeparted": "1991-03-01",
+        "openingDayMember": true,
+        "confidence": "confirmed"
+      },
+      "sources": [
+        "https://www.11v11.com/players/kenny-sansom-25821/"
+      ],
+      "note": "Dated career history spans cutoff."
+    },
+    {
+      "club": "Middlesbrough",
+      "name": "Kevin Poole",
+      "before": {
+        "dateJoined": "1987-08-27",
+        "dateDeparted": "1990-01",
+        "confidence": "unresolved"
+      },
+      "after": {
+        "dateJoined": "1987-08-27",
+        "dateDeparted": "1991-07-30",
+        "openingDayMember": true,
+        "confidence": "confirmed"
+      },
+      "sources": [
+        "https://www.11v11.com/players/kevin-poole-2154/"
+      ],
+      "note": "Dated career history spans cutoff."
+    },
+    {
+      "club": "Chesterfield",
+      "name": "Calvin Plummer",
+      "before": {
+        "dateJoined": null,
+        "dateDeparted": "1983-08-01",
+        "confidence": "unresolved"
+      },
+      "after": {
+        "dateJoined": null,
+        "dateDeparted": null,
+        "openingDayMember": true,
+        "confidence": "confirmed"
+      },
+      "sources": [
+        "https://www.inthemadcrowd.co.uk/ui/Match.aspx?oid=3375"
+      ],
+      "note": "Opening-day match evidence supersedes earlier-spell departure; exact dates remain unknown."
+    },
+    {
+      "club": "Peterborough",
+      "name": "Keith Oakes",
+      "before": {
+        "dateJoined": null,
+        "dateDeparted": "1978-09-01",
+        "confidence": "unresolved"
+      },
+      "after": {
+        "dateJoined": null,
+        "dateDeparted": null,
+        "openingDayMember": true,
+        "confidence": "confirmed"
+      },
+      "sources": [
+        "https://www.theposhtrust.co.uk/matchesplayed/1009/garry-butterworth/19900825-wrexham?order=asc&sort=srt"
+      ],
+      "note": "Opening-day match evidence supersedes earlier-spell departure; exact dates remain unknown."
+    }
+  ]
+}
