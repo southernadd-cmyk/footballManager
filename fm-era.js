@@ -4676,7 +4676,36 @@ Object.assign(OPENING_DAY_EVIDENCE,{
     ]
   }
 });
-const OPENING_DAY_ADDITIONS={Middlesbrough:{D:["Alan Kernaghan"]}};
+// Additional opening-day starters independently identified from the shirt-number archive.
+const OPENING_DAY_SUPPLEMENT={
+  "Norwich": [
+    "Paul Blades"
+  ],
+  "Man City": [
+    "Neil Pointon"
+  ],
+  "Wimbledon": [
+    "Carlton Fairweather"
+  ],
+  "Luton": [
+    "Darron McDonough",
+    "Dave Beaumont"
+  ],
+  "Crystal Palace": [
+    "Phil Barber",
+    "Glyn Hodges"
+  ],
+  "QPR": [
+    "Clive Wilson"
+  ]
+};
+const OPENING_DAY_SUPPLEMENT_SOURCE="https://www.squadnumbers.com/2020/09/24/a-look-back-at-1990-91/";
+for(const [team,names] of Object.entries(OPENING_DAY_SUPPLEMENT)){
+ const evidence=OPENING_DAY_EVIDENCE[team];
+ if(!evidence)throw Error('Missing opening-day evidence: '+team);
+ evidence.names=[...new Set([...evidence.names,...names])];
+}
+const OPENING_DAY_ADDITIONS={Middlesbrough:{D:["Alan Kernaghan"]},QPR:{M:["Clive Wilson"]}};
 Object.assign(OPENING_DAY_LATE_ARRIVALS.find(t=>t.name==="Chris Hughton"),{date:"1990-12-31",source:"https://en.wikipedia.org/wiki/1990%E2%80%9391_Tottenham_Hotspur_F.C._season"});
 OPENING_DAY_LATE_ARRIVALS.push(...[
   {
@@ -4716,7 +4745,7 @@ function historicalSquad(team,division){
  const players=Object.entries(entry.players).flatMap(([role,names])=>names.map(name=>{
   const old=archive.find(p=>key(p.name)===key(name));
   const skill=old?.skill??12;
-  return {name,role,skill,energy:18,value:marketValue(role,skill,division),selected:false,injured:false,source:'historical candidate',historicalSource:entry.source,...(OPENING_DAY_EVIDENCE[team]?.names.includes(name)?{openingDaySource:OPENING_DAY_EVIDENCE[team].source}: {})};
+  return {name,role,skill,energy:18,value:marketValue(role,skill,division),selected:false,injured:false,source:'historical candidate',historicalSource:entry.source,...(OPENING_DAY_EVIDENCE[team]?.names.includes(name)?{openingDaySource:OPENING_DAY_SUPPLEMENT[team]?.includes(name)?OPENING_DAY_SUPPLEMENT_SOURCE:OPENING_DAY_EVIDENCE[team].source}: {})};
  }));
  players.forEach((p,i)=>p.id=team+':'+i);autoPickXI(players);return players;
 }
