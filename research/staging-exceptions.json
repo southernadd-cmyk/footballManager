@@ -1,0 +1,98 @@
+{
+  "cutoff": "1990-08-25",
+  "basis": "Local audit of supplied squads_1990_91.json and club_summaries_1990_91.json; not independent historical verification.",
+  "counts": {
+    "records": 2582,
+    "clubs": 92,
+    "openingDayMembers": 2191,
+    "crossClubNameDobGroups": 102,
+    "missingFromExistingDatabase": 164
+  },
+  "quarantine": {
+    "club": "Chester",
+    "reason": "Provisional entries suspected of Manchester City contamination; do not activate until verified.",
+    "names": [
+      "Clive Allen",
+      "Jason Beckford",
+      "Mark Brennan",
+      "Ian Brightwell",
+      "Wayne Clarke",
+      "Tony Coton",
+      "Andy Dibble",
+      "Alan Harper",
+      "Adrian Heath",
+      "Colin Hendry",
+      "Andy Hill",
+      "Michael Hughes",
+      "Paul Lake",
+      "Martyn Margetson",
+      "Gary Megson",
+      "Neil Pointon",
+      "Niall Quinn",
+      "Steve Redmond",
+      "Peter Reid",
+      "Mark Ward",
+      "David White"
+    ]
+  },
+  "dateConflicts": [
+    {
+      "name": "Tony Dobson",
+      "club": "Coventry",
+      "dateJoined": "1991-01-17",
+      "dateDeparted": "1991-01-17"
+    },
+    {
+      "name": "Steve Livingstone",
+      "club": "Coventry",
+      "dateJoined": "1991-01-17",
+      "dateDeparted": "1991-01-17"
+    },
+    {
+      "name": "David Speedie",
+      "club": "Coventry",
+      "dateJoined": "1991-01",
+      "dateDeparted": "1991-02-01"
+    },
+    {
+      "name": "Kenny Sansom",
+      "club": "QPR",
+      "dateJoined": "1989-06-01",
+      "dateDeparted": "1989-06"
+    },
+    {
+      "name": "Kevin Poole",
+      "club": "Middlesbrough",
+      "dateJoined": "1987-08-27",
+      "dateDeparted": "1990-01"
+    },
+    {
+      "name": "Calvin Plummer",
+      "club": "Chesterfield",
+      "dateJoined": null,
+      "dateDeparted": "1983-08-01"
+    },
+    {
+      "name": "Keith Oakes",
+      "club": "Peterborough",
+      "dateJoined": null,
+      "dateDeparted": "1978-09-01"
+    }
+  ],
+  "clubsWithOneGoalkeeper": [
+    "Hull",
+    "Notts County",
+    "Watford",
+    "West Brom",
+    "West Ham",
+    "Cambridge",
+    "Exeter",
+    "Southend",
+    "Carlisle",
+    "Darlington",
+    "Doncaster",
+    "Hartlepool",
+    "Northampton",
+    "Torquay"
+  ]
+}
