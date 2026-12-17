@@ -1,0 +1,66 @@
+{
+  "cutoff": "1990-08-25",
+  "classification": "provisional continuity evidence only; neither registration nor uninterrupted membership is established",
+  "clubs": [
+    {
+      "club": "Swansea",
+      "sources": [
+        "https://www.11v11.com/teams/swansea-city/tab/players/season/1990/",
+        "https://www.11v11.com/teams/swansea-city/tab/players/season/1991/"
+      ],
+      "overlap": [
+        "Lee Bracey",
+        "Paul Chalmers",
+        "Chris Coleman",
+        "David D'Auria",
+        "Simon Davey",
+        "Mark Harris",
+        "David Hough",
+        "Tommy Hutchison",
+        "Andy Legg",
+        "Paul Raynor",
+        "Steve Thornber",
+        "Des Trick",
+        "Keith Walker"
+      ],
+      "missingFromCurrentCandidates": []
+    },
+    {
+      "club": "Newcastle",
+      "sources": [
+        "https://www.11v11.com/teams/newcastle-united/tab/players/season/1990/",
+        "https://www.11v11.com/teams/newcastle-united/tab/players/season/1991/"
+      ],
+      "overlap": [
+        "Roy Aitken",
+        "John Anderson",
+        "Billy Askew",
+        "Darren Bradshaw",
+        "Kevin Brock",
+        "John Burridge",
+        "Kevin Dillon",
+        "Wayne Fereday",
+        "John Gallacher",
+        "Bjorn Kristensen",
+        "Mark McGhee",
+        "Liam O'Brien",
+        "Mick Quinn",
+        "Ray Ranson",
+        "David Robinson",
+        "Kevin Scott",
+        "Mark Stimson",
+        "Paul Sweeney",
+        "Tommy Wright",
+        "Ian Bennett",
+        "Lee Clark",
+        "Archie Gourlay",
+        "Steve Howey",
+        "David Roche"
+      ],
+      "missingFromCurrentCandidates": [
+        "Billy Askew",
+        "Tommy Wright"
+      ]
+    }
+  ]
+}
