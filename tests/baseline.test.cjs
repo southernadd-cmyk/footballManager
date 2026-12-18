@@ -234,3 +234,32 @@ test('US16 a malformed hub launch saves nothing',()=>{
  assert.equal(JSON.parse(storage.get('football-manager-1990-save')).career.teamName,'Burnley');
  assert.match(html,/This hub launch could not be matched to a player, so progress will not be saved/);
 });
+
+test('Deploy tags every script and the worker with a hash of its contents',()=>{
+ const os=require('node:os'),path=require('node:path'),{stamp}=require('../tools/stamp-assets.cjs');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fm-stamp-'));
+ try{
+  const scripts=[...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1]);
+  assert.ok(scripts.length>=7,'scripts found');
+  fs.writeFileSync(path.join(dir,'index.html'),html);
+  for(const f of scripts)fs.copyFileSync(f,path.join(dir,f));
+  fs.writeFileSync(path.join(dir,'spatial-worker.mjs'),'self.onmessage=()=>{};');
+  const tags=stamp(dir),out=fs.readFileSync(path.join(dir,'index.html'),'utf8');
+  assert.deepEqual(Object.keys(tags).sort(),[...scripts,'spatial-worker.mjs'].sort());
+  for(const f of scripts)assert.ok(out.includes('src="'+f+'?v='+tags[f]+'"'),f);
+  assert.ok(out.includes("new Worker('spatial-worker.mjs?v="+tags['spatial-worker.mjs']+"'"),'worker tagged');
+  assert.ok(Object.values(tags).every(v=>/^[0-9a-f]{10}$/.test(v)));
+  assert.equal(out.replace(/\?v=[0-9a-f]{10}/g,''),html,'nothing else changes');
+  assert.throws(()=>stamp(dir),/Already tagged/,'never stamps twice');
+  // A changed file gets a new tag; an unchanged one keeps its tag, so it stays cached.
+  fs.writeFileSync(path.join(dir,'index.html'),html);fs.appendFileSync(path.join(dir,'fm-era.js'),'\n');
+  const again=stamp(dir);
+  assert.notEqual(again['fm-era.js'],tags['fm-era.js']);assert.equal(again['fm-data.js'],tags['fm-data.js']);
+  fs.writeFileSync(path.join(dir,'index.html'),html);fs.rmSync(path.join(dir,'spatial-worker.mjs'));
+  assert.throws(()=>stamp(dir),/ENOENT/,'a missing worker stops the deploy');
+  fs.writeFileSync(path.join(dir,'index.html'),html.replace('src="fm-era.js"','src="https://cdn.test/fm-era.js"'));
+  assert.throws(()=>stamp(dir),/Not a local script/);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+ assert.match(fs.readFileSync('.github/workflows/pages.yml','utf8'),/build-spatial-worker\.cjs\n(?:.*\n)*?\s+- run: node tools\/stamp-assets\.cjs \.\n\s+- uses: actions\/configure-pages/,'deploy stamps after building the worker');
+ assert.ok(!/\?v=/.test(html),'committed page keeps plain addresses');
+});
