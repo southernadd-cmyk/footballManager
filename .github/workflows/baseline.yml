@@ -16,6 +16,7 @@ jobs:
       - run: node --test tests/baseline.test.cjs tests/match-view.test.cjs tests/roster-integration.test.cjs tests/historical-careers.test.cjs
 
       - run: node research/build-opening-squads.cjs --check
+      - run: node tools/build-squads.cjs --check
       - run: node research/preview-roster-integration.cjs --check
       - run: node tools/roster-audit.cjs
       - run: node tools/engine-benchmark.cjs

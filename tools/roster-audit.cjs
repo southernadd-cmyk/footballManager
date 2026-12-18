@@ -1,4 +1,5 @@
 'use strict';
+// Audits the legacy candidate lists (pre-1990/91 import). New careers use fm-squads.js; see tools/build-squads.cjs.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const ctx=vm.createContext({});
 for(const f of ['fm-data.js','fm-era.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx);
@@ -7,7 +8,7 @@ const report=vm.runInContext(`(()=>{
  const norm=s=>s.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]/g,'');
  const names=new Map(),clubs=[];
  for(const [division,teams] of Object.entries(DIVS))for(const team of teams){
-  const entry=candidates[team],raw=SQUAD_TEMPLATES[team]||[],squad=makeSquad(team,Number(division));
+  const entry=candidates[team],raw=SQUAD_TEMPLATES[team]||[],squad=legacySquad(team,Number(division));
   const players=Object.entries(entry?.players||{}).flatMap(([role,list])=>list.map(name=>({name,role})));
   const local=new Map();
   for(const p of players){const k=norm(p.name);if(!local.has(k))local.set(k,[]);local.get(k).push(p);if(!names.has(k))names.set(k,[]);names.get(k).push({team,...p});}

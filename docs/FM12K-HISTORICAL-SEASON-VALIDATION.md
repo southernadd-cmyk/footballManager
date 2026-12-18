@@ -1,5 +1,7 @@
 # FM12K — historical season validation and release readiness
 
+> Superseded by [FM12Q](FM12Q-SQUAD-IMPORT.md): the maintainer cleared the release gate and new careers now use these squads. The validator now checks the live squads.
+
 ## Scope
 
 The opening 1990/91 research builder remains offline-only. This change exercises

@@ -8,13 +8,14 @@ function game(){
  const storage=new Map();
  const ctx=vm.createContext({URLSearchParams,URL,setTimeout:()=>1,clearTimeout(){},document:{addEventListener(){},getElementById(){return null}},localStorage:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)??null}});
  vm.runInContext(fs.readFileSync('fm-data.js','utf8'),ctx);
+ vm.runInContext(fs.readFileSync('fm-squads.js','utf8'),ctx);
  vm.runInContext(fs.readFileSync('fm-era.js','utf8'),ctx);
  vm.runInContext(fs.readFileSync('fm-match.js','utf8'),ctx);
  vm.runInContext(script.replace(/showStart\(\);\s*$/,''),ctx);
  return code=>vm.runInContext(code,ctx);
 }
 test('four divisions and 92 unique clubs',()=>{const g=game();assert.equal(g('Object.keys(DIVS).length'),4);assert.equal(g('new Set(Object.values(DIVS).flat()).size'),92);});
-test('new career and save round trip',()=>{const g=game();assert.equal(g("ST=freshState(DIVS[4][0]); ST.players.length"),20);assert.equal(g('ST.division'),4);assert.equal(g('selPlayers().length'),11);assert.equal(g('save(); ST=null; load()'),true);assert.equal(g('ST.matchDay'),0);});
+test('new career and save round trip',()=>{const g=game();assert.ok(g("ST=freshState(DIVS[4][0]); ST.players.length")>=20);assert.equal(g('ST.division'),4);assert.equal(g('selPlayers().length'),11);assert.equal(g('save(); ST=null; load()'),true);assert.equal(g('ST.matchDay'),0);});
 test('match timeline agrees with final score',()=>{const g=game();assert.equal(g("ST=freshState(DIVS[4][0]); Array.from({length:100},()=>{const r=simMatch(getOpp());return r.events.every((e,i)=>e.min>=1&&e.min<=90&&(!i||e.min>=r.events[i-1].min))&&r.events.at(-1).ms===r.myG&&r.events.at(-1).os===r.oppG}).every(Boolean)"),true);});
 test('result updates both teams and advances matchday',()=>{const g=game();assert.equal(g("ST=freshState(DIVS[4][0]); const opp=getOpp(); applyResult(2,1,opp); ST.matchDay===1 && ST.currentOpponent===null && ST.leagueTable.find(t=>t.name===ST.teamName).pts===3 && ST.leagueTable.find(t=>t.name===opp.name).a===2 && ST.leagueTable.every(t=>t.p===1)"),true);});
 test('hub flags remain disabled during development',()=>{const m=JSON.parse(fs.readFileSync('hub.config.json','utf8').replace(/^\uFEFF/,''));assert.equal(m.hubs.switch,false);assert.equal(m.hubs.benny,false);});
@@ -23,7 +24,7 @@ test('manual scan begins neutral, wraps through neutral and selects only highlig
 test('auto parking and resume do not activate choices',()=>{const g=game();assert.equal(g("scanPrefs.mode='auto';scanPrefs.parking='auto';scanPrefs.parkLoops=1;scanPrefs.speech=false;scanItems=[{classList:{toggle(){}},dataset:{speak:'Test'}}];scanIdx=0;scanAdvance();parked && scanIdx===-1"),true);});
 
 test('recovered archive contains all 1700 source records, including excluded Colchester',()=>{const g=game();assert.equal(g('Object.keys(SQUAD_TEMPLATES).length'),85);assert.equal(g('Object.values(SQUAD_TEMPLATES).flat().length'),1700);assert.equal(g('SQUAD_TEMPLATES.Arsenal[0].name'),'David Seaman');assert.equal(g("Object.values(DIVS).flat().filter(t=>!SQUAD_TEMPLATES[t]).length"),8);});
-test('every club starts with a unique playable squad and legal XI, numeric values and budget',()=>{const g=game();assert.equal(g("Object.values(DIVS).flat().every(t=>{ST=freshState(t);return ST.players.length===(HISTORICAL_STARTERS[t]?Object.values(openingDayCandidate(t,HISTORICAL_STARTERS[t]).players).flat().length:20) && new Set(ST.players.map(p=>p.name.toLowerCase())).size===ST.players.length && validXI(ST.players) && ST.balance===STARTING_BALANCE[ST.division] && ST.players.every(p=>Number.isFinite(p.value)&&p.value>0)})"),true);});
+test('every club starts with a unique playable squad and legal XI, numeric values and budget',()=>{const g=game();assert.equal(g("Object.values(DIVS).flat().every(t=>{ST=freshState(t);return ST.players.length>=Math.max(20,OPENING_SQUADS[t].length) && new Set(ST.players.map(p=>p.name.toLowerCase())).size===ST.players.length && validXI(ST.players) && ST.balance===STARTING_BALANCE[ST.division] && ST.players.every(p=>Number.isFinite(p.value)&&p.value>0)})"),true);});
 test('matchweeks have paired fixtures, home and away opponents and balanced league totals',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');const opponents=new Set(); for(let i=0;i<seasonLength();i++){autoPickXI(ST.players);const opp=getOpp();opponents.add(opp.name+':'+opp.home);applyResult(1,1,opp);} opponents.size===seasonLength() && ST.leagueTable.every(t=>t.p===seasonLength()) && ST.leagueTable.reduce((a,t)=>a+t.f-t.a,0)===0 && ST.leagueTable.find(t=>t.name===ST.teamName).pts===seasonLength()"),true);});
 test('all division wage ranges and budgets match the recovered data and income is applied',()=>{const g=game();assert.equal(g("Object.keys(DIVS).every(d=>{ST=freshState(DIVS[d][0]);return ST.players.every(p=>weeklyWage(p,d)>=WAGES_PER_WEEK[d].min && weeklyWage(p,d)<=WAGES_PER_WEEK[d].max) && Number.isFinite(clubFinance(ST.players,d).net)})"),true);assert.equal(g("ST=freshState('Aldershot');const before=ST.balance,net=clubFinance(ST.players,ST.division).net;applyResult(0,0,getOpp());ST.balance===before+net"),true);});
 test('promotion preserves 92 unique league memberships and correct division sizes',()=>{const g=game();assert.equal(g("ST=freshState('Aldershot');swapDivisionClub(ST.divisions,ST.teamName,4,3);ST.divisions[3].includes(ST.teamName)&&ST.divisions[4].length===24&&ST.divisions[3].length===24&&new Set(Object.values(ST.divisions).flat()).size===92"),true);});
@@ -34,7 +35,7 @@ test('voice preference mapping validates settings and resolves saved name first'
 test('pagination visits every player and league row without duplication',()=>{const g=game();assert.equal(g("ST=freshState('Exeter'); [ST.players,ST.leagueTable].every(list=>[3,5,8].every(size=>{const first=pageSlice(list,0,size);const all=Array.from({length:first.pages},(_,i)=>pageSlice(list,i,size).items).flat();return all.length===list.length&&all.every((v,i)=>v===list[i])&&pageSlice(list,-1,size).index===0&&pageSlice(list,999,size).index===first.pages-1}))"),true);});
 test('empty pagination is safe',()=>{const g=game();assert.equal(g("pageSlice([],9,5).pages===1&&pageSlice([],9,5).items.length===0"),true);});
 
-test('all 92 clubs have two or three keepers and a fit replacement',()=>{const g=game();assert.equal(g("Object.values(DIVS).flat().every(team=>{ST=freshState(team);const keepers=ST.players.filter(p=>p.role==='GK');if(keepers.length<2||keepers.length>3)return false;keepers.find(p=>p.selected).energy=0;return autoPickXI(ST.players)&&validXI(ST.players)})"),true);});
+test('all 92 clubs have two or three keepers and a fit replacement',()=>{const g=game();assert.equal(g("Object.values(DIVS).flat().every(team=>{ST=freshState(team);const keepers=ST.players.filter(p=>p.role==='GK');if(keepers.length<2)return false;keepers.find(p=>p.selected).energy=0;return autoPickXI(ST.players)&&validXI(ST.players)})"),true);});
 
 test('formations select exact role counts or leave selection unchanged when unavailable',()=>{const g=game();assert.equal(g("Object.values(DIVS).flat().every(team=>{ST=freshState(team);return Object.keys(FORMATIONS).every(name=>{const before=JSON.stringify(ST.players);const possible=formationAvailable(ST.players,name);return possible?(pickFormation(ST.players,name)&&formationValid(ST.players,name)):(!pickFormation(ST.players,name)&&JSON.stringify(ST.players)===before)})})"),true);});
 test('formation persists in a career save',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');ST.formation='4-3-3';save();ST=null;load()&&ST.formation==='4-3-3'"),true);});
@@ -102,13 +103,13 @@ test('background results favour stronger squads and home sides without guarantee
  assert.equal(g("Object.values(DIVS).flat().every(t=>{const p=computerProfile(t);return Number.isFinite(p.attack)&&Number.isFinite(p.defence)&&p.attack>0&&p.defence>0})"),true);
 });
 
-test('historical batch contains real named candidates without generated starting reserves',()=>{const g=game();assert.equal(g("Object.keys(HISTORICAL_STARTERS).every(t=>{const p=makeSquad(t,1);return formationAvailable(p,'4-4-2')&&p.every(q=>q.source==='historical candidate'&&q.historicalSource)&&new Set(p.map(q=>q.name)).size===p.length})"),true);});
+test('historical batch contains real named candidates without generated starting reserves',()=>{const g=game();assert.equal(g("Object.keys(HISTORICAL_STARTERS).every(t=>{const p=legacySquad(t,1);return formationAvailable(p,'4-4-2')&&p.every(q=>q.source==='historical candidate'&&q.historicalSource)&&new Set(p.map(q=>q.name)).size===p.length})"),true);});
 
 test('documented later transfers are excluded from destination opening-day candidates without deleting season evidence',()=>{const g=game();assert.equal(g("OPENING_DAY_TRANSFERS.every(t=>{const all={...HISTORICAL_STARTERS,...FIRST_DIVISION_CANDIDATES,...SECOND_DIVISION_CANDIDATES,...THIRD_DIVISION_CANDIDATES,...FOURTH_DIVISION_CANDIDATES};return Object.values(all[t.to].players).flat().includes(t.name)&&!Object.values(openingDayCandidate(t.to,all[t.to]).players).flat().includes(t.name)&&Object.values(openingDayCandidate(t.from,all[t.from]).players).flat().includes(t.name)&&t.source&&t.date})"),true);});
 
 test('club-history later arrivals are excluded while raw candidate evidence is preserved',()=>{const g=game();assert.equal(g("OPENING_DAY_LATE_ARRIVALS.every(t=>{const all={...HISTORICAL_STARTERS,...FIRST_DIVISION_CANDIDATES,...SECOND_DIVISION_CANDIDATES,...THIRD_DIVISION_CANDIDATES,...FOURTH_DIVISION_CANDIDATES};return Object.values(all[t.team].players).flat().includes(t.name)&&!Object.values(openingDayCandidate(t.team,all[t.team]).players).flat().includes(t.name)&&t.source&&t.date})"),true);});
 
-test('opening-day evidence retains known players and adds missing Kernaghan',()=>{const g=game();assert.equal(g("Object.values(openingDayCandidate('Middlesbrough',SECOND_DIVISION_CANDIDATES.Middlesbrough).players).flat().includes('Alan Kernaghan')"),true);assert.equal(g("makeSquad('Chelsea',1).find(p=>p.name==='Dave Beasant').openingDaySource===OPENING_DAY_EVIDENCE.Chelsea.source"),true);});
+test('opening-day evidence retains known players and adds missing Kernaghan',()=>{const g=game();assert.equal(g("Object.values(openingDayCandidate('Middlesbrough',SECOND_DIVISION_CANDIDATES.Middlesbrough).players).flat().includes('Alan Kernaghan')"),true);assert.equal(g("legacySquad('Chelsea',1).find(p=>p.name==='Dave Beasant').openingDaySource===OPENING_DAY_EVIDENCE.Chelsea.source"),true);});
 
 test('graphical match clock names the competition and round instead of a generic label',()=>{assert.ok(!html.includes('League or cup match'));assert.match(html,/const mode=!career\?'Research preview':opp\.competition\?CUP_NAMES\[opp\.competition\]\+' · '\+opp\.round:'Division '\+ST\.division\+' · League match '/);});
 
@@ -183,7 +184,7 @@ function hubGame(storage,search,{parentOrigin='https://host.test',path='/switch/
  const win={location:{origin:'https://host.test',search},parent,addEventListener(){}};
  const ctx=vm.createContext({URLSearchParams,URL,window:win,location:win.location,setTimeout:()=>1,clearTimeout(){},document:{referrer:'',addEventListener(){},getElementById(){return null}},
   localStorage:{setItem:(k,v)=>storage.set(k,String(v)),getItem:k=>storage.get(k)??null}});
- for(const f of ['fm-data.js','fm-era.js','fm-match.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx);
+ for(const f of ['fm-data.js','fm-squads.js','fm-era.js','fm-match.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx);
  vm.runInContext(script.replace(/showStart\(\);\s*$/,''),ctx);
  return code=>vm.runInContext(code,ctx);
 }
@@ -260,6 +261,58 @@ test('Deploy tags every script and the worker with a hash of its contents',()=>{
   fs.writeFileSync(path.join(dir,'index.html'),html.replace('src="fm-era.js"','src="https://cdn.test/fm-era.js"'));
   assert.throws(()=>stamp(dir),/Not a local script/);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
- assert.match(fs.readFileSync('.github/workflows/pages.yml','utf8'),/build-spatial-worker\.cjs\n(?:.*\n)*?\s+- run: node tools\/stamp-assets\.cjs \.\n\s+- uses: actions\/configure-pages/,'deploy stamps after building the worker');
+ assert.match(fs.readFileSync('.github/workflows/pages.yml','utf8'),/build-spatial-worker\.cjs\r?\n(?:.*\r?\n)*?\s+- run: node tools\/stamp-assets\.cjs \.\r?\n\s+- uses: actions\/configure-pages/,'deploy stamps after building the worker');
  assert.ok(!/\?v=/.test(html),'committed page keeps plain addresses');
+});
+
+// 1990/91 squad import: reviewed real players unchanged, temporary academy players only as cover.
+test('new careers use every reviewed 1990/91 player, unchanged, at all 92 clubs',()=>{const g=game();
+ assert.equal(g("Object.keys(OPENING_SQUADS).length"),92);
+ assert.equal(g("Object.values(OPENING_SQUADS).flat().length"),2023);
+ assert.equal(g(`Object.entries(DIVS).every(([d,teams])=>teams.every(t=>{const s=makeSquad(t,+d),real=s.filter(p=>p.source==='historical');
+  return JSON.stringify(real.map(p=>[p.id,p.name,p.role,p.skill,p.dateOfBirth||'']))===JSON.stringify(OPENING_SQUADS[t].map(r=>['h:'+r[0],r[1],r[2],r[4],r[3]]))
+   &&real.every(p=>p.value===marketValue(p.role,p.skill,+d)&&['earlier game rating','estimate'].includes(p.ratingSource))
+   &&s.every(p=>p.source==='historical'||p.source==='academy');}))`),true);
+ // Ratings the game already had are kept for the same player at the same club.
+ assert.equal(g("makeSquad('Arsenal',1).find(p=>p.name==='David Seaman').skill"),19);
+ assert.equal(g("makeSquad('Arsenal',1).find(p=>p.name==='David Seaman').selected"),true);
+});
+test('academy players cover keepers, every formation and a spare in each role, and are always labelled',()=>{const g=game();
+ assert.equal(g("JSON.stringify(ACADEMY_COVER)"),'{"GK":2,"D":6,"M":6,"A":5}');
+ assert.equal(g(`Object.entries(DIVS).every(([d,teams])=>teams.every(t=>{const s=makeSquad(t,+d),count=r=>s.filter(p=>p.role===r).length;
+  return s.length>=20&&count('GK')>=2&&Object.values(FORMATIONS).every(f=>Object.entries(f).every(([r,n])=>count(r)>=n+1))&&Object.keys(FORMATIONS).every(f=>formationAvailable(s,f))
+   &&new Set(s.map(p=>p.name.toLowerCase())).size===s.length;}))`),true);
+ const academy=g(`JSON.stringify(Object.entries(DIVS).flatMap(([d,teams])=>teams.flatMap(t=>makeSquad(t,+d).filter(p=>p.source==='academy').map(p=>({...p,team:t,division:+d})))))`);
+ const list=JSON.parse(academy),real=new Set(g("JSON.stringify(Object.values(OPENING_SQUADS).flat().map(r=>r[1].toLowerCase()))").length&&JSON.parse(g("JSON.stringify(Object.values(OPENING_SQUADS).flat().map(r=>r[1].toLowerCase()))")));
+ assert.equal(list.length,111);
+ for(const p of list){
+  assert.ok(p.temporary&&p.id.startsWith(p.team+':academy:'),p.name);
+  assert.ok(p.age>=16&&p.age<=19,p.name+' age '+p.age);
+  assert.match(p.name,/^[A-Z][a-z]+ [A-Z][a-z]+$/);
+  assert.ok(!real.has(p.name.toLowerCase()),'shares a real player name: '+p.name);
+  assert.ok(p.skill>=2&&p.skill<=[0,11,9,6,5][p.division],p.name+' skill');
+ }
+ // Hull have one researched keeper, so an academy keeper is added; Walsall need none.
+ assert.equal(g("makeSquad('Hull',2).filter(p=>p.role==='GK'&&p.source==='academy').length"),1);
+ assert.equal(g("makeSquad('Walsall',4).filter(p=>p.source==='academy').length"),0);
+ assert.equal(g("JSON.stringify(makeSquad('Rochdale',4))===JSON.stringify(makeSquad('Rochdale',4))"),true,'deterministic');
+});
+test('adding real players to the data automatically drops the academy players they replace',()=>{const g=game();
+ const before=g("makeSquad('Hull',2).filter(p=>p.source==='academy').map(p=>p.role).join()");
+ assert.ok(before.includes('GK'));
+ g("OPENING_SQUADS.Hull.push(['0000000000aa','Test Keeper','GK','1965-01-01',9,'',0])");
+ const after=g("makeSquad('Hull',2)");
+ assert.equal(g("makeSquad('Hull',2).filter(p=>p.role==='GK'&&p.source==='academy').length"),0);
+ assert.equal(g("makeSquad('Hull',2).some(p=>p.name==='Test Keeper')"),true);
+ g("OPENING_SQUADS.Hull.pop()");
+});
+test('existing saves keep their squads, and the transfer market offers real players only',()=>{const g=game();
+ g("ST=freshState('Hull');ST.players=legacySquad('Hull',2);save();ST=null;load()");
+ assert.equal(g("ST.players.some(p=>p.source==='academy')"),false,'a saved squad is not rebuilt on load');
+ assert.ok(html.includes("makeSquad(t,ST.division).filter(p=>p.source==='historical'||p.source==='recovered'||p.source==='historical candidate')"),'academy players are never offered');
+ assert.ok(html.includes("player.source==='academy'?' (academy)'"),'academy shown on the squad screen');
+ assert.ok(html.includes("player.source==='academy'?', academy player':''"),'and read out');
+ assert.match(html,/<script src="fm-data\.js"><\/script>\n<script src="fm-squads\.js"><\/script>\n<script src="fm-era\.js"><\/script>/);
+ // Emergency cover for bans and injuries is also a labelled academy player.
+ assert.equal(g("(()=>{const p=makeSquad('Hull',2);p.filter(q=>q.role==='GK').forEach(q=>q.injuryMatches=3);disciplinaryCover(p,'Hull',2);const c=p.find(q=>q.disciplinaryCover);return c.source+' '+c.temporary+' '+c.role})()"),'academy true GK');
 });

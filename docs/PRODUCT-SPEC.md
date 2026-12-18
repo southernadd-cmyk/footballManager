@@ -52,7 +52,7 @@ Priority M=must for v1, S=should, C=could. Each story has a stable ID and observ
 ## 5. Functional requirements
 | ID | Requirement | Verification |
 |---|---|---|
-| FR01 | 1990–91 initial 92-club structure (20/24/24/24); 20-player starting squads, 2–3 GK; named players with role, skill, fitness, value and provenance | all-club data audit; synthetic reserves explicit |
+| FR01 | 1990–91 initial 92-club structure (20/24/24/24); researched opening squads of at least 20 with 2+ GK and cover for every formation; named players with role, skill, fitness, value and provenance | all-club data audit; temporary academy players explicit |
 | FR02 | 4-4-2, 4-3-3, 5-3-2, 3-5-2, 4-5-1, 4-2-4; one GK; no 4-2-3-1 until specialist roles approved | exact role counts; invalid/injured selection blocked |
 | FR03 | Tactics: defensive/balanced/attacking, short/mixed/long, ground/mixed/high, zonal/man-to-man | compare deterministic scenarios, trade-offs, fatigue |
 | FR04 | Event-driven match simulation. Possessions, passes, interceptions, tackles, crosses, shots, saves, misses and goals are causal events, not fabricated commentary after a preselected score. Generate second half after halftime decisions. | seeded tests, event ordering, player identities, possession and score invariants |
@@ -110,7 +110,7 @@ Use shared Narbe messages per hub protocol; profile opt-in only after verified i
 | FM09 | Training, fitness, injuries and development | FR11; US13 | planned |
 | FM10 | Difficulty and relaxed mode | US19 | planned |
 | FM11 | Career records and promotion/relegation refinements | FR12; US15,20 | planned |
-| FM12 | Historical squad validation/editor | FR01; US21 | planned; editor optional |
+| FM12 | Historical squad validation/editor | FR01; US21 | 1990/91 squads in new careers (FM12Q-SQUAD-IMPORT.md); editor optional |
 | FM13 | Versioned saves and match recovery/profile isolation | FR13; US16–17 | done: versioned saves, match recovery, single-apply results and hub profile saves (FM13-MATCH-RECOVERY.md) |
 | FM14 | Tutorial and comprehensive speech/access audit | US01–04,18; NFR01–05 | planned |
 | FM15 | Hub integration, optional achievements | FR14; US20 | planned |

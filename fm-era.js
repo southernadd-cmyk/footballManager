@@ -4795,7 +4795,9 @@ function historicalSquad(team,division){
  }));
  players.forEach((p,i)=>p.id=team+':'+i);autoPickXI(players);return players;
 }
-function makeSquad(team,division){
+// Squads from before the 1990/91 research import. New careers no longer use them; they stay for
+// the research comparison tools and for any club missing from OPENING_SQUADS.
+function legacySquad(team,division){
   const historical=historicalSquad(team,division);if(historical)return historical;
   const seen=new Set(), players=[];
   for(const p of SQUAD_TEMPLATES[team]||[]){
@@ -4814,6 +4816,48 @@ function makeSquad(team,division){
   while(players.length>20){const i=players.findLastIndex(p=>p.role!=='GK'&&players.filter(q=>q.role===p.role).length>XI_FORMATION[p.role]);if(i<0)break;players.splice(i,1);}
   while(players.length<20){const role=Object.keys(SQUAD_TARGET).find(r=>players.filter(p=>p.role===r).length<SQUAD_TARGET[r])||'M';reserve(role);}
   players.forEach((p,i)=>p.id=team+':'+i);
+  autoPickXI(players);
+  return players;
+}
+
+// Opening 1990/91 squads (fm-squads.js): every reviewed real player, unchanged, plus temporary
+// academy players only where a club needs them. Academy players are fictional and always labelled:
+// source 'academy', temporary:true. They are generated from the data, so a later import that adds
+// real players automatically leaves fewer of them in new careers. Existing saves keep their squads.
+const SQUAD_CUTOFF='1990-08-25';
+// Two keepers, enough of each role for every formation (4-2-4 included) plus one spare for an injury
+// or ban, and at least 20 players in all.
+const ACADEMY_COVER=Object.fromEntries(['GK','D','M','A'].map(r=>[r,Math.max(...Object.values(FORMATIONS).map(f=>f[r]))+1]));
+const MIN_SQUAD=20;
+const ACADEMY_SKILL={1:10,2:8,3:5,4:4};
+const ACADEMY_FIRST=['Lee','Darren','Craig','Wayne','Jason','Gary','Paul','Mark','Stuart','Neil','Dean','Carl','Scott','Kevin','Martin','Andrew','Simon','Richard','Jamie','Steven','Matthew','Ian','Robert','Christopher','Daniel','Anthony','Michael','Shaun','Glen','Ross','Gavin','Barry','Colin','Stephen','Nicky','Adrian','Damian','Jonathan','Marcus','Tony','Philip','Alan','Graham','Russell','Kieran','Ryan','Liam','Danny','Jody','Trevor'];
+const ACADEMY_LAST=['Hargreaves','Whitlock','Pennington','Ashworth','Brindley','Catterall','Dunmore','Fairclough','Gatenby','Holroyd','Ingleby','Kershaw','Lomax','Marland','Netherwood','Oddie','Pickering','Ramsbottom','Sowerby','Tattersall','Underwood','Varley','Wadsworth','Yeadon','Aspinall','Birtwistle','Coupland','Dewhurst','Eccleston','Fenwick','Greenhalgh','Haworth','Illingworth','Jowett','Kitchener','Lightfoot','Mottram','Nuttall','Ormerod','Pilling','Rawcliffe','Shuttleworth','Thistlethwaite','Uttley','Walmsley','Bramall','Clegg','Dransfield','Earnshaw','Foulds','Gledhill','Hepworth','Kenworthy','Lumb','Midgley','Normington','Oldroyd','Pashley','Riley','Stansfield','Thewlis','Wainwright','Battersby','Calvert','Driffield','Entwistle','Fawcett','Grimshaw','Horsfall','Jagger','Lister','Marsden','Pollard','Roebuck','Sugden','Townend','Whiteley','Ackroyd','Brearley','Crowther'];
+const squadHash=t=>{let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619)>>>0;return h;};
+let realNames=null;
+// A fictional academy player never shares a name with a researched player anywhere in the league,
+// or with anyone already in the squad.
+function academyPlayer(team,division,role,players,tag){
+  realNames??=new Set(Object.values(typeof OPENING_SQUADS==='undefined'?{}:OPENING_SQUADS).flat().map(r=>r[1].toLowerCase()));
+  const taken=new Set(players.map(p=>p.name.toLowerCase()));
+  let n=0,name,h;
+  do{h=squadHash(team+'|'+tag+'|'+n++);name=ACADEMY_FIRST[h%ACADEMY_FIRST.length]+' '+ACADEMY_LAST[(h>>>8)%ACADEMY_LAST.length];}while(realNames.has(name.toLowerCase())||taken.has(name.toLowerCase()));
+  // Born between 26 August 1970 and 25 August 1974: aged 16 to 19 at the cut-off.
+  const born=new Date(Date.UTC(1970,7,26)+((h>>>3)%1460)*86400000),age=1990-born.getUTCFullYear()-(born.toISOString().slice(5,10)>SQUAD_CUTOFF.slice(5)?1:0);
+  const skill=Math.max(2,ACADEMY_SKILL[division]+(h>>>16)%3-1);
+  return {id:team+':academy:'+tag,name,role,dateOfBirth:born.toISOString().slice(0,10),age,skill,energy:18,value:marketValue(role,skill,division),selected:false,injured:false,source:'academy',temporary:true};
+}
+function padAcademy(team,division,players){
+  let n=0;const count=r=>players.filter(p=>p.role===r).length;
+  for(const [role,need] of Object.entries(ACADEMY_COVER))while(count(role)<need)players.push(academyPlayer(team,division,role,players,role+(++n)));
+  const order=['M','D','A','M','D','GK'];let i=0;
+  while(players.length<MIN_SQUAD){const role=order[i++%order.length];players.push(academyPlayer(team,division,role,players,role+(++n)));}
+  return players;
+}
+function makeSquad(team,division){
+  const rows=typeof OPENING_SQUADS==='undefined'?null:OPENING_SQUADS[team];
+  if(!rows)return legacySquad(team,division);
+  const players=rows.map(([id,name,role,dateOfBirth,skill,secondary,rated])=>({id:'h:'+id,name,role,skill,energy:18,value:marketValue(role,skill,division),selected:false,injured:false,source:'historical',...(dateOfBirth?{dateOfBirth}:{}),...(secondary?{secondaryRoles:secondary.split('')}:{}),ratingSource:rated?'earlier game rating':'estimate'}));
+  padAcademy(team,division,players);
   autoPickXI(players);
   return players;
 }
@@ -4945,9 +4989,8 @@ function cupDates(length,key){const start=key==='league'?1:6;return Array.from({
   let added=0;
   for(const [role,count] of Object.entries(XI_FORMATION)){
    while(players.filter(p=>p.role===role&&!(p.suspension>0)&&!(p.injuryMatches>0)).length<count){
-    let i=1;while(players.some(p=>p.id===team+':discipline-cover:'+i))i++;
-    const skill=division===1?11:division===2?9:division===3?7:6;
-    players.push({id:team+':discipline-cover:'+i,name:'Academy cover '+i,role,skill,energy:18,value:marketValue(role,skill,division),selected:false,injured:false,source:'fictional reserve',disciplinaryCover:true});added++;
+    let i=1;while(players.some(p=>p.id===team+':academy:cover'+i))i++;
+    players.push({...academyPlayer(team,division,role,players,'cover'+i),disciplinaryCover:true});added++;
    }
   }
   return added;

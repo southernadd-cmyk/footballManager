@@ -1,16 +1,14 @@
 'use strict';
-// Offline integration exercise: no production roster, browser or save is modified.
+// Full-season validation of the squads new careers actually use (fm-squads.js plus academy cover),
+// through the real career controller in a Node VM: every club, every formation, both cups.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const {buildHistoricalCareers}=require('./build-historical-careers.cjs');
-const {loadInputs}=require('./preview-roster-integration.cjs');
 const ROOT=path.join(__dirname,'..');
 const clone=x=>JSON.parse(JSON.stringify(x));
 function validateHistoricalSeasons(seed=199091){
- const {research,game}=loadInputs(),candidate=buildHistoricalCareers(research,game);
- const memory=new Map(),ctx=vm.createContext({assert,HISTORICAL:clone(candidate.squads),SEED:seed,
+ const memory=new Map(),ctx=vm.createContext({assert,SEED:seed,
   setTimeout:()=>1,clearTimeout(){},document:{addEventListener(){},getElementById(){return null}},
   localStorage:{setItem:(k,v)=>memory.set(k,v),getItem:k=>memory.get(k)??null}});
- for(const file of ['fm-data.js','fm-era.js','fm-match.js'])vm.runInContext(fs.readFileSync(path.join(ROOT,file),'utf8'),ctx,{filename:file});
+ for(const file of ['fm-data.js','fm-squads.js','fm-era.js','fm-match.js'])vm.runInContext(fs.readFileSync(path.join(ROOT,file),'utf8'),ctx,{filename:file});
  const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
  assert.equal(scripts.length,1,'Expected one inline career controller');
@@ -19,16 +17,9 @@ function validateHistoricalSeasons(seed=199091){
  vm.runInContext(controller.replace(/showStart\(\);\s*$/,''),ctx,{filename:'index.html'});
  const results=vm.runInContext(`
   (() => {
-   const original=makeSquad,originalProfile=computerProfile;
-   const legacy=JSON.stringify(original(DIVS[1][0],1));
-   const byTeam=new Map(HISTORICAL.map(s=>[s.team,s])),profiles=new Map();
+   const originalProfile=computerProfile,profiles=new Map();
    Math.random=matchRng(SEED);
-   makeSquad=(team,division)=>{
-    const squad=byTeam.get(team);
-    assert.ok(squad,'Unexpected club '+team);
-    assert.equal(squad.division,division);
-    return JSON.parse(JSON.stringify(squad.players));
-   };
+   const real=new Set(Object.values(OPENING_SQUADS).flat().map(r=>r[1].toLowerCase()));
    // Background fixtures use the production profile algorithm with immutable opening
    // data; cache only these identical profiles, not managed squads or results.
    computerProfile=(team,divisions=DIVS)=>{
@@ -37,11 +28,20 @@ function validateHistoricalSeasons(seed=199091){
    };
    const report=[];
    try {
-    for(const squad of HISTORICAL){
-     ST=freshState(squad.team);
-     const label=squad.team,originalIDs=ST.players.map(p=>p.id);
-     assert.equal(ST.players.length,squad.players.length,label);
-     assert.ok(ST.players.every(p=>p.source==='historical research candidate'),label);
+    for(const [division,teams] of Object.entries(DIVS))for(const team of teams){
+     ST=freshState(team);
+     const label=team,originalIDs=ST.players.map(p=>p.id),rows=OPENING_SQUADS[team];
+     assert.equal(ST.division,+division,label);
+     // Every reviewed real player, unchanged; anything else is labelled temporary academy cover.
+     const historical=ST.players.filter(p=>p.source==='historical'),academy=ST.players.filter(p=>p.source!=='historical');
+     assert.deepEqual(historical.map(p=>[p.id,p.name,p.role,p.skill]),rows.map(r=>['h:'+r[0],r[1],r[2],r[4]]),label+' historical players');
+     assert.ok(academy.every(p=>p.source==='academy'&&p.temporary&&p.age>=16&&p.age<=19&&!real.has(p.name.toLowerCase())),label+' academy labelling');
+     assert.equal(new Set(ST.players.map(p=>p.name.toLowerCase())).size,ST.players.length,label+' duplicate names');
+     assert.ok(ST.players.filter(p=>p.role==='GK').length>=2,label+' two keepers');
+     assert.ok(ST.players.length>=20,label+' squad size');
+     for(const f of Object.keys(FORMATIONS)){
+      assert.ok(Object.entries(FORMATIONS[f]).every(([r,n])=>ST.players.filter(p=>p.role===r).length>=n+1),label+' '+f+' with a spare in every role');
+     }
      assert.ok(formationValid(ST.players,ST.formation),label+' opening XI');
      let fixtures=0,cupMatches=0,substitutions=0,restoreChecks=0,stressEvents=0;
      const expected=seasonLength(),seen=new Set();
@@ -113,23 +113,18 @@ function validateHistoricalSeasons(seed=199091){
      }
      assert.ok(originalIDs.every(id=>ST.players.some(p=>p.id===id)),label+' historical identity lost');
      const cover=ST.players.filter(p=>!originalIDs.includes(p.id));
-     assert.ok(cover.every(p=>p.source==='fictional reserve'&&p.disciplinaryCover),label+' unlabelled cover');
-     if(squad.keeperCount===1)assert.ok(cover.some(p=>p.role==='GK'),label+' missing emergency keeper');
-     report.push({club:label,division:squad.division,openingPlayers:originalIDs.length,openingKeepers:squad.keeperCount,leagueMatches:expected,cupMatches,substitutions,restoreChecks,stressEvents,emergencyCover:cover.length});
+     assert.ok(cover.every(p=>p.source==='academy'&&p.temporary&&p.disciplinaryCover),label+' unlabelled cover');
+     report.push({club:label,division:+division,historicalPlayers:historical.length,historicalKeepers:historical.filter(p=>p.role==='GK').length,academyPlayers:academy.length,leagueMatches:expected,cupMatches,substitutions,restoreChecks,stressEvents,emergencyCover:cover.length});
     }
-   } finally {makeSquad=original;computerProfile=originalProfile;}
-   assert.equal(JSON.stringify(makeSquad(DIVS[1][0],1)),legacy,'Legacy roster changed');
+   } finally {computerProfile=originalProfile;}
    return report;
   })()
  `,ctx,{filename:'isolated-historical-season-validation',timeout:120000});
  const clubs=clone(results),sum=k=>clubs.reduce((s,c)=>s+c[k],0);
- return {status:'offline-validation-only',seed,clubs,summary:{clubs:clubs.length,openingPlayers:sum('openingPlayers'),leagueMatches:sum('leagueMatches'),cupMatches:sum('cupMatches'),substitutions:sum('substitutions'),restoreChecks:sum('restoreChecks'),stressEvents:sum('stressEvents'),emergencyCover:sum('emergencyCover'),clubsNeedingEmergencyCover:clubs.filter(c=>c.emergencyCover>0).length,withheld:candidate.withheld.length,missingBackup:candidate.summary.missingBackup,activationAllowed:false,releaseBlockers:['opening-day-registration-not-certified','source-reuse-permission-unconfirmed',...(candidate.withheld.length?['flagged-candidates-unresolved']:[]),...(candidate.summary.missingBackup.length?['missing-backup-keepers']:[])]}};
+ return {seed,clubs,summary:{clubs:clubs.length,historicalPlayers:sum('historicalPlayers'),academyPlayers:sum('academyPlayers'),leagueMatches:sum('leagueMatches'),cupMatches:sum('cupMatches'),substitutions:sum('substitutions'),restoreChecks:sum('restoreChecks'),stressEvents:sum('stressEvents'),emergencyCover:sum('emergencyCover'),clubsNeedingEmergencyCover:clubs.filter(c=>c.emergencyCover>0).length,clubsWithOneRealKeeper:clubs.filter(c=>c.historicalKeepers<2).map(c=>c.club)}};
 }
 if(require.main===module){
- if(process.argv.includes('--release')){console.error('Historical activation is blocked; see FM12K.');process.exitCode=1;}
- else {
-  const result=validateHistoricalSeasons();
-  console.log(JSON.stringify(process.argv.includes('--json')?result:result.summary,null,2));
- }
+ const result=validateHistoricalSeasons();
+ console.log(JSON.stringify(process.argv.includes('--json')?result:result.summary,null,2));
 }
 module.exports={validateHistoricalSeasons};
