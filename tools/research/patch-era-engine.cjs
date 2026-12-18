@@ -457,5 +457,152 @@ replace("        defender.actionCooldown = 0.55;", "        defender.actionCoold
 replace("            0.003,\n            distanceToGoal > 24 ? 0.004 : 0.045,\n        );", "            0.0015,\n            distanceToGoal > 24 ? 0.004 : 0.045,\n        ) * 0.48;");
 // With longer build-up, discourage immediately handing the ball straight back unless tightly pressed.
 replace("return Math.max(0,1-pressure*1.8)*6;", "return Math.max(0,1-pressure*1.35)*10;");
+
+// FM13E: position-aware keepers and physically consistent shot resolution.
+replace(`                    const depth = direction > 0 ? ball.x : pitch.length-ball.x;
+                    target.x = direction > 0 ? this.clamp(3+depth*0.07,3,9) : pitch.length-this.clamp(3+depth*0.07,3,9);
+                    target.y = pitch.width/2 + this.clamp((ball.y-pitch.width/2)*0.18,-4,4);`,`                    Object.assign(target,this.eraKeeperAnchor(player,ball));`);
+replace("    private resetPlayersToFormation(): void {",`    private eraKeeperAnchor(keeper: SimulatedPlayer,ball: Vector2): Vector2 {
+        const d=this.attackDirection(keeper.side);
+        const depth=d>0?ball.x:pitch.length-ball.x;
+        const center=pitch.width/2;
+        let advance=this.clamp(3+depth*0.07,3,9);
+        const owner=this.state.ball.owner;
+        // Close the angle when facing a central attacker with no nearby cover.
+        if(owner&&owner.side!==keeper.side&&depth>5&&depth<19&&Math.abs(ball.y-center)<12) {
+            const cover=this.playersForSide(keeper.side).some(p=>p!==keeper&&p.onPitch&&!p.redCard
+                &&p.injurySeverity!=='forced'&&this.distance(p,owner)<3.2&&(p.x-owner.x)*d<0);
+            if(!cover) advance=this.clamp(depth*0.55,3,8);
+        }
+        if(owner&&owner.side!==keeper.side&&depth<6&&Math.abs(ball.y-center)<12) advance=Math.min(advance,Math.max(0.8,depth-1));
+        const angleShift=this.clamp((ball.y-center)*advance/Math.max(depth,7),-4,4);
+        return this.clampPoint({x:d>0?advance:pitch.length-advance,y:center+angleShift});
+    }
+
+    private eraKeeperShotTarget(keeper: SimulatedPlayer,action: ActiveBallAction): Vector2 {
+        const d=this.attackDirection(keeper.side);
+        const depth=this.clamp(d>0?keeper.x:pitch.length-keeper.x,1,8);
+        const x=d>0?depth:pitch.length-depth;
+        const origin=action.origin??action.from;
+        const dx=action.target.x-origin.x;
+        const t=Math.abs(dx)>0.01?this.clamp((x-origin.x)/dx,0,1):1;
+        const y=origin.y+(action.target.y-origin.y)*t;
+        // Track the shot within the goal mouth, do not chase it outfield.
+        return this.clampPoint({x,y:this.clamp(y,pitch.width/2-pitch.goalWidth/2-0.6,pitch.width/2+pitch.goalWidth/2+0.6)});
+    }
+
+    private resetPlayersToFormation(): void {`);
+replace("            if (activePass?.targetPlayer === player) {",`            const shot=this.state.activeBallAction;
+            if(player.role===Position.GK&&shot?.type==='shot'&&shot.teamSide!==player.side) {
+                player.currentIntent=this.intent('hold_shape',this.eraKeeperShotTarget(player,shot),{duration:1,urgency:0.92});
+                return;
+            }
+
+            if (activePass?.targetPlayer === player) {`);
+replace(`        const target = {
+            x: goal.x,
+            y: goal.y + (this.random() - 0.5) * pitch.goalWidth * 2.0 * (1.08 - quality),
+        };`,`        const target = this.eraShotTarget(owner,goal,quality);`);
+replace("    private startShot(owner: SimulatedPlayer): RealTimeMatchEvent {",`    private eraShotTarget(owner:SimulatedPlayer,goal:Vector2,quality:number): Vector2 {
+        const keeper=this.goalkeeperFor(this.oppositeSide(owner.side));
+        const offset=keeper ? this.clamp((goal.y-keeper.y)*0.3,-0.8,0.8)*(owner.attributes.composure/20) : 0;
+        // Better finishers have a narrower spread while still capable of missing.
+        const spread=pitch.goalWidth*4.05*(1.1-quality);
+        return {x:goal.x,y:goal.y+offset+(this.random()-0.5)*spread};
+    }
+
+    private startShot(owner: SimulatedPlayer): RealTimeMatchEvent {`);
+replace("        const goalY = pitch.width / 2;\n        const inGoalFrame = Math.abs(this.state.ball.y - goalY) <= pitch.goalWidth / 2;",`        const goalY = pitch.width / 2;
+        // Determine the actual line-crossing point, not the overshot end of a simulation tick.
+        const goalX=this.goalCenterAgainst(action.teamSide).x;
+        const velocity=this.state.ball.velocity;
+        const crossingY=Math.abs(velocity.x)>0.0001
+            ? this.state.ball.y+(goalX-this.state.ball.x)*velocity.y/velocity.x
+            : action.target.y;
+        this.state.ball.x=goalX;this.state.ball.y=crossingY;
+        const inGoalFrame = Math.abs(crossingY - goalY) <= pitch.goalWidth / 2;`);
+replace(`        const goalkeeperQuality = goalkeeper ? goalkeeper.player.ratingAverage() / 20 : 0.55;
+        const saveChance = this.clamp(0.32 + goalkeeperQuality * 0.32 - action.quality * 0.30, 0.18, 0.72);`,`        const saveChance=goalkeeper?this.eraSaveChance(goalkeeper,action,crossingY):0;`);
+replace("            const spill = this.random() < 0.18;\n            const closeDown = this.distance(action.from, goalkeeper) < 16;",`            const spill = this.random() < this.eraSpillChance(goalkeeper,action);
+            const closeDown = this.distance(action.origin??action.from, goalkeeper) < 12;`);
+replace(`        if (!inGoalFrame && this.random() < 0.16) {
+            const missEvent = this.createEvent('miss', action.from, undefined, \`\${action.route || 'open_play'}_deflected_behind\`, {
+                chanceQuality: action.chanceQuality || action.quality,
+            });
+            const restartEvent = this.prepareRestart('corner', action.teamSide, {
+                x: this.goalCenterAgainst(action.teamSide).x,
+                y: this.state.ball.y < pitch.width / 2 ? 0 : pitch.width,
+            }, 'goal_line');
+
+            return [missEvent, restartEvent];
+        }
+
+`, "");
+replace("    private detectShotOutcome(action: ActiveBallAction): RealTimeMatchEvent[] {",`    private eraSaveChance(keeper:SimulatedPlayer,action:ActiveBallAction,crossingY:number): number {
+        const origin=action.origin??action.from;
+        const goal=this.goalCenterAgainst(action.teamSide);
+        const dx=goal.x-origin.x;
+        const t=Math.abs(dx)>0.01?this.clamp((keeper.x-origin.x)/dx,0,1):1;
+        const shotY=origin.y+(crossingY-origin.y)*t;
+        const lateral=Math.abs(keeper.y-shotY);
+        const attrs=keeper.attributes;
+        const reactions=attrs.reflexes/20,positioning=attrs.positioning/20,agility=attrs.agility/20;
+        const close=this.distance(origin,goal)<15;
+        const time=this.clamp(this.distance(origin,goal)/34,0,1.2);
+        const reach=0.85+agility*1.15+reactions*0.65+time*0.7;
+        const positioningPenalty=Math.max(0,lateral-reach)*0.14;
+        const advancedBeyondShooter=(keeper.x-origin.x)*this.attackDirection(action.teamSide)<0;
+        return this.clamp(0.48+reactions*0.24+positioning*0.13+agility*0.10
+            +(close?attrs.oneOnOnes/20*0.10:time*0.07)-action.quality*0.29
+            -positioningPenalty-(advancedBeyondShooter?0.25:0)-keeper.injuryPerformancePenalty*0.18,0.04,0.88);
+    }
+
+    private eraSpillChance(keeper:SimulatedPlayer,action:ActiveBallAction): number {
+        return this.clamp(0.29-keeper.attributes.handling/20*0.22+action.quality*0.10
+            +keeper.injuryPerformancePenalty*0.15,0.04,0.38);
+    }
+
+    private detectShotOutcome(action: ActiveBallAction): RealTimeMatchEvent[] {`);
+replace("        const goalkeeperPosition = goalkeeper\n            ? this.clamp(this.distance(goalkeeper, goal) / 18, 0, 1) * 0.04\n            : 0.02;",`        const goalkeeperPosition = goalkeeper
+            ? 0
+            : 0.06;
+        // Narrow the shooting angle when the visible goal mouth is small.
+        const dx=Math.max(0.25,Math.abs(goal.x-player.x));
+        const left=Math.atan2(goal.y-pitch.goalWidth/2-player.y,dx);
+        const right=Math.atan2(goal.y+pitch.goalWidth/2-player.y,dx);
+        const narrowAngle=this.clamp(1-(right-left)/0.42,0,1)*0.12;`);
+replace("            - anglePenalty\n            - player.injuryPerformancePenalty * 0.2,", "            - anglePenalty\n            - narrowAngle\n            - player.injuryPerformancePenalty * 0.2,");
+replace("        return this.playersForSide(side).find((player) => player.role === Position.GK) || this.playersForSide(side)[0] || null;", "        return this.playersForSide(side).find(player=>player.role===Position.GK&&player.onPitch&&!player.redCard&&player.injurySeverity!=='forced')||null;");
+// At most one block attempt per defender per shot; check the segment actually travelled this tick.
+replace("    private detectShotBlock(action: ActiveBallAction): RealTimeMatchEvent | null {",`    private eraShotBlocks=new WeakMap<ActiveBallAction,Set<string>>();
+    private eraShotSegmentPoint(player:Vector2,action:ActiveBallAction): Vector2 {
+        const ball=this.state.ball,origin=action.origin??action.from;
+        const dx=ball.velocity.x*this.tickSeconds/0.985,dy=ball.velocity.y*this.tickSeconds/0.985;
+        const travel=Math.hypot(dx,dy);
+        if(travel<0.001) return {x:ball.x,y:ball.y};
+        const length=Math.min(travel,this.distance(origin,ball));
+        const sx=ball.x-dx/travel*length,sy=ball.y-dy/travel*length;
+        const t=this.clamp(((player.x-sx)*(ball.x-sx)+(player.y-sy)*(ball.y-sy))/Math.max(0.001,length*length),0,1);
+        return this.clampPoint({x:sx+(ball.x-sx)*t,y:sy+(ball.y-sy)*t});
+    }
+    private eraShotSegmentDistance(player:Vector2,action:ActiveBallAction): number {
+        return this.distance(player,this.eraShotSegmentPoint(player,action));
+    }
+
+    private detectShotBlock(action: ActiveBallAction): RealTimeMatchEvent | null {`);
+replace(`        const blocker = this.playersAgainst(action.teamSide)
+            .filter((player) => player.role !== Position.GK && this.distance(player, this.state.ball) < 1.6)
+            .sort((a, b) => this.distance(a, this.state.ball) - this.distance(b, this.state.ball))[0];`,`        let tried=this.eraShotBlocks.get(action);
+        if(!tried){tried=new Set<string>();this.eraShotBlocks.set(action,tried);}
+        const blocker = this.playersAgainst(action.teamSide)
+            .filter(player=>player.role!==Position.GK&&player.onPitch&&!player.redCard&&player.injurySeverity!=='forced'
+                &&!tried.has(player.id)&&this.eraShotSegmentDistance(player,action)<1.15)
+            .sort((a,b)=>this.eraShotSegmentDistance(a,action)-this.eraShotSegmentDistance(b,action))[0];`);
+replace("        const blockChance = this.clamp(0.18 + blocker.attributes.bravery", "        tried.add(blocker.id);\n        const blockChance = this.clamp(0.18 + blocker.attributes.bravery");
+// Avoid dribbling onto the goal line and shooting from a zero-depth position.
+replace("x: player.x + direction * 8,","x: direction>0 ? Math.min(player.x+8,pitch.length-(wide?2:5)) : Math.max(player.x-8,wide?2:5),");
+replace("        const shootingRange = midfieldPositions.includes(player.role) ? 25 : 21;", "        const shootingRange = midfieldPositions.includes(player.role) ? 25 : 21;\n        const shotDepth=Math.abs(goal.x-player.x);");
+replace("player.actionCooldown === 0 && distanceToGoal < shootingRange && this.random()", "player.actionCooldown === 0 && shotDepth>=1.5 && distanceToGoal < shootingRange && this.random()");
+replace("        this.state.ball.owner = null;\n        this.state.ball.velocity = this.randomPoint(5, 12);", "        Object.assign(this.state.ball,this.eraShotSegmentPoint(blocker,action));\n        this.state.ball.owner = null;\n        this.state.ball.velocity = this.randomPoint(5, 12);");
 fs.writeFileSync(file,source);
-console.log('Applied era rules, team shape and FM13D delivery and defensive decisions');
+console.log('Applied era rules, team shape and FM13E keeper positioning and shot resolution');

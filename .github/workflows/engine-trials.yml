@@ -69,6 +69,7 @@ jobs:
           node_modules/.bin/tsx spatial-buildup.test.ts
           node_modules/.bin/tsx spatial-wing.test.ts
           node_modules/.bin/tsx spatial-delivery.test.ts
+          node_modules/.bin/tsx spatial-finishing.test.ts
           node_modules/.bin/tsx spatial-playback.test.ts
           node_modules/.bin/tsx spatial-presentation.test.ts
           set -o pipefail

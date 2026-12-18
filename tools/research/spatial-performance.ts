@@ -32,5 +32,13 @@ const pruned=run(42,12,false),retained=run(42,12,true);
 assert.equal(pruned.hash,retained.hash,'pruning changes emitted match stream');
 const samples=[];for(const seed of [1,7,23,42,99,123,211,307,401,509,601,709]){samples.push(run(seed,12,false),run(seed,16,false));}
 for(const skill of [12,16]){const group=samples.filter(r=>r.skill===skill);const mean=(f:(r:typeof group[number])=>number)=>group.reduce((a,r)=>a+f(r),0)/group.length;console.log(JSON.stringify({statisticalBaseline:true,homeSkill:skill,awaySkill:12,matches:group.length,goalsPerMatch:mean(r=>r.score.home+r.score.away),homeGoals:mean(r=>r.score.home),awayGoals:mean(r=>r.score.away),shotsPerMatch:mean(r=>r.shots),goallessRate:mean(r=>Number(r.score.home+r.score.away===0)),foulsPerMatch:mean(r=>r.counts.foul||0),yellowCardsPerMatch:mean(r=>r.counts.yellow_card||0),redCardsPerMatch:mean(r=>r.counts.red_card||0),injuriesPerMatch:mean(r=>r.counts.injury||0)}));}
+// Broad seeded calibration guardrails; not a claim of historical league statistics.
+const equal=samples.filter(r=>r.skill===12),strong=samples.filter(r=>r.skill===16);
+const mean=(group:typeof samples,f:(r:typeof samples[number])=>number)=>group.reduce((a,r)=>a+f(r),0)/group.length;
+const equalGoals=mean(equal,r=>r.score.home+r.score.away),equalShots=mean(equal,r=>r.shots);
+assert.ok(equalGoals>=0.8&&equalGoals<=5,'equal-skill scoring drift');
+assert.ok(equalShots>=12&&equalShots<=50,'equal-skill shot-volume drift');
+assert.ok(mean(strong,r=>r.score.home)>mean(strong,r=>r.score.away),'stronger side should score more on average');
+assert.ok(mean(strong,r=>r.score.home+r.score.away)<=7.0,'stronger-side scoring drift');
 run(42,12,false,true);
 console.log('Full match equivalence and bounded history passed; timings are diagnostic, not device certification.');
