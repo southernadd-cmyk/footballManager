@@ -558,6 +558,7 @@ function showScreen(id) {
 let ST = null;
 
 function freshState(teamName) {
+  MATCH=null;
   const division=Number(Object.keys(DIVS).find(d=>DIVS[d].includes(teamName)));
   if(!division)throw Error('Unknown club');
   const divisions=JSON.parse(JSON.stringify(DIVS));
@@ -567,15 +568,25 @@ function freshState(teamName) {
 function seasonLength(){return (ST.divisions[ST.division].length-1)*(ST.leagueLegs===1?1:2);}
 function currentRound(){return fixtures(ST.divisions[ST.division],ST.leagueLegs===1?1:2)[ST.matchDay]||[];}
 
+// FM13: one record holds the career and any match in progress, written together so they
+// never disagree. Schema 1 saves (the bare career object) still load.
+const SAVE_SCHEMA=2;
+let MATCH=null;
 function save() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(ST)); return true; } catch(_) { return false; }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({schema:SAVE_SCHEMA,career:ST,match:MATCH})); return true; } catch(_) { return false; }
+}
+function readSave(text){
+ const raw=JSON.parse(text);
+ if(raw&&raw.schema===undefined&&typeof raw.teamName==='string')return {career:raw,match:null};
+ if(raw?.schema===SAVE_SCHEMA&&typeof raw.career?.teamName==='string')return {career:raw.career,match:['classic','spatial'].includes(raw.match?.kind)&&raw.match.opp?raw.match:null};
+ throw Error(raw?.schema>SAVE_SCHEMA?'Saved by a newer version':'Unrecognised save');
 }
 
 function load() {
   try {
     const s = localStorage.getItem(SAVE_KEY);
-    if (s) { ST = JSON.parse(s); if(!ST.cups)ST.cups=newCups(ST.divisions); if(![1,2].includes(ST.leagueLegs))ST.leagueLegs=ST.matchDay>0?1:2; ST.currentOpponent=null; ST.tactics=normalizeTactics(ST.tactics); if(!Object.hasOwn(FORMATIONS,ST.formation)){ST.formation='4-4-2';pickFormation(ST.players,ST.formation);} restExhaustedSquad(); return true; }
-  } catch(_) { ST=null; } // never leave a half-read career that a later save could write back
+    if (s) { const saved=readSave(s); ST=saved.career; MATCH=saved.match; if(MATCH&&MATCH.key===ST.lastResult?.key)MATCH=null; if(!ST.cups)ST.cups=newCups(ST.divisions); if(![1,2].includes(ST.leagueLegs))ST.leagueLegs=ST.matchDay>0?1:2; ST.currentOpponent=null; ST.tactics=normalizeTactics(ST.tactics); if(!Object.hasOwn(FORMATIONS,ST.formation)){ST.formation='4-4-2';pickFormation(ST.players,ST.formation);} restExhaustedSquad(); return true; }
+  } catch(_) { ST=null; MATCH=null; } // never leave a half-read career that a later save could write back
   return false;
 }
 
@@ -594,7 +605,7 @@ function mkOpponent(){
   const pair=currentRound().find(p=>p.includes(ST.teamName));
   if(!pair)throw Error('Season complete');
   const name=pair.find(t=>t!==ST.teamName),p=makeSquad(name,ST.division);
-  return {name,home:pair[0]===ST.teamName,attack:Math.round(strength(p,'A')),midfield:Math.round(strength(p,'M')),defence:Math.round(strength(p,'D')+strength(p,'GK'))};
+  return {name,fixture:[ST.season,'league',ST.matchDay,name].join('|'),home:pair[0]===ST.teamName,attack:Math.round(strength(p,'A')),midfield:Math.round(strength(p,'M')),defence:Math.round(strength(p,'D')+strength(p,'GK'))};
 }
 
 // The opponent's squad and set-up for a fixture; the pre-match screen and the match agree.
@@ -612,7 +623,7 @@ function nextCupOpponent(){
    const pair=cup.round.pairs.find(p=>p.includes(ST.teamName));
    if(pair){
     const name=pair.find(t=>t!==ST.teamName),division=Number(Object.keys(ST.divisions).find(d=>ST.divisions[d].includes(name))),p=makeSquad(name,division);
-    return {name,division,home:pair[0]===ST.teamName,competition:key,round:cup.round.label,attack:Math.round(strength(p,'A')),midfield:Math.round(strength(p,'M')),defence:Math.round(strength(p,'D')+strength(p,'GK'))};
+    return {name,division,fixture:[ST.season,key,cup.round.label,name].join('|'),home:pair[0]===ST.teamName,competition:key,round:cup.round.label,attack:Math.round(strength(p,'A')),midfield:Math.round(strength(p,'M')),defence:Math.round(strength(p,'D')+strength(p,'GK'))};
    }
    advanceCup(cup,ST.teamName,undefined,undefined,Math.random,ST.divisions);save();
   }
@@ -679,9 +690,18 @@ function applyCupResult(myG,oppG,opp,ledger,discipline=[]){
  applyMatchFatigue(ledger,true);
  // Extra cup receipts, not a second weekly wage/rent charge. Provisional balance estimate.
  ST.balance+=Math.round(clubFinance(ST.players,ST.division).income*(opp.home?.55:.25));
- save();return result;
+ return result;
 }
-function applyResult(myG, oppG, opp, ledger=null,discipline=[]) {
+// FM13: each fixture's result is applied once, and the match checkpoint clears in the same save.
+// Stamped on the opponent when the fixture is drawn, so it does not move once the match day advances.
+function fixtureKey(opp){return opp.fixture||[ST.season,opp.competition||'league',opp.competition?opp.round:ST.matchDay,opp.name].join('|');}
+function applyResult(myG,oppG,opp,ledger=null,discipline=[]){
+ const key=fixtureKey(opp);
+ if(ST.lastResult?.key===key){MATCH=null;save();return ST.lastResult.result;}
+ const result=recordResult(myG,oppG,opp,ledger,discipline)||null;
+ ST.lastResult={key,result};MATCH=null;save();return result;
+}
+function recordResult(myG, oppG, opp, ledger=null,discipline=[]) {
   if(opp.competition)return applyCupResult(myG,oppG,opp,ledger,discipline);
   // Morale
   if (myG > oppG)      ST.morale = Math.min(20, ST.morale + 2);
@@ -706,7 +726,6 @@ function applyResult(myG, oppG, opp, ledger=null,discipline=[]) {
 
   ST.matchDay++;
   ST.currentOpponent = null;
-  save();
 }
 
 // ───────────────────────────────────────────────────────────
@@ -784,7 +803,7 @@ function showStart() {
   items.push(ng);
 
   if (hasSave()) {
-    const co = btn('▶️ Continue', () => { if (load()) showHub(); else {co.textContent='⚠️ Saved game cannot be read';scanStatus(co.textContent);speak('The saved game cannot be read. Choose New Game to start again.');} });
+    const co = btn('▶️ Continue', () => { if (load()) { if(MATCH)resumeMatch(); else showHub(); } else {co.textContent='⚠️ Saved game cannot be read';scanStatus(co.textContent);speak('The saved game cannot be read. Choose New Game to start again.');} });
     el.appendChild(co);
     items.push(co);
   }
@@ -1010,14 +1029,18 @@ function showPreMatch() {
 }
 
 // Graphical match uses isolated match state; only a completed career match commits.
-function showSpatialPreview(opp,career=false){
- const squad=ST.players.map(p=>({...p})),tactics={...ST.tactics},ledger=new Map(),removed=new Set(),discipline=[];
- let used=0,applied=false;
- if(career)recordHalf(ledger,squad,tactics);
+function showSpatialPreview(opp,career=false,resume=null){
+ const squad=resume?resume.squad:ST.players.map(p=>({...p})),tactics=resume?{...resume.tactics}:{...ST.tactics},ledger=new Map(resume?.ledger||[]),removed=new Set(resume?.removed||[]),discipline=resume?.discipline||[];
+ let used=resume?.used||0,applied=false;
+ if(career&&!resume)recordHalf(ledger,squad,tactics);
+ // FM13 recovery: the seed, kick-off squads and the manager's decisions (with the engine tick of
+ // each) rebuild the match exactly, so a reload resumes from the last point on screen.
+ const MUTATING=['requestSubstitution','substitute','resume'],log=resume?.log||[];
+ let seed=resume?.seed,kickoff=resume?.fixture||null,workerTick=0,displayTick=resume?.tick||0,savedSlot=-1;
  const mode=!career?'Research preview':opp.competition?CUP_NAMES[opp.competition]+' · '+opp.round:'Division '+ST.division+' · League match '+(ST.matchDay+1)+' of '+seasonLength();
  showScreen('s-match');inMatch=true;
  const scoreEl=document.getElementById('s5-score'),ep=document.getElementById('s5-ep'),ev=document.getElementById('s5-events'),ctrl=document.getElementById('s5-ctrl');
- let client,bridge,gate='running',paused=true,closed=false,busy=false,latest='Preparing graphical match',scores={myG:0,oppG:0},mentality=ST.tactics.style;
+ let client,bridge,gate='running',paused=true,closed=false,busy=false,latest='Preparing graphical match',scores=resume?{...resume.scores}:{myG:0,oppG:0},mentality=resume?.mentality||ST.tactics.style;
  const ownSide=opp.home?'home':'away',teams={home:opp.home?ST.teamName:opp.name,away:opp.home?opp.name:ST.teamName};
  const pitch=document.getElementById('s5-pitch'),canvas=pitch.querySelector('canvas');
  const prefs=loadMatchPrefs(localStorage,matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1030,9 +1053,13 @@ function showSpatialPreview(opp,career=false){
   const kit=c=>{const k=document.createElement('span');k.className='kit kit-'+c;k.setAttribute('aria-hidden','true');return k;};
   const row=document.createElement('div');row.className='match-score';row.append(kit(h[2]),h[0]+' '+h[1]+' – '+a[1]+' '+a[0],kit(a[2]));scoreEl.replaceChildren(row);
  }
+ function send(type,args={}){const at=workerTick;return client.request(type,args).then(r=>{if(type==='step')workerTick=r.total;if(career&&MUTATING.includes(type))log.push({at,type,...(Object.keys(args).length?{args}:{})});return r;});}
+ function checkpoint(){if(!career||closed||applied||!kickoff)return;MATCH={kind:'spatial',key:fixtureKey(opp),opp,seed,fixture:kickoff,log,tick:gate==='running'?displayTick:workerTick,squad,tactics,ledger:[...ledger],removed:[...removed],discipline,used,mentality,scores};save();}
  function cleanup(){closed=true;view?.stop();sizer?.disconnect();client?.close();inMatch=false;pitch.hidden=true;document.body.classList.remove('match-view','match-words');}
- function leave(){cleanup();showPreMatch();}
- function classicFallback(){cleanup();showMatch(opp);}
+ // Abandoning is an explicit choice to record no result, so the checkpoint goes too.
+ function forget(){if(career&&MATCH?.kind==='spatial'){MATCH=null;save();}}
+ function leave(){forget();cleanup();showPreMatch();}
+ function classicFallback(){forget();cleanup();showMatch(opp);}
  function commit(){if(closed||!career||applied||gate!=='ended')return;applied=true;ST.players=squad;ST.tactics={...tactics};const result=applyResult(scores.myG,scores.oppG,opp,ledger,discipline);if(opp.competition){const t=CUP_NAMES[opp.competition]+' '+opp.round+'. '+result.winner+' wins'+(result.penalties?' on penalties':'')+'. '+(result.winner===ST.teamName?'You progress.':'You are eliminated.');status(t);controls([['Return to club',()=>{cleanup();showHub();}],['Read cup result',()=>speak(t)]]);}else{cleanup();showHub();}}
  function fail(e){if(closed)return;view?.stop();paused=true;client?.close();status('Graphical match unavailable. '+e.message+'. No result recorded.');controls([...(career?[['Restart with classic text match',classicFallback]]:[]),['Return to pre-match',leave]]);}
  function schedule(){if(closed)return;if(paused)view.pause();else view.play();}
@@ -1053,17 +1080,17 @@ function showSpatialPreview(opp,career=false){
   controls([['Back to match',()=>{paused=!resume;playControls();schedule();}],...Object.entries(groups).map(([key,[label,set]])=>[label+': '+set[prefs[key]][0],()=>options(resume,key)])]);
  }
  function boundary(){
-  paused=true;
+  paused=true;checkpoint();
   if(gate==='ended'){ep.textContent='Full time';status('Full time. '+ST.teamName+' '+scores.myG+' – '+scores.oppG+' '+opp.name+(career?'. Continue to record result.':'. No career result recorded.'));client.close();controls([[career?'Continue and record result':'Return to pre-match',career?commit:leave],['Replay last chance',replayChance],['Read final score',()=>speak(scoreEl.textContent)]]);return;}
-  if(gate==='substitution'){status('Play stopped. Replace seriously injured players or resume with fewer players.');controls([['Resume match (withdraw unreplaced injured players)',async()=>{if(busy)return;busy=true;try{const opts=await client.request('substitutions',{side:ownSide});await client.request('resume',{mentality,side:ownSide});if(closed)return;if(career)for(const p of opts.forced){const player=squad.find(q=>q.id===p.id);if(player)player.selected=false;removed.add(p.id);}gate='running';paused=false;playControls();schedule();}catch(e){fail(e);}finally{busy=false;}}],['Substitutions',()=>subMenu()],['Read score',()=>speak(scoreEl.textContent)]]);return;}
+  if(gate==='substitution'){status('Play stopped. Replace seriously injured players or resume with fewer players.');controls([['Resume match (withdraw unreplaced injured players)',async()=>{if(busy)return;busy=true;try{const opts=await send('substitutions',{side:ownSide});await send('resume',{mentality,side:ownSide});displayTick=workerTick;if(closed)return;if(career)for(const p of opts.forced){const player=squad.find(q=>q.id===p.id);if(player)player.selected=false;removed.add(p.id);}gate='running';checkpoint();paused=false;playControls();schedule();}catch(e){fail(e);}finally{busy=false;}}],['Substitutions',()=>subMenu()],['Read score',()=>speak(scoreEl.textContent)]]);return;}
   ep.textContent='Half time';
   status('Half time. Choose mentality, substitutions or continue.');
-  controls([['Start second half',async()=>{if(busy)return;busy=true;try{const opts=await client.request('substitutions',{side:ownSide});await client.request('resume',{mentality,side:ownSide});if(closed)return;if(career){for(const p of opts.forced){const player=squad.find(q=>q.id===p.id);if(player)player.selected=false;removed.add(p.id);}tactics.style=mentality;recordHalf(ledger,squad,tactics);}gate='running';paused=false;playControls();schedule();}catch(e){fail(e);}finally{busy=false;}}],['Mentality: '+mentality,()=>{mentality=mentality==='balanced'?'attacking':mentality==='attacking'?'defensive':'balanced';boundary();}],['Substitutions',()=>subMenu()],['Read half time score',()=>speak(scoreEl.textContent)],[career?'Abandon match (no result)':'Exit experimental preview',leave]]);
+  controls([['Start second half',async()=>{if(busy)return;busy=true;try{const opts=await send('substitutions',{side:ownSide});await send('resume',{mentality,side:ownSide});displayTick=workerTick;if(closed)return;if(career){for(const p of opts.forced){const player=squad.find(q=>q.id===p.id);if(player)player.selected=false;removed.add(p.id);}tactics.style=mentality;recordHalf(ledger,squad,tactics);}gate='running';checkpoint();paused=false;playControls();schedule();}catch(e){fail(e);}finally{busy=false;}}],['Mentality: '+mentality,()=>{mentality=mentality==='balanced'?'attacking':mentality==='attacking'?'defensive':'balanced';boundary();}],['Substitutions',()=>subMenu()],['Read half time score',()=>speak(scoreEl.textContent)],[career?'Abandon match (no result)':'Exit experimental preview',leave]]);
  }
  async function subMenu(outId=null,page=0){
   if(busy||closed)return;busy=true;
   try{
-   const opts=await client.request('substitutions',{side:ownSide});if(closed)return;
+   const opts=await send('substitutions',{side:ownSide});if(closed)return;
    const out=opts.players.find(p=>p.id===outId);
    const list=out?opts.reserves.filter(p=>p.role===out.role):opts.players;
    const view=pageSlice(list,page,3);
@@ -1078,7 +1105,7 @@ function showSpatialPreview(opp,career=false){
  async function makeSub(outId,inId){
   if(busy||closed)return;busy=true;
   try{
-   const result=await client.request('substitute',{side:ownSide,outId,inId});if(closed)return;
+   const result=await send('substitute',{side:ownSide,outId,inId});if(closed)return;
    if(career){if(!substitutePlayer(squad,outId,inId,used,removed))throw Error('Career substitution mismatch');used++;if(gate==='substitution')ledger.set(inId,(ledger.get(inId)||0)+1);}
    boundary();status(result.outgoingName+' replaced by '+result.incomingName+'. '+result.remaining+' substitutions remaining.');
   }catch(e){fail(e);}finally{busy=false;}
@@ -1088,36 +1115,45 @@ function showSpatialPreview(opp,career=false){
   // Called once the timeline has played everything up to half time or full time.
   boundary();
  }
- function present(first){
-  bridge=spatialPlayback(ownSide,first);
-  view=matchPresentation({canvas,teams,ownSide,prefs,step:count=>client.request('step',{count}),requestSubstitution:()=>client.request('requestSubstitution'),convert:f=>bridge.consume(f),
+ function present(first,resumed=false){
+  bridge=spatialPlayback(ownSide,first,resumed);
+  view=matchPresentation({canvas,teams,ownSide,prefs,step:count=>send('step',{count}),requestSubstitution:()=>send('requestSubstitution'),convert:f=>bridge.consume(f),
    voice:{speak:t=>{speak(t);if(scanPrefs.wait&&speaking)stopTimer();},isSpeaking:()=>speaking,scanMark:()=>scanPrefs.mode==='auto'&&!parked&&!braked?loops+':'+scanIdx:null},
    onScore:e=>{if(career&&e.side==='my'&&['yellow_card','red_card','injury'].includes(e.kind))discipline.push(e);if(e.ms!==scores.myG||e.os!==scores.oppG){scores={myG:e.ms,oppG:e.os};draw();}},
-   onClock:(t,period)=>{ep.textContent=t+' · '+(period===1?'First half':period===2?'Second half':'Full time')+' · '+mode;},
+   onClock:(t,period,state)=>{ep.textContent=t+' · '+(period===1?'First half':period===2?'Second half':'Full time')+' · '+mode;if(Number.isInteger(state?.tick)){displayTick=state.tick;const slot=Math.floor(state.time/30);if(slot!==savedSlot){savedSlot=slot;checkpoint();}}},
    onText:(lines,ball,fresh)=>{if(lines[0])latest=lines[0];if(prefs.view!=='text'){ev.textContent=fresh?lines[0]:ball;return;}ev.replaceChildren(...[ball,...lines].filter(Boolean).map(t=>{const p=document.createElement('p');p.textContent=t;return p;}));while(ev.scrollHeight>ev.clientHeight&&ev.children.length>1)ev.lastChild.remove();},
    onBoundary:g=>{gate=g;advance();},onError:fail});
   const fit=()=>{const box=pitch.getBoundingClientRect();if(box.width&&box.height)view.resize(box.width,box.height,window.devicePixelRatio);};
   sizer=new ResizeObserver(fit);sizer.observe(pitch);
-  view.start(first,bridge.initial);latest='Kick off. '+teams.home+' against '+teams.away+'.';ev.textContent=latest;fit();
+  view.start(first,bridge.initial);latest=resumed?'Match restored. '+teams.home+' '+first.score.home+', '+teams.away+' '+first.score.away+'. Choose Resume match to continue.':'Kick off. '+teams.home+' against '+teams.away+'.';ev.textContent=latest;fit();
  }
  draw();applyView();ep.textContent=career?'Preparing match':'Experimental preview · no career result';status(latest);controls([[career?'Abandon match (no result)':'Exit experimental preview',leave]]);
  try{
-  const setup=opponentSetup(opp);
-  const ours={name:ST.teamName,formation:ST.formation,players:squad,tactics},theirs={name:opp.name,formation:setup.formation,players:setup.players,tactics:setup.tactics};
-  const fixture=opp.home?{home:ours,away:theirs}:{home:theirs,away:ours};
   client=spatialWorkerClient(new Worker('spatial-worker.mjs',{type:'module'}));
-  client.request('init',{seed:career?Math.floor(Math.random()*4294967296):42,fixture}).then(f=>{if(closed)return;present(f);paused=false;playControls();schedule();}).catch(fail);
+  if(resume){
+   client.request('replay',{seed,fixture:kickoff,log,tick:resume.tick}).then(r=>{if(closed)return;workerTick=r.total;gate=r.gate;present(r.frame,true);draw();paused=true;playControls();schedule();speak(latest);}).catch(fail);
+  }else{
+   const setup=opponentSetup(opp);
+   const ours={name:ST.teamName,formation:ST.formation,players:squad,tactics},theirs={name:opp.name,formation:setup.formation,players:setup.players,tactics:setup.tactics};
+   const fixture=opp.home?{home:ours,away:theirs}:{home:theirs,away:ours};
+   seed=career?Math.floor(Math.random()*4294967296):42;kickoff=JSON.parse(JSON.stringify(fixture));
+   client.request('init',{seed,fixture}).then(f=>{if(closed)return;present(f);checkpoint();paused=false;playControls();schedule();}).catch(fail);
+  }
  }catch(e){fail(e);}
 }
 
 // S5: Match
-function showMatch(opp) {
+// A career match in progress is never avoided by reloading: Continue returns to it.
+function resumeMatch(){if(MATCH.kind==='classic')showMatch(MATCH.opp,MATCH);else showSpatialPreview(MATCH.opp,true,MATCH);}
+function showMatch(opp,resume=null) {
  showScreen('s-match');
  const scoreEl=document.getElementById('s5-score'),epEl=document.getElementById('s5-ep'),eventsEl=document.getElementById('s5-events'),ctrlEl=document.getElementById('s5-ctrl');
- const ledger=new Map(),removed=new Set();
- let used=0,half=1,events=simulateHalf(opp,1).events,idx=0,curMyS=0,curOppS=0,done=false,paused=false,timer=null,latest='Kick off';
+ const ledger=new Map(resume?.ledger||[]),removed=new Set(resume?.removed||[]);
+ let used=resume?.used||0,half=resume?.half||1,events=resume?resume.events:simulateHalf(opp,1).events,idx=resume?.idx||0,curMyS=resume?.myG||0,curOppS=resume?.oppG||0,done=false,paused=false,timer=null,latest='Kick off';
  inMatch=true;onMatchKey=null;
- recordHalf(ledger,ST.players,ST.tactics);
+ if(!resume)recordHalf(ledger,ST.players,ST.tactics);
+ // Saved with the career after every event and decision. Substitutions and tactics already live in ST.
+ function checkpoint(phase){MATCH={kind:'classic',key:fixtureKey(opp),opp,phase,half,events,idx,myG:curMyS,oppG:curOppS,used,removed:[...removed],ledger:[...ledger]};save();}
  function drawScore(){scoreEl.innerHTML=`<div class="scoreboard"><div class="score-teams"><span>${ST.teamName}</span><span>${opp.name}</span></div><div class="score-num">${curMyS} – ${curOppS}</div></div>`;}
  function setControls(choices){ctrlEl.replaceChildren();const items=choices.map(([label,fn])=>btn(label,fn));items.forEach(b=>ctrlEl.appendChild(b));startScan(items);return items;}
  function status(text){eventsEl.textContent=text;}
@@ -1127,20 +1163,20 @@ function showMatch(opp) {
   if(idx>=events.length){if(half===1)halftime();else finish();return;}
   const ev=events[idx++];curMyS=ev.ms;curOppS=ev.os;latest=ev.min+" minutes. "+ev.text;
   const div=document.createElement('div');div.className='ev'+(ev.type==='goal'?' goal':ev.type==='opp-goal'?' opp-goal':'');div.textContent=latest;eventsEl.replaceChildren(div);
-  drawScore();epEl.textContent=(half===1?'First half':'Second half')+' · '+ev.min+' minutes';speak(latest);scheduleEvent();
+  drawScore();epEl.textContent=(half===1?'First half':'Second half')+' · '+ev.min+' minutes';checkpoint('play');speak(latest);scheduleEvent();
  }
  function playback(){
   let pause;
   [pause]=setControls([[paused?'Resume match':'Pause match',()=>{paused=!paused;clearTimeout(timer);pause.textContent=paused?'Resume match':'Pause match';if(!paused)scheduleEvent(600);}],['Repeat latest highlight',()=>speak(latest)]]);
  }
  function halftime(){
-  paused=true;clearTimeout(timer);epEl.textContent='Half time';
+  paused=true;clearTimeout(timer);epEl.textContent='Half time';checkpoint('halftime');
   status('Half time. '+ST.teamName+' '+curMyS+' – '+curOppS+' '+opp.name+'. Substitutions remaining: '+(SUB_LIMIT-used)+'.');
   setControls([['Start second half',secondHalf],['Change tactics',()=>halfTactics()],['Substitutions ('+(SUB_LIMIT-used)+' remaining)',()=>chooseOut()],['Read half time score',()=>speak(eventsEl.textContent)]]);
  }
  function halfTactics(key=null){
   status(key?TACTIC_OPTIONS[key].label:'Tactics · '+tacticalSummary(ST.tactics));
-  const choices=key?Object.entries(TACTIC_OPTIONS[key].choices).map(([value,[label,detail]])=>[label+(ST.tactics[key]===value?' (current)':'')+' — '+detail,()=>{ST.tactics[key]=value;halfTactics();}]):Object.entries(TACTIC_OPTIONS).map(([k,g])=>[g.label+': '+g.choices[ST.tactics[k]][0],()=>halfTactics(k)]);
+  const choices=key?Object.entries(TACTIC_OPTIONS[key].choices).map(([value,[label,detail]])=>[label+(ST.tactics[key]===value?' (current)':'')+' — '+detail,()=>{ST.tactics[key]=value;checkpoint('halftime');halfTactics();}]):Object.entries(TACTIC_OPTIONS).map(([k,g])=>[g.label+': '+g.choices[ST.tactics[k]][0],()=>halfTactics(k)]);
   choices.push([key?'Back to tactics':'Back to half time',key?()=>halfTactics():halftime]);setControls(choices);
  }
  function chooseOut(page=0){
@@ -1164,16 +1200,24 @@ function showMatch(opp) {
  function secondHalf(){
   if(!formationValid(ST.players,ST.formation)){status('Starting eleven does not match formation.');return;}
   half=2;idx=0;paused=false;
-  recordHalf(ledger,ST.players,ST.tactics);events=simulateHalf(opp,2,curMyS,curOppS).events;
+  recordHalf(ledger,ST.players,ST.tactics);events=simulateHalf(opp,2,curMyS,curOppS).events;checkpoint('play');
   latest='Second half kick off';status(latest);epEl.textContent='Second half';playback();scheduleEvent(600);
  }
  function finish(){
-  if(done)return;done=true;inMatch=false;clearTimeout(timer);
+  if(done)return;done=true;inMatch=false;clearTimeout(timer);checkpoint('fulltime');
   const res='Full time! '+ST.teamName+' '+curMyS+' – '+curOppS+' '+opp.name;
   status(res);speak(res);epEl.textContent='Full time';
   let applied=false;setControls([['Continue',()=>{if(applied)return;applied=true;const result=applyResult(curMyS,curOppS,opp,ledger);if(opp.competition){const text=CUP_NAMES[opp.competition]+' '+opp.round+'. '+result.winner+' wins'+(result.penalties?' on penalties':'')+'. '+(result.winner===ST.teamName?'You progress.':'You are eliminated.');status(text);speak(text);setControls([['Return to club',showHub],['Read cup result',()=>speak(text)]]);}else showHub();}],['Read final score',()=>speak(res)]]);
  }
- drawScore();status(latest);epEl.textContent='First half · '+(opp.home?'Home':'Away');playback();scheduleEvent(600);
+ if(resume){
+  drawScore();
+  if(idx>0)latest=events[idx-1].min+' minutes. '+events[idx-1].text;
+  if(resume.phase==='fulltime'){finish();return;}
+  if(resume.phase==='halftime'){halftime();status('Match restored at half time. '+eventsEl.textContent);speak(eventsEl.textContent);return;}
+  paused=true;epEl.textContent=half===1?'First half':'Second half';
+  status('Match restored. '+latest);speak('Match restored. '+ST.teamName+' '+curMyS+', '+opp.name+' '+curOppS+'. Choose Resume match to continue.');playback();return;
+ }
+ checkpoint('play');drawScore();status(latest);epEl.textContent='First half · '+(opp.home?'Home':'Away');playback();scheduleEvent(600);
 }
 
 // S6: League Table
