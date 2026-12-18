@@ -5167,3 +5167,27 @@ function promoteRelegate(divisions,order){
  for(const d of Object.keys(next))next[d].sort((a,b)=>a<b?-1:a>b?1:0);
  return next;
 }
+
+// ── FM17 manager's information ──────────────────────────────────────────────
+// Results, other scores, form and scorers. Kept compact: the season's records clear at season end.
+const FORM_LENGTH=5,SCORER_WEIGHT={A:6,M:2.5,D:.7,GK:0};
+// Who scored a computer club's goal: forwards most often, better players more often. Provisional.
+function pickScorer(players,rng=Math.random){
+ const pool=players.filter(p=>p.selected&&SCORER_WEIGHT[p.role]>0),list=pool.length?pool:players.filter(p=>p.role!=='GK');
+ if(!list.length)return null;
+ const weight=p=>SCORER_WEIGHT[p.role]*Math.max(1,p.skill);let r=rng()*list.reduce((s,p)=>s+weight(p),0);
+ for(const p of list){r-=weight(p);if(r<=0)return p;}
+ return list.at(-1);
+}
+function addGoals(scorers,team,names){for(const name of names){const club=scorers[team]??={};club[name]=(club[name]||0)+1;}}
+function topScorers(scorers={},limit=10){
+ return Object.entries(scorers).flatMap(([team,list])=>Object.entries(list).map(([name,goals])=>({name,team,goals})))
+  .sort((a,b)=>b.goals-a.goals||(a.name<b.name?-1:a.name>b.name?1:0)).slice(0,limit);
+}
+function addForm(form,team,gf,ga){form[team]=((form[team]||'')+(gf>ga?'W':gf===ga?'D':'L')).slice(-FORM_LENGTH);}
+function formWords(form=''){return form?form.split('').map(c=>({W:'won',D:'drawn',L:'lost'})[c]).join(', '):'no league matches yet';}
+// A scorer list read aloud or shown: "Gall 2, Hathaway".
+function scorerText(names=[]){
+ const counts=new Map();for(const n of names)counts.set(n,(counts.get(n)||0)+1);
+ return [...counts].map(([n,c])=>c>1?n+' '+c:n).join(', ');
+}

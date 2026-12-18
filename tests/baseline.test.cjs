@@ -463,3 +463,41 @@ test('FM16 the classic match faces the line-up and tactics the pre-match screen 
   JSON.stringify({attacking:total('attacking'),defensive:total('defensive')})`));
  assert.ok(r.attacking>r.defensive*1.15,JSON.stringify(r));
 });
+
+// FM17 manager's information.
+const playSeason=`save=()=>true;ST=freshState('Exeter');for(const p of trimPlan(ST.players,ST.division))ST.players.splice(ST.players.indexOf(p),1);
+ let opp,guard=0;while((opp=nextMatch())&&guard++<90){autoPickXI(ST.players);if(!formationValid(ST.players,ST.formation))Object.keys(FORMATIONS).some(f=>pickFormation(ST.players,ST.formation=f));const m=simMatch(opp);applyResult(m.myG,m.oppG,opp,null,m.events);}`;
+test('FM17 every result is recorded once with its scorers, and the scorer table matches the league table',()=>{const g=game();
+ const r=JSON.parse(g(playSeason+`const row=ST.leagueTable.find(r=>r.name===ST.teamName),league=ST.results.filter(r=>!r.comp);
+  JSON.stringify({league:league.length,season:seasonLength(),gf:league.reduce((s,r)=>s+r.f,0),tableF:row.f,named:league.every(r=>r.scorers.length===r.f&&r.oppScorers.length===r.a),
+   cups:ST.results.filter(r=>r.comp).every(r=>CUP_NAMES[r.comp]),divisionGoals:ST.leagueTable.reduce((s,r)=>s+r.f,0),scorerGoals:Object.values(ST.scorers).flatMap(o=>Object.values(o)).reduce((a,b)=>a+b,0),
+   form:Object.values(ST.form).every(f=>/^[WDL]{1,5}$/.test(f)),round:ST.roundScores.scores.length,clubs:ST.divisions[ST.division].length,apps:ST.players.some(p=>p.apps>0),goals:ST.players.reduce((s,p)=>s+(p.goals||0),0),allGoals:ST.results.reduce((s,r)=>s+r.f,0)})`));
+ assert.equal(r.league,r.season);assert.equal(r.gf,r.tableF);assert.ok(r.named);assert.ok(r.cups);
+ assert.equal(r.scorerGoals,r.divisionGoals,'every league goal in the division has a scorer');
+ assert.ok(r.form);assert.equal(r.round,r.clubs/2,'latest scores hold the whole round');
+ assert.ok(r.apps);assert.equal(r.goals,r.allGoals,'player goal tallies count every competition');
+});
+test('FM17 a result replayed after a reload is not recorded twice',()=>{const g=game();
+ assert.equal(g(`save=()=>true;ST=freshState('Exeter');const opp=getOpp();applyResult(2,1,{...opp},null,[]);applyResult(2,1,{...opp},null,[]);ST.results.length`),1);
+});
+test('FM17 the hub, fixtures, pre-match and season review carry the new information',()=>{const g=game();
+ const r=JSON.parse(g(playSeason.replace('guard++<90','guard++<12')+`const next=nextMatch();
+  JSON.stringify({status:clubStatusText(next),scout:opponentInfo(next),rows:fixtureRows().length,played:ST.results.length,legs:seasonLength()+ST.results.filter(r=>r.comp).length,line:resultLine(ST.results[0])})`));
+ assert.match(r.status,/Exeter, \d+(st|nd|rd|th) of 24 in Division 3/);assert.match(r.status,/Last result: /);assert.match(r.status,/Next match: /);
+ assert.equal(r.scout.rows.length,5);assert.match(r.scout.said,/report\. League position: /);
+ assert.equal(r.rows,r.legs,'fixtures list every league match plus cup results');
+ assert.match(r.line,/ · (League|League Cup|FA Cup)/);
+ for(const s of ["btn('Read club status'","btn('Fixtures and results'","btn('Latest scores'".replace("btn(","add("),"btn('Final league table'","aria-label=\"Opposition report\"","aria-label=\"Honours\""])assert.ok(html.includes(s),s);
+});
+test('FM17 season end keeps honours and scorers in the club history, then clears the season records',()=>{const g=game();
+ const r=JSON.parse(g(playSeason+`const order=leagueOrder(ST.leagueTable),pos=order.findIndex(t=>t.name===ST.teamName)+1,plan=planSeasonEnd();applySeasonEnd(plan,{prize:0,bonus:0,pos,row:order[pos-1]});
+  JSON.stringify({h:ST.history.at(-1),results:ST.results.length,scorers:Object.keys(ST.scorers).length,form:Object.keys(ST.form).length,apps:ST.players.every(p=>!p.apps&&!p.goals)})`));
+ assert.ok(Array.isArray(r.h.honours));assert.ok(r.h.topScorer.goals>0);assert.ok('fa' in r.h.cups&&'league' in r.h.cups);
+ assert.equal(r.results+r.scorers+r.form,0);assert.ok(r.apps);
+});
+test('FM17 saves from before the information screens load with empty records',()=>{const g=game();
+ assert.equal(g(`ST=freshState('Exeter');for(const k of ['results','scorers','form','roundScores'])delete ST[k];save();ST=null;load();JSON.stringify([ST.results,ST.scorers,ST.form,ST.roundScores])`),'[[],{},{},null]');
+});
+test('FM17 the graphical match passes its goals, with names, to the result',()=>{
+ assert.ok(html.includes("if(career&&e.kind==='goal'&&!discipline.some(d=>d.id===e.id))"));
+});
