@@ -442,6 +442,29 @@ body.match-view #s5-ctrl{grid-template-columns:repeat(auto-fit,minmax(min(100%,1
 
 const SAVE_KEY = 'football-manager-1990-save';
 
+// US16: hub profile save contract v1 (switch docs/PROTOCOL.md). A hub launch for a player
+// keeps every gameplay record under that player's prefix and never reads the shared save.
+// Standalone and other-host launches keep the original keys. A malformed hub launch saves
+// nothing, so it cannot overwrite anyone's career. Logical separation only, not security.
+const GAME_ID='football-manager';
+const STORE_RECORDS={[SAVE_KEY]:'career','fm-scan-prefs':'scan-prefs','fm-match-view':'match-view'};
+function storageProfile(search,win){
+ const id=new URLSearchParams(search).get('hubProfile');
+ if(id===null)return {mode:'standalone'};
+ let hosted=false;
+ try{hosted=win.parent!==win&&win.parent.location.origin===win.location.origin&&win.parent.location.pathname.includes('/switch/');}catch(_){}
+ return hosted&&/^[0-9a-f]{32}$/.test(id)?{mode:'profile',id}:{mode:'invalid'};
+}
+const PROFILE=typeof window!=='undefined'&&typeof location!=='undefined'?storageProfile(location.search,window):{mode:'standalone'};
+function storeKey(key){
+ if(!Object.hasOwn(STORE_RECORDS,key))throw Error('Unknown game record');
+ return PROFILE.mode==='profile'?'switch-hub-save-v1:'+PROFILE.id+':'+GAME_ID+':'+STORE_RECORDS[key]:key;
+}
+const gameStore={
+ getItem(key){const k=storeKey(key);return PROFILE.mode==='invalid'?null:localStorage.getItem(k);},
+ setItem(key,value){const k=storeKey(key);if(PROFILE.mode==='invalid')throw Error('Saving is off for this launch');localStorage.setItem(k,value);}
+};
+
 // ───────────────────────────────────────────────────────────
 // SCAN ENGINE
 // ───────────────────────────────────────────────────────────
@@ -450,7 +473,7 @@ let scanItems = [], scanIdx = -1, inMatch = false, onMatchKey = null;
 let scanTimer = null, parked = false, braked = false, loops = 0, speaking = false, speechToken = 0;
 const lastPress = {Space:-Infinity, Enter:-Infinity};
 const scanPrefs = {mode:'manual', interval:1500, brake:true, parking:'off', parkLoops:2, filter:150, speech:true, wait:true};
-try { Object.assign(scanPrefs, JSON.parse(localStorage.getItem('fm-scan-prefs') || '{}')); } catch (_) {}
+try { Object.assign(scanPrefs, JSON.parse(gameStore.getItem('fm-scan-prefs') || '{}')); } catch (_) {}
 let speechTimer=null;
 function cancelSpeech(){speechToken++;if(speechTimer!==null)clearTimeout(speechTimer);speechTimer=null;speaking=false;if(typeof window!=='undefined'&&window.speechSynthesis)window.speechSynthesis.cancel();}
 function stopTimer(){ if(scanTimer!==null) clearTimeout(scanTimer); scanTimer=null; }
@@ -573,7 +596,7 @@ function currentRound(){return fixtures(ST.divisions[ST.division],ST.leagueLegs=
 const SAVE_SCHEMA=2;
 let MATCH=null;
 function save() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({schema:SAVE_SCHEMA,career:ST,match:MATCH})); return true; } catch(_) { return false; }
+  try { gameStore.setItem(SAVE_KEY, JSON.stringify({schema:SAVE_SCHEMA,career:ST,match:MATCH})); return true; } catch(_) { return false; }
 }
 function readSave(text){
  const raw=JSON.parse(text);
@@ -584,13 +607,13 @@ function readSave(text){
 
 function load() {
   try {
-    const s = localStorage.getItem(SAVE_KEY);
+    const s = gameStore.getItem(SAVE_KEY);
     if (s) { const saved=readSave(s); ST=saved.career; MATCH=saved.match; if(MATCH&&MATCH.key===ST.lastResult?.key)MATCH=null; if(!ST.cups)ST.cups=newCups(ST.divisions); if(![1,2].includes(ST.leagueLegs))ST.leagueLegs=ST.matchDay>0?1:2; ST.currentOpponent=null; ST.tactics=normalizeTactics(ST.tactics); if(!Object.hasOwn(FORMATIONS,ST.formation)){ST.formation='4-4-2';pickFormation(ST.players,ST.formation);} restExhaustedSquad(); return true; }
   } catch(_) { ST=null; MATCH=null; } // never leave a half-read career that a later save could write back
   return false;
 }
 
-function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch(_) { return false; } }
+function hasSave() { try { return !!gameStore.getItem(SAVE_KEY); } catch(_) { return false; } }
 
 // ───────────────────────────────────────────────────────────
 // DERIVED STATE HELPERS
@@ -798,6 +821,7 @@ function showStart() {
   el.innerHTML = '';
   const items = [];
 
+  if(PROFILE.mode==='invalid'){const note=document.createElement('p');note.className='profile-note';note.setAttribute('role','alert');note.textContent='This hub launch could not be matched to a player, so progress will not be saved. Return to the hub and open the game again.';el.appendChild(note);speak(note.textContent);}
   const ng = btn('🆕 New Game', () => hasSave()?confirmNewGame():showTeamSelect());
   el.appendChild(ng);
   items.push(ng);
@@ -808,7 +832,7 @@ function showStart() {
     items.push(co);
   }
 
-  const mode=btn('Switch mode: '+(scanPrefs.mode==='auto'?'One switch':'Two switches'),()=>{scanPrefs.mode=scanPrefs.mode==='auto'?'manual':'auto';try{localStorage.setItem('fm-scan-prefs',JSON.stringify(scanPrefs));}catch(_){}showStart();});
+  const mode=btn('Switch mode: '+(scanPrefs.mode==='auto'?'One switch':'Two switches'),()=>{scanPrefs.mode=scanPrefs.mode==='auto'?'manual':'auto';try{gameStore.setItem('fm-scan-prefs',JSON.stringify(scanPrefs));}catch(_){}showStart();});
   if(!embedded){el.appendChild(mode);items.push(mode);}else{const exit=btn('Return to hub',exitGame);el.appendChild(exit);items.push(exit);}
   startScan(items);
 }
@@ -1043,7 +1067,7 @@ function showSpatialPreview(opp,career=false,resume=null){
  let client,bridge,gate='running',paused=true,closed=false,busy=false,latest='Preparing graphical match',scores=resume?{...resume.scores}:{myG:0,oppG:0},mentality=resume?.mentality||ST.tactics.style;
  const ownSide=opp.home?'home':'away',teams={home:opp.home?ST.teamName:opp.name,away:opp.home?opp.name:ST.teamName};
  const pitch=document.getElementById('s5-pitch'),canvas=pitch.querySelector('canvas');
- const prefs=loadMatchPrefs(localStorage,matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const prefs=loadMatchPrefs(gameStore,matchMedia('(prefers-reduced-motion: reduce)').matches);
  let view=null,sizer=null,playBtn=null;
  function applyView(){document.body.classList.add('match-view');document.body.classList.toggle('match-words',prefs.view==='text');pitch.hidden=prefs.view==='text';view?.refresh();}
  function controls(choices){ctrl.replaceChildren();const items=choices.map(([label,fn])=>btn(label,fn));ctrl.append(...items);startScan(items);return items;}
@@ -1073,7 +1097,7 @@ function showSpatialPreview(opp,career=false,resume=null){
   paused=true;schedule();
   const groups={speed:['Speed',MATCH_SPEEDS],view:['View',MATCH_VIEWS]};
   if(menu){
-   const set=value=>{prefs[menu]=value;saveMatchPrefs(localStorage,prefs);applyView();options(resume);};
+   const set=value=>{prefs[menu]=value;saveMatchPrefs(gameStore,prefs);applyView();options(resume);};
    controls([...Object.entries(groups[menu][1]).map(([value,[label,detail]])=>[label+(menu==='view'?' — '+detail:' — about '+Math.round(91/detail)+' minutes')+(prefs[menu]===value?' (current)':''),()=>set(value)]),['Back to match options',()=>options(resume)]]);
    return;
   }

@@ -1,6 +1,6 @@
-# FM13 — Versioned saves and match recovery
+# FM13 — Versioned saves, match recovery and profile saves
 
-Requirements: FR13, US17. Fixes code-review finding 5 (16 December 2026): reloading during a match threw the match away, so a defeat could be avoided.
+Requirements: FR13, US16, US17. Fixes code-review finding 5 (16 December 2026): reloading during a match threw the match away, so a defeat could be avoided.
 
 ## Versioned save
 - The save is now one record: `{schema: 2, career, match}`. The career and any match in progress are written in one `localStorage` write, so they can never disagree.
@@ -37,13 +37,27 @@ A substitution requested ahead of the point on screen is kept and re-applied whe
 
 **Abandon.** "Abandon match (no result)" remains an explicit way out of the graphical match, and it clears the checkpoint. Falling back to the classic match after a graphical failure also starts afresh.
 
+## Separate saves for each hub player (US16)
+The game follows the Switch hub's profile save contract v1 (`docs/PROTOCOL.md` in the switch repo), and `hub.config.json` opts in with `profileSaves: 1`.
+- **Profile launch:** the hub adds `hubProfile` (32 lowercase hexadecimal characters) to the launch address. The game accepts it only when it is running in a frame whose parent has the same origin and a `/switch/` path.
+- **Keys:** every gameplay record is then kept under `switch-hub-save-v1:<hubProfile>:football-manager:<record>`. The records are `career` (the save above, including any match in progress), `scan-prefs` and `match-view`.
+- **No fallback:** in profile mode the game never reads the shared save or shared preferences, so one player cannot continue another's career.
+- **Standalone and other hosts:** with no `hubProfile`, the original keys are used, so existing saves are unaffected.
+- **Malformed launch:** a `hubProfile` that fails these checks turns saving off entirely. The start screen says progress will not be saved and asks the player to reopen the game from the hub. No key is read or written, so neither the shared save nor any player's save can be overwritten.
+- **Shared settings:** the hub's own scan and voice settings (`narbe-*`) stay shared, as the contract says.
+- **No personal data:** the identity is the hub's random slot ID. This is logical separation between trusted games on one origin, not a security boundary.
+
 ## Tests
 - **Engine:** `spatial-recovery.test.ts` plays a full match with a half-time substitution, a mentality change, an injury stoppage and a requested stoppage. It rebuilds the match at six points (kick-off, mid-half, the half-time gate, after half time, just before a pending request, and full time). Every later frame matches the original exactly, and every rebuilt match reaches the same full time. Malformed and out-of-order logs are refused.
 - **Game:** baseline tests cover the save schema, legacy loading, refusing newer saves, the checkpoint travelling with the career and clearing with the result, single application, dropping stale checkpoints, and new careers not inheriting a match.
 - **Playback:** the match-view test checks that playback resumes from a mid-match frame without recounting its events.
+- **Profiles:** baseline tests check launch validation (malformed, upper-case, not framed, other origin, other hub, unreadable parent). They check that two players and the standalone game keep separate careers and preferences under the exact contract keys, that a profile launch never falls back to the shared save, and that a malformed launch writes nothing.
+- **Browser (profiles):** a local page framed the game under a `/switch/` path. Player A started a Cardiff career under their own key while the standalone Burnley save stayed unchanged. Player B saw no saved career. Player A got Continue back with Cardiff. A malformed launch showed the warning and no Continue, and the standalone game still loaded Burnley.
 - **Browser:** a graphical match was reloaded at 3:00 (tick 720) and restored there, then played on and kept saving. A classic match was reloaded at event 10 (24 minutes) and restored there, then played on. Abandoning cleared the checkpoint. A schema 1 save loaded and was rewritten as schema 2.
 
 ## Not covered
-- Profile isolation (US16, the rest of FR13) is not done. The save key is still shared by every player using the same browser and host.
+- Profile saves were checked with a stand-in hub page, not the real Switch hub, because the manifest's `hubs.switch` flag is still false and the game is not in that catalogue.
+- Clearing a hub slot is the hub's job (it removes keys under the profile prefix); the game adds nothing for that.
+- An old copy of `index.html` left in a browser cache would ignore `hubProfile` and use the shared save. The cache-busting point below applies here too.
 - The browser cached `spatial-worker.mjs` during local testing and served an older engine until it was forced to refetch. Released versions may need a cache-busting query on the worker and scripts, so players get the new engine after an update.
 - Abandoning a graphical career match still records no result. Whether that escape should stay is a decision for the maintainer.
