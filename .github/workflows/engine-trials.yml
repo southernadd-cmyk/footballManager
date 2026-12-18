@@ -66,6 +66,7 @@ jobs:
           cp ../tools/research/spatial-*.ts .
           node_modules/.bin/tsx spatial-adapter.test.ts
           node_modules/.bin/tsx spatial-shape.test.ts
+          node_modules/.bin/tsx spatial-buildup.test.ts
           node_modules/.bin/tsx spatial-playback.test.ts
           node_modules/.bin/tsx spatial-presentation.test.ts
           set -o pipefail
