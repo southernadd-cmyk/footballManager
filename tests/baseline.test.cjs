@@ -431,3 +431,35 @@ test('FM15 season change: every division promotes and relegates, squads age and 
    ST.players.every(p=>!p.suspension&&!p.yellowCards),ST.morale===15,ST.players.map(p=>p.id+':'+p.skill).join()!==before,ST.players.some(p=>p.source==='youth')].join()`),
   'true,true,true,true,true,true,true,true,true,true');
 });
+
+test('FM16 classic match: about 2.6 goals between equal sides, a real home edge, and quality decides',()=>{const g=game();
+ const r=JSON.parse(g(`const side=(name,skill)=>({name,players:['GK','D','D','D','D','M','M','M','M','A','A'].map((role,i)=>({id:name+i,name:name+' '+i,role,skill,energy:20,selected:true}))});
+  const play=(a,b,home,seed)=>{const x=matchHalf({ours:a,theirs:b,home,seed,half:1}),y=matchHalf({ours:a,theirs:b,home,seed:seed+1,half:2,startMy:x.myG,startOpp:x.oppG,prior:x.events});return [y.myG,y.oppG];};
+  let goals=0,home=0,away=0,strong=0;const n=1500;
+  for(let i=0;i<n;i++){const [m,o]=play(side('A',12),side('B',12),null,i*7);goals+=m+o;
+   const [h1,h2]=play(side('H',12),side('V',12),true,i*7+3);home+=h1;away+=h2;
+   const [s1,s2]=play(side('S',15),side('W',11),null,i*7+5);strong+=s1>s2?3:s1===s2?1:0;}
+  JSON.stringify({goals:goals/n,home:home/n,away:away/n,strong:strong/n})`));
+ assert.ok(r.goals>2.3&&r.goals<2.9,'goals per match '+r.goals);
+ assert.ok(r.home>r.away*1.2,'home side scores clearly more');
+ assert.ok(r.strong>2,'a much stronger side takes over two points a game: '+r.strong);
+});
+
+test('FM16 classic match has cards and injuries, and a sent-off player misses the second half',()=>{const g=game();
+ assert.equal(g(`const side=name=>({name,players:['GK','D','D','D','D','M','M','M','M','A','A'].map((role,i)=>({id:name+i,name:name+' '+i,role,skill:10,energy:18,selected:true}))});
+  let y=0,red=null,inj=0;for(let s=0;s<400&&(!red||!inj);s++){const h=matchHalf({ours:side('A'),theirs:side('B'),seed:s});y+=h.events.filter(e=>e.kind==='yellow_card').length;inj+=h.events.filter(e=>e.kind==='injury').length;red=red||h.events.find(e=>e.kind==='red_card')&&h;}
+  const off=red.events.find(e=>e.kind==='red_card'),next=matchHalf({ours:side('A'),theirs:side('B'),seed:99,half:2,prior:red.events});
+  y>3&&inj>0&&!next.events.some(e=>e.actorId===off.actorId)`),true);
+ // Cards and injuries from both halves reach the squad after a classic match.
+ assert.ok(html.includes("applyResult(curMyS,curOppS,opp,ledger,prior.concat(events))"));
+ assert.ok(html.includes("events=simulateHalf(opp,2,curMyS,curOppS,undefined,prior).events"));
+});
+
+test('FM16 the classic match faces the line-up and tactics the pre-match screen shows',()=>{const g=game();
+ assert.ok(html.includes("const setup=opponentSetup(opp);\n return matchHalf({ours:{name:ST.teamName,players:selPlayers()},theirs:{name:opp.name,players:setup.players.filter(p=>p.selected),tactics:setup.tactics}"));
+ // Their tactics change the match: an attacking opponent concedes and scores more than a defensive one.
+ const r=JSON.parse(g(`const side=(name)=>({name,players:['GK','D','D','D','D','M','M','M','M','A','A'].map((role,i)=>({id:name+i,name:name+' '+i,role,skill:12,energy:18,selected:true}))});
+  const total=style=>{let t=0;for(let s=0;s<800;s++){const h=matchHalf({ours:side('A'),theirs:{...side('B'),tactics:{style}},seed:s});t+=h.myG+h.oppG;}return t;};
+  JSON.stringify({attacking:total('attacking'),defensive:total('defensive')})`));
+ assert.ok(r.attacking>r.defensive*1.15,JSON.stringify(r));
+});
