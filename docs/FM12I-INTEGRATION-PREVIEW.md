@@ -9,7 +9,7 @@ Run from repository root:
 - `node research/preview-roster-integration.cjs --write-summary`: explicitly regenerate the summary after a reviewed roster change.
 - `node --test tests/roster-integration.test.cjs`: regression checks.
 
-## Findings
+## Findings (FM12i baseline before the FM12j corrections)
 
 | Measure | Count |
 |---|---:|
@@ -27,9 +27,11 @@ Run from repository root:
 
 The legacy engine has no verified DOB identifier. Even the 481 strongest matches are **not verified identities**. The 479 rating candidates are suggestions for manual review only; the old ratings, wages and values are gameplay estimates. No cross-club or ambiguous name match is automatically treated as a transfer or copied. Normalisation covers punctuation, accents and case, not nicknames or aliases. Dated IDs are derived from normalised name and DOB (independent of club); future name or DOB corrections need explicit aliases. Undated candidates have no historical ID.
 
-## Coverage and release gates
+## Coverage and release gates (FM12i baseline)
 
 - All 92 clubs have at least 18 research candidates. Twelve still lack a second sourced goalkeeper.
 - Chesterfield and Lincoln cannot field the target 4-4-2 with raw candidate positions. After conservatively excluding flagged rows, Oldham also lacks a default XI and 18 clubs lack a second goalkeeper. This diagnostic is not a declaration that the other squads are historically complete.
 - Schoolboy/youth, trainee/apprentice, low confidence and undated cases are explicitly flagged. The absence of a flag is not proof of senior registration. Resolve position conflicts, source discrepancies and licensing before distribution.
 - Next: resolve formation/keeper gaps and review the rating correspondence (especially same-name players). Implement an isolated, opt-in new-career squad builder with explicitly estimated ratings, not an in-place migration of existing saves. Validate finance, lineup, pagination, transfers, saves and full-season simulations across all clubs before activation. No fictional historical names should be silently added.
+
+FM12j supersedes these baseline counts; see [FM12j](FM12J-HISTORICAL-CAREER-BUILDER.md) and the regenerated integration summary.

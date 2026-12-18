@@ -76,7 +76,7 @@ function buildPreview(research,game){
 function loadInputs(){
  const ctx=vm.createContext({});
  for(const file of ['fm-data.js','fm-era.js'])vm.runInContext(fs.readFileSync(path.join(ROOT,file),'utf8'),ctx,{filename:file});
- const game=JSON.parse(vm.runInContext(`JSON.stringify({divisions:DIVS,formations:FORMATIONS,players:Object.entries(DIVS).flatMap(([d,clubs])=>clubs.flatMap(club=>makeSquad(club,+d).map(p=>({...p,club,division:+d}))))})`,ctx));
+ const game=JSON.parse(vm.runInContext(`JSON.stringify({divisions:DIVS,formations:FORMATIONS,valueScale:VALUE_SCALE,players:Object.entries(DIVS).flatMap(([d,clubs])=>clubs.flatMap(club=>makeSquad(club,+d).map(p=>({...p,club,division:+d}))))})`,ctx));
  const research=JSON.parse(fs.readFileSync(path.join(__dirname,'opening-squads-1990-91.json'),'utf8'));
  return {research,game};
 }

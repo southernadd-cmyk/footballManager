@@ -46,9 +46,9 @@ test('date, confidence and schoolboy flags never grant automatic rating reuse',(
 });
 test('report flags missing goalkeeper and formation coverage rather than fabricating players',()=>{
  const {research,game}=loadInputs(),{summary}=buildPreview(research,game);
- assert.deepEqual(summary.rawMissingDefaultFormation,['Chesterfield','Lincoln']);
+ assert.deepEqual(summary.rawMissingDefaultFormation,[]);
  assert.equal(summary.rawMissingBackup.length,12);
- assert.ok(summary.reviewScreenedMissingDefaultFormation.includes('Oldham'));
+ assert.deepEqual(summary.reviewScreenedMissingDefaultFormation,[]);
  assert.ok(summary.reviewScreenedMissingBackup.length>=summary.rawMissingBackup.length);
  assert.ok(summary.clubsDetail.every(c=>c.research.players>=18&&c.withoutReviewFlags.players<=c.research.players));
 });

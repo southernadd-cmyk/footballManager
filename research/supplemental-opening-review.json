@@ -229,6 +229,23 @@
       ],
       "note": "Signed 22 March 1990, appeared in previous season and named in August pre-season squad.",
       "confidence": "strongly supported"
+    },
+    {
+      "name": "Andy Morris",
+      "club": "Chesterfield",
+      "dateOfBirth": "1967-11-17",
+      "position": "A",
+      "secondaryPositions": [],
+      "nationality": "England",
+      "joinedPeriod": "1988-01",
+      "membershipBasis": "senior forward; opening-day starter",
+      "sources": [
+        "https://grecianarchive.exeter.ac.uk/items/show/1305",
+        "https://www.11v11.com/players/andy-morris-36084/",
+        "https://www.inthemadcrowd.co.uk/ui/Match.aspx?oid=3375"
+      ],
+      "note": "Signed January 1988; listed as starter and scorer against Hartlepool on 25 August 1990. Distinct from Andy Morrison of Plymouth.",
+      "confidence": "confirmed"
     }
   ]
 }

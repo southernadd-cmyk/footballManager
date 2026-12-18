@@ -4,7 +4,7 @@ Cutoff: 25 August 1990. Research-only, not connected to gameplay.
 
 Run `node research/build-opening-squads.cjs` to regenerate the candidate roster and audit; use `--check` to verify committed output. The generator validates the original raw JSON SHA-256 and accounts for each raw row. The regression workflow checks deterministic output.
 
-- 2,582 raw rows, 2,057 candidate players, 92 clubs.
+- 2,582 raw rows, 2,058 candidate players, 92 clubs.
 - All 102 previously identified name/DOB conflict groups have been reviewed; 74 have research-preferred decisions, 19 have structural quarantine resolutions, nine have unresolved playing club (held out).
 - Four missing-club rows are reconstructed without transferring club-specific statistics or contract dates. Darren Boughey's existing undated Stoke row is corroborated. Ken De Mange's redundant undated Cardiff alias and the non-player heading are excluded.
 - All nine remaining missing-DOB name clusters reviewed: eight resolved and one held out (Andy Rowland). Of the 30 previously undated unique records, 24 have sourced birth dates, three are excluded as later arrivals or aliases, one is held pending cutoff evidence (Robbie Savage), and two remain undated (Oleksiy Cherednyk and Paul Hughes).
@@ -19,3 +19,5 @@ The subsequent `identity-dob-review.json` distinguishes the two Steve Morgans an
 `opening-squads-1990-91.json` is the compact roster projection. `opening-squad-audit.json` records exclusions, unresolved placements, recovered records, name collisions and per-club position counts. Original row-level sources and decision notes remain in the staging/correction/decision files and in the full generator result. Neither the candidate count nor CI success proves historical completeness. No fake players, ratings or ages are introduced.
 
 Next: compare candidates against live player identifiers and prepare a non-destructive integration preview; retain unresolved placement and goalkeeper gaps explicitly, then validate season simulations before activation.
+
+FM12j: Andy Morris restores a missing Chesterfield opening-day forward. Source-backed primary midfield corrections for John Schofield (Lincoln) and Neil Adams (Oldham) close default formation gaps. The research-only historical-career constructor excludes flagged candidates and preserves backup goalkeeper shortages.
