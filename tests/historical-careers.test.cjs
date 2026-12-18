@@ -11,7 +11,7 @@ test('all candidate rows accounted for, no invented historical slots or automati
  assert.equal(result.summary.players+result.withheld.length,inputs.research.players.length);
  assert.equal(result.summary.activationAllowed,false);
  assert.equal(result.summary.withheld,42);
- assert.equal(result.summary.players,2020);
+ assert.equal(result.summary.players,2022);
  const all=result.squads.flatMap(s=>s.players);
  assert.equal(new Set(all.map(p=>p.id)).size,all.length);
  assert.ok(all.every(p=>p.source==='historical research candidate'&&p.ratingSource==='division-based gameplay estimate'&&p.dateOfBirth&&p.age>=16));
@@ -33,19 +33,21 @@ test('opening day source and role corrections close three positional gaps',()=>{
  assert.deepEqual(result.summary.noLegalFormation,[]);
 });
 test('missing keepers and uncertain players remain explicitly blocked',()=>{
- assert.equal(result.summary.missingBackup.length,14);
+ assert.equal(result.summary.missingBackup.length,11);
  assert.ok(result.squads.filter(s=>s.keeperCount<2).every(s=>s.releaseBlockers.includes('missing-backup-keeper')));
  assert.ok(result.withheld.find(p=>p.name==='Danny Hill').flags.includes('under-16'));
  assert.ok(result.withheld.find(p=>p.name==='Jan Stejskal').flags.includes('low-confidence'));
  assert.ok(result.squads.find(s=>s.team==='Coventry').players.some(p=>p.name==='Keith Waugh'&&p.role==='GK'));
- assert.ok(result.withheld.find(p=>p.name==='Kenny Veysey').flags.includes('senior-registration-review'));
+ assert.ok(result.withheld.find(p=>p.name==='Peter Caldwell').flags.includes('senior-registration-review'));
 });
 
 test('senior reserve keepers are recovered without advancing later transfers',()=>{
  const player=(team,name)=>result.squads.find(s=>s.team===team).players.find(p=>p.name===name);
- for(const [team,name] of [['West Ham','Allen McKnight'],['Notts County','Kevin Blackwell'],['Watford','Mel Rees']]){
+ for(const [team,name] of [['West Ham','Allen McKnight'],['Notts County','Kevin Blackwell'],['Watford','Mel Rees'],['Doncaster','Mark Samways'],['QPR','Tony Parks'],['Torquay','Kenny Veysey']]){
   assert.equal(player(team,name).role,'GK');
   assert.ok(!result.summary.missingBackup.includes(team));
  }
  assert.equal(player('West Brom','Mel Rees'),undefined);
+ assert.equal(player('Brentford','Tony Parks'),undefined);
+ assert.ok(!result.summary.missingBackup.includes('Brentford'));
 });

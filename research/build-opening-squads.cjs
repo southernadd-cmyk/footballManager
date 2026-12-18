@@ -151,6 +151,14 @@ function buildOpeningSquads(raw, corrections, conflicts, batches, reserves, supp
     }else assert(!sameNameRows.length,`Supplemental identity collision ${r.name}`);
     candidates.push({...r,division:divisions.get(r.club),dateJoined:null,dateDeparted:null,apps1990_91:null,goals1990_91:null,openingDayMember:true,inExistingDatabase:null,assignmentStatus:"research-supplement"});
   }
+  // Relocate a corroborated opening-day loan without duplicating the parent-club player.
+  for(const d of supplemental.openingLoanPlacements??[]){
+    const matches=candidates.filter(r=>key(r)===key(d));
+    assert(matches.length===1&&matches[0].club===d.parentClub&&matches[0].position===d.position&&d.club!==d.parentClub&&divisions.has(d.club),`Opening loan precondition ${d.name}`);
+    assert(/^\d{4}-\d{2}$/.test(d.joinedPeriod)&&d.joinedPeriod<=cutoff.slice(0,7)&&d.sources.length>=2&&d.sources.every(s=>s.startsWith("https://"))&&d.note&&d.membershipBasis,`Missing opening loan evidence ${d.name}`);
+    const old=matches[0];
+    candidates[candidates.indexOf(old)]={name:old.name,dateOfBirth:old.dateOfBirth,nationality:old.nationality,club:d.club,division:divisions.get(d.club),position:old.position,secondaryPositions:[],parentClub:d.parentClub,confidence:d.confidence,membershipBasis:d.membershipBasis,joinedPeriod:d.joinedPeriod,openingDayMember:true,dateJoined:null,dateDeparted:null,apps1990_91:null,goals1990_91:null,inExistingDatabase:null,sources:d.sources,assignmentStatus:"research-opening-loan",assignmentNote:d.note};
+  }
   const ids=new Set();
   for(const r of candidates){assert(!ids.has(key(r)),`Duplicate candidate ${r.name}`);ids.add(key(r));}
   const clubs=[...divisions].map(([club,division])=>{const members=candidates.filter(r=>r.club===club);const positions={GK:0,D:0,M:0,A:0};for(const r of members){assert(r.position in positions,`Bad position ${r.name}`);positions[r.position]++;}return {club,division,players:members.length,positions,needsReview:members.length<18||positions.GK<2};});
@@ -207,6 +215,12 @@ function main(){
   assert.equal(find("Mel Rees","Watford").position,"GK");
   assert.equal(find("Mel Rees","Watford").dateJoined,null);
   assert.ok(!find("Mel Rees","West Brom"));
+  assert.equal(find("Mark Samways","Doncaster").position,"GK");
+  assert.equal(find("Tony Parks","QPR").parentClub,"Brentford");
+  assert.equal(find("Tony Parks","QPR").dateJoined,null);
+  assert.equal(find("Tony Parks","QPR").apps1990_91,null);
+  assert.ok(!find("Tony Parks","Brentford"));
+  assert.equal(find("Peter Caldwell","QPR").membershipBasis,"apprentice");
   assert.equal(find("John Schofield","Lincoln").position,"M");
   assert.equal(find("Neil Adams","Oldham").position,"M");
   assert.equal(result.counts.missingDobConflicts,0);
