@@ -77,4 +77,6 @@ for(const seed of [42,43,44,45,46,47]){
  }assert.ok(done);
 }
 console.log(JSON.stringify({crosses,inaccurate,aerial,claims,challenges,tackles,fouls}));
-assert.ok(crosses>=5&&aerial>=1&&challenges>50&&challenges<1200&&tackles>10);
+// FM13F's back line and transition recovery add contested possession: FM13E 1110, FM13F 1221
+// (1170-1233 across tuning variants). The ceiling still catches a return to challenge spam.
+assert.ok(crosses>=5&&aerial>=1&&challenges>50&&challenges<1300&&tackles>10);
