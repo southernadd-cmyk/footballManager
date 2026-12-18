@@ -309,7 +309,7 @@ test('adding real players to the data automatically drops the academy players th
 test('existing saves keep their squads, and the transfer market offers real players only',()=>{const g=game();
  g("ST=freshState('Hull');ST.players=legacySquad('Hull',2);save();ST=null;load()");
  assert.equal(g("ST.players.some(p=>p.source==='academy')"),false,'a saved squad is not rebuilt on load');
- assert.ok(html.includes("makeSquad(t,ST.division).filter(p=>p.source==='historical'||p.source==='recovered'||p.source==='historical candidate')"),'academy players are never offered');
+ assert.ok(html.includes("squad.filter(p=>!isTemporary(p)&&!taken.has(p.name.toLowerCase())&&!leaveBlock(squad,p))"),'academy players are never offered, nor players their club cannot spare');
  assert.ok(html.includes("player.source==='academy'?' (academy)'"),'academy shown on the squad screen');
  assert.ok(html.includes("player.source==='academy'?', academy player':''"),'and read out');
  assert.match(html,/<script src="fm-data\.js"><\/script>\n<script src="fm-squads\.js"><\/script>\n<script src="fm-era\.js"><\/script>/);
@@ -339,7 +339,9 @@ test('league zones follow division rules: no promotion from Division 1, no releg
   ['promotion','promotion',null,null,null,null]]);
  // The table marks zones with an arrow and spoken text as well as colour; season end uses the same rule.
  assert.ok(html.includes('<span class="sr">, ${zone} place</span>'));
- assert.ok(html.includes("const zone=tableZone(pos-1,total,ST.division);"));
+ // Season end moves exactly the clubs the zones mark.
+ assert.equal(g(`const order={1:DIVS[1],2:DIVS[2],3:DIVS[3],4:DIVS[4]},next=promoteRelegate(DIVS,order);
+  [1,2,3,4].every(d=>order[d].every((t,i)=>{const z=tableZone(i,order[d].length,d),now=divisionOf(next,t);return now===(z==='promotion'?d-1:z==='relegation'?d+1:d);}))`),true);
 });
 
 test('screens that reuse a layout show their own title and the original returns afterwards',()=>{const g=game();
@@ -386,7 +388,46 @@ test('FM14 a player may not leave if it breaks the squad, and signings never rel
 
 test('FM14 emergency cover returns to the academy once the regulars can play, and the season prize is paid once',()=>{const g=game();
  assert.equal(g("ST=freshState('Exeter');ST.players.filter(p=>p.role==='GK').forEach(p=>p.suspension=2);const added=disciplinaryCover(ST.players,ST.teamName,ST.division);const stays=coverNoLongerNeeded(ST.players).length;ST.players.forEach(p=>{if(!p.disciplinaryCover)p.suspension=0;});added>0&&stays===0&&coverNoLongerNeeded(ST.players).length===added"),true);
- assert.ok(html.includes("if(started)return;started=true;\n    ST.balance+=prize+bonus;"));
+ assert.ok(html.includes("if(started)return;started=true;\n    applySeasonEnd(plan,")&&html.includes(" ST.balance+=prize+bonus;\n ST.season++;"));
  assert.ok(html.includes("if(ST.balance<0){\n    const text=embargoText();"),'overdrawn clubs cannot sign players');
  assert.ok(html.includes("const b1 = over?btn('Register squad: release '"),'an oversized squad registers before playing');
+});
+
+test('FM15 computer clubs keep their own squads: a player taken from a club is gone from its line-ups and results',()=>{const g=game();
+ assert.equal(g("ST=freshState('Exeter');Object.keys(ST.clubs).length===91&&!ST.clubs['Exeter']"),true);
+ assert.equal(g(`const star=clubSquad('Coventry',1).find(p=>p.selected&&p.role!=='GK');const row=registerTake(ST.clubs,ST.divisions,'Coventry',star.id);
+  row[1]===star.name&&!clubSquad('Coventry',1).some(p=>p.name===star.name)&&clubSquad('Coventry',1).length>=20&&validXI(clubSquad('Coventry',1))`),true);
+ // A player you sell joins a club in your division that has room.
+ assert.equal(g("const buyer=registerBuyer(ST.clubs,ST.divisions,3,'Exeter','A');ST.divisions[3].includes(buyer)&&buyer!=='Exeter'&&ST.clubs[buyer].length<MAX_SQUAD"),true);
+ assert.ok(html.includes("if(candidate.fromClub)registerTake(ST.clubs,ST.divisions,candidate.fromClub,candidate.id);"),'signing removes the player from his old club');
+ assert.ok(html.includes("if(buyer)ST.clubs[buyer].push(packPlayer("),'a sold player joins his new club');
+});
+
+test('FM15 saves from before the living league gain a register without the players already signed',()=>{const g=game();
+ assert.equal(g(`ST=freshState('Exeter');const bought=clubSquad('Bury',3).find(p=>!isTemporary(p));ST.players.push({...bought,id:'transfer:1:3:x'});delete ST.clubs;delete ST.history;save();ST=null;load();
+  !!ST.clubs&&Array.isArray(ST.history)&&!clubSquad('Bury',3).some(p=>p.name===bought.name)`),true);
+});
+
+test('FM15 ageing rules: youths join at 16 or 17, veterans retire by 37, skills stay within 1 to 20',()=>{const g=game();
+ assert.equal(g("[2,3,4,5].every(s=>{const y=youthPlayer('Exeter',3,'M',[],s,1);return [16,17].includes(y.age)&&y.source==='youth'&&!y.temporary;})"),true);
+ assert.equal(g("retires({id:'x',dateOfBirth:'1950-01-01'},37,2)&&!retires({id:'x',source:'academy',temporary:true},40,2)&&!retires({id:'x'},32,2)"),true);
+ assert.equal(g("[...Array(200).keys()].every(i=>{const a=developedSkill({id:'p'+i,skill:20},18,3),b=developedSkill({id:'p'+i,skill:1},35,3);return a<=20&&b>=1;})"),true);
+});
+
+test('FM15 season change: every division promotes and relegates, squads age and stay legal, and the preview is what happens',()=>{const g=game();
+ assert.equal(g(`save=()=>true;ST=freshState('Exeter');const before=ST.players.map(p=>p.id+':'+p.skill).join();
+  for(let s=0;s<2;s++){
+   ST.leagueTable=leagueRows(ST.divisions[ST.division]).map((r,i)=>({...r,p:46,pts:100-i}));ST.matchDay=seasonLength();
+   ST.players[0].suspension=3;ST.players[0].yellowCards=4;ST.morale=20;
+   const a=JSON.stringify(planSeasonEnd()),plan=planSeasonEnd();if(a!==JSON.stringify(plan))throw Error('plan not deterministic');
+   const order=leagueOrder(ST.leagueTable),pos=order.findIndex(t=>t.name===ST.teamName)+1,expected=plan.squad.map(p=>p.id).join();
+   applySeasonEnd(plan,{prize:0,bonus:0,pos,row:order[pos-1]});
+   if(ST.players.map(p=>p.id).join()!==expected||ST.division!==plan.nextDivision)throw Error('applied season differs from preview');
+   for(const p of trimPlan(ST.players,ST.division))ST.players.splice(ST.players.indexOf(p),1);
+  }
+  const teams=Object.values(ST.divisions).flat(),legal=Object.entries(ST.clubs).every(([t,r])=>{const p=unpackSquad(r,divisionOf(ST.divisions,t)),ex=squadExcess(p);return !ex.players&&!ex.keepers&&p.filter(x=>x.role==='GK').length>=2&&validXI(p);});
+  const moved=Object.keys(DIVS).some(d=>DIVS[d].some(t=>t!=='Exeter'&&divisionOf(ST.divisions,t)!==+d));
+  [new Set(teams).size===92,[1,2,3,4].map(d=>ST.divisions[d].length).join()==='20,24,24,24',legal,moved,ST.history.length===2,ST.season===3,
+   ST.players.every(p=>!p.suspension&&!p.yellowCards),ST.morale===15,ST.players.map(p=>p.id+':'+p.skill).join()!==before,ST.players.some(p=>p.source==='youth')].join()`),
+  'true,true,true,true,true,true,true,true,true,true');
 });
