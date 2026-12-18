@@ -111,3 +111,21 @@ test('club-history later arrivals are excluded while raw candidate evidence is p
 test('opening-day evidence retains known players and adds missing Kernaghan',()=>{const g=game();assert.equal(g("Object.values(openingDayCandidate('Middlesbrough',SECOND_DIVISION_CANDIDATES.Middlesbrough).players).flat().includes('Alan Kernaghan')"),true);assert.equal(g("makeSquad('Chelsea',1).find(p=>p.name==='Dave Beasant').openingDaySource===OPENING_DAY_EVIDENCE.Chelsea.source"),true);});
 
 test('graphical match clock names the competition and round instead of a generic label',()=>{assert.ok(!html.includes('League or cup match'));assert.match(html,/const mode=!career\?'Research preview':opp\.competition\?CUP_NAMES\[opp\.competition\]\+' · '\+opp\.round:'Division '\+ST\.division\+' · League match '/);});
+
+test('FM13F computer clubs choose a valid, deterministic set-up from their own squad',()=>{const g=game();assert.equal(g(`Object.entries(DIVISIONS).every(([d,teams])=>teams.every(t=>{const p=makeSquad(t,+d),lvl=squadLines(p).level;return [[lvl,true],[lvl+2,false],[lvl-2,true]].every(([opponent,home])=>{const a=clubSetup(t,p,{opponent,home}),b=clubSetup(t,makeSquad(t,+d),{opponent,home});return JSON.stringify(a)===JSON.stringify(b)&&Object.hasOwn(FORMATIONS,a.formation)&&formationAvailable(p,a.formation)&&JSON.stringify(normalizeTactics(a.tactics))===JSON.stringify(a.tactics);});}))`),true);});
+
+test('FM13F set-up reacts to the fixture and keeps club profiles',()=>{const g=game();
+ assert.equal(g(`(()=>{const p=makeSquad('Wimbledon',1),t=clubSetup('Wimbledon',p,{opponent:squadLines(p).level,home:true}).tactics;return t.length+t.height+t.marking})()`),'longhighman');
+ assert.equal(g(`(()=>{const p=makeSquad('Liverpool',1),t=clubSetup('Liverpool',p,{opponent:squadLines(p).level,home:false}).tactics;return t.length+t.height})()`),'shortground');
+ assert.equal(g(`(()=>{const p=makeSquad('Walsall',4),s=clubSetup('Walsall',p,{opponent:squadLines(p).level+3,home:false});return s.tactics.style+(s.formation!=='4-4-2')})()`),'defensivetrue');
+ assert.equal(g(`(()=>{const p=makeSquad('Liverpool',1);return clubSetup('Liverpool',p,{opponent:squadLines(p).level-3,home:true}).tactics.style})()`),'attacking');
+ assert.equal(g(`(()=>{const p=makeSquad('Liverpool',1);return clubSetup('Liverpool',p,{opponent:squadLines(p).level-3,home:false}).tactics.style})()`),'balanced');
+});
+
+test('FM13F graphical match and pre-match screen use the opponent set-up',()=>{
+ assert.ok(!html.includes("theirs={name:opp.name,formation:'4-4-2'"));
+ assert.match(html,/theirs=\{name:opp\.name,formation:setup\.formation,players:setup\.players,tactics:setup\.tactics\}/);
+ assert.match(html,/setupSummary\(theirSetup\)/);
+ const g=game();g("ST=freshState('Burnley')");
+ assert.equal(g(`(()=>{const opp={name:'Walsall',home:true},a=opponentSetup(opp),b=opponentSetup(opp);return formationValid(a.players,a.formation)&&setupSummary(a)===setupSummary(b)})()`),true);
+});

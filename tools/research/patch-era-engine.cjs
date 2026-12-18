@@ -604,5 +604,84 @@ replace("x: player.x + direction * 8,","x: direction>0 ? Math.min(player.x+8,pit
 replace("        const shootingRange = midfieldPositions.includes(player.role) ? 25 : 21;", "        const shootingRange = midfieldPositions.includes(player.role) ? 25 : 21;\n        const shotDepth=Math.abs(goal.x-player.x);");
 replace("player.actionCooldown === 0 && distanceToGoal < shootingRange && this.random()", "player.actionCooldown === 0 && shotDepth>=1.5 && distanceToGoal < shootingRange && this.random()");
 replace("        this.state.ball.owner = null;\n        this.state.ball.velocity = this.randomPoint(5, 12);", "        Object.assign(this.state.ball,this.eraShotSegmentPoint(blocker,action));\n        this.state.ball.owner = null;\n        this.state.ball.velocity = this.randomPoint(5, 12);");
+// FM13F: club tactics reach the engine. Man or zonal marking, a back line that steps as
+// one unit, and the first seconds after open-play possession changes hands.
+replace('    compactness: number;\n    focus: AttackingFocus;\n}', "    compactness: number;\n    focus: AttackingFocus;\n    // Era-only: man-to-man marking extends tracking to midfielders and deeper positions.\n    marking?: 'zonal' | 'man';\n}");
+replace("if ((owner.x-pitch.length/2)*d < -5) return;", "const man=this.tactics(this.oppositeSide(owner.side)).marking==='man';\n        if ((owner.x-pitch.length/2)*d < (man?-20:-5)) return;");
+replace("const defenders=this.playersAgainst(owner.side).filter(p=>defencePositions.includes(p.role)&&", "const defenders=this.playersAgainst(owner.side).filter(p=>(defencePositions.includes(p.role)||(man&&midfieldPositions.includes(p.role)))&&");
+replace("&&(p.x-pitch.length/2)*d>0);", "&&(p.x-pitch.length/2)*d>(man?-15:0));");
+replace(".filter(pair=>pair.cost<18)", ".filter(pair=>pair.cost<(man?24:18))");
+replace("                player.target = this.clampPoint(target);\n            });\n        });\n    }", `                player.target = this.clampPoint(target);
+            });
+            if (!hasBall && this.state.phase === 'open_play') this.eraHoldDefensiveLine(side, players);
+        });
+    }
+
+    // Out of possession the back line steps as one unit, stays goal-side of the ball
+    // and does not drop onto its own goal line. Markers still follow their runners.
+    private eraHoldDefensiveLine(side: TeamSide, players: SimulatedPlayer[]): void {
+        const line = players.filter(p=>defencePositions.includes(p.role)&&p.onPitch&&!p.redCard&&p.injurySeverity!=='forced');
+        if (line.length < 2) return;
+        const d = this.attackDirection(side);
+        const depth = (x: number) => d > 0 ? x : pitch.length - x;
+        const average = line.reduce((sum,p)=>sum+depth(p.target.x),0)/line.length;
+        const lineDepth = this.clamp(Math.min(average, depth(this.state.ball.x)-3), 6, 60);
+        for (const p of line) p.target = this.clampPoint({x:d>0?lineDepth:pitch.length-lineDepth,y:p.target.y});
+    }`);
+replace("    private eraMarkers = new Map<string,SimulatedPlayer>();", `    // Transition window: four seconds after open-play possession changes hands.
+    // Restarts and a team regaining its own loose ball are not transitions.
+    private eraPossessor: TeamSide|null = null;
+    private eraTransition: {winner:TeamSide,time:number}|null = null;
+    private eraCounterPresser: Record<TeamSide,string|null> = {home:null,away:null};
+
+    private eraTrackTransition(): void {
+        const side = this.eraPossessingSide();
+        if (side && side !== this.eraPossessor) {
+            this.eraTransition = this.state.phase === 'open_play' && this.eraPossessor ? {winner:side,time:this.state.time} : null;
+            this.eraPossessor = side;
+        }
+        if (this.eraTransition && (this.state.phase !== 'open_play' || this.state.time-this.eraTransition.time > 4)) this.eraTransition = null;
+        this.eraCounterPresser = {home:null,away:null};
+        const owner = this.state.ball.owner;
+        if (!this.eraTransition || !owner || owner.side !== this.eraTransition.winner) return;
+        const loser = this.oppositeSide(owner.side);
+        if (!this.eraCounterPresses(loser)) return;
+        // Pressing sides send a second player at the new carrier; others recover.
+        const helper = this.playersForSide(loser).filter(p=>p.onPitch&&!p.redCard&&p.injurySeverity!=='forced'
+            &&p.role!==Position.GK&&p.id!==this.eraChallenger[loser]&&this.distance(p,owner)<14)
+            .sort((a,b)=>this.distance(a,owner)-this.distance(b,owner))[0];
+        this.eraCounterPresser[loser] = helper?.id ?? null;
+    }
+
+    private eraCounterPresses(side: TeamSide): boolean {
+        const t = this.tactics(side);
+        return t.press >= 58 || t.style === 'high_press';
+    }
+
+    private eraInTransition(side: TeamSide, won: boolean): boolean {
+        return !!this.eraTransition && (this.eraTransition.winner === side) === won;
+    }
+
+    private eraMarkers = new Map<string,SimulatedPlayer>();`);
+replace("        this.eraAssignMarkers(ballOwner);", "        this.eraAssignMarkers(ballOwner);\n        this.eraTrackTransition();");
+replace("        if (this.eraMarkers.has(player.id)) {\n            return this.intent('track_runner'", `        if (this.eraCounterPresser[player.side] === player.id) {
+            return this.intent('press', {x:ballOwner.x,y:ballOwner.y}, {duration:1,urgency:0.8,tacticalRisk:this.pressRisk(player.side)});
+        }
+        if (this.eraInTransition(player.side,false) && !this.eraCounterPresses(player.side)
+            && (defencePositions.includes(player.role) || midfieldPositions.includes(player.role))
+            && !this.eraMarkers.has(player.id) && (player.x-ballOwner.x)*this.attackDirection(player.side) > 6) {
+            // Defenders and midfielders caught well ahead of the ball sprint back; forwards stay up.
+            return this.intent('recover', {...player.target}, {duration:1,urgency:0.85,tacticalRisk:0.1});
+        }
+        if (this.eraMarkers.has(player.id)) {
+            return this.intent('track_runner'`);
+replace("        if (player.role === Position.GK) return this.intent('hold_shape',{...player.target},{duration:2,urgency:0.35});\n        const sameFlank", `        if (player.role === Position.GK) return this.intent('hold_shape',{...player.target},{duration:2,urgency:0.35});
+        // Forwards break as soon as the ball is won; high-tempo sides also send their wide men.
+        if (this.eraInTransition(player.side,true)
+            && (attackPositions.includes(player.role) || (this.tactics(player.side).tempo >= 60 && this.eraFlankRole(player.role)))) {
+            return this.intent('make_forward_run', this.forwardRunTarget(player), {duration:2.5,urgency:0.86,tacticalRisk:0.5});
+        }
+        const sameFlank`);
+replace("        const passChance = this.clamp(0.035 + tempo * 0.085", "        const counter = this.eraInTransition(player.side,true) && tactics.tempo >= 60 ? 0.06 : 0;\n        const passChance = this.clamp(counter + 0.035 + tempo * 0.085");
 fs.writeFileSync(file,source);
-console.log('Applied era rules, team shape and FM13E keeper positioning and shot resolution');
+console.log('Applied era rules, team shape, FM13E keeper positioning and FM13F team tactics and transitions');
