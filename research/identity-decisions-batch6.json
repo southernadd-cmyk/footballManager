@@ -1,0 +1,92 @@
+{
+  "cutoff": "1990-08-25",
+  "method": "External dated career records corroborate assignments against listed competitors; not exhaustive registration verification.",
+  "decisions": [
+    {
+      "name": "David Norton",
+      "dateOfBirth": "1965-03-03",
+      "playingClub": "Notts County",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Hull",
+        "Rochdale"
+      ],
+      "note": "Rochdale loan 18 October 1990; Hull loan 10 January 1991.",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=5896"
+      ]
+    },
+    {
+      "name": "Gordon Owen",
+      "dateOfBirth": "1959-06-14",
+      "playingClub": "Blackpool",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Exeter",
+        "Carlisle"
+      ],
+      "note": "Carlisle loan October–November 1990; Exeter loan December 1990.",
+      "sources": [
+        "https://www.oncloudseven.com/635-gordon-owen/",
+        "https://grecianarchive.exeter.ac.uk/items/show/1249"
+      ]
+    },
+    {
+      "name": "Brian Rice",
+      "dateOfBirth": "1963-10-11",
+      "playingClub": "Nottm Forest",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Stoke"
+      ],
+      "note": "Stoke loan 1 February 1991; Forest archive records Grimsby loan 15 September 1990.",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=8988",
+        "https://thecityground.com/player.php?player_name=Brian+Rice"
+      ]
+    },
+    {
+      "name": "Paul Wood",
+      "dateOfBirth": "1964-11-01",
+      "playingClub": "Sheffield Utd",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Bournemouth"
+      ],
+      "note": "Bournemouth loan 31 January 1991; career history supports Sheffield United in 1990.",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=8667",
+        "https://www.sporting-heroes.net/football/portsmouth-fc/paul-wood-14283/league-appearances_a40961/"
+      ]
+    },
+    {
+      "name": "Kevin Dearden",
+      "dateOfBirth": "1970-03-08",
+      "playingClub": "Peterborough",
+      "parentClub": "Tottenham",
+      "otherCandidateClubs": [
+        "Tottenham"
+      ],
+      "note": "Loan began 24 August 1990; opening-day match report explicitly confirms playing for Peterborough. Sources disagree on loan end date, which remains unspecified.",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=1986",
+        "https://www.11v11.com/players/kevin-dearden-1098/",
+        "https://www.theposhtrust.co.uk/matchesplayed/1009/garry-butterworth/19900825-wrexham?order=asc&sort=srt"
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "name": "Greg Fee",
+      "reason": "Multiple loans in 1990; exact start dates not established; Sheffield Wednesday parent club may be missing from conflict group."
+    },
+    {
+      "name": "Andy Sayer",
+      "reason": "Sheffield United loan start date not established."
+    },
+    {
+      "name": "Jason Lillis",
+      "reason": "Soccerbase dates Carlisle loan February 1991 but Kent Schools FA gives 1990; seek dated match evidence."
+    }
+  ]
+}
