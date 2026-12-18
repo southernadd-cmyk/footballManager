@@ -162,7 +162,19 @@ test('FM13 Continue returns to a match in progress, and both matches checkpoint'
  for(const phase of ["checkpoint('play')","checkpoint('halftime')","checkpoint('fulltime')"])assert.ok(html.includes(phase),phase);
  assert.match(html,/client\.request\('replay',\{seed,fixture:kickoff,log,tick:resume\.tick\}\)/);
  assert.match(html,/kickoff=JSON\.parse\(JSON\.stringify\(fixture\)\)/,'kick-off squads saved before substitutions change them');
- assert.ok(html.includes("function leave(){forget();"),'abandoning records no result and clears the checkpoint');
+ assert.ok(html.includes("function leave(){forget();"),'leaving the research preview clears its checkpoint');
+});
+
+test('A career match cannot be abandoned: it can be simulated to full time instead',()=>{
+ assert.ok(!html.includes('Abandon match'),'no abandon option');
+ assert.match(html,/const exitChoice=\(\)=>career\?\[\]:\[\['Exit experimental preview',leave\]\]/,'only the research preview can be left');
+ assert.match(html,/function simulateChoice\(\)\{return career\?\[\['Simulate to full time',confirmSimulate\]\]:\[\];\}/);
+ assert.ok(html.includes("['Yes, simulate to full time',simulateRest]"),'asks before simulating');
+ assert.ok(html.includes('const rest=await view.finish();'),'events already fetched but not shown are counted');
+ assert.ok(html.includes('for(const f of r.frames)bridge.consume(f).forEach(noteEvent);'),'simulated events reach the career like watched ones');
+ assert.ok(html.includes("onScore:noteEvent,"),'watched and simulated events share one path');
+ assert.ok(html.includes("controls(career?[['Restart with classic text match',classicFallback]]:[['Return to pre-match',leave]])"),'a failure offers only the classic restart in a career');
+ assert.equal((html.match(/simulateChoice\(\)/g)||[]).length,3,'offered during play and at half time');
 });
 
 // US16: a game loaded as if the Switch hub launched it, sharing one localStorage between launches.

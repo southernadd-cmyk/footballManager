@@ -35,7 +35,11 @@ On reload, the worker's new `replay` command rebuilds the match up to the saved 
 
 A substitution requested ahead of the point on screen is kept and re-applied when play reaches it. Any other decision logged ahead of the saved point is refused, so a different match is never produced.
 
-**Abandon.** "Abandon match (no result)" remains an explicit way out of the graphical match, and it clears the checkpoint. Falling back to the classic match after a graphical failure also starts afresh.
+**No abandoning: simulate to full time instead.** A career match always ends in a result. The graphical match no longer offers "Abandon match (no result)". It offers "Simulate to full time" during play and at half time, after a confirmation that no more changes can be made.
+- **How it plays out:** the engine plays the rest of the match at full speed with the current mentality. Half time and injury stoppages resume as their buttons would: seriously injured players are withdrawn, and half-time tactics and fatigue are recorded.
+- **Nothing lost or counted twice:** `matchPresentation().finish()` first hands back any events already fetched from the engine but not yet shown. Every event, watched or simulated, passes through the same `noteEvent`, so the score, cards and injuries reach the career exactly as if the match had been watched.
+- **Recovery:** the checkpoint is saved once per simulated minute, so a reload during simulation resumes the match there.
+- **Getting out:** the full-time screen then records the result as usual. Only the research preview can still be left without a result. If the graphical match fails, a career match can only restart as a classic text match.
 
 ## Separate saves for each hub player (US16)
 The game follows the Switch hub's profile save contract v1 (`docs/PROTOCOL.md` in the switch repo), and `hub.config.json` opts in with `profileSaves: 1`.
@@ -50,6 +54,8 @@ The game follows the Switch hub's profile save contract v1 (`docs/PROTOCOL.md` i
 ## Tests
 - **Engine:** `spatial-recovery.test.ts` plays a full match with a half-time substitution, a mentality change, an injury stoppage and a requested stoppage. It rebuilds the match at six points (kick-off, mid-half, the half-time gate, after half time, just before a pending request, and full time). Every later frame matches the original exactly, and every rebuilt match reaches the same full time. Malformed and out-of-order logs are refused.
 - **Game:** baseline tests cover the save schema, legacy loading, refusing newer saves, the checkpoint travelling with the career and clearing with the result, single application, dropping stale checkpoints, and new careers not inheriting a match.
+- **Simulate to full time:** a match-view test stops playback after 0, 1 and 6 seconds, including while an engine step is still in flight, and checks every event arrives exactly once and the score stays right. A baseline test checks there is no abandon option and that simulated events share the watched path.
+- **Browser (simulate):** a restored graphical match at 3:04 was simulated to full time. Half time resumed by itself, Burnley's two yellow cards and red card were recorded, the 0–1 result was applied once, and the checkpoint cleared.
 - **Playback:** the match-view test checks that playback resumes from a mid-match frame without recounting its events.
 - **Profiles:** baseline tests check launch validation (malformed, upper-case, not framed, other origin, other hub, unreadable parent). They check that two players and the standalone game keep separate careers and preferences under the exact contract keys, that a profile launch never falls back to the shared save, and that a malformed launch writes nothing.
 - **Browser (profiles):** a local page framed the game under a `/switch/` path. Player A started a Cardiff career under their own key while the standalone Burnley save stayed unchanged. Player B saw no saved career. Player A got Continue back with Cardiff. A malformed launch showed the warning and no Continue, and the standalone game still loaded Burnley.
@@ -60,4 +66,4 @@ The game follows the Switch hub's profile save contract v1 (`docs/PROTOCOL.md` i
 - Clearing a hub slot is the hub's job (it removes keys under the profile prefix); the game adds nothing for that.
 - An old copy of `index.html` left in a browser cache would ignore `hubProfile` and use the shared save. The cache-busting point below applies here too.
 - The browser cached `spatial-worker.mjs` during local testing and served an older engine until it was forced to refetch. Released versions may need a cache-busting query on the worker and scripts, so players get the new engine after an update.
-- Abandoning a graphical career match still records no result. Whether that escape should stay is a decision for the maintainer.
+- The classic text match has no simulate option; it is already quick to play through.
