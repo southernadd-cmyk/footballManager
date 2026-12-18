@@ -26,7 +26,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tools/build-spatial-worker.cjs
+      # Test the shipped match engine before publishing it.
+      - run: node tools/build-spatial-worker.cjs --test
       # Tag file addresses with content hashes so browsers fetch each release at once.
       - run: node tools/stamp-assets.cjs .
       - uses: actions/configure-pages@v5

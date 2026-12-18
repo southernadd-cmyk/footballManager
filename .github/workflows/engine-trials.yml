@@ -5,6 +5,7 @@ on:
       - 'tools/research/**'
       - 'fm-spatial-playback.js'
       - 'fm-match-*.js'
+      - 'fm-era.js'
       - 'index.html'
       - '.github/workflows/engine-trials.yml'
   workflow_dispatch:

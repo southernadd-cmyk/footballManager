@@ -23,5 +23,5 @@ jobs:
       - run: node tools/season-benchmark.cjs
       - run: node tools/season-benchmark.cjs 947381
 
-      - run: node tools/build-spatial-worker.cjs
+      - run: node tools/build-spatial-worker.cjs --test
       - run: test -s spatial-worker.mjs && test -s spatial-worker-LICENSE.txt
