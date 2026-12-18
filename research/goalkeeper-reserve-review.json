@@ -1,6 +1,6 @@
 {
   "cutoff": "1990-08-25",
-  "policy": "Documented trainees qualify as opening-day research candidates, not automatically eligible senior registrations. Exact contract dates are never invented. Exeter's July trial and August contract support club association with exact registration day unverified.",
+  "policy": "Documented trainees qualify as opening-day research candidates, not automatically eligible senior registrations. Exact contract dates are never invented. Exeter's July trial and August contract support club association with exact registration day unverified. A contemporary 1991 yearbook corroborates the pre-season recruitment and one-year senior contract; the exact date is still not asserted.",
   "additions": [
     {
       "name": "Steve Wilson",
@@ -48,13 +48,14 @@
       "club": "Exeter",
       "dateOfBirth": "1966-12-26",
       "nationality": "England",
-      "membershipBasis": "senior understudy; exact registration day unverified",
+      "membershipBasis": "senior reserve goalkeeper",
       "joinedMonth": "1990-08",
       "confidence": "strongly supported",
-      "note": "Exeter archive records his 28 July pre-season trial match and an August contract as Kevin Miller's understudy. Opening-day club association is strongly supported, but exact contract day is unknown. Cambridge move in March 1991 remains excluded.",
+      "note": "Exeter archive records his 28 July pre-season trial match and an August contract as Kevin Miller's understudy. Opening-day club association is strongly supported, but exact contract day is unknown. Cambridge move in March 1991 remains excluded. The contemporary Exe Directory summer 1991 yearbook, scan 16 (So-long Steve), describes the pre-season search for cover after Dave Walter left, Berryman's trial and subsequent one-year contract, and his reserve and first-team bench involvement. Together with the club archive's July trial and August contract this strongly supports opening-day senior membership; no exact signing day is inferred.",
       "sources": [
         "https://grecianarchive.exeter.ac.uk/items/show/3318",
-        "https://grecianarchive.exeter.ac.uk/items/show/13326"
+        "https://grecianarchive.exeter.ac.uk/items/show/13326",
+        "https://grecianarchive.exeter.ac.uk/items/show/2527"
       ]
     }
   ],

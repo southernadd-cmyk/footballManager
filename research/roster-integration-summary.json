@@ -6,13 +6,13 @@
     "clubs": 92,
     "livePlayers": 1904,
     "liveFictional": 276,
-    "researchPlayers": 2064,
-    "datedResearchIds": 2062,
+    "researchPlayers": 2065,
+    "datedResearchIds": 2063,
     "reviewFlagged": 42,
-    "withoutReviewFlags": 2022,
+    "withoutReviewFlags": 2023,
     "matchTypes": {
       "same-club-role": 482,
-      "not-in-live-roster": 1208,
+      "not-in-live-roster": 1209,
       "ambiguous-name": 208,
       "different-club": 70,
       "role-conflict": 96
@@ -32,7 +32,6 @@
     "ratingReviewCandidates": 480
   },
   "rawMissingBackup": [
-    "West Brom",
     "Cambridge",
     "Chester",
     "Southend",
@@ -48,7 +47,6 @@
     "West Brom",
     "Cambridge",
     "Chester",
-    "Exeter",
     "Southend",
     "Carlisle",
     "Darlington",
@@ -1739,15 +1737,15 @@
       "livePlayers": 20,
       "liveFictional": 2,
       "research": {
-        "players": 26,
+        "players": 27,
         "roles": {
-          "GK": 1,
+          "GK": 2,
           "D": 11,
           "M": 9,
           "A": 5
         },
         "unavailableFormations": [],
-        "missingBackupKeeper": true
+        "missingBackupKeeper": false
       },
       "withoutReviewFlags": {
         "players": 26,
@@ -1762,7 +1760,7 @@
       },
       "matches": {
         "same-club-role": 3,
-        "not-in-live-roster": 21,
+        "not-in-live-roster": 22,
         "ambiguous-name": 1,
         "role-conflict": 1
       },
@@ -1772,7 +1770,7 @@
         "name-not-in-research": 4,
         "fictional-reserve": 2
       },
-      "withReviewFlags": 0
+      "withReviewFlags": 1
     },
     {
       "club": "West Ham",
@@ -2243,9 +2241,9 @@
         "missingBackupKeeper": false
       },
       "withoutReviewFlags": {
-        "players": 19,
+        "players": 20,
         "roles": {
-          "GK": 1,
+          "GK": 2,
           "D": 8,
           "M": 7,
           "A": 3
@@ -2253,7 +2251,7 @@
         "unavailableFormations": [
           "4-2-4"
         ],
-        "missingBackupKeeper": true
+        "missingBackupKeeper": false
       },
       "matches": {
         "not-in-live-roster": 15,
@@ -2267,7 +2265,7 @@
         "other-club-name": 4,
         "fictional-reserve": 2
       },
-      "withReviewFlags": 1
+      "withReviewFlags": 0
     },
     {
       "club": "Fulham",

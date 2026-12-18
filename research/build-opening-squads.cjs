@@ -216,6 +216,10 @@ function main(){
   assert.equal(find("Mel Rees","Watford").dateJoined,null);
   assert.ok(!find("Mel Rees","West Brom"));
   assert.equal(find("Mark Samways","Doncaster").position,"GK");
+  assert.equal(find("Barry Siddall","West Brom").position,"GK");
+  assert.equal(find("Barry Siddall","West Brom").dateJoined,null);
+  assert.equal(find("Barry Siddall","West Brom").apps1990_91,null);
+  assert.ok(!find("Barry Siddall","Carlisle"));
   assert.equal(find("Tony Parks","QPR").parentClub,"Brentford");
   assert.equal(find("Tony Parks","QPR").dateJoined,null);
   assert.equal(find("Tony Parks","QPR").apps1990_91,null);
