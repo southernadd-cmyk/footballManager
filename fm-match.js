@@ -5,7 +5,8 @@ function matchHalf({ours,theirs,half=1,startMy=0,startOpp=0,seed=1,tactics={},ho
  const rng=matchRng(seed),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),pick=a=>a[Math.floor(rng()*a.length)];
  const sides={my:ours,opp:theirs},other=s=>s==='my'?'opp':'my';
  const role=(s,r)=>sides[s].players.filter(p=>p.role===r);
- const actor=(s,roles)=>{const list=sides[s].players.filter(p=>roles.includes(p.role));return pick(list.length?list:sides[s].players);};
+ // `not` is the player on the ball, so nobody passes to himself.
+ const actor=(s,roles,not)=>{const others=sides[s].players.filter(p=>p!==not),list=others.filter(p=>roles.includes(p.role));return pick(list.length?list:others.length?others:sides[s].players);};
  const avg=p=>p.skill*(.5+p.energy/40);
  const strengths=s=>({attack:strength(sides[s].players,'A'),midfield:strength(sides[s].players,'M'),defence:strength(sides[s].players,'D')+strength(sides[s].players,'GK')});
  const my=strengths('my'),opp=strengths('opp'),t=normalizeTactics(tactics),adj=tacticalStrength(my.attack,my.midfield,my.defence,opp,t);
@@ -27,7 +28,7 @@ function matchHalf({ours,theirs,half=1,startMy=0,startOpp=0,seed=1,tactics={},ho
   const passes=1+Math.floor(rng()*2);
   let stopped=false;
   for(let i=0;i<passes;i++){
-   const receiver=actor(side,i===passes-1?['A']:['M','A']);
+   const receiver=actor(side,i===passes-1?['A']:['M','A'],p);
    const target=point(side,.49+i*.20,.18+rng()*.64);
    const passType=side==='my'&&t.height==='high'?'cross':side==='my'&&t.length==='long'?'long pass':'pass';
    const success=clamp(.77+(avg(p)-10)*.016+(power[side].midfield-power[def].midfield)*.0015,.48,.93);
