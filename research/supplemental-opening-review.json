@@ -109,7 +109,7 @@
     },
     {
       "club": "Torquay",
-      "note": "Season appearance list names only Howells; no dated second keeper in reviewed source. Later review identifies Veysey, recorded below as a candidate with loan/availability still unverified.",
+      "note": "Season appearance list names only Howells; no dated second keeper in reviewed source. Later review identifies Veysey, recorded below as a candidate with loan/availability still unverified. Subsequent review places the earlier Oxford loan in October, supported by the Oxford appearance record; see updated Veysey addition.",
       "sources": [
         "https://www.11v11.com/teams/torquay-united/tab/players/season/1991/",
         "https://grecianarchive.exeter.ac.uk/items/show/663",
@@ -266,13 +266,16 @@
       "secondaryPositions": [],
       "nationality": "England",
       "joinedPeriod": "1987-11",
-      "membershipBasis": "senior goalkeeper; opening-day loan status unverified",
+      "membershipBasis": "senior goalkeeper",
       "sources": [
         "https://grecianarchive.exeter.ac.uk/items/show/663",
         "https://wrexhamafcarchive.co.uk/matchdetails.php?id=1704",
-        "https://townenders.com/images/programmes/1990-1991/PDF/1991-03-05%20Swindon%20Town%20Vs%20Oxford%20United.pdf#page=16"
+        "https://townenders.com/images/programmes/1990-1991/PDF/1991-03-05%20Swindon%20Town%20Vs%20Oxford%20United.pdf#page=16",
+        "https://torquayfans.com/viewtopic.php?p=168429&sid=3f4fb2d6531d7344dd1b62dfb1a80374",
+        "https://rageonline.co.uk/mainpage/player/236/",
+        "https://greensonscreen.co.uk/gosdb-players2.php?pid=861&scp=1%2C2%2C5%2C6%2C7"
       ],
-      "note": "Torquay signed him in November 1987 and archive dates permanent Oxford transfer to October 1990. April 1990 match corroborates Torquay. March 1991 Oxford programme mentions a prior spell at Oxford without dates: retain parent-club candidate but screen out until cutoff availability is substantiated.",
+      "note": "Torquay signed him in November 1987 and archive dates permanent Oxford transfer to October 1990. April 1990 match corroborates Torquay. March 1991 Oxford programme mentions a prior spell at Oxford without dates: this had previously left cutoff availability unresolved. Further evidence: Torquay supporter history dates the initial Oxford loan to October 1990, consistent with the Grecian Archive transfer month; Oxford match archive records first competitive appearance in November. Taken together these strongly support availability at Torquay in August; no exact loan day established.",
       "confidence": "strongly supported"
     },
     {
@@ -343,6 +346,43 @@
       ],
       "note": "Soccerbase records continuous Doncaster membership from August 1987 to June 1992. Senior match records from 30 December 1989 and 22 February 1991 establish first-team participation on either side of cutoff; Darlo Stats records him as ever-present in 1989/90. Opening-day club membership is confirmed, not necessarily the role of backup.",
       "confidence": "confirmed"
+    },
+    {
+      "name": "Peter Caldwell",
+      "club": "QPR",
+      "dateOfBirth": "1972-06-05",
+      "position": "GK",
+      "secondaryPositions": [],
+      "nationality": "England",
+      "joinedPeriod": "1990-03",
+      "membershipBasis": "apprentice",
+      "sources": [
+        "https://www.11v11.com/players/peter-caldwell-27611/",
+        "https://www.soccerbase.com/players/player.sd?player_id=1230",
+        "https://www.historical-lineups.com/wp-content/uploads/2025/01/Teams-4.pdf#page=4",
+        "https://cdn.hattersheritage.co.uk/archive/1991-92%2BSeason%2BDONE/Matches/M3971%2BLuton%2BTown%2Bv%2BQueens%2BPark%2BRangers/Programme/Programme.pdf#page=9"
+      ],
+      "note": "Two career databases place him at QPR in March 1990; the historical squad list identifies him as an apprentice and the 1991/92 programme squad photo corroborates retention. Opening senior registration not established.",
+      "confidence": "strongly supported"
+    }
+  ],
+  "openingLoanPlacements": [
+    {
+      "name": "Tony Parks",
+      "dateOfBirth": "1963-01-28",
+      "parentClub": "Brentford",
+      "club": "QPR",
+      "position": "GK",
+      "joinedPeriod": "1990-08",
+      "confidence": "strongly supported",
+      "membershipBasis": "senior goalkeeper on loan",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=6124&season_id=129",
+        "https://en.wikipedia.org/wiki/1990%E2%80%9391_Queens_Park_Rangers_F.C._season",
+        "https://en.wikipedia.org/wiki/1990%E2%80%9391_Brentford_F.C._season",
+        "https://fchalifaxtown.com/news/qpr-club-connections/"
+      ],
+      "note": "Soccerbase dates QPR loan from 1 August; QPR season history gives 31 July, and Brentford season history gives August to September. Halifax club history corroborates the 1990 loan. End date differs by source, but all place him at QPR at the opening cutoff. No QPR league appearances. Keep parent club metadata but do not copy Brentford-specific dates or appearance totals."
     }
   ]
 }
