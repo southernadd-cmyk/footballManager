@@ -3,17 +3,20 @@
   "policy": "Research candidate squads only; unverified loan placements and ambiguous missing-DOB records held out, unique undated names flagged. No gameplay activation.",
   "counts": {
     "raw": 2582,
-    "candidates": 2062,
+    "candidates": 2057,
     "clubs": 92,
-    "rawExcluded": 534,
+    "rawExcluded": 539,
     "newClubRows": 4,
     "reserveAdditions": 4,
     "supplementalAdditions": 6,
     "resolvedMissingDob": 1,
     "decisions": 74,
     "unresolved": 9,
-    "missingDobConflicts": 9,
-    "uniqueUndated": 30
+    "dobClustersResolved": 8,
+    "dobClustersHeld": 1,
+    "uniqueDobVerified": 24,
+    "missingDobConflicts": 0,
+    "uniqueUndated": 2
   },
   "clubs": [
     {
@@ -31,10 +34,10 @@
     {
       "club": "Aston Villa",
       "division": 1,
-      "players": 25,
+      "players": 24,
       "positions": {
         "GK": 2,
-        "D": 11,
+        "D": 10,
         "M": 6,
         "A": 6
       },
@@ -55,9 +58,9 @@
     {
       "club": "Coventry",
       "division": 1,
-      "players": 27,
+      "players": 26,
       "positions": {
-        "GK": 3,
+        "GK": 2,
         "D": 10,
         "M": 9,
         "A": 5
@@ -67,10 +70,10 @@
     {
       "club": "Crystal Palace",
       "division": 1,
-      "players": 27,
+      "players": 28,
       "positions": {
         "GK": 3,
-        "D": 10,
+        "D": 11,
         "M": 9,
         "A": 5
       },
@@ -127,12 +130,12 @@
     {
       "club": "Luton",
       "division": 1,
-      "players": 25,
+      "players": 24,
       "positions": {
         "GK": 2,
         "D": 10,
         "M": 7,
-        "A": 6
+        "A": 5
       },
       "needsReview": false
     },
@@ -175,9 +178,9 @@
     {
       "club": "Nottm Forest",
       "division": 1,
-      "players": 28,
+      "players": 29,
       "positions": {
-        "GK": 2,
+        "GK": 3,
         "D": 8,
         "M": 14,
         "A": 4
@@ -214,8 +217,8 @@
       "players": 25,
       "positions": {
         "GK": 2,
-        "D": 11,
-        "M": 7,
+        "D": 12,
+        "M": 6,
         "A": 5
       },
       "needsReview": false
@@ -295,10 +298,10 @@
     {
       "club": "Bristol City",
       "division": 2,
-      "players": 19,
+      "players": 20,
       "positions": {
         "GK": 2,
-        "D": 6,
+        "D": 7,
         "M": 6,
         "A": 5
       },
@@ -415,11 +418,11 @@
     {
       "club": "Oldham",
       "division": 2,
-      "players": 19,
+      "players": 20,
       "positions": {
         "GK": 2,
         "D": 7,
-        "M": 5,
+        "M": 6,
         "A": 5
       },
       "needsReview": false
@@ -547,10 +550,10 @@
     {
       "club": "Birmingham",
       "division": 3,
-      "players": 22,
+      "players": 21,
       "positions": {
         "GK": 2,
-        "D": 8,
+        "D": 7,
         "M": 7,
         "A": 5
       },
@@ -559,11 +562,11 @@
     {
       "club": "Bolton",
       "division": 3,
-      "players": 23,
+      "players": 22,
       "positions": {
         "GK": 2,
-        "D": 9,
-        "M": 8,
+        "D": 10,
+        "M": 6,
         "A": 4
       },
       "needsReview": false
@@ -715,11 +718,11 @@
     {
       "club": "Mansfield",
       "division": 3,
-      "players": 22,
+      "players": 21,
       "positions": {
         "GK": 2,
         "D": 6,
-        "M": 10,
+        "M": 9,
         "A": 4
       },
       "needsReview": false
@@ -799,10 +802,10 @@
     {
       "club": "Swansea",
       "division": 3,
-      "players": 22,
+      "players": 21,
       "positions": {
         "GK": 2,
-        "D": 8,
+        "D": 7,
         "M": 9,
         "A": 3
       },
@@ -863,8 +866,8 @@
       "positions": {
         "GK": 2,
         "D": 9,
-        "M": 10,
-        "A": 2
+        "M": 9,
+        "A": 3
       },
       "needsReview": false
     },
@@ -934,8 +937,8 @@
       "players": 25,
       "positions": {
         "GK": 2,
-        "D": 12,
-        "M": 6,
+        "D": 11,
+        "M": 7,
         "A": 5
       },
       "needsReview": false
@@ -1027,11 +1030,11 @@
     {
       "club": "Rochdale",
       "division": 4,
-      "players": 19,
+      "players": 18,
       "positions": {
         "GK": 1,
         "D": 7,
-        "M": 7,
+        "M": 6,
         "A": 4
       },
       "needsReview": true
@@ -1075,12 +1078,12 @@
     {
       "club": "Torquay",
       "division": 4,
-      "players": 19,
+      "players": 18,
       "positions": {
         "GK": 1,
         "D": 8,
         "M": 6,
-        "A": 4
+        "A": 3
       },
       "needsReview": true
     },
@@ -1532,6 +1535,568 @@
       }
     ]
   },
+  "identityDobReview": {
+    "cutoff": "1990-08-25",
+    "policy": "Birth date evidence alone does not establish senior registration or cutoff membership. Preserve existing confidence.",
+    "clusters": [
+      {
+        "name": "Steve Sutton",
+        "records": [
+          {
+            "club": "Coventry",
+            "dateOfBirth": "1961-04-16"
+          },
+          {
+            "club": "Nottm Forest",
+            "dateOfBirth": null
+          }
+        ],
+        "placements": [
+          {
+            "club": "Nottm Forest",
+            "dateOfBirth": "1961-04-16"
+          }
+        ],
+        "status": "resolved",
+        "note": "Coventry loan was in 1991; Forest was his parent club.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Steve_Sutton_%28footballer%29",
+          "https://www.11v11.com/players/steve-sutton-30188/"
+        ]
+      },
+      {
+        "name": "Gary O'Reilly",
+        "records": [
+          {
+            "club": "Crystal Palace",
+            "dateOfBirth": null
+          },
+          {
+            "club": "Birmingham",
+            "dateOfBirth": "1961-03-21"
+          }
+        ],
+        "placements": [
+          {
+            "club": "Crystal Palace",
+            "dateOfBirth": "1961-03-21"
+          }
+        ],
+        "status": "resolved",
+        "note": "Birmingham loan was in 1991.",
+        "sources": [
+          "https://www.11v11.com/players/gary-oreilly-31058/",
+          "https://en.wikipedia.org/wiki/Gary_O%27Reilly"
+        ]
+      },
+      {
+        "name": "Mick Harford",
+        "records": [
+          {
+            "club": "Derby",
+            "dateOfBirth": "1959-02-12"
+          },
+          {
+            "club": "Luton",
+            "dateOfBirth": null
+          }
+        ],
+        "placements": [
+          {
+            "club": "Derby",
+            "dateOfBirth": "1959-02-12"
+          }
+        ],
+        "status": "resolved",
+        "note": "Joined Derby in January 1990 and returned to Luton in September 1991.",
+        "sources": [
+          "https://www.soccerbase.com/players/player.sd?player_id=3260",
+          "https://cdn.hattersheritage.co.uk/archive/1992-93%2BSeason%2BDONE/Matches/M4014%2BBrentford%2Bv%2BLuton%2BTown/Programme/Programme.pdf#page=10"
+        ]
+      },
+      {
+        "name": "Steve McMahon",
+        "records": [
+          {
+            "club": "Liverpool",
+            "dateOfBirth": "1961-08-20"
+          },
+          {
+            "club": "Man City",
+            "dateOfBirth": null
+          }
+        ],
+        "placements": [
+          {
+            "club": "Liverpool",
+            "dateOfBirth": "1961-08-20"
+          }
+        ],
+        "status": "resolved",
+        "note": "Manchester City transfer was in December 1991.",
+        "sources": [
+          "https://www.liverpoolfc.com/info/steve-mcmahon",
+          "https://www.lfchistory.net/transfers/by-club/36"
+        ]
+      },
+      {
+        "name": "Danny Wilson",
+        "records": [
+          {
+            "club": "Luton",
+            "dateOfBirth": null
+          },
+          {
+            "club": "Sheffield Wed",
+            "dateOfBirth": "1960-01-01"
+          }
+        ],
+        "placements": [
+          {
+            "club": "Sheffield Wed",
+            "dateOfBirth": "1960-01-01"
+          }
+        ],
+        "status": "resolved",
+        "note": "Joined Sheffield Wednesday in August 1990 and debuted on opening day.",
+        "sources": [
+          "https://www.11v11.com/players/danny-wilson-38889/",
+          "https://www.sporting-heroes.net/football/sheffield-wednesday-fc/danny-wilson-5846/league-apperances_a19074/"
+        ]
+      },
+      {
+        "name": "Mike Pollitt",
+        "records": [
+          {
+            "club": "Man Utd",
+            "dateOfBirth": "1972-02-29"
+          },
+          {
+            "club": "Oldham",
+            "dateOfBirth": null
+          }
+        ],
+        "placements": [
+          {
+            "club": "Man Utd",
+            "dateOfBirth": "1972-02-29"
+          }
+        ],
+        "status": "resolved",
+        "note": "Oldham loan began October 1990.",
+        "sources": [
+          "https://prideofanglia.com/page.php?fullname=Mike+Pollitt&page=playerProfile",
+          "https://en.wikipedia.org/wiki/Mike_Pollitt"
+        ]
+      },
+      {
+        "name": "Andy Rowland",
+        "records": [
+          {
+            "club": "Southampton",
+            "dateOfBirth": null
+          },
+          {
+            "club": "Torquay",
+            "dateOfBirth": "1965-10-01"
+          }
+        ],
+        "placements": [],
+        "status": "unresolved",
+        "note": "Southampton was parent club; sources disagree on Torquay move in 1990 or 1991. March 1991 appearance established but August placement is not.",
+        "sources": [
+          "https://tivvyarchive.co.uk/player.php?player=441",
+          "https://en.wikipedia.org/wiki/Andy_Rowland_%28footballer%2C_born_1965%29",
+          "https://www.theposhtrust.co.uk/matchesplayed/1009/mark-hine/19910315-torquay-united"
+        ]
+      },
+      {
+        "name": "Chris Honor",
+        "records": [
+          {
+            "club": "Bristol City",
+            "dateOfBirth": null
+          },
+          {
+            "club": "Swansea",
+            "dateOfBirth": "1968-06-05"
+          }
+        ],
+        "placements": [
+          {
+            "club": "Bristol City",
+            "dateOfBirth": "1968-06-05"
+          }
+        ],
+        "status": "resolved",
+        "note": "Swansea loan began January 1991; previous Hereford loan was 1989/90.",
+        "sources": [
+          "https://www.thethistlearchive.net/chris-honor",
+          "https://en.wikipedia.org/wiki/Chris_Honor",
+          "https://www.swanstrust.co.uk/newsite/wp-content/uploads/2026/10/Swans-Legacy-Numbering-Project.pdf#page=31"
+        ]
+      },
+      {
+        "name": "Steve Morgan",
+        "records": [
+          {
+            "club": "Oldham",
+            "dateOfBirth": null
+          },
+          {
+            "club": "Plymouth",
+            "dateOfBirth": "1968-09-19"
+          },
+          {
+            "club": "Rochdale",
+            "dateOfBirth": "1970-12-28"
+          }
+        ],
+        "placements": [
+          {
+            "club": "Plymouth",
+            "dateOfBirth": "1968-09-19"
+          },
+          {
+            "club": "Oldham",
+            "dateOfBirth": "1970-12-28"
+          }
+        ],
+        "status": "resolved",
+        "note": "Two distinct players; older Morgan joined Plymouth July 1990, younger Morgan played for Oldham before Rochdale in 1991.",
+        "sources": [
+          "https://www.soccerbase.com/players/player.sd?player_id=5586",
+          "https://www.wrexhamafcarchive.co.uk/player.php?id=1592",
+          "https://en.wikipedia.org/wiki/Steve_Morgan_%28footballer%2C_born_1970%29"
+        ]
+      }
+    ],
+    "unique": [
+      {
+        "name": "Ivo Staš",
+        "club": "Aston Villa",
+        "status": "exclude",
+        "dateOfBirth": null,
+        "note": "Arrived January 1991, not August 1990.",
+        "sources": [
+          "https://datencenter.dfb.de/competitions/europa-league/seasons/1990-1991/teams/aston-villa?datacenter_name=datencenter",
+          "https://en.wikipedia.org/wiki/Ivo_Sta%C5%A1"
+        ]
+      },
+      {
+        "name": "Keith Waugh",
+        "club": "Coventry",
+        "status": "dob",
+        "dateOfBirth": "1956-10-27",
+        "note": "Birth date from Coventry archive.",
+        "sources": [
+          "https://skybluearchive.com/player/keith-waugh/"
+        ]
+      },
+      {
+        "name": "Jeff Hopkins",
+        "club": "Crystal Palace",
+        "status": "dob",
+        "dateOfBirth": "1964-04-14",
+        "note": "Birth date and club association.",
+        "sources": [
+          "https://www.national-football-teams.com/club/682/1990_1/Crystal_Palace_Fc.html",
+          "https://www.soccerbase.com/players/player.sd?player_id=3612"
+        ]
+      },
+      {
+        "name": "David Whyte",
+        "club": "Crystal Palace",
+        "status": "dob",
+        "dateOfBirth": "1971-04-20",
+        "note": "Birth date.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/David_Whyte_%28footballer%29"
+        ]
+      },
+      {
+        "name": "Scott Cooksey",
+        "club": "Derby",
+        "status": "dob",
+        "dateOfBirth": "1972-06-24",
+        "note": "Birth date.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Scott_Cooksey",
+          "https://www.soccerbase.com/players/player.sd?player_id=1628"
+        ]
+      },
+      {
+        "name": "Jim Beglin",
+        "club": "Leeds",
+        "status": "dob",
+        "dateOfBirth": "1963-07-29",
+        "note": "Birth date; not independent proof of August registration.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Jim_Beglin"
+        ]
+      },
+      {
+        "name": "Robbie Holcroft",
+        "club": "Liverpool",
+        "status": "dob",
+        "dateOfBirth": "1974-05-25",
+        "note": "Liverpool player archive.",
+        "sources": [
+          "https://www.lfchistory.net/players/481"
+        ]
+      },
+      {
+        "name": "Darren Salton",
+        "club": "Luton",
+        "status": "dob",
+        "dateOfBirth": "1972-03-16",
+        "note": "Luton heritage archive.",
+        "sources": [
+          "https://hattersheritage.co.uk/players/darren-salton-p906"
+        ]
+      },
+      {
+        "name": "Brian Stein",
+        "club": "Luton",
+        "status": "exclude",
+        "dateOfBirth": null,
+        "note": "Returned to Luton in July 1991, not August 1990.",
+        "sources": [
+          "https://hattersheritage.co.uk/players/brian-stein-p808",
+          "https://cdn.hattersheritage.co.uk/archive/2010-11%2BSeason%2BDONE/Matches/M5040%2BAFC%2BWimbledon%2Bv%2BLuton%2BTown/Programme/Programme.pdf#page=28"
+        ]
+      },
+      {
+        "name": "Paul Gray",
+        "club": "Luton",
+        "status": "dob",
+        "dateOfBirth": "1970-01-28",
+        "note": "Birth date.",
+        "sources": [
+          "https://hattersheritage.co.uk/players/paul-gray-p877",
+          "https://en.wikipedia.org/wiki/Paul_Gray_%28footballer%29"
+        ]
+      },
+      {
+        "name": "Neil Lyne",
+        "club": "Nottm Forest",
+        "status": "dob",
+        "dateOfBirth": "1970-04-04",
+        "note": "Birth date.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Neil_Lyne"
+        ]
+      },
+      {
+        "name": "Matt Dickins",
+        "club": "Sheffield Utd",
+        "status": "dob",
+        "dateOfBirth": "1970-09-03",
+        "note": "Birth date.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Matt_Dickins"
+        ]
+      },
+      {
+        "name": "Oleksiy Cherednyk",
+        "club": "Southampton",
+        "status": "unresolved",
+        "dateOfBirth": null,
+        "note": "Conflicting birth dates: Olympedia 15 September, SaintsPlayers 12 November and 11v11 12 December 1960. Leave null.",
+        "sources": [
+          "https://www.olympedia.org/athletes/27637",
+          "https://www.saintsplayers.co.uk/player/aleksey-cherednik/",
+          "https://www.11v11.com/players/alexei-cherednik-38253/"
+        ],
+        "position": "D"
+      },
+      {
+        "name": "David McDonald",
+        "club": "Tottenham",
+        "status": "dob",
+        "dateOfBirth": "1971-01-02",
+        "note": "Birth date.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/David_McDonald_%28footballer%29"
+        ]
+      },
+      {
+        "name": "Danny Hill",
+        "club": "Tottenham",
+        "status": "dob",
+        "dateOfBirth": "1974-10-01",
+        "note": "Schoolboy at Tottenham from November 1988; trainee August 1991. Not confirmed senior registration.",
+        "sources": [
+          "https://www.11v11.com/players/danny-hill-4915/",
+          "https://www.watfordfcarchive.co.uk/downloads/players/%2BHarrop-Hogg.pdf#page=27"
+        ],
+        "membershipBasis": "schoolboy"
+      },
+      {
+        "name": "Zbigniew Kruszyński",
+        "club": "Wimbledon",
+        "status": "dob",
+        "dateOfBirth": "1960-10-14",
+        "note": "Birth date.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Zbigniew_Kruszy%C5%84ski",
+          "https://lechia.net/rozgrywki/lechia-ii/wyniki-i-tabela/player/71-197778-ii-liga-gr-ponocna/1-lechia-gdask/819-zbigniew-kruszyski/"
+        ]
+      },
+      {
+        "name": "Gary Hyde",
+        "club": "Leicester",
+        "status": "dob",
+        "dateOfBirth": "1969-12-28",
+        "note": "Birth date.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Gary_Hyde_%28footballer%29"
+        ]
+      },
+      {
+        "name": "Norman Kelly",
+        "club": "Oldham",
+        "status": "dob",
+        "dateOfBirth": "1970-10-10",
+        "note": "Birth date.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Norman_Kelly_%28footballer%29"
+        ]
+      },
+      {
+        "name": "Ian Thompstone",
+        "club": "Oldham",
+        "status": "dob",
+        "dateOfBirth": "1971-01-17",
+        "note": "Birth date; position descriptions vary.",
+        "sources": [
+          "https://grecianarchive.exeter.ac.uk/items/show/702"
+        ]
+      },
+      {
+        "name": "Vince Bartram",
+        "club": "Wolves",
+        "status": "dob",
+        "dateOfBirth": "1968-08-07",
+        "note": "Birth date.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Vince_Bartram"
+        ]
+      },
+      {
+        "name": "Robbie Savage",
+        "club": "Bolton",
+        "status": "hold",
+        "dateOfBirth": "1960-01-08",
+        "note": "Not the younger Welsh namesake. Last professional appearance April 1990; exact Bolton departure unverified, hold pending August evidence.",
+        "sources": [
+          "https://www.wrexhamafcarchive.co.uk/player.php?id=1635",
+          "https://en.wikipedia.org/wiki/Robbie_Savage_%28footballer%2C_born_1960%29"
+        ]
+      },
+      {
+        "name": "Paul Hughes",
+        "club": "Bolton",
+        "status": "unresolved",
+        "dateOfBirth": null,
+        "note": "Bolton full-back was aged 20 in October 1989; exact birth date not established.",
+        "sources": [
+          "https://www.townenders.com/images/programmes/1989-1990/PDF/1989-10-24%20Swindon%20Town%20Vs%20Bolton%20Wanderers.pdf#page=22",
+          "https://www.11v11.com/teams/bolton-wanderers/tab/players/season/1990/"
+        ],
+        "position": "D"
+      },
+      {
+        "name": "Paul Holland",
+        "club": "Mansfield",
+        "status": "dob",
+        "dateOfBirth": "1973-07-08",
+        "note": "Birth date; schoolboy and reserve history.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Paul_Holland_%28footballer%29",
+          "https://www.longeatonutd.co.uk/news/meet-head-of-football-development-paul-holland-1914956.html"
+        ]
+      },
+      {
+        "name": "Gary Chapmam",
+        "club": "Mansfield",
+        "status": "exclude",
+        "dateOfBirth": null,
+        "note": "Misspelling of Gary Chapman; subsequent Mansfield loan in 1991, contemporaneous Notts County identity retained.",
+        "sources": [
+          "https://grecianarchive.exeter.ac.uk/items/show/924",
+          "https://en.wikipedia.org/wiki/Gary_Chapman_%28footballer%2C_born_1964%29"
+        ]
+      },
+      {
+        "name": "Chris Male",
+        "club": "Stoke",
+        "status": "dob",
+        "dateOfBirth": "1972-06-16",
+        "note": "Birth date.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Chris_Male"
+        ]
+      },
+      {
+        "name": "Graham Lancashire",
+        "club": "Burnley",
+        "status": "dob",
+        "dateOfBirth": "1972-10-19",
+        "note": "Birth date; striker rather than midfielder.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Graham_Lancashire"
+        ],
+        "position": "A"
+      },
+      {
+        "name": "Nathan Jones",
+        "club": "Cardiff",
+        "status": "dob",
+        "dateOfBirth": "1973-05-28",
+        "note": "Cardiff youth player, released in 1991; senior registration unconfirmed.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Nathan_Jones_%28Welsh_footballer%29",
+          "https://www.soccerbase.com/players/player.sd?player_id=10784"
+        ],
+        "membershipBasis": "youth player"
+      },
+      {
+        "name": "Tony Butler",
+        "club": "Gillingham",
+        "status": "dob",
+        "dateOfBirth": "1972-09-28",
+        "note": "Birth date; Gillingham trainee.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Tony_Butler_%28footballer%29",
+          "https://gillinghamfcscrapbook.co.uk/DisplayPlayer.php?playername=Butler%2CTony"
+        ]
+      },
+      {
+        "name": "Richard Carpenter",
+        "club": "Gillingham",
+        "status": "dob",
+        "dateOfBirth": "1972-09-30",
+        "note": "Birth date; midfielder.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Richard_Carpenter_%28footballer%29",
+          "https://gillinghamfcscrapbook.co.uk/DisplayPlayer.php?playername=Carpenter%2CRichard"
+        ],
+        "position": "M"
+      },
+      {
+        "name": "Garry Kimble",
+        "club": "Gillingham",
+        "status": "dob",
+        "dateOfBirth": "1966-08-06",
+        "note": "Birth date.",
+        "sources": [
+          "https://grecianarchive.exeter.ac.uk/items/show/1486",
+          "https://en.wikipedia.org/wiki/Garry_Kimble"
+        ]
+      }
+    ]
+  },
   "excludedByReason": {
     "source-contamination": 21,
     "competing-club": 90,
@@ -1540,7 +2105,9 @@
     "not-opening-day": 391,
     "non-player-heading": 1,
     "corroborated-later-club": 1,
-    "ambiguous-missing-dob": 9
+    "dob-reviewed-competing-club": 8,
+    "dob-reviewed-unresolved-placement": 3,
+    "dob-reviewed-not-opening-day": 3
   },
   "unresolvedCases": [
     {
@@ -1676,148 +2243,7 @@
       ]
     }
   ],
-  "missingDobConflicts": [
-    {
-      "normalisedName": "stevesutton",
-      "records": [
-        {
-          "name": "Steve Sutton",
-          "club": "Coventry",
-          "dateOfBirth": "1961-04-16"
-        },
-        {
-          "name": "Steve Sutton",
-          "club": "Nottm Forest",
-          "dateOfBirth": null
-        }
-      ]
-    },
-    {
-      "normalisedName": "garyoreilly",
-      "records": [
-        {
-          "name": "Gary O'Reilly",
-          "club": "Crystal Palace",
-          "dateOfBirth": null
-        },
-        {
-          "name": "Gary O'Reilly",
-          "club": "Birmingham",
-          "dateOfBirth": "1961-03-21"
-        }
-      ]
-    },
-    {
-      "normalisedName": "mickharford",
-      "records": [
-        {
-          "name": "Mick Harford",
-          "club": "Derby",
-          "dateOfBirth": "1959-02-12"
-        },
-        {
-          "name": "Mick Harford",
-          "club": "Luton",
-          "dateOfBirth": null
-        }
-      ]
-    },
-    {
-      "normalisedName": "stevemcmahon",
-      "records": [
-        {
-          "name": "Steve McMahon",
-          "club": "Liverpool",
-          "dateOfBirth": "1961-08-20"
-        },
-        {
-          "name": "Steve McMahon",
-          "club": "Man City",
-          "dateOfBirth": null
-        }
-      ]
-    },
-    {
-      "normalisedName": "dannywilson",
-      "records": [
-        {
-          "name": "Danny Wilson",
-          "club": "Luton",
-          "dateOfBirth": null
-        },
-        {
-          "name": "Danny Wilson",
-          "club": "Sheffield Wed",
-          "dateOfBirth": "1960-01-01"
-        }
-      ]
-    },
-    {
-      "normalisedName": "mikepollitt",
-      "records": [
-        {
-          "name": "Mike Pollitt",
-          "club": "Man Utd",
-          "dateOfBirth": "1972-02-29"
-        },
-        {
-          "name": "Mike Pollitt",
-          "club": "Oldham",
-          "dateOfBirth": null
-        }
-      ]
-    },
-    {
-      "normalisedName": "andyrowland",
-      "records": [
-        {
-          "name": "Andy Rowland",
-          "club": "Southampton",
-          "dateOfBirth": null
-        },
-        {
-          "name": "Andy Rowland",
-          "club": "Torquay",
-          "dateOfBirth": "1965-10-01"
-        }
-      ]
-    },
-    {
-      "normalisedName": "chrishonor",
-      "records": [
-        {
-          "name": "Chris Honor",
-          "club": "Bristol City",
-          "dateOfBirth": null
-        },
-        {
-          "name": "Chris Honor",
-          "club": "Swansea",
-          "dateOfBirth": "1968-06-05"
-        }
-      ]
-    },
-    {
-      "normalisedName": "stevemorgan",
-      "records": [
-        {
-          "name": "Steve Morgan",
-          "club": "Oldham",
-          "dateOfBirth": null
-        },
-        {
-          "name": "Steve Morgan",
-          "club": "Plymouth",
-          "dateOfBirth": "1968-09-19"
-        },
-        {
-          "name": "Steve Morgan",
-          "club": "Rochdale",
-          "dateOfBirth": "1970-12-28"
-        }
-      ]
-    }
-  ],
+  "missingDobConflicts": [],
   "excluded": [
     {
       "name": "Clive Allen",
@@ -4971,57 +5397,87 @@
     },
     {
       "name": "Steve Sutton",
-      "dateOfBirth": null,
-      "club": "Nottm Forest",
-      "reason": "ambiguous-missing-dob"
+      "dateOfBirth": "1961-04-16",
+      "club": "Coventry",
+      "reason": "dob-reviewed-competing-club"
     },
     {
       "name": "Gary O'Reilly",
-      "dateOfBirth": null,
-      "club": "Crystal Palace",
-      "reason": "ambiguous-missing-dob"
+      "dateOfBirth": "1961-03-21",
+      "club": "Birmingham",
+      "reason": "dob-reviewed-competing-club"
     },
     {
       "name": "Mick Harford",
       "dateOfBirth": null,
       "club": "Luton",
-      "reason": "ambiguous-missing-dob"
+      "reason": "dob-reviewed-competing-club"
     },
     {
       "name": "Steve McMahon",
       "dateOfBirth": null,
       "club": "Man City",
-      "reason": "ambiguous-missing-dob"
+      "reason": "dob-reviewed-competing-club"
     },
     {
       "name": "Danny Wilson",
       "dateOfBirth": null,
       "club": "Luton",
-      "reason": "ambiguous-missing-dob"
+      "reason": "dob-reviewed-competing-club"
     },
     {
       "name": "Mike Pollitt",
       "dateOfBirth": null,
       "club": "Oldham",
-      "reason": "ambiguous-missing-dob"
+      "reason": "dob-reviewed-competing-club"
     },
     {
       "name": "Andy Rowland",
       "dateOfBirth": null,
       "club": "Southampton",
-      "reason": "ambiguous-missing-dob"
+      "reason": "dob-reviewed-unresolved-placement"
+    },
+    {
+      "name": "Andy Rowland",
+      "dateOfBirth": "1965-10-01",
+      "club": "Torquay",
+      "reason": "dob-reviewed-unresolved-placement"
     },
     {
       "name": "Chris Honor",
-      "dateOfBirth": null,
-      "club": "Bristol City",
-      "reason": "ambiguous-missing-dob"
+      "dateOfBirth": "1968-06-05",
+      "club": "Swansea",
+      "reason": "dob-reviewed-competing-club"
     },
     {
       "name": "Steve Morgan",
+      "dateOfBirth": "1970-12-28",
+      "club": "Rochdale",
+      "reason": "dob-reviewed-competing-club"
+    },
+    {
+      "name": "Ivo Staš",
       "dateOfBirth": null,
-      "club": "Oldham",
-      "reason": "ambiguous-missing-dob"
+      "club": "Aston Villa",
+      "reason": "dob-reviewed-not-opening-day"
+    },
+    {
+      "name": "Brian Stein",
+      "dateOfBirth": null,
+      "club": "Luton",
+      "reason": "dob-reviewed-not-opening-day"
+    },
+    {
+      "name": "Robbie Savage",
+      "dateOfBirth": null,
+      "club": "Bolton",
+      "reason": "dob-reviewed-unresolved-placement"
+    },
+    {
+      "name": "Gary Chapmam",
+      "dateOfBirth": null,
+      "club": "Mansfield",
+      "reason": "dob-reviewed-not-opening-day"
     }
   ]
 }
