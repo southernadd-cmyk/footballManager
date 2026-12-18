@@ -316,3 +316,17 @@ test('existing saves keep their squads, and the transfer market offers real play
  // Emergency cover for bans and injuries is also a labelled academy player.
  assert.equal(g("(()=>{const p=makeSquad('Hull',2);p.filter(q=>q.role==='GK').forEach(q=>q.injuryMatches=3);disciplinaryCover(p,'Hull',2);const c=p.find(q=>q.disciplinaryCover);return c.source+' '+c.temporary+' '+c.role})()"),'academy true GK');
 });
+
+test('classic theme: status bar on career screens, plain labels, accessible highlights kept',()=>{const g=game();
+ // No emoji in any label; the league table keeps a non-colour marker for your club.
+ assert.ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(html.replace("${me ? ' ★' : ''}",'')),'no emoji in the interface');
+ assert.ok(html.includes("${me ? ' ★' : ''}"));
+ assert.match(html,/\.btn\.scan-hi,\.player-card\.scan-hi\{outline:4px solid var\(--accent\)!important/,'thick scan outline');
+ assert.match(html,/\.btn\{padding:10px 14px;margin:5px 0;min-height:44px\}/,'44px targets');
+ assert.deepEqual(JSON.parse(g("JSON.stringify(CAREER_SCREENS)")),['s-squad','s-prematch','s-table','s-hub','s-transfers','s-finances']);
+ // The bar summarises the club; the hub office shows the next match and league position.
+ assert.ok(html.includes('<div id="career-bar" hidden></div>'));
+ assert.ok(html.includes("item('Balance',money(ST.balance),ST.balance<0?'bad':'')"));
+ assert.ok(html.includes('aria-label="Next match"')&&html.includes('aria-label="Club status"'));
+ assert.ok(html.includes('aria-label="Morale ${ST.morale} out of 20"'));
+});

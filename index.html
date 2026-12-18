@@ -343,16 +343,112 @@ body.match-view #s5-ctrl{grid-template-columns:repeat(auto-fit,minmax(min(100%,1
 .kit-other{background:repeating-linear-gradient(#1c2f80 0 4px,#fff 4px 7px)}
 @media(max-width:600px){body.match-view #s5-ctrl{grid-template-columns:repeat(2,minmax(0,1fr))}.match-score{font-size:1.1rem}}
 @media(max-height:600px){body.match-view #s-match{gap:3px}body.match-view #s5-events{min-height:1.5em;font-size:.95rem}}
+
+/* ---- Classic management theme ----
+   Navy office panels, title strips, dense striped tables and square buttons, in the spirit of early
+   1990s management games. Switch access is unchanged: targets stay at least 44px tall, and the
+   scan highlight stays a thick yellow outline that never relies on colour alone. */
+:root{
+  --bg:#081428;--surface:#10264a;--surface2:#1a3866;--line:#2f5590;--strip:#21477f;--strip-text:#ffffff;
+  --text:#eef3fb;--dim:#b7c6e0;--accent:#ffd23f;--highlight:#ffd23f;--success:#5fe08f;--danger:#ff6b6b;
+}
+html,body{background:var(--bg);font-family:Tahoma,Verdana,'Segoe UI',system-ui,sans-serif;font-size:17px;letter-spacing:.005em}
+body{background:linear-gradient(#0b1b36,#081428 240px) fixed}
+#app{padding-top:6px}
+#scan-status{font-size:.85rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+td,th,.hub-stat-v,.val,.sv,.score-num,#career-bar{font-variant-numeric:tabular-nums}
+/* Screen titles become panel title strips. */
+.screen>h2{background:var(--strip);color:var(--strip-text);border:1px solid var(--line);border-bottom:3px solid var(--accent);border-radius:0;padding:6px 12px;margin:0 0 8px;font-size:1.05rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+h3{color:var(--accent);text-transform:uppercase;font-size:.9rem;letter-spacing:.08em}
+/* Club status bar on career screens. */
+#career-bar{display:flex;flex-wrap:wrap;align-items:stretch;border:1px solid var(--line);background:#0d2141;margin:0 0 8px;font-size:.88rem}
+#career-bar[hidden]{display:none}
+#career-bar .cb-club{background:var(--accent);color:#0b1b36;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:5px 12px;display:flex;align-items:center}
+#career-bar .cb-item{padding:5px 12px;border-left:1px solid var(--line);display:flex;gap:.4em;align-items:center}
+#career-bar .cb-l{color:var(--dim);text-transform:uppercase;font-size:.75rem;letter-spacing:.06em}
+#career-bar .cb-v{font-weight:700}
+#career-bar .cb-v.bad{color:var(--danger)}
+/* Buttons: square office keys. */
+.btn{background:linear-gradient(#1d3e72,#163260);border:1px solid var(--line);border-top-color:#4a73b4;border-radius:2px;font-size:1rem;font-weight:600;color:var(--text)}
+.btn:hover{background:linear-gradient(#24497f,#1b3a6d)}
+.btn.selected-btn{border-color:var(--success);box-shadow:inset 4px 0 0 var(--success)}
+.btn.scan-hi,.player-card.scan-hi{outline:4px solid var(--accent)!important;outline-offset:-2px;background:#3b3a1c!important;color:#fff}
+/* Panels. */
+.box,.hub-card,.vs-team,.squad-bar,.scoreboard,.season-card{background:var(--surface);border:1px solid var(--line);border-radius:0}
+.row{border-bottom:1px solid #1d3a68}
+.row:nth-child(even){background:rgba(255,255,255,.025)}
+.lbl{color:var(--dim)}
+/* Hub: club panel. */
+.hub-card{padding:0!important}
+.hub-team{background:var(--strip);border-bottom:3px solid var(--accent);color:#fff;font-size:1.25rem;text-transform:uppercase;letter-spacing:.08em;padding:7px 12px;margin:0}
+.hub-card>div:nth-child(2){padding:6px 12px 0}
+.hub-meta{gap:0;margin:8px 12px 0;border:1px solid var(--line)}
+.hub-stat{background:transparent;border-radius:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px}
+.hub-stat-l{text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;color:var(--dim)}
+.hub-stat-v{font-size:1.1rem}
+.hub-card>div:last-child{padding:0 12px 10px}
+.mor-bar,.mor-fill{border-radius:0}
+.mor-bar{height:8px;border:1px solid var(--line);background:#0b1b36}
+/* Tables: striped, dense, ruled. */
+table{border:1px solid var(--line);font-size:.95rem}
+thead th{background:var(--strip);color:#fff;font-weight:700;font-size:.74rem;letter-spacing:.06em;border-bottom:2px solid var(--accent);padding:6px 5px}
+tbody tr:nth-child(odd) td{background:rgba(255,255,255,.035)}
+td{border-bottom:1px solid #1d3a68;padding:5px}
+tr.me td{background:#3b3a1c!important;color:#fff;font-weight:700}
+tr.me td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+.page-label{text-transform:uppercase;letter-spacing:.06em;font-size:.78rem;color:var(--dim)}
+/* Player list: one ruled row per player. */
+#s3-players{border:1px solid var(--line);background:var(--surface)}
+.player-card{margin:0!important;border:0;border-bottom:1px solid #1d3a68;border-radius:0;background:transparent}
+.player-card:nth-child(even){background:rgba(255,255,255,.035)}
+.player-card.sel{border:0;border-bottom:1px solid #1d3a68;box-shadow:inset 4px 0 0 var(--success)}
+.dot{border-radius:2px;width:16px;height:16px}
+.prole{border-radius:0;min-width:2.4em;text-align:center}
+.role-GK{background:#7a5a10;color:#fff3c4}.role-D{background:#1f5aa8;color:#e4efff}.role-M{background:#2f7a3a;color:#e6ffe9}.role-A{background:#a8342e;color:#ffe9e6}
+.squad-bar{font-size:.9rem;flex-wrap:wrap;gap:2px 12px}
+.squad-bar>:first-child{white-space:nowrap}
+/* Squad list columns: tick, position, name, then right-aligned skill, energy and value. */
+.player-card .dot{order:-2}
+.player-card .prole{order:-1}
+.player-card .pname{flex:1 1 auto;min-width:0}
+.player-card .pstats{margin-left:auto;gap:0}
+.player-card .pstats>span{min-width:6.2em;text-align:right}
+.player-card .pstats>span:last-child{min-width:5em}
+/* Start screen. */
+.logo{padding:28px 0 20px}
+.logo-t{color:#fff;font-size:2.3rem;letter-spacing:.12em;text-shadow:0 3px 0 #0b1b36}
+.logo-s{display:inline-block;margin-top:10px;background:var(--accent);color:#0b1b36;font-weight:800;text-transform:uppercase;letter-spacing:.12em;padding:3px 12px}
+.hint{border:1px solid var(--line);border-radius:0;background:var(--surface)}
+/* Club office panels on the hub. */
+.office{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.panel{background:var(--surface);border:1px solid var(--line)}
+.panel-title{background:var(--strip);color:#fff;margin:0;padding:5px 10px;border-bottom:3px solid var(--accent);font-size:.8rem}
+.panel .row{padding:5px 10px}
+.panel .mor-bar{margin:6px 10px 10px}
+.fixture{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:14px 10px 6px;font-size:1.2rem;font-weight:800;text-align:center}
+.fx-v{color:var(--accent);font-size:.9rem;text-transform:uppercase}
+.fx-meta{text-align:center;color:var(--dim);font-size:.85rem;padding:0 10px 12px;text-transform:uppercase;letter-spacing:.05em}
+@media(max-width:600px){.office{grid-template-columns:1fr}}
+/* Pre-match comparison. */
+.vs-mid{color:var(--accent)}
+.cmp-row{border-bottom:1px solid #1d3a68}
+.cmp-lbl{text-transform:uppercase;letter-spacing:.05em;font-size:.75rem}
+/* Match screen. */
+.match-score{background:var(--strip);border:1px solid var(--line);border-bottom:3px solid var(--accent);padding:4px 10px;color:#fff}
+.ep{text-transform:uppercase;letter-spacing:.05em;font-size:.8rem}
+.ev{border-radius:0;background:var(--surface)}
+body.match-view #s5-pitch:not([hidden]){border-radius:0;border:1px solid var(--line)}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="scan-status" role="status" aria-live="off" style="min-height:1.5em;text-align:center;color:var(--highlight)"></div>
+  <div id="career-bar" hidden></div>
 
   <!-- S1 Start -->
   <div id="s-start" class="screen">
     <div class="logo">
-      <span class="logo-t">⚽ Football Manager</span>
+      <span class="logo-t">Football Manager</span>
       <span class="logo-s">1990–91 Edition</span>
     </div>
     <div id="s1-btns"></div>
@@ -363,7 +459,7 @@ body.match-view #s5-ctrl{grid-template-columns:repeat(auto-fit,minmax(min(100%,1
   <div id="s-teams" class="screen">
     <h2>Choose Your Club</h2>
     <p style="color:var(--dim);font-size:0.9rem;margin-bottom:14px">
-      1990–91 league membership. Squads and ratings are provisional game data; academy reserves are fictional.
+      1990–91 league clubs with squads from our research. Ratings are game estimates; academy players are fictional.
     </p>
     <div id="s2-grid"></div>
   </div>
@@ -570,9 +666,18 @@ function btn(label, onClick, extra) {
   return b;
 }
 
+// Career screens show the club status bar: club, division, season and match day, balance.
+const CAREER_SCREENS=['s-squad','s-prematch','s-table','s-hub','s-transfers','s-finances'];
+function careerBar(id){
+  const bar=document.getElementById('career-bar');if(!bar)return;
+  bar.hidden=!(ST&&CAREER_SCREENS.includes(id));if(bar.hidden)return;
+  const item=(l,v,cls='')=>`<span class="cb-item"><span class="cb-l">${l}</span><span class="cb-v ${cls}">${v}</span></span>`;
+  bar.innerHTML=`<span class="cb-club">${ST.teamName}</span>`+item('Division',ST.division)+item('Season',ST.season+' · Match '+Math.min(ST.matchDay+1,seasonLength())+' of '+seasonLength())+item('Balance',money(ST.balance),ST.balance<0?'bad':'');
+}
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  careerBar(id);
   window.scrollTo(0, 0);
 }
 
@@ -824,12 +929,12 @@ function showStart() {
   const items = [];
 
   if(PROFILE.mode==='invalid'){const note=document.createElement('p');note.className='profile-note';note.setAttribute('role','alert');note.textContent='This hub launch could not be matched to a player, so progress will not be saved. Return to the hub and open the game again.';el.appendChild(note);speak(note.textContent);}
-  const ng = btn('🆕 New Game', () => hasSave()?confirmNewGame():showTeamSelect());
+  const ng = btn('New game', () => hasSave()?confirmNewGame():showTeamSelect());
   el.appendChild(ng);
   items.push(ng);
 
   if (hasSave()) {
-    const co = btn('▶️ Continue', () => { if (load()) { if(MATCH)resumeMatch(); else showHub(); } else {co.textContent='⚠️ Saved game cannot be read';scanStatus(co.textContent);speak('The saved game cannot be read. Choose New Game to start again.');} });
+    const co = btn('Continue', () => { if (load()) { if(MATCH)resumeMatch(); else showHub(); } else {co.textContent='Saved game cannot be read';scanStatus(co.textContent);speak('The saved game cannot be read. Choose New Game to start again.');} });
     el.appendChild(co);
     items.push(co);
   }
@@ -932,12 +1037,12 @@ function showSquad(fromHub) {
         playersEl.appendChild(card);
     });
 
-    const confirmBtn = btn('✅ Confirm Squad', () => {
+    const confirmBtn = btn('Confirm squad', () => {
       if (!validSquad()) { speak('Select 11 fit players matching the chosen formation'); return; }
       showPreMatch();
     }, validSquad() ? '' : 'disabled');
 
-    const backBtn = btn('← Back to Hub', () => showHub());
+    const backBtn = btn('Back to club', () => showHub());
 
     const nav=(label,action)=>{const b=btn(label,action);actionsEl.appendChild(b);allCards.push(b);};
     if(page>0)nav('Previous players',()=>{page--;render();});
@@ -1032,12 +1137,11 @@ function showPreMatch() {
     </div>
     <div class="box">
       <div class="row"><span class="lbl">Morale</span><span class="val ${ST.morale>=12?'ok':ST.morale>=7?'acc':'bad'}">${ST.morale}/20</span></div>
-      <div class="row"><span class="lbl">Match</span><span class="val">${opp.competition?opp.round:ST.matchDay + 1+" of "+seasonLength()}</span></div>
-      <div class="row"><span class="lbl">Balance</span><span class="val ${ST.balance<0?'bad':'ok'}">${money(ST.balance)}</span></div>
+      <div class="row"><span class="lbl">Competition</span><span class="val">${opp.competition?CUP_NAMES[opp.competition]+' · '+opp.round:'League · match '+(ST.matchDay+1)+' of '+seasonLength()}</span></div>
     </div>`;
 
-  const playBtn   = btn('⚽ Play Match',    () => {if(!formationValid(ST.players,ST.formation)){speak('Choose a valid starting eleven');showSquad(true);return;}if(typeof Worker!=='undefined'&&typeof ResizeObserver!=='undefined')showSpatialPreview(opp,true);else showMatch(opp);});
-  const changeBtn = btn('👕 Change Squad', () => showSquad(true));
+  const playBtn   = btn('Play match',    () => {if(!formationValid(ST.players,ST.formation)){speak('Choose a valid starting eleven');showSquad(true);return;}if(typeof Worker!=='undefined'&&typeof ResizeObserver!=='undefined')showSpatialPreview(opp,true);else showMatch(opp);});
+  const changeBtn = btn('Change squad', () => showSquad(true));
   const tacticsBtn=btn('Tactics: '+tacticalSummary(ST.tactics),()=>showTactics());
   const backBtn=btn('Back to club',showHub);
   const controls=document.createElement('div');controls.className='prematch-controls';
@@ -1330,49 +1434,42 @@ function showHub() {
   const btns = document.getElementById('s7-btns');
 
   const morPct = (ST.morale / 20) * 100;
-  const morCol = ST.morale >= 15 ? '#4cff88' : ST.morale >= 8 ? '#5bb0ff' : '#ff4c4c';
+  const morCol = ST.morale >= 15 ? 'var(--success)' : ST.morale >= 8 ? 'var(--accent)' : 'var(--danger)';
 
+  // Club office: the status bar carries club, division, season and balance; these panels carry the rest.
+  const order=leagueOrder(ST.leagueTable),pos=order.findIndex(t=>t.name===ST.teamName)+1,row=order[pos-1];
+  const ord=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
+  const fixture=(next.competition?CUP_NAMES[next.competition]+' · '+next.round:'League · Match '+(ST.matchDay+1)+' of '+seasonLength());
   hdr.innerHTML = `
-    <div class="hub-card">
-      <div class="hub-team">⚽ ${ST.teamName}</div>
-      <div style="color:var(--dim);font-size:0.88rem">Division ${ST.division} · Season ${ST.season}</div>
-      <div class="hub-meta">
-        <div class="hub-stat">
-          <div class="hub-stat-l">Match Day</div>
-          <div class="hub-stat-v">${Math.min(ST.matchDay+1,seasonLength())} / ${seasonLength()}</div>
-        </div>
-        <div class="hub-stat">
-          <div class="hub-stat-l">Balance</div>
-          <div class="hub-stat-v" style="color:${ST.balance<0?'var(--danger)':'var(--success)'}">${money(ST.balance)}</div>
-        </div>
-        <div class="hub-stat">
-          <div class="hub-stat-l">Morale</div>
-          <div class="hub-stat-v" style="color:${morCol}">${ST.morale}/20</div>
-        </div>
-        <div class="hub-stat">
-          <div class="hub-stat-l">Squad</div>
-          <div class="hub-stat-v">${ST.players.length} players</div>
-        </div>
-      </div>
-      <div style="margin-top:10px">
-        <div style="font-size:0.75rem;color:var(--dim);margin-bottom:3px">Morale</div>
-        <div class="mor-bar"><div class="mor-fill" style="width:${morPct}%;background:${morCol}"></div></div>
-      </div>
+    <div class="office">
+      <section class="panel" aria-label="Next match">
+        <h3 class="panel-title">Next match</h3>
+        <div class="fixture"><span class="fx-team">${next.home?ST.teamName:next.name}</span><span class="fx-v">v</span><span class="fx-team">${next.home?next.name:ST.teamName}</span></div>
+        <div class="fx-meta">${fixture} · ${next.home?'Home':'Away'}</div>
+      </section>
+      <section class="panel" aria-label="Club status">
+        <h3 class="panel-title">Club status</h3>
+        <div class="row"><span class="lbl">League position</span><span class="val">${ord(pos)} of ${order.length}</span></div>
+        <div class="row"><span class="lbl">Points · won, drawn, lost</span><span class="val">${row.pts} · ${row.w}–${row.d}–${row.l}</span></div>
+        <div class="row"><span class="lbl">Squad</span><span class="val">${ST.players.length} players</span></div>
+        <div class="row"><span class="lbl">Morale</span><span class="val" style="color:${morCol}">${ST.morale}/20</span></div>
+        <div class="mor-bar" role="img" aria-label="Morale ${ST.morale} out of 20"><div class="mor-fill" style="width:${morPct}%;background:${morCol}"></div></div>
+      </section>
     </div>`;
 
   btns.innerHTML = '';
 
-  const b1 = btn('👕 '+(next.competition?CUP_NAMES[next.competition]+': ':'Play ')+next.name+' ('+(next.home?'home':'away')+')', () => showSquad(true));
-  const b2 = btn('📊 View league table',           () => showTable());
-  const b3 = btn('💰 Transfer market',             () => showTransfers());
-  const b4 = btn('💷 Finances',                    () => showFinances());
+  const b1 = btn((next.competition?CUP_NAMES[next.competition]+': ':'Play ')+next.name+' ('+(next.home?'home':'away')+')', () => showSquad(true));
+  const b2 = btn('League table',           () => showTable());
+  const b3 = btn('Transfer market',             () => showTransfers());
+  const b4 = btn('Finances',                    () => showFinances());
   let saved = false;
-  const b5 = btn('💾 Save game', () => {
-    if(!save()){b5.textContent='⚠️ Save failed';speak('Save failed. This browser is not storing data, so progress will be lost when you close the game.');return;}
-    if (!saved) { saved = true; b5.textContent = '✅ Saved!'; setTimeout(() => { b5.textContent = '💾 Save game'; saved = false; }, 1800); }
+  const b5 = btn('Save game', () => {
+    if(!save()){b5.textContent='Save failed';speak('Save failed. This browser is not storing data, so progress will be lost when you close the game.');return;}
+    if (!saved) { saved = true; b5.textContent = 'Saved'; setTimeout(() => { b5.textContent = 'Save game'; saved = false; }, 1800); }
     speak('Game saved');
   });
-  const b6 = btn(embedded?'🚪 Return to hub':'Return to main menu',exitGame);
+  const b6 = btn(embedded?'Return to hub':'Return to main menu',exitGame);
 
   const cups=btn('Cup competitions',showCups);
   [b1,b2,b3,b4,cups,b5,b6].forEach(b => btns.appendChild(b));
@@ -1439,7 +1536,7 @@ function showTransfers() {
 
   actEl.innerHTML = '';
 
-  const bidBtn = btn(`💰 Bid ${money(bid)}`, () => {
+  const bidBtn = btn(`Bid ${money(bid)}`, () => {
     if (ST.balance < bid) { speak('Insufficient funds'); return; }
     if(role==='GK'&&ST.players.filter(p=>p.role==='GK').length>=MAX_KEEPERS){speak('Already have three goalkeepers');return;}
     if(full&&!leaving){speak(consequence);return;}
@@ -1452,7 +1549,7 @@ function showTransfers() {
   });
   if (ST.balance < bid) bidBtn.classList.add('disabled');
 
-  const passBtn = btn('→ Pass', () => showHub());
+  const passBtn = btn('Pass', () => showHub());
   const readBtn=btn('Read player details',()=>speak(`${name}, ${rFull}. Skill ${skill}, energy ${energy}, out of 20. Value ${money(value)}. Bid ${money(bid)}. Your balance ${money(ST.balance)}. ${consequence}`));
   actEl.append(readBtn,bidBtn,passBtn);
   startScan([readBtn,bidBtn,passBtn]);
@@ -1481,7 +1578,7 @@ function showFinances() {
   const actEl = document.getElementById('s9-actions');
   actEl.innerHTML = '';
   const read=btn('Read finances',()=>speak(`Balance ${money(ST.balance)}. Each match week: income ${money(income)}, wages ${money(wages)}, rent ${money(rent)}, net ${money(net)}. Projected season balance ${money(projected)}.`));
-  const b = btn('← Back to Hub', () => showHub());
+  const b = btn('Back to club', () => showHub());
   actEl.append(read,b);
   startScan([read,b]);
 }
@@ -1499,12 +1596,12 @@ function showSeasonEnd() {
   let cls = '', headline = '', divDelta = 0;
   if (pos <= 2 && ST.division > 1) {
     cls = 'promoted';
-    headline = `🎉 Promoted to Division ${ST.division - 1}!`;
+    headline = `Promoted to Division ${ST.division - 1}!`;
     divDelta = -1;
     speak(`Promoted to Division ${ST.division - 1}! Congratulations!`);
   } else if (pos >= total - 1 && ST.division < 4) {
     cls = 'relegated';
-    headline = `😞 Relegated to Division ${ST.division + 1}`;
+    headline = `Relegated to Division ${ST.division + 1}`;
     divDelta = 1;
     speak(`Relegated to Division ${ST.division + 1}. Better luck next season.`);
   } else {
@@ -1522,7 +1619,7 @@ function showSeasonEnd() {
 
   const actEl = document.getElementById('ss-actions');
   actEl.innerHTML = '';
-  const nb = btn(`→ Start Season ${ST.season + 1}`, () => {
+  const nb = btn(`Start season ${ST.season + 1}`, () => {
     ST.season++;
     ST.matchDay = 0;
     ST.leagueLegs=2;
