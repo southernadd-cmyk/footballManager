@@ -1,0 +1,4651 @@
+{
+  "cutoff": "1990-08-25",
+  "policy": "Research candidate squads only; unverified loan placements and ambiguous missing-DOB records held out, unique undated names flagged. No gameplay activation.",
+  "counts": {
+    "raw": 2582,
+    "candidates": 2051,
+    "clubs": 92,
+    "rawExcluded": 535,
+    "newClubRows": 4,
+    "decisions": 74,
+    "unresolved": 9,
+    "missingDobConflicts": 10,
+    "uniqueUndated": 30
+  },
+  "clubs": [
+    {
+      "club": "Arsenal",
+      "division": 1,
+      "players": 25,
+      "positions": {
+        "GK": 2,
+        "D": 9,
+        "M": 10,
+        "A": 4
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Aston Villa",
+      "division": 1,
+      "players": 25,
+      "positions": {
+        "GK": 2,
+        "D": 11,
+        "M": 6,
+        "A": 6
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Chelsea",
+      "division": 1,
+      "players": 27,
+      "positions": {
+        "GK": 3,
+        "D": 10,
+        "M": 9,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Coventry",
+      "division": 1,
+      "players": 27,
+      "positions": {
+        "GK": 3,
+        "D": 10,
+        "M": 9,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Crystal Palace",
+      "division": 1,
+      "players": 27,
+      "positions": {
+        "GK": 3,
+        "D": 10,
+        "M": 9,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Derby",
+      "division": 1,
+      "players": 27,
+      "positions": {
+        "GK": 3,
+        "D": 9,
+        "M": 10,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Everton",
+      "division": 1,
+      "players": 23,
+      "positions": {
+        "GK": 2,
+        "D": 7,
+        "M": 8,
+        "A": 6
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Leeds",
+      "division": 1,
+      "players": 26,
+      "positions": {
+        "GK": 3,
+        "D": 11,
+        "M": 7,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Liverpool",
+      "division": 1,
+      "players": 27,
+      "positions": {
+        "GK": 3,
+        "D": 11,
+        "M": 8,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Luton",
+      "division": 1,
+      "players": 25,
+      "positions": {
+        "GK": 2,
+        "D": 10,
+        "M": 7,
+        "A": 6
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Man City",
+      "division": 1,
+      "players": 25,
+      "positions": {
+        "GK": 3,
+        "D": 7,
+        "M": 7,
+        "A": 8
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Man Utd",
+      "division": 1,
+      "players": 30,
+      "positions": {
+        "GK": 5,
+        "D": 10,
+        "M": 11,
+        "A": 4
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Norwich",
+      "division": 1,
+      "players": 25,
+      "positions": {
+        "GK": 2,
+        "D": 10,
+        "M": 7,
+        "A": 6
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Nottm Forest",
+      "division": 1,
+      "players": 28,
+      "positions": {
+        "GK": 2,
+        "D": 8,
+        "M": 14,
+        "A": 4
+      },
+      "needsReview": false
+    },
+    {
+      "club": "QPR",
+      "division": 1,
+      "players": 25,
+      "positions": {
+        "GK": 2,
+        "D": 12,
+        "M": 6,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Sheffield Utd",
+      "division": 1,
+      "players": 27,
+      "positions": {
+        "GK": 3,
+        "D": 12,
+        "M": 7,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Southampton",
+      "division": 1,
+      "players": 25,
+      "positions": {
+        "GK": 2,
+        "D": 11,
+        "M": 7,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Sunderland",
+      "division": 1,
+      "players": 26,
+      "positions": {
+        "GK": 2,
+        "D": 7,
+        "M": 11,
+        "A": 6
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Tottenham",
+      "division": 1,
+      "players": 31,
+      "positions": {
+        "GK": 3,
+        "D": 11,
+        "M": 12,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Wimbledon",
+      "division": 1,
+      "players": 28,
+      "positions": {
+        "GK": 2,
+        "D": 10,
+        "M": 9,
+        "A": 7
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Barnsley",
+      "division": 2,
+      "players": 19,
+      "positions": {
+        "GK": 2,
+        "D": 6,
+        "M": 7,
+        "A": 4
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Blackburn",
+      "division": 2,
+      "players": 22,
+      "positions": {
+        "GK": 2,
+        "D": 7,
+        "M": 10,
+        "A": 3
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Brighton",
+      "division": 2,
+      "players": 25,
+      "positions": {
+        "GK": 3,
+        "D": 9,
+        "M": 8,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Bristol City",
+      "division": 2,
+      "players": 19,
+      "positions": {
+        "GK": 2,
+        "D": 6,
+        "M": 6,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Bristol Rovers",
+      "division": 2,
+      "players": 21,
+      "positions": {
+        "GK": 2,
+        "D": 6,
+        "M": 7,
+        "A": 6
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Charlton",
+      "division": 2,
+      "players": 21,
+      "positions": {
+        "GK": 3,
+        "D": 6,
+        "M": 7,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Hull",
+      "division": 2,
+      "players": 28,
+      "positions": {
+        "GK": 1,
+        "D": 11,
+        "M": 11,
+        "A": 5
+      },
+      "needsReview": true
+    },
+    {
+      "club": "Ipswich",
+      "division": 2,
+      "players": 21,
+      "positions": {
+        "GK": 2,
+        "D": 9,
+        "M": 8,
+        "A": 2
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Leicester",
+      "division": 2,
+      "players": 27,
+      "positions": {
+        "GK": 2,
+        "D": 10,
+        "M": 10,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Middlesbrough",
+      "division": 2,
+      "players": 21,
+      "positions": {
+        "GK": 2,
+        "D": 8,
+        "M": 8,
+        "A": 3
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Millwall",
+      "division": 2,
+      "players": 23,
+      "positions": {
+        "GK": 2,
+        "D": 8,
+        "M": 8,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Newcastle",
+      "division": 2,
+      "players": 28,
+      "positions": {
+        "GK": 3,
+        "D": 9,
+        "M": 11,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Notts County",
+      "division": 2,
+      "players": 16,
+      "positions": {
+        "GK": 1,
+        "D": 7,
+        "M": 3,
+        "A": 5
+      },
+      "needsReview": true
+    },
+    {
+      "club": "Oldham",
+      "division": 2,
+      "players": 19,
+      "positions": {
+        "GK": 2,
+        "D": 7,
+        "M": 5,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Oxford",
+      "division": 2,
+      "players": 21,
+      "positions": {
+        "GK": 2,
+        "D": 7,
+        "M": 7,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Plymouth",
+      "division": 2,
+      "players": 24,
+      "positions": {
+        "GK": 2,
+        "D": 7,
+        "M": 10,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Port Vale",
+      "division": 2,
+      "players": 17,
+      "positions": {
+        "GK": 2,
+        "D": 4,
+        "M": 7,
+        "A": 4
+      },
+      "needsReview": true
+    },
+    {
+      "club": "Portsmouth",
+      "division": 2,
+      "players": 22,
+      "positions": {
+        "GK": 2,
+        "D": 7,
+        "M": 10,
+        "A": 3
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Sheffield Wed",
+      "division": 2,
+      "players": 21,
+      "positions": {
+        "GK": 4,
+        "D": 9,
+        "M": 6,
+        "A": 2
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Swindon",
+      "division": 2,
+      "players": 21,
+      "positions": {
+        "GK": 2,
+        "D": 8,
+        "M": 7,
+        "A": 4
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Watford",
+      "division": 2,
+      "players": 21,
+      "positions": {
+        "GK": 1,
+        "D": 7,
+        "M": 9,
+        "A": 4
+      },
+      "needsReview": true
+    },
+    {
+      "club": "West Brom",
+      "division": 2,
+      "players": 26,
+      "positions": {
+        "GK": 1,
+        "D": 11,
+        "M": 9,
+        "A": 5
+      },
+      "needsReview": true
+    },
+    {
+      "club": "West Ham",
+      "division": 2,
+      "players": 20,
+      "positions": {
+        "GK": 1,
+        "D": 6,
+        "M": 9,
+        "A": 4
+      },
+      "needsReview": true
+    },
+    {
+      "club": "Wolves",
+      "division": 2,
+      "players": 21,
+      "positions": {
+        "GK": 3,
+        "D": 7,
+        "M": 6,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Birmingham",
+      "division": 3,
+      "players": 22,
+      "positions": {
+        "GK": 2,
+        "D": 8,
+        "M": 7,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Bolton",
+      "division": 3,
+      "players": 23,
+      "positions": {
+        "GK": 2,
+        "D": 9,
+        "M": 8,
+        "A": 4
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Bournemouth",
+      "division": 3,
+      "players": 21,
+      "positions": {
+        "GK": 2,
+        "D": 8,
+        "M": 8,
+        "A": 3
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Bradford City",
+      "division": 3,
+      "players": 20,
+      "positions": {
+        "GK": 2,
+        "D": 7,
+        "M": 7,
+        "A": 4
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Brentford",
+      "division": 3,
+      "players": 22,
+      "positions": {
+        "GK": 3,
+        "D": 7,
+        "M": 9,
+        "A": 3
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Bury",
+      "division": 3,
+      "players": 20,
+      "positions": {
+        "GK": 2,
+        "D": 8,
+        "M": 6,
+        "A": 4
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Cambridge",
+      "division": 3,
+      "players": 18,
+      "positions": {
+        "GK": 1,
+        "D": 6,
+        "M": 8,
+        "A": 3
+      },
+      "needsReview": true
+    },
+    {
+      "club": "Chester",
+      "division": 3,
+      "players": 17,
+      "positions": {
+        "GK": 1,
+        "D": 6,
+        "M": 6,
+        "A": 4
+      },
+      "needsReview": true
+    },
+    {
+      "club": "Crewe",
+      "division": 3,
+      "players": 24,
+      "positions": {
+        "GK": 3,
+        "D": 9,
+        "M": 7,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Exeter",
+      "division": 3,
+      "players": 19,
+      "positions": {
+        "GK": 1,
+        "D": 8,
+        "M": 7,
+        "A": 3
+      },
+      "needsReview": true
+    },
+    {
+      "club": "Fulham",
+      "division": 3,
+      "players": 22,
+      "positions": {
+        "GK": 2,
+        "D": 8,
+        "M": 7,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Grimsby",
+      "division": 3,
+      "players": 18,
+      "positions": {
+        "GK": 2,
+        "D": 5,
+        "M": 7,
+        "A": 4
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Huddersfield",
+      "division": 3,
+      "players": 23,
+      "positions": {
+        "GK": 2,
+        "D": 8,
+        "M": 6,
+        "A": 7
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Leyton Orient",
+      "division": 3,
+      "players": 24,
+      "positions": {
+        "GK": 2,
+        "D": 8,
+        "M": 9,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Mansfield",
+      "division": 3,
+      "players": 22,
+      "positions": {
+        "GK": 2,
+        "D": 6,
+        "M": 10,
+        "A": 4
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Preston",
+      "division": 3,
+      "players": 21,
+      "positions": {
+        "GK": 2,
+        "D": 10,
+        "M": 5,
+        "A": 4
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Reading",
+      "division": 3,
+      "players": 20,
+      "positions": {
+        "GK": 2,
+        "D": 5,
+        "M": 9,
+        "A": 4
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Rotherham",
+      "division": 3,
+      "players": 22,
+      "positions": {
+        "GK": 3,
+        "D": 8,
+        "M": 7,
+        "A": 4
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Shrewsbury",
+      "division": 3,
+      "players": 21,
+      "positions": {
+        "GK": 2,
+        "D": 5,
+        "M": 11,
+        "A": 3
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Southend",
+      "division": 3,
+      "players": 17,
+      "positions": {
+        "GK": 1,
+        "D": 6,
+        "M": 8,
+        "A": 2
+      },
+      "needsReview": true
+    },
+    {
+      "club": "Stoke",
+      "division": 3,
+      "players": 26,
+      "positions": {
+        "GK": 3,
+        "D": 8,
+        "M": 11,
+        "A": 4
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Swansea",
+      "division": 3,
+      "players": 22,
+      "positions": {
+        "GK": 2,
+        "D": 8,
+        "M": 9,
+        "A": 3
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Tranmere",
+      "division": 3,
+      "players": 18,
+      "positions": {
+        "GK": 2,
+        "D": 7,
+        "M": 6,
+        "A": 3
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Wigan",
+      "division": 3,
+      "players": 18,
+      "positions": {
+        "GK": 2,
+        "D": 4,
+        "M": 9,
+        "A": 3
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Aldershot",
+      "division": 4,
+      "players": 22,
+      "positions": {
+        "GK": 3,
+        "D": 8,
+        "M": 7,
+        "A": 4
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Blackpool",
+      "division": 4,
+      "players": 23,
+      "positions": {
+        "GK": 2,
+        "D": 9,
+        "M": 8,
+        "A": 4
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Burnley",
+      "division": 4,
+      "players": 23,
+      "positions": {
+        "GK": 2,
+        "D": 9,
+        "M": 10,
+        "A": 2
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Cardiff",
+      "division": 4,
+      "players": 22,
+      "positions": {
+        "GK": 2,
+        "D": 8,
+        "M": 7,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Carlisle",
+      "division": 4,
+      "players": 22,
+      "positions": {
+        "GK": 1,
+        "D": 10,
+        "M": 6,
+        "A": 5
+      },
+      "needsReview": true
+    },
+    {
+      "club": "Chesterfield",
+      "division": 4,
+      "players": 22,
+      "positions": {
+        "GK": 2,
+        "D": 8,
+        "M": 11,
+        "A": 1
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Darlington",
+      "division": 4,
+      "players": 21,
+      "positions": {
+        "GK": 1,
+        "D": 10,
+        "M": 4,
+        "A": 6
+      },
+      "needsReview": true
+    },
+    {
+      "club": "Doncaster",
+      "division": 4,
+      "players": 19,
+      "positions": {
+        "GK": 1,
+        "D": 6,
+        "M": 7,
+        "A": 5
+      },
+      "needsReview": true
+    },
+    {
+      "club": "Gillingham",
+      "division": 4,
+      "players": 25,
+      "positions": {
+        "GK": 2,
+        "D": 12,
+        "M": 6,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Halifax",
+      "division": 4,
+      "players": 19,
+      "positions": {
+        "GK": 2,
+        "D": 7,
+        "M": 7,
+        "A": 3
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Hartlepool",
+      "division": 4,
+      "players": 20,
+      "positions": {
+        "GK": 1,
+        "D": 6,
+        "M": 6,
+        "A": 7
+      },
+      "needsReview": true
+    },
+    {
+      "club": "Hereford",
+      "division": 4,
+      "players": 19,
+      "positions": {
+        "GK": 2,
+        "D": 7,
+        "M": 7,
+        "A": 3
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Lincoln",
+      "division": 4,
+      "players": 18,
+      "positions": {
+        "GK": 2,
+        "D": 9,
+        "M": 3,
+        "A": 4
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Maidstone",
+      "division": 4,
+      "players": 21,
+      "positions": {
+        "GK": 2,
+        "D": 7,
+        "M": 7,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Northampton",
+      "division": 4,
+      "players": 21,
+      "positions": {
+        "GK": 1,
+        "D": 10,
+        "M": 6,
+        "A": 4
+      },
+      "needsReview": true
+    },
+    {
+      "club": "Peterborough",
+      "division": 4,
+      "players": 19,
+      "positions": {
+        "GK": 2,
+        "D": 8,
+        "M": 4,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Rochdale",
+      "division": 4,
+      "players": 19,
+      "positions": {
+        "GK": 1,
+        "D": 7,
+        "M": 7,
+        "A": 4
+      },
+      "needsReview": true
+    },
+    {
+      "club": "Scarborough",
+      "division": 4,
+      "players": 21,
+      "positions": {
+        "GK": 2,
+        "D": 9,
+        "M": 6,
+        "A": 4
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Scunthorpe",
+      "division": 4,
+      "players": 20,
+      "positions": {
+        "GK": 2,
+        "D": 8,
+        "M": 7,
+        "A": 3
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Stockport",
+      "division": 4,
+      "players": 19,
+      "positions": {
+        "GK": 2,
+        "D": 11,
+        "M": 4,
+        "A": 2
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Torquay",
+      "division": 4,
+      "players": 19,
+      "positions": {
+        "GK": 1,
+        "D": 8,
+        "M": 6,
+        "A": 4
+      },
+      "needsReview": true
+    },
+    {
+      "club": "Walsall",
+      "division": 4,
+      "players": 22,
+      "positions": {
+        "GK": 2,
+        "D": 9,
+        "M": 6,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "Wrexham",
+      "division": 4,
+      "players": 22,
+      "positions": {
+        "GK": 2,
+        "D": 6,
+        "M": 9,
+        "A": 5
+      },
+      "needsReview": false
+    },
+    {
+      "club": "York",
+      "division": 4,
+      "players": 20,
+      "positions": {
+        "GK": 3,
+        "D": 7,
+        "M": 7,
+        "A": 3
+      },
+      "needsReview": false
+    }
+  ],
+  "recovered": [
+    {
+      "name": "David Wilson",
+      "club": "Man Utd"
+    },
+    {
+      "name": "Colin Methven",
+      "club": "Blackpool"
+    },
+    {
+      "name": "Andy Duggan",
+      "club": "Huddersfield"
+    },
+    {
+      "name": "Gary Powell",
+      "club": "Everton"
+    }
+  ],
+  "excludedByReason": {
+    "source-contamination": 21,
+    "competing-club": 90,
+    "unresolved-playing-club": 20,
+    "corroborated-name-alias": 1,
+    "not-opening-day": 391,
+    "non-player-heading": 1,
+    "ambiguous-missing-dob": 11
+  },
+  "unresolvedCases": [
+    {
+      "name": "Brian Mooney",
+      "dateOfBirth": "1966-02-02",
+      "registeredClubCandidate": "Preston",
+      "candidateClubs": [
+        "Sunderland",
+        "Preston"
+      ],
+      "playingClub": null,
+      "note": "Liverpool history source lists Sheffield Wednesday loan in 1990; exact dates unknown.",
+      "sources": [
+        "https://lfchistory.net/players/382"
+      ]
+    },
+    {
+      "name": "Russell Bromage",
+      "dateOfBirth": "1959-11-09",
+      "registeredClubCandidate": "Brighton",
+      "candidateClubs": [
+        "Brighton",
+        "Maidstone"
+      ],
+      "playingClub": null,
+      "note": "Signed for Brighton for 1990–91; Maidstone loan dates unknown.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Russell_Bromage"
+      ]
+    },
+    {
+      "name": "Chris Pullan",
+      "dateOfBirth": "1967-12-11",
+      "registeredClubCandidate": "Watford",
+      "candidateClubs": [
+        "Watford",
+        "Maidstone"
+      ],
+      "playingClub": null,
+      "note": "Watford tenure until March 1991 in staged 11v11; 1990–91 Maidstone record has no exact date; uncertain loan/transfer.",
+      "sources": [
+        "https://www.11v11.com/players/chris-pullan-28058/",
+        "https://en.wikipedia.org/wiki/Chris_Pullan"
+      ]
+    },
+    {
+      "name": "Ian Scott",
+      "dateOfBirth": "1967-09-20",
+      "registeredClubCandidate": "Stoke",
+      "candidateClubs": [
+        "Crewe",
+        "Stoke"
+      ],
+      "playingClub": null,
+      "note": "Crewe loan in 1990–91; April 1991 lineup confirms later appearance but does not establish loan start.",
+      "sources": [
+        "https://www.sporting-heroes.net/football/stoke-city-fc/ian-scott-7168/league-appearances_a17983/",
+        "https://leytonorientprogrammes.com/season/1990-91/"
+      ]
+    },
+    {
+      "name": "Greg Fee",
+      "dateOfBirth": "1964-06-24",
+      "registeredClubCandidate": "Sheffield Wed",
+      "candidateClubs": [
+        "Leyton Orient",
+        "Mansfield",
+        "Preston",
+        "Northampton"
+      ],
+      "playingClub": null,
+      "note": "Parent club followed by Preston, Northampton and Orient loans before Mansfield; exact cutoff loan unknown.",
+      "sources": [
+        "https://drfox.org.uk/bufc/fee.html",
+        "https://www.adrianbullock.com/swfc/stats/play0180.htm"
+      ]
+    },
+    {
+      "name": "Mark Smith",
+      "dateOfBirth": "1964-12-16",
+      "registeredClubCandidate": "Nottm Forest",
+      "candidateClubs": [
+        "Mansfield",
+        "Reading"
+      ],
+      "playingClub": null,
+      "note": "Forest contract; Reading loan in 1990 and Mansfield in 1991. Reading loan start unknown.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Mark_Smith_%28footballer%2C_born_1964%29"
+      ]
+    },
+    {
+      "name": "David Kevan",
+      "dateOfBirth": "1968-08-31",
+      "registeredClubCandidate": "Stoke",
+      "candidateClubs": [
+        "Stoke",
+        "Maidstone"
+      ],
+      "playingClub": null,
+      "note": "Stoke signed February 1990; Maidstone loan during 1990–91, no precise dates.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dave_Kevan"
+      ]
+    },
+    {
+      "name": "Ian McInerney",
+      "dateOfBirth": "1964-01-26",
+      "registeredClubCandidate": "Stockport",
+      "candidateClubs": [
+        "Rochdale",
+        "Stockport"
+      ],
+      "playingClub": null,
+      "note": "Stockport contracted with Rochdale loan in 1990; dates unknown. Peterborough archive same-name player has youth appearances in 1990–91, do not conflate without corroboration.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Ian_McInerney",
+        "https://www.theposhtrust.co.uk/player/ian-mcinerney"
+      ]
+    },
+    {
+      "name": "Steve Lister",
+      "dateOfBirth": "1961-11-17",
+      "registeredClubCandidate": "Scunthorpe",
+      "candidateClubs": [
+        "Scunthorpe",
+        "York"
+      ],
+      "playingClub": null,
+      "note": "Scunthorpe contract 1985–92, York loan in 1990–91; exact date unknown.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Steve_Lister"
+      ]
+    }
+  ],
+  "missingDobConflicts": [
+    {
+      "normalisedName": "stevesutton",
+      "records": [
+        {
+          "name": "Steve Sutton",
+          "club": "Coventry",
+          "dateOfBirth": "1961-04-16"
+        },
+        {
+          "name": "Steve Sutton",
+          "club": "Nottm Forest",
+          "dateOfBirth": null
+        }
+      ]
+    },
+    {
+      "normalisedName": "garyoreilly",
+      "records": [
+        {
+          "name": "Gary O'Reilly",
+          "club": "Crystal Palace",
+          "dateOfBirth": null
+        },
+        {
+          "name": "Gary O'Reilly",
+          "club": "Birmingham",
+          "dateOfBirth": "1961-03-21"
+        }
+      ]
+    },
+    {
+      "normalisedName": "mickharford",
+      "records": [
+        {
+          "name": "Mick Harford",
+          "club": "Derby",
+          "dateOfBirth": "1959-02-12"
+        },
+        {
+          "name": "Mick Harford",
+          "club": "Luton",
+          "dateOfBirth": null
+        }
+      ]
+    },
+    {
+      "normalisedName": "stevemcmahon",
+      "records": [
+        {
+          "name": "Steve McMahon",
+          "club": "Liverpool",
+          "dateOfBirth": "1961-08-20"
+        },
+        {
+          "name": "Steve McMahon",
+          "club": "Man City",
+          "dateOfBirth": null
+        }
+      ]
+    },
+    {
+      "normalisedName": "dannywilson",
+      "records": [
+        {
+          "name": "Danny Wilson",
+          "club": "Luton",
+          "dateOfBirth": null
+        },
+        {
+          "name": "Danny Wilson",
+          "club": "Sheffield Wed",
+          "dateOfBirth": "1960-01-01"
+        }
+      ]
+    },
+    {
+      "normalisedName": "mikepollitt",
+      "records": [
+        {
+          "name": "Mike Pollitt",
+          "club": "Man Utd",
+          "dateOfBirth": "1972-02-29"
+        },
+        {
+          "name": "Mike Pollitt",
+          "club": "Oldham",
+          "dateOfBirth": null
+        }
+      ]
+    },
+    {
+      "normalisedName": "andyrowland",
+      "records": [
+        {
+          "name": "Andy Rowland",
+          "club": "Southampton",
+          "dateOfBirth": null
+        },
+        {
+          "name": "Andy Rowland",
+          "club": "Torquay",
+          "dateOfBirth": "1965-10-01"
+        }
+      ]
+    },
+    {
+      "normalisedName": "robbieearle",
+      "records": [
+        {
+          "name": "Robbie Earle",
+          "club": "Wimbledon",
+          "dateOfBirth": null
+        },
+        {
+          "name": "Robbie Earle",
+          "club": "Port Vale",
+          "dateOfBirth": null
+        }
+      ]
+    },
+    {
+      "normalisedName": "chrishonor",
+      "records": [
+        {
+          "name": "Chris Honor",
+          "club": "Bristol City",
+          "dateOfBirth": null
+        },
+        {
+          "name": "Chris Honor",
+          "club": "Swansea",
+          "dateOfBirth": "1968-06-05"
+        }
+      ]
+    },
+    {
+      "normalisedName": "stevemorgan",
+      "records": [
+        {
+          "name": "Steve Morgan",
+          "club": "Oldham",
+          "dateOfBirth": null
+        },
+        {
+          "name": "Steve Morgan",
+          "club": "Plymouth",
+          "dateOfBirth": "1968-09-19"
+        },
+        {
+          "name": "Steve Morgan",
+          "club": "Rochdale",
+          "dateOfBirth": "1970-12-28"
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "name": "Clive Allen",
+      "dateOfBirth": "1961-05-20",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Jason Beckford",
+      "dateOfBirth": "1970-02-14",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Mark Brennan",
+      "dateOfBirth": "1965-10-04",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Ian Brightwell",
+      "dateOfBirth": "1968-04-09",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Wayne Clarke",
+      "dateOfBirth": "1961-02-28",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Tony Coton",
+      "dateOfBirth": "1961-05-19",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Andy Dibble",
+      "dateOfBirth": "1965-05-08",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Alan Harper",
+      "dateOfBirth": "1960-11-01",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Adrian Heath",
+      "dateOfBirth": "1961-01-11",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Colin Hendry",
+      "dateOfBirth": "1965-12-07",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Andy Hill",
+      "dateOfBirth": "1965-01-20",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Michael Hughes",
+      "dateOfBirth": "1971-08-02",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Paul Lake",
+      "dateOfBirth": "1968-10-28",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Martyn Margetson",
+      "dateOfBirth": "1971-09-08",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Gary Megson",
+      "dateOfBirth": "1959-05-02",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Neil Pointon",
+      "dateOfBirth": "1964-11-28",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Niall Quinn",
+      "dateOfBirth": "1966-10-06",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Steve Redmond",
+      "dateOfBirth": "1967-11-02",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Peter Reid",
+      "dateOfBirth": "1956-06-20",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Mark Ward",
+      "dateOfBirth": "1962-10-10",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "David White",
+      "dateOfBirth": "1967-10-30",
+      "club": "Chester",
+      "reason": "source-contamination"
+    },
+    {
+      "name": "Colin Pates",
+      "dateOfBirth": "1961-08-10",
+      "club": "Brighton",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Bernard Gallacher",
+      "dateOfBirth": "1967-03-22",
+      "club": "Blackburn",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Kevin MacDonald",
+      "dateOfBirth": "1960-11-22",
+      "club": "Cardiff",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Mike Hooper",
+      "dateOfBirth": "1964-02-10",
+      "club": "Leicester",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Jason Beckford",
+      "dateOfBirth": "1970-02-14",
+      "club": "Blackburn",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Wayne Clarke",
+      "dateOfBirth": "1961-02-28",
+      "club": "Shrewsbury",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Wayne Clarke",
+      "dateOfBirth": "1961-02-28",
+      "club": "Stoke",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Jon Sheffield",
+      "dateOfBirth": "1969-02-01",
+      "club": "Norwich",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Franz Carr",
+      "dateOfBirth": "1966-09-24",
+      "club": "West Ham",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Brian Rice",
+      "dateOfBirth": "1963-10-11",
+      "club": "Stoke",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Tommy Gaynor",
+      "dateOfBirth": "1963-01-29",
+      "club": "Newcastle",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Andy Sayer",
+      "dateOfBirth": "1966-06-06",
+      "club": "Sheffield Utd",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Billy Whitehurst",
+      "dateOfBirth": "1959-06-10",
+      "club": "Stoke",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Paul Wood",
+      "dateOfBirth": "1964-11-01",
+      "club": "Bournemouth",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Craig Maskell",
+      "dateOfBirth": "1968-04-10",
+      "club": "Southampton",
+      "reason": "competing-club"
+    },
+    {
+      "name": "John MacPhail",
+      "dateOfBirth": "1955-12-07",
+      "club": "Hartlepool",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Brian Mooney",
+      "dateOfBirth": "1966-02-02",
+      "club": "Sunderland",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Brian Mooney",
+      "dateOfBirth": "1966-02-02",
+      "club": "Preston",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Paul Williams",
+      "dateOfBirth": "1970-09-25",
+      "club": "Swansea",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Terry Fenwick",
+      "dateOfBirth": "1959-11-17",
+      "club": "Leicester",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Paul Moran",
+      "dateOfBirth": "1968-05-22",
+      "club": "Newcastle",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Paul Moran",
+      "dateOfBirth": "1968-05-22",
+      "club": "Southend",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Kevin Dearden",
+      "dateOfBirth": "1970-03-08",
+      "club": "Tottenham",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Russell Bromage",
+      "dateOfBirth": "1959-11-09",
+      "club": "Brighton",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Russell Bromage",
+      "dateOfBirth": "1959-11-09",
+      "club": "Maidstone",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Adrian Owers",
+      "dateOfBirth": "1965-02-26",
+      "club": "Gillingham",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Garry Nelson",
+      "dateOfBirth": "1961-01-16",
+      "club": "Notts County",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Matt Bryant",
+      "dateOfBirth": "1970-09-21",
+      "club": "Bristol City",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Colin Gordon",
+      "dateOfBirth": "1963-01-17",
+      "club": "Bristol Rovers",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Colin Gordon",
+      "dateOfBirth": "1963-01-17",
+      "club": "Hereford",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Colin Gordon",
+      "dateOfBirth": "1963-01-17",
+      "club": "Walsall",
+      "reason": "competing-club"
+    },
+    {
+      "name": "David Wilson",
+      "dateOfBirth": "1969-03-20",
+      "club": "Charlton",
+      "reason": "competing-club"
+    },
+    {
+      "name": "David Wilson",
+      "dateOfBirth": "1969-03-20",
+      "club": "Lincoln",
+      "reason": "competing-club"
+    },
+    {
+      "name": "David Norton",
+      "dateOfBirth": "1965-03-03",
+      "club": "Hull",
+      "reason": "competing-club"
+    },
+    {
+      "name": "David Norton",
+      "dateOfBirth": "1965-03-03",
+      "club": "Rochdale",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Ken DeMange",
+      "dateOfBirth": null,
+      "club": "Cardiff",
+      "reason": "corroborated-name-alias"
+    },
+    {
+      "name": "Ken De Mange",
+      "dateOfBirth": "1964-09-03",
+      "club": "Cardiff",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Steve Doyle",
+      "dateOfBirth": "1958-06-02",
+      "club": "Rochdale",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Ian McParland",
+      "dateOfBirth": "1961-10-04",
+      "club": "Walsall",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Dave Hill",
+      "dateOfBirth": "1966-06-06",
+      "club": "Scunthorpe",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Paul Goddard",
+      "dateOfBirth": "1959-10-12",
+      "club": "Ipswich",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Pat Gavin",
+      "dateOfBirth": "1967-06-05",
+      "club": "Peterborough",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Lawrie Madden",
+      "dateOfBirth": "1955-09-28",
+      "club": "Leicester",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Mike Fillery",
+      "dateOfBirth": "1960-09-17",
+      "club": "Millwall",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Mike Fillery",
+      "dateOfBirth": "1960-09-17",
+      "club": "Oldham",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Darren Morgan",
+      "dateOfBirth": "1967-11-05",
+      "club": "Peterborough",
+      "reason": "competing-club"
+    },
+    {
+      "name": "David Robinson",
+      "dateOfBirth": "1969-11-27",
+      "club": "Peterborough",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Billy Askew",
+      "dateOfBirth": "1959-10-02",
+      "club": "Shrewsbury",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Gary Brook",
+      "dateOfBirth": "1964-05-09",
+      "club": "Notts County",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Gary Chapman",
+      "dateOfBirth": "1964-05-01",
+      "club": "Mansfield",
+      "reason": "competing-club"
+    },
+    {
+      "name": "David Byrne",
+      "dateOfBirth": "1961-03-05",
+      "club": "Watford",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Kevin Summerfield",
+      "dateOfBirth": "1959-01-07",
+      "club": "Shrewsbury",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Keith Edwards",
+      "dateOfBirth": "1957-07-16",
+      "club": "Plymouth",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Chris Pullan",
+      "dateOfBirth": "1967-12-11",
+      "club": "Watford",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Chris Pullan",
+      "dateOfBirth": "1967-12-11",
+      "club": "Maidstone",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Kevin Rose",
+      "dateOfBirth": "1960-11-23",
+      "club": "Rochdale",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Paul Miller",
+      "dateOfBirth": "1959-10-11",
+      "club": "Swansea",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Kevin Megson",
+      "dateOfBirth": "1971-07-01",
+      "club": "Halifax",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Mark Kearney",
+      "dateOfBirth": "1962-06-12",
+      "club": "Bury",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Gary Clayton",
+      "dateOfBirth": "1963-02-02",
+      "club": "Peterborough",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Mike Cook",
+      "dateOfBirth": "1968-10-18",
+      "club": "York",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Fred Barber",
+      "dateOfBirth": "1963-08-26",
+      "club": "Chester",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Fred Barber",
+      "dateOfBirth": "1963-08-26",
+      "club": "Blackpool",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Eddie Bishop",
+      "dateOfBirth": "1962-11-28",
+      "club": "Chester",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Ian Scott",
+      "dateOfBirth": "1967-09-20",
+      "club": "Crewe",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Ian Scott",
+      "dateOfBirth": "1967-09-20",
+      "club": "Stoke",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Darren Foreman",
+      "dateOfBirth": "1968-02-12",
+      "club": "Scarborough",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Darren Boughey",
+      "dateOfBirth": "1970-11-30",
+      "club": "Exeter",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Darren Boughey",
+      "dateOfBirth": "1970-11-30",
+      "club": "Wigan",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Paul Eshelby",
+      "dateOfBirth": "1970-05-29",
+      "club": "Scarborough",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Gary Marshall",
+      "dateOfBirth": "1964-04-20",
+      "club": "Exeter",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Gordon Owen",
+      "dateOfBirth": "1959-06-14",
+      "club": "Exeter",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Gordon Owen",
+      "dateOfBirth": "1959-06-14",
+      "club": "Carlisle",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Paul Futcher",
+      "dateOfBirth": "1956-09-25",
+      "club": "Grimsby",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Neil Parsley",
+      "dateOfBirth": "1966-04-25",
+      "club": "Doncaster",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Peter Maguire",
+      "dateOfBirth": "1969-09-11",
+      "club": "Stockport",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Greg Fee",
+      "dateOfBirth": "1964-06-24",
+      "club": "Leyton Orient",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Greg Fee",
+      "dateOfBirth": "1964-06-24",
+      "club": "Mansfield",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Greg Fee",
+      "dateOfBirth": "1964-06-24",
+      "club": "Preston",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Greg Fee",
+      "dateOfBirth": "1964-06-24",
+      "club": "Northampton",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Ian Hathaway",
+      "dateOfBirth": "1968-08-22",
+      "club": "Rotherham",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Tony Lowery",
+      "dateOfBirth": "1961-07-06",
+      "club": "Walsall",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Mark Smith",
+      "dateOfBirth": "1964-12-16",
+      "club": "Mansfield",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Mark Smith",
+      "dateOfBirth": "1964-12-16",
+      "club": "Reading",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Stewart Evans",
+      "dateOfBirth": "1960-11-15",
+      "club": "Torquay",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Paul Wimbleton",
+      "dateOfBirth": "1964-11-13",
+      "club": "Maidstone",
+      "reason": "competing-club"
+    },
+    {
+      "name": "David Kevan",
+      "dateOfBirth": "1968-08-31",
+      "club": "Stoke",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "David Kevan",
+      "dateOfBirth": "1968-08-31",
+      "club": "Maidstone",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Ian Griffiths",
+      "dateOfBirth": "1960-04-17",
+      "club": "Wrexham",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Paul Smalley",
+      "dateOfBirth": "1966-11-17",
+      "club": "Blackpool",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Paul Smalley",
+      "dateOfBirth": "1966-11-17",
+      "club": "Doncaster",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Mark Taylor",
+      "dateOfBirth": "1964-11-20",
+      "club": "Cardiff",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Colin Methven",
+      "dateOfBirth": "1955-12-10",
+      "club": "Carlisle",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Colin Methven",
+      "dateOfBirth": "1955-12-10",
+      "club": "Walsall",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Jason Lillis",
+      "dateOfBirth": "1969-10-01",
+      "club": "Carlisle",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Nigel Hart",
+      "dateOfBirth": "1958-10-01",
+      "club": "York",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Lee Turnbull",
+      "dateOfBirth": "1967-09-27",
+      "club": "Chesterfield",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Peter Gleasure",
+      "dateOfBirth": "1960-10-08",
+      "club": "Gillingham",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Graham Cooper",
+      "dateOfBirth": "1962-05-22",
+      "club": "Halifax",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Graham Cooper",
+      "dateOfBirth": "1962-05-22",
+      "club": "York",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Paul Dobson",
+      "dateOfBirth": "1962-12-17",
+      "club": "Halifax",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Paul Dobson",
+      "dateOfBirth": "1962-12-17",
+      "club": "Hereford",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Andy Duggan",
+      "dateOfBirth": "1967-09-19",
+      "club": "Hartlepool",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Andy Duggan",
+      "dateOfBirth": "1967-09-19",
+      "club": "Rochdale",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Paul Ward",
+      "dateOfBirth": "1963-09-15",
+      "club": "Lincoln",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Gary Powell",
+      "dateOfBirth": "1969-04-02",
+      "club": "Lincoln",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Gary Powell",
+      "dateOfBirth": "1969-04-02",
+      "club": "Scunthorpe",
+      "reason": "competing-club"
+    },
+    {
+      "name": "Ian McInerney",
+      "dateOfBirth": "1964-01-26",
+      "club": "Rochdale",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Ian McInerney",
+      "dateOfBirth": "1964-01-26",
+      "club": "Stockport",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Steve Lister",
+      "dateOfBirth": "1961-11-17",
+      "club": "Scunthorpe",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Steve Lister",
+      "dateOfBirth": "1961-11-17",
+      "club": "York",
+      "reason": "unresolved-playing-club"
+    },
+    {
+      "name": "Paul Dickov",
+      "dateOfBirth": "1972-11-01",
+      "club": "Arsenal",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Matt Joseph",
+      "dateOfBirth": "1972-09-30",
+      "club": "Arsenal",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Martin Keown",
+      "dateOfBirth": "1966-07-24",
+      "club": "Arsenal",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Jim Leighton",
+      "dateOfBirth": "1958-07-24",
+      "club": "Arsenal",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Scott Marshall",
+      "dateOfBirth": "1973-05-01",
+      "club": "Arsenal",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ray Parlour",
+      "dateOfBirth": "1973-03-07",
+      "club": "Arsenal",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gary Penrice",
+      "dateOfBirth": "1964-03-23",
+      "club": "Aston Villa",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Neil Cox",
+      "dateOfBirth": "1971-10-08",
+      "club": "Aston Villa",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Froggatt",
+      "dateOfBirth": "1973-03-09",
+      "club": "Aston Villa",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Garry Parker",
+      "dateOfBirth": "1965-09-07",
+      "club": "Aston Villa",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Lee Williams",
+      "dateOfBirth": "1973-02-03",
+      "club": "Aston Villa",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Andy Myers",
+      "dateOfBirth": "1973-11-03",
+      "club": "Chelsea",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ian Pearce",
+      "dateOfBirth": "1974-05-07",
+      "club": "Chelsea",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Nigel Spackman",
+      "dateOfBirth": "1960-12-02",
+      "club": "Chelsea",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Terry Fleming",
+      "dateOfBirth": "1973-01-05",
+      "club": "Coventry",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Stewart Robson",
+      "dateOfBirth": "1964-11-06",
+      "club": "Coventry",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ray Woods",
+      "dateOfBirth": "1965-06-07",
+      "club": "Coventry",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Keith Thompson",
+      "dateOfBirth": "1965-04-24",
+      "club": "Coventry",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Robert Rosario",
+      "dateOfBirth": "1966-03-04",
+      "club": "Coventry",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Kenny Sansom",
+      "dateOfBirth": "1958-09-26",
+      "club": "Coventry",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Tim Clarke",
+      "dateOfBirth": "1965-05-16",
+      "club": "Coventry",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gary Gillespie",
+      "dateOfBirth": "1960-07-05",
+      "club": "Coventry",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Les Sealey",
+      "dateOfBirth": "1957-09-29",
+      "club": "Coventry",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Stan Collymore",
+      "dateOfBirth": "1971-01-22",
+      "club": "Crystal Palace",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul Bodin",
+      "dateOfBirth": "1964-09-13",
+      "club": "Crystal Palace",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Tony Witter",
+      "dateOfBirth": null,
+      "club": "Crystal Palace",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ian Wilson",
+      "dateOfBirth": "1958-03-27",
+      "club": "Derby",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Nigel Callaghan",
+      "dateOfBirth": "1962-09-12",
+      "club": "Derby",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Alex Watson",
+      "dateOfBirth": "1968-04-05",
+      "club": "Derby",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Bobby Davison",
+      "dateOfBirth": "1959-07-17",
+      "club": "Derby",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Sutton",
+      "dateOfBirth": "1961-04-16",
+      "club": "Derby",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Iain Jenkins",
+      "dateOfBirth": "1972-11-24",
+      "club": "Everton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Robert Warzycha",
+      "dateOfBirth": "1963-08-20",
+      "club": "Everton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Alan Harper",
+      "dateOfBirth": "1960-11-01",
+      "club": "Everton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Jimmy Carter",
+      "dateOfBirth": "1965-11-09",
+      "club": "Liverpool",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "David Speedie",
+      "dateOfBirth": "1960-02-20",
+      "club": "Liverpool",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Tony Cousins",
+      "dateOfBirth": "1969-08-25",
+      "club": "Liverpool",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Don Hutchison",
+      "dateOfBirth": "1971-05-09",
+      "club": "Liverpool",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Jamie Redknapp",
+      "dateOfBirth": "1973-06-25",
+      "club": "Liverpool",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mark Walters",
+      "dateOfBirth": "1964-06-02",
+      "club": "Liverpool",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul Holsgrove",
+      "dateOfBirth": "1969-08-26",
+      "club": "Luton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Andy Hill",
+      "dateOfBirth": "1965-01-20",
+      "club": "Man City",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Neil Lennon",
+      "dateOfBirth": "1971-06-25",
+      "club": "Man City",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Lomas",
+      "dateOfBirth": "1974-01-18",
+      "club": "Man City",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ray Ranson",
+      "dateOfBirth": "1960-06-12",
+      "club": "Man City",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ryan Giggs",
+      "dateOfBirth": "1973-11-29",
+      "club": "Man Utd",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Andrei Kanchelskis",
+      "dateOfBirth": "1969-01-23",
+      "club": "Man Utd",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Rob McKinnon",
+      "dateOfBirth": "1966-07-31",
+      "club": "Man Utd",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Ball",
+      "dateOfBirth": null,
+      "club": "Norwich",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gary Bowyer",
+      "dateOfBirth": "1971-06-26",
+      "club": "Nottm Forest",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Phil Gilchrist",
+      "dateOfBirth": "1973-08-25",
+      "club": "Nottm Forest",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Bobby Howe",
+      "dateOfBirth": "1973-11-06",
+      "club": "Nottm Forest",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ian Kilford",
+      "dateOfBirth": "1973-10-06",
+      "club": "Nottm Forest",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Alan Mahood",
+      "dateOfBirth": "1973-03-26",
+      "club": "Nottm Forest",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Darren Peacock",
+      "dateOfBirth": "1968-02-03",
+      "club": "QPR",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Andy Tillson",
+      "dateOfBirth": "1966-06-30",
+      "club": "QPR",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Rufus Brevett",
+      "dateOfBirth": "1969-09-24",
+      "club": "QPR",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Brian Marwood",
+      "dateOfBirth": "1960-02-05",
+      "club": "Sheffield Utd",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Glyn Hodges",
+      "dateOfBirth": "1963-04-30",
+      "club": "Sheffield Utd",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Vinnie Jones",
+      "dateOfBirth": "1965-01-05",
+      "club": "Sheffield Utd",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Jon Gittens",
+      "dateOfBirth": "1964-01-22",
+      "club": "Southampton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Sergey Gotsmanov",
+      "dateOfBirth": "1959-03-27",
+      "club": "Southampton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Richard Hall",
+      "dateOfBirth": "1972-03-14",
+      "club": "Southampton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Alan McLoughlin",
+      "dateOfBirth": "1967-04-20",
+      "club": "Southampton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Lee Powell",
+      "dateOfBirth": "1973-06-02",
+      "club": "Southampton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ian Sampson",
+      "dateOfBirth": "1968-11-14",
+      "club": "Sunderland",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Nick Barmby",
+      "dateOfBirth": "1974-02-11",
+      "club": "Tottenham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Micky Hazard",
+      "dateOfBirth": "1960-02-05",
+      "club": "Tottenham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Neil Ruddock",
+      "dateOfBirth": "1968-05-09",
+      "club": "Tottenham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Andy Clarke",
+      "dateOfBirth": "1967-07-22",
+      "club": "Wimbledon",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Phil Gridelet",
+      "dateOfBirth": "1967-04-30",
+      "club": "Barnsley",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Andy Rammell",
+      "dateOfBirth": "1967-02-10",
+      "club": "Barnsley",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Stuart Rimmer",
+      "dateOfBirth": "1964-10-12",
+      "club": "Barnsley",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mark Grew",
+      "dateOfBirth": "1958-02-15",
+      "club": "Blackburn",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Jim Beglin",
+      "dateOfBirth": "1963-07-29",
+      "club": "Blackburn",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Rob Dewhurst",
+      "dateOfBirth": "1971-09-10",
+      "club": "Blackburn",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Phil Starbuck",
+      "dateOfBirth": "1968-11-24",
+      "club": "Blackburn",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Tony Dobson",
+      "dateOfBirth": "1969-02-05",
+      "club": "Blackburn",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Livingstone",
+      "dateOfBirth": "1969-09-08",
+      "club": "Blackburn",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Bobby Mimms",
+      "dateOfBirth": "1963-10-12",
+      "club": "Blackburn",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mark Beeney",
+      "dateOfBirth": "1967-12-30",
+      "club": "Brighton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Rob W Edwards",
+      "dateOfBirth": "1973-07-01",
+      "club": "Bristol City",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Martin Scott",
+      "dateOfBirth": "1968-01-07",
+      "club": "Bristol City",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Vaughan Jones",
+      "dateOfBirth": "1959-09-08",
+      "club": "Bristol Rovers",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Dennis Bailey",
+      "dateOfBirth": "1965-11-13",
+      "club": "Bristol Rovers",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Anthony Barness",
+      "dateOfBirth": "1973-03-25",
+      "club": "Charlton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Alex Dyer",
+      "dateOfBirth": "1965-11-14",
+      "club": "Charlton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Alan Kernaghan",
+      "dateOfBirth": "1967-04-25",
+      "club": "Charlton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Andy Salako",
+      "dateOfBirth": "1972-11-08",
+      "club": "Charlton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Chris Wilder",
+      "dateOfBirth": "1967-09-23",
+      "club": "Charlton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Alan Curbishley",
+      "dateOfBirth": "1957-11-08",
+      "club": "Charlton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Gritt",
+      "dateOfBirth": "1957-10-31",
+      "club": "Charlton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Kim Grant",
+      "dateOfBirth": "1972-09-25",
+      "club": "Charlton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Wilson",
+      "dateOfBirth": "1974-04-24",
+      "club": "Hull",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gary Hobson",
+      "dateOfBirth": "1972-11-12",
+      "club": "Hull",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Dave Hockaday",
+      "dateOfBirth": "1957-11-09",
+      "club": "Hull",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "David Walmsley",
+      "dateOfBirth": "1972-11-23",
+      "club": "Hull",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Lee Butler",
+      "dateOfBirth": "1966-05-30",
+      "club": "Hull",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Kevin Dearden",
+      "dateOfBirth": "1970-03-08",
+      "club": "Hull",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Tommy Wright",
+      "dateOfBirth": "1963-08-29",
+      "club": "Hull",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Scott Houghton",
+      "dateOfBirth": "1971-10-22",
+      "club": "Ipswich",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Whitton",
+      "dateOfBirth": "1960-12-04",
+      "club": "Ipswich",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ian Walker",
+      "dateOfBirth": "1971-10-31",
+      "club": "Ipswich",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Russell Hoult",
+      "dateOfBirth": "1972-11-22",
+      "club": "Leicester",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Des Lyttle",
+      "dateOfBirth": "1971-09-24",
+      "club": "Leicester",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Colin Gibson",
+      "dateOfBirth": "1960-04-06",
+      "club": "Leicester",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gary Charles",
+      "dateOfBirth": "1970-04-13",
+      "club": "Leicester",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Jamie Pollock",
+      "dateOfBirth": "1974-02-16",
+      "club": "Middlesbrough",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Andy Dibble",
+      "dateOfBirth": "1965-05-08",
+      "club": "Middlesbrough",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Colin Walsh",
+      "dateOfBirth": "1962-07-22",
+      "club": "Middlesbrough",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mark Foran",
+      "dateOfBirth": "1973-10-30",
+      "club": "Millwall",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "John Humphrey",
+      "dateOfBirth": "1969-07-02",
+      "club": "Millwall",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "John McGinlay",
+      "dateOfBirth": "1964-04-08",
+      "club": "Millwall",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul Kerr",
+      "dateOfBirth": "1964-06-09",
+      "club": "Millwall",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Robbie Elliott",
+      "dateOfBirth": "1973-12-25",
+      "club": "Newcastle",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Alan Neilson",
+      "dateOfBirth": "1972-09-26",
+      "club": "Newcastle",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "John Watson",
+      "dateOfBirth": "1974-04-14",
+      "club": "Newcastle",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Watson",
+      "dateOfBirth": "1974-04-01",
+      "club": "Newcastle",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Lee Makel",
+      "dateOfBirth": "1973-01-11",
+      "club": "Newcastle",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gavin Peacock",
+      "dateOfBirth": "1967-11-18",
+      "club": "Newcastle",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Alan Thompson",
+      "dateOfBirth": "1973-12-22",
+      "club": "Newcastle",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Andy Hunt",
+      "dateOfBirth": "1970-06-09",
+      "club": "Newcastle",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Pavel Srníček",
+      "dateOfBirth": "1968-03-10",
+      "club": "Newcastle",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Davis",
+      "dateOfBirth": "1968-10-30",
+      "club": "Notts County",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Alan Paris",
+      "dateOfBirth": "1964-08-15",
+      "club": "Notts County",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Chris Short",
+      "dateOfBirth": "1970-05-09",
+      "club": "Notts County",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul Harding",
+      "dateOfBirth": "1964-03-06",
+      "club": "Notts County",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Dave Regis",
+      "dateOfBirth": "1964-03-03",
+      "club": "Notts County",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Derek Brazil",
+      "dateOfBirth": "1968-12-14",
+      "club": "Oldham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gunnar Halle",
+      "dateOfBirth": "1965-08-11",
+      "club": "Oldham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Richard Jobson",
+      "dateOfBirth": "1963-05-09",
+      "club": "Oldham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul Bernard",
+      "dateOfBirth": "1972-12-30",
+      "club": "Oldham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul Kane",
+      "dateOfBirth": "1965-09-08",
+      "club": "Oldham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mike Milligan",
+      "dateOfBirth": "1967-02-20",
+      "club": "Oldham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ian Walker",
+      "dateOfBirth": "1971-10-31",
+      "club": "Oxford",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Jim Magilton",
+      "dateOfBirth": "1969-05-06",
+      "club": "Oxford",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ryan Cross",
+      "dateOfBirth": "1972-10-11",
+      "club": "Plymouth",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Marc Edworthy",
+      "dateOfBirth": "1972-12-24",
+      "club": "Plymouth",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Brian McAllister",
+      "dateOfBirth": "1970-11-30",
+      "club": "Plymouth",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Darren Tallon",
+      "dateOfBirth": "1972-06-01",
+      "club": "Plymouth",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Kwame Ampadu",
+      "dateOfBirth": "1970-12-20",
+      "club": "Plymouth",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Micky Evans",
+      "dateOfBirth": "1973-01-01",
+      "club": "Plymouth",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Raphael Meade",
+      "dateOfBirth": "1962-11-22",
+      "club": "Plymouth",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Reuben Agboola",
+      "dateOfBirth": "1962-05-30",
+      "club": "Port Vale",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Colin Gibson",
+      "dateOfBirth": "1960-04-06",
+      "club": "Port Vale",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Nicky Platnauer",
+      "dateOfBirth": "1961-06-10",
+      "club": "Port Vale",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Kevin Kent",
+      "dateOfBirth": "1965-03-19",
+      "club": "Port Vale",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Robin van der Laan",
+      "dateOfBirth": "1968-09-05",
+      "club": "Port Vale",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Guy Butters",
+      "dateOfBirth": "1969-10-30",
+      "club": "Portsmouth",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ray Daniel",
+      "dateOfBirth": "1964-12-10",
+      "club": "Portsmouth",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Viv Anderson",
+      "dateOfBirth": "1956-08-29",
+      "club": "Sheffield Wed",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "John Harkes",
+      "dateOfBirth": "1967-03-08",
+      "club": "Sheffield Wed",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve MacKenzie",
+      "dateOfBirth": "1961-11-23",
+      "club": "Sheffield Wed",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Michael Williams",
+      "dateOfBirth": "1969-11-21",
+      "club": "Sheffield Wed",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Trevor Francis",
+      "dateOfBirth": "1954-04-19",
+      "club": "Sheffield Wed",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gordon Watson",
+      "dateOfBirth": "1971-03-20",
+      "club": "Sheffield Wed",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Richard Green",
+      "dateOfBirth": "1967-11-22",
+      "club": "Swindon",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Nestor Lorenzo",
+      "dateOfBirth": "1966-02-28",
+      "club": "Swindon",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Eddie Murray",
+      "dateOfBirth": "1973-08-31",
+      "club": "Swindon",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Nick Tanner",
+      "dateOfBirth": "1965-05-24",
+      "club": "Swindon",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Tony Finnigan",
+      "dateOfBirth": "1962-10-17",
+      "club": "Swindon",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Micky Hazard",
+      "dateOfBirth": "1960-02-05",
+      "club": "Swindon",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Martin Ling",
+      "dateOfBirth": "1966-07-15",
+      "club": "Swindon",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul Rideout",
+      "dateOfBirth": "1964-08-14",
+      "club": "Swindon",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Nigel Callaghan",
+      "dateOfBirth": "1962-09-12",
+      "club": "Watford",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Peter Nicholas",
+      "dateOfBirth": "1959-11-10",
+      "club": "Watford",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Butler",
+      "dateOfBirth": "1962-01-27",
+      "club": "Watford",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mel Rees",
+      "dateOfBirth": "1967-01-25",
+      "club": "West Brom",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Winston White",
+      "dateOfBirth": "1958-10-26",
+      "club": "West Brom",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul A Williams",
+      "dateOfBirth": "1963-09-08",
+      "club": "West Brom",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Tim Breacker",
+      "dateOfBirth": "1965-07-02",
+      "club": "West Ham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Chris Hughton",
+      "dateOfBirth": "1958-12-11",
+      "club": "West Ham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Iain Dowie",
+      "dateOfBirth": "1965-01-09",
+      "club": "West Ham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Tony Cottee",
+      "dateOfBirth": "1965-07-11",
+      "club": "West Ham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Kevin Ashley",
+      "dateOfBirth": "1968-12-31",
+      "club": "Wolves",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul Stancliffe",
+      "dateOfBirth": "1958-05-05",
+      "club": "Wolves",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul Birch",
+      "dateOfBirth": "1962-11-20",
+      "club": "Wolves",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mark Blake",
+      "dateOfBirth": "1970-12-16",
+      "club": "Wolves",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mark Burke",
+      "dateOfBirth": "1969-02-12",
+      "club": "Wolves",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mark Todd",
+      "dateOfBirth": "1967-12-04",
+      "club": "Wolves",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ian Rodgerson",
+      "dateOfBirth": "1966-04-09",
+      "club": "Birmingham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Trevor Aylott",
+      "dateOfBirth": "1957-11-26",
+      "club": "Birmingham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Eamonn Dolan",
+      "dateOfBirth": "1967-09-20",
+      "club": "Birmingham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "John Gayle",
+      "dateOfBirth": "1964-07-30",
+      "club": "Birmingham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mark Seagraves",
+      "dateOfBirth": "1966-10-22",
+      "club": "Bolton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Sammy Lee",
+      "dateOfBirth": "1959-02-07",
+      "club": "Bolton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mark Patterson",
+      "dateOfBirth": "1965-05-24",
+      "club": "Bolton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Andy Roscoe",
+      "dateOfBirth": "1973-06-04",
+      "club": "Bolton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Tony Cunningham",
+      "dateOfBirth": "1957-11-12",
+      "club": "Bolton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Tony Pulis",
+      "dateOfBirth": "1958-01-16",
+      "club": "Bournemouth",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Alex Watson",
+      "dateOfBirth": "1968-04-05",
+      "club": "Bournemouth",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Richard Cooke",
+      "dateOfBirth": "1965-09-04",
+      "club": "Bournemouth",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Wayne Fereday",
+      "dateOfBirth": "1963-06-16",
+      "club": "Bournemouth",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Andy Jones",
+      "dateOfBirth": "1963-01-09",
+      "club": "Bournemouth",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Craig Lawford",
+      "dateOfBirth": "1972-11-25",
+      "club": "Bradford City",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Torpey",
+      "dateOfBirth": "1970-12-08",
+      "club": "Bradford City",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Jim Carstairs",
+      "dateOfBirth": "1971-01-29",
+      "club": "Brentford",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Stuart Cash",
+      "dateOfBirth": "1965-09-05",
+      "club": "Brentford",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Clive Goodyear",
+      "dateOfBirth": "1961-01-15",
+      "club": "Brentford",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Wilf Rostron",
+      "dateOfBirth": "1956-09-29",
+      "club": "Brentford",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mike Sheron",
+      "dateOfBirth": "1972-01-11",
+      "club": "Bury",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Berryman",
+      "dateOfBirth": "1966-12-26",
+      "club": "Cambridge",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Alan Kimble",
+      "dateOfBirth": "1966-08-06",
+      "club": "Cambridge",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "David Brightwell",
+      "dateOfBirth": "1971-01-07",
+      "club": "Chester",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Neil Morton",
+      "dateOfBirth": "1968-12-21",
+      "club": "Chester",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Marlon Beresford",
+      "dateOfBirth": "1969-09-02",
+      "club": "Crewe",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Darren Carr",
+      "dateOfBirth": "1968-09-04",
+      "club": "Crewe",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Maurice Doyle",
+      "dateOfBirth": "1969-10-17",
+      "club": "Crewe",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "John Moore",
+      "dateOfBirth": "1966-10-01",
+      "club": "Crewe",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mitch Ward",
+      "dateOfBirth": "1971-06-19",
+      "club": "Crewe",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Pete Cawley",
+      "dateOfBirth": "1965-09-15",
+      "club": "Exeter",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Neville",
+      "dateOfBirth": "1957-09-18",
+      "club": "Exeter",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Murray Jones",
+      "dateOfBirth": "1964-10-07",
+      "club": "Exeter",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Trevor Morgan",
+      "dateOfBirth": "1956-09-30",
+      "club": "Exeter",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Tony Parks",
+      "dateOfBirth": "1963-01-28",
+      "club": "Fulham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "John Finch",
+      "dateOfBirth": "1966-07-05",
+      "club": "Fulham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Simon Morgan",
+      "dateOfBirth": "1966-09-05",
+      "club": "Fulham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Julian Hails",
+      "dateOfBirth": "1967-11-20",
+      "club": "Fulham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gary Brazil",
+      "dateOfBirth": "1962-09-19",
+      "club": "Fulham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Phil Gray",
+      "dateOfBirth": "1968-10-02",
+      "club": "Fulham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Leroy Rosenior",
+      "dateOfBirth": "1964-08-24",
+      "club": "Fulham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Phil Stant",
+      "dateOfBirth": "1962-10-13",
+      "club": "Fulham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Brian Talbot",
+      "dateOfBirth": "1953-07-21",
+      "club": "Fulham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ian Baraclough",
+      "dateOfBirth": "1970-12-04",
+      "club": "Grimsby",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mark Smith",
+      "dateOfBirth": "1961-12-19",
+      "club": "Grimsby",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Jon Dyson",
+      "dateOfBirth": "1971-12-18",
+      "club": "Huddersfield",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Peter Jackson",
+      "dateOfBirth": "1961-04-06",
+      "club": "Huddersfield",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "John Kelly",
+      "dateOfBirth": "1960-10-20",
+      "club": "Huddersfield",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Phil Stant",
+      "dateOfBirth": "1962-10-13",
+      "club": "Huddersfield",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mark Wright",
+      "dateOfBirth": "1970-01-29",
+      "club": "Huddersfield",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Chris Bart-Williams",
+      "dateOfBirth": "1974-06-16",
+      "club": "Leyton Orient",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ricky Otto",
+      "dateOfBirth": "1967-11-09",
+      "club": "Leyton Orient",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Micky Tomlinson",
+      "dateOfBirth": "1972-09-15",
+      "club": "Leyton Orient",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Robert Taylor",
+      "dateOfBirth": "1971-04-30",
+      "club": "Leyton Orient",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Chris Withe",
+      "dateOfBirth": "1962-09-25",
+      "club": "Mansfield",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gary Ford",
+      "dateOfBirth": "1961-02-08",
+      "club": "Mansfield",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Martin Ling",
+      "dateOfBirth": "1966-07-15",
+      "club": "Mansfield",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Spooner",
+      "dateOfBirth": "1961-01-25",
+      "club": "Mansfield",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Matt Jackson",
+      "dateOfBirth": "1971-10-19",
+      "club": "Preston",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "David Eaves",
+      "dateOfBirth": "1973-02-13",
+      "club": "Preston",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Jason Kerfoot",
+      "dateOfBirth": "1973-04-17",
+      "club": "Preston",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ronnie Jepson",
+      "dateOfBirth": "1963-05-12",
+      "club": "Preston",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Morrow",
+      "dateOfBirth": "1970-07-02",
+      "club": "Reading",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Brian Statham",
+      "dateOfBirth": "1969-05-21",
+      "club": "Reading",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Danny Bailey",
+      "dateOfBirth": "1964-05-21",
+      "club": "Reading",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Garry Brooke",
+      "dateOfBirth": "1960-11-24",
+      "club": "Reading",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Trevor Senior",
+      "dateOfBirth": "1961-11-28",
+      "club": "Reading",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Dean Barrick",
+      "dateOfBirth": "1969-09-30",
+      "club": "Rotherham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gerry Forrest",
+      "dateOfBirth": "1957-01-21",
+      "club": "Rotherham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Nigel Johnson",
+      "dateOfBirth": "1964-06-23",
+      "club": "Rotherham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul Stancliffe",
+      "dateOfBirth": "1958-05-05",
+      "club": "Rotherham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Andy Taylor",
+      "dateOfBirth": "1973-01-19",
+      "club": "Rotherham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Leigh Jenkinson",
+      "dateOfBirth": "1969-07-09",
+      "club": "Rotherham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Peter Duffield",
+      "dateOfBirth": "1969-02-04",
+      "club": "Rotherham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "John Pearson",
+      "dateOfBirth": "1963-09-01",
+      "club": "Rotherham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Neil Lyne",
+      "dateOfBirth": "1970-04-04",
+      "club": "Shrewsbury",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Pat O'Toole",
+      "dateOfBirth": "1965-01-02",
+      "club": "Shrewsbury",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mark Taylor",
+      "dateOfBirth": "1966-02-22",
+      "club": "Shrewsbury",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gary Shaw",
+      "dateOfBirth": "1961-01-21",
+      "club": "Shrewsbury",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Chris Powell",
+      "dateOfBirth": "1969-09-08",
+      "club": "Southend",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Pat Scully",
+      "dateOfBirth": "1970-06-23",
+      "club": "Southend",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mark Devlin",
+      "dateOfBirth": "1973-01-18",
+      "club": "Stoke",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Vince Hilaire",
+      "dateOfBirth": "1959-10-10",
+      "club": "Stoke",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Dave Bright",
+      "dateOfBirth": "1972-09-05",
+      "club": "Stoke",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gareth Evans",
+      "dateOfBirth": "1967-01-14",
+      "club": "Stoke",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Russell Coughlin",
+      "dateOfBirth": "1960-02-15",
+      "club": "Swansea",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "David Penney",
+      "dateOfBirth": "1964-08-17",
+      "club": "Swansea",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Dave Higgins",
+      "dateOfBirth": "1961-08-19",
+      "club": "Tranmere",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Cooper",
+      "dateOfBirth": "1964-06-22",
+      "club": "Tranmere",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Joe Paladino",
+      "dateOfBirth": "1965-08-29",
+      "club": "Wigan",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Tony Pennock",
+      "dateOfBirth": "1971-04-10",
+      "club": "Wigan",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Appleton",
+      "dateOfBirth": "1973-07-27",
+      "club": "Wigan",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Phil Jones",
+      "dateOfBirth": "1969-12-01",
+      "club": "Wigan",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Kevin Langley",
+      "dateOfBirth": "1964-05-24",
+      "club": "Wigan",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Danny Sonner",
+      "dateOfBirth": "1972-01-09",
+      "club": "Wigan",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Nugent",
+      "dateOfBirth": "1973-05-07",
+      "club": "Wigan",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gary Powell",
+      "dateOfBirth": "1969-04-02",
+      "club": "Wigan",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gary Worthington",
+      "dateOfBirth": "1966-11-10",
+      "club": "Wigan",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Tony Lange",
+      "dateOfBirth": "1964-12-10",
+      "club": "Aldershot",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ricky Cornish",
+      "dateOfBirth": "1970-12-01",
+      "club": "Aldershot",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Alex Fisher",
+      "dateOfBirth": "1973-01-30",
+      "club": "Aldershot",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Jason Tucker",
+      "dateOfBirth": "1973-02-03",
+      "club": "Aldershot",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Glenn Burvill",
+      "dateOfBirth": "1962-10-26",
+      "club": "Aldershot",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Martin Gray",
+      "dateOfBirth": "1971-08-17",
+      "club": "Aldershot",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Peter Terry",
+      "dateOfBirth": "1972-09-11",
+      "club": "Aldershot",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Dale Banton",
+      "dateOfBirth": "1961-05-15",
+      "club": "Aldershot",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Richard Dunwell",
+      "dateOfBirth": "1971-06-17",
+      "club": "Aldershot",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Victor Yanushevski",
+      "dateOfBirth": "1960-01-23",
+      "club": "Aldershot",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Dave Bamber",
+      "dateOfBirth": "1959-02-01",
+      "club": "Blackpool",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Phil Stant",
+      "dateOfBirth": "1962-10-13",
+      "club": "Blackpool",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "John Pender",
+      "dateOfBirth": "1963-11-19",
+      "club": "Burnley",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Lee Baddeley",
+      "dateOfBirth": "1974-07-12",
+      "club": "Cardiff",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Jamie Unsworth",
+      "dateOfBirth": "1973-05-01",
+      "club": "Cardiff",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Roger Gibbins",
+      "dateOfBirth": "1955-09-06",
+      "club": "Cardiff",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Phil Heath",
+      "dateOfBirth": "1964-11-24",
+      "club": "Cardiff",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Kevin Russell",
+      "dateOfBirth": "1966-12-06",
+      "club": "Cardiff",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Barry Siddall",
+      "dateOfBirth": "1954-09-12",
+      "club": "Carlisle",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Lee Armstrong",
+      "dateOfBirth": "1972-10-19",
+      "club": "Carlisle",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Tony Fyfe",
+      "dateOfBirth": "1962-02-23",
+      "club": "Carlisle",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul Barnes",
+      "dateOfBirth": "1967-11-16",
+      "club": "Chesterfield",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Chris Benjamin",
+      "dateOfBirth": "1972-12-05",
+      "club": "Chesterfield",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Dave Caldwell",
+      "dateOfBirth": "1960-07-31",
+      "club": "Chesterfield",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Dave Lancaster",
+      "dateOfBirth": "1961-09-08",
+      "club": "Chesterfield",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Sean Gregan",
+      "dateOfBirth": "1974-03-29",
+      "club": "Darlington",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mitch Cook",
+      "dateOfBirth": "1961-10-15",
+      "club": "Darlington",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Colin Douglas",
+      "dateOfBirth": "1962-09-09",
+      "club": "Doncaster",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Nicky Limber",
+      "dateOfBirth": "1974-01-23",
+      "club": "Doncaster",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul Mardon",
+      "dateOfBirth": "1969-09-14",
+      "club": "Doncaster",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "David Harle",
+      "dateOfBirth": "1963-08-15",
+      "club": "Doncaster",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Brian Rowe",
+      "dateOfBirth": "1971-10-24",
+      "club": "Doncaster",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Craig Bennett",
+      "dateOfBirth": "1973-08-29",
+      "club": "Doncaster",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Simon Holland",
+      "dateOfBirth": "1973-03-26",
+      "club": "Doncaster",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Billy Whitehurst",
+      "dateOfBirth": "1959-06-10",
+      "club": "Doncaster",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul Hague",
+      "dateOfBirth": "1972-09-16",
+      "club": "Gillingham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "David McDonald",
+      "dateOfBirth": "1971-01-02",
+      "club": "Gillingham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gary West",
+      "dateOfBirth": "1964-08-25",
+      "club": "Gillingham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mick Leonard",
+      "dateOfBirth": "1959-05-09",
+      "club": "Halifax",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Phil Whitehead",
+      "dateOfBirth": "1969-12-17",
+      "club": "Halifax",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "David Evans",
+      "dateOfBirth": "1958-05-20",
+      "club": "Halifax",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Neil Griffiths",
+      "dateOfBirth": "1972-09-04",
+      "club": "Halifax",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Tommy Graham",
+      "dateOfBirth": "1955-03-31",
+      "club": "Halifax",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ian Hutchinson",
+      "dateOfBirth": "1972-11-07",
+      "club": "Halifax",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ian Juryeff",
+      "dateOfBirth": "1962-11-24",
+      "club": "Halifax",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Norris",
+      "dateOfBirth": "1961-09-22",
+      "club": "Halifax",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Kevin Poole",
+      "dateOfBirth": "1963-07-21",
+      "club": "Hartlepool",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Neil Heaney",
+      "dateOfBirth": "1971-11-03",
+      "club": "Hartlepool",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "John Shotton",
+      "dateOfBirth": "1971-08-17",
+      "club": "Hartlepool",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Nicky Southall",
+      "dateOfBirth": "1972-01-28",
+      "club": "Hartlepool",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Riccardo Gabbiadini",
+      "dateOfBirth": "1970-03-11",
+      "club": "Hartlepool",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Shane Jones",
+      "dateOfBirth": "1972-11-08",
+      "club": "Hereford",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul Millar",
+      "dateOfBirth": "1966-11-16",
+      "club": "Hereford",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Simon Brain",
+      "dateOfBirth": "1966-03-31",
+      "club": "Hereford",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul Burton",
+      "dateOfBirth": "1973-08-06",
+      "club": "Hereford",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Peter Heritage",
+      "dateOfBirth": "1960-11-08",
+      "club": "Hereford",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ian Mitchell",
+      "dateOfBirth": "1971-10-01",
+      "club": "Hereford",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Matt Dickins",
+      "dateOfBirth": "1970-09-03",
+      "club": "Lincoln",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Dean Crombie",
+      "dateOfBirth": "1957-08-09",
+      "club": "Lincoln",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Lee Warren",
+      "dateOfBirth": "1969-02-28",
+      "club": "Lincoln",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gary West",
+      "dateOfBirth": "1964-08-25",
+      "club": "Lincoln",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Keith Alexander",
+      "dateOfBirth": "1958-11-14",
+      "club": "Lincoln",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul Dobson",
+      "dateOfBirth": "1962-12-17",
+      "club": "Lincoln",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Jason Lee",
+      "dateOfBirth": "1971-05-09",
+      "club": "Lincoln",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Phil Stant",
+      "dateOfBirth": "1962-10-13",
+      "club": "Lincoln",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gary Breen",
+      "dateOfBirth": "1973-12-12",
+      "club": "Maidstone",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Darren Davis",
+      "dateOfBirth": "1967-02-05",
+      "club": "Maidstone",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul Haylock",
+      "dateOfBirth": "1963-03-24",
+      "club": "Maidstone",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Bradley Sandeman",
+      "dateOfBirth": "1970-02-24",
+      "club": "Maidstone",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gary Moore",
+      "dateOfBirth": "1968-12-29",
+      "club": "Maidstone",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Marlon Beresford",
+      "dateOfBirth": "1969-09-02",
+      "club": "Northampton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Kevin Hitchcock",
+      "dateOfBirth": "1962-10-05",
+      "club": "Northampton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Phil Chard",
+      "dateOfBirth": "1960-10-16",
+      "club": "Northampton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Tony Adcock",
+      "dateOfBirth": "1963-03-27",
+      "club": "Northampton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gareth Evans",
+      "dateOfBirth": "1967-01-14",
+      "club": "Northampton",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ian Bennett",
+      "dateOfBirth": "1971-10-10",
+      "club": "Peterborough",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Chris Swailes",
+      "dateOfBirth": "1970-10-19",
+      "club": "Peterborough",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gary Cooper",
+      "dateOfBirth": "1965-11-20",
+      "club": "Peterborough",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Peter Costello",
+      "dateOfBirth": "1969-10-31",
+      "club": "Peterborough",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Kevin Russell",
+      "dateOfBirth": "1966-12-06",
+      "club": "Peterborough",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ken Charlery",
+      "dateOfBirth": "1964-11-28",
+      "club": "Peterborough",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mike Danzey",
+      "dateOfBirth": "1971-02-08",
+      "club": "Peterborough",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Paul Herring",
+      "dateOfBirth": "1973-07-01",
+      "club": "Rochdale",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Phil Lockett",
+      "dateOfBirth": "1972-09-06",
+      "club": "Rochdale",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Jason Anders",
+      "dateOfBirth": "1974-03-13",
+      "club": "Rochdale",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mark Hilditch",
+      "dateOfBirth": "1960-08-20",
+      "club": "Rochdale",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mitch Cook",
+      "dateOfBirth": "1961-10-15",
+      "club": "Scarborough",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gary Himsworth",
+      "dateOfBirth": "1969-12-19",
+      "club": "Scarborough",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Chris Lee",
+      "dateOfBirth": "1971-06-18",
+      "club": "Scarborough",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Gary Brook",
+      "dateOfBirth": "1964-05-09",
+      "club": "Scarborough",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "David Holmes",
+      "dateOfBirth": "1971-11-22",
+      "club": "Scarborough",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Glenn Humphries",
+      "dateOfBirth": "1964-08-11",
+      "club": "Scunthorpe",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Joe Joyce",
+      "dateOfBirth": "1961-03-18",
+      "club": "Scunthorpe",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mark Hine",
+      "dateOfBirth": "1964-05-18",
+      "club": "Scunthorpe",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Bill Williams",
+      "dateOfBirth": "1960-10-07",
+      "club": "Stockport",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Andy Kilner",
+      "dateOfBirth": "1966-10-11",
+      "club": "Stockport",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Keith Alexander",
+      "dateOfBirth": "1958-11-14",
+      "club": "Stockport",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Kevin Francis",
+      "dateOfBirth": "1967-12-06",
+      "club": "Stockport",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Jason Lee",
+      "dateOfBirth": "1971-05-09",
+      "club": "Stockport",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "David Hodges",
+      "dateOfBirth": "1970-01-17",
+      "club": "Torquay",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Micky Holmes",
+      "dateOfBirth": "1965-09-09",
+      "club": "Torquay",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Willie Naughton",
+      "dateOfBirth": "1962-03-20",
+      "club": "Walsall",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Robbie Jackson",
+      "dateOfBirth": "1973-02-09",
+      "club": "Walsall",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Brian Carey",
+      "dateOfBirth": "1968-05-31",
+      "club": "Wrexham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Phil Hardy",
+      "dateOfBirth": "1973-04-09",
+      "club": "Wrexham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Jim Kelly",
+      "dateOfBirth": "1973-02-14",
+      "club": "Wrexham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Joey Murray",
+      "dateOfBirth": "1971-11-05",
+      "club": "Wrexham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ashley Ward",
+      "dateOfBirth": "1970-11-24",
+      "club": "Wrexham",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Mark Bradshaw",
+      "dateOfBirth": "1969-09-07",
+      "club": "York",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Steve Bushell",
+      "dateOfBirth": "1972-12-28",
+      "club": "York",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Andy Curtis",
+      "dateOfBirth": "1972-12-02",
+      "club": "York",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Ian Blackstone",
+      "dateOfBirth": "1964-08-07",
+      "club": "York",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "Neil Grayson",
+      "dateOfBirth": "1964-11-01",
+      "club": "York",
+      "reason": "not-opening-day"
+    },
+    {
+      "name": "+Player statistics",
+      "dateOfBirth": null,
+      "club": "Gillingham",
+      "reason": "non-player-heading"
+    },
+    {
+      "name": "Steve Sutton",
+      "dateOfBirth": null,
+      "club": "Nottm Forest",
+      "reason": "ambiguous-missing-dob"
+    },
+    {
+      "name": "Gary O'Reilly",
+      "dateOfBirth": null,
+      "club": "Crystal Palace",
+      "reason": "ambiguous-missing-dob"
+    },
+    {
+      "name": "Mick Harford",
+      "dateOfBirth": null,
+      "club": "Luton",
+      "reason": "ambiguous-missing-dob"
+    },
+    {
+      "name": "Steve McMahon",
+      "dateOfBirth": null,
+      "club": "Man City",
+      "reason": "ambiguous-missing-dob"
+    },
+    {
+      "name": "Danny Wilson",
+      "dateOfBirth": null,
+      "club": "Luton",
+      "reason": "ambiguous-missing-dob"
+    },
+    {
+      "name": "Mike Pollitt",
+      "dateOfBirth": null,
+      "club": "Oldham",
+      "reason": "ambiguous-missing-dob"
+    },
+    {
+      "name": "Andy Rowland",
+      "dateOfBirth": null,
+      "club": "Southampton",
+      "reason": "ambiguous-missing-dob"
+    },
+    {
+      "name": "Robbie Earle",
+      "dateOfBirth": null,
+      "club": "Wimbledon",
+      "reason": "ambiguous-missing-dob"
+    },
+    {
+      "name": "Robbie Earle",
+      "dateOfBirth": null,
+      "club": "Port Vale",
+      "reason": "ambiguous-missing-dob"
+    },
+    {
+      "name": "Chris Honor",
+      "dateOfBirth": null,
+      "club": "Bristol City",
+      "reason": "ambiguous-missing-dob"
+    },
+    {
+      "name": "Steve Morgan",
+      "dateOfBirth": null,
+      "club": "Oldham",
+      "reason": "ambiguous-missing-dob"
+    }
+  ]
+}

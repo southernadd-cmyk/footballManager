@@ -15,6 +15,7 @@ jobs:
           node-version: '22'
       - run: node --test tests/baseline.test.cjs tests/match-view.test.cjs
 
+      - run: node research/build-opening-squads.cjs --check
       - run: node tools/roster-audit.cjs
       - run: node tools/engine-benchmark.cjs
       - run: node tools/season-benchmark.cjs
