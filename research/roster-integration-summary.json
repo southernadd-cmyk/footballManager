@@ -6,22 +6,22 @@
     "clubs": 92,
     "livePlayers": 1904,
     "liveFictional": 276,
-    "researchPlayers": 2058,
-    "datedResearchIds": 2056,
+    "researchPlayers": 2059,
+    "datedResearchIds": 2057,
     "reviewFlagged": 42,
-    "withoutReviewFlags": 2016,
+    "withoutReviewFlags": 2017,
     "matchTypes": {
       "same-club-role": 481,
-      "not-in-live-roster": 1204,
+      "not-in-live-roster": 1205,
       "ambiguous-name": 208,
       "different-club": 69,
       "role-conflict": 96
     },
     "reviewFlags": {
-      "low-confidence": 35,
+      "low-confidence": 34,
       "unknown-dob": 2,
       "under-16": 1,
-      "senior-registration-review": 9
+      "senior-registration-review": 10
     },
     "legacySlotTypes": {
       "same-club-name": 726,
@@ -42,12 +42,10 @@
     "Doncaster",
     "Hartlepool",
     "Northampton",
-    "Rochdale",
-    "Torquay"
+    "Rochdale"
   ],
   "rawMissingDefaultFormation": [],
   "reviewScreenedMissingBackup": [
-    "Coventry",
     "QPR",
     "Hull",
     "Notts County",
@@ -201,15 +199,15 @@
         "missingBackupKeeper": false
       },
       "withoutReviewFlags": {
-        "players": 25,
+        "players": 26,
         "roles": {
-          "GK": 1,
+          "GK": 2,
           "D": 10,
           "M": 9,
           "A": 5
         },
         "unavailableFormations": [],
-        "missingBackupKeeper": true
+        "missingBackupKeeper": false
       },
       "matches": {
         "not-in-live-roster": 14,
@@ -224,7 +222,7 @@
         "name-not-in-research": 3,
         "fictional-reserve": 1
       },
-      "withReviewFlags": 1
+      "withReviewFlags": 0
     },
     {
       "club": "Crystal Palace",
@@ -3715,9 +3713,9 @@
       "livePlayers": 20,
       "liveFictional": 2,
       "research": {
-        "players": 18,
+        "players": 19,
         "roles": {
-          "GK": 1,
+          "GK": 2,
           "D": 8,
           "M": 6,
           "A": 3
@@ -3725,7 +3723,7 @@
         "unavailableFormations": [
           "4-2-4"
         ],
-        "missingBackupKeeper": true
+        "missingBackupKeeper": false
       },
       "withoutReviewFlags": {
         "players": 18,
@@ -3741,7 +3739,7 @@
         "missingBackupKeeper": true
       },
       "matches": {
-        "not-in-live-roster": 15,
+        "not-in-live-roster": 16,
         "ambiguous-name": 2,
         "different-club": 1
       },
@@ -3749,7 +3747,7 @@
         "name-not-in-research": 18,
         "fictional-reserve": 2
       },
-      "withReviewFlags": 0
+      "withReviewFlags": 1
     },
     {
       "club": "Walsall",

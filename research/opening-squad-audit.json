@@ -3,12 +3,12 @@
   "policy": "Research candidate squads only; unverified loan placements and ambiguous missing-DOB records held out, unique undated names flagged. No gameplay activation.",
   "counts": {
     "raw": 2582,
-    "candidates": 2058,
+    "candidates": 2059,
     "clubs": 92,
     "rawExcluded": 539,
     "newClubRows": 4,
     "reserveAdditions": 4,
-    "supplementalAdditions": 7,
+    "supplementalAdditions": 8,
     "resolvedMissingDob": 1,
     "decisions": 74,
     "unresolved": 9,
@@ -1078,14 +1078,14 @@
     {
       "club": "Torquay",
       "division": 4,
-      "players": 18,
+      "players": 19,
       "positions": {
-        "GK": 1,
+        "GK": 2,
         "D": 8,
         "M": 6,
         "A": 3
       },
-      "needsReview": true
+      "needsReview": false
     },
     {
       "club": "Walsall",
@@ -1316,10 +1316,12 @@
       },
       {
         "club": "West Brom",
-        "note": "Paul Bradshaw's Posh start dates conflict (June versus September 1990); cannot assume he remained at Albion.",
+        "note": "Paul Bradshaw's Posh start dates conflict (June versus September 1990); cannot assume he remained at Albion. Further Posh archive confirms Bradshaw played for Peterborough in friendly on 18 August 1990 and Dearden covered his injury at the opening game. Do not restore Bradshaw to Albion.",
         "sources": [
           "https://www.11v11.com/players/paul-bradshaw-23231/",
-          "https://www.theposhtrust.co.uk/players/p-bradshaw"
+          "https://www.theposhtrust.co.uk/players/p-bradshaw",
+          "https://www.theposhtrust.co.uk/matchesplayed/1009/ian-mcinerney/19900818-tottenham-hotspur",
+          "https://www.theposhtrust.co.uk/player/kevin-dearden"
         ],
         "status": "unresolved"
       },
@@ -1403,9 +1405,11 @@
       },
       {
         "club": "Torquay",
-        "note": "Season appearance list names only Howells; no dated second keeper in reviewed source.",
+        "note": "Season appearance list names only Howells; no dated second keeper in reviewed source. Later review identifies Veysey, recorded below as a candidate with loan/availability still unverified.",
         "sources": [
-          "https://www.11v11.com/teams/torquay-united/tab/players/season/1991/"
+          "https://www.11v11.com/teams/torquay-united/tab/players/season/1991/",
+          "https://grecianarchive.exeter.ac.uk/items/show/663",
+          "https://townenders.com/images/programmes/1990-1991/PDF/1991-03-05%20Swindon%20Town%20Vs%20Oxford%20United.pdf#page=16"
         ],
         "status": "unresolved"
       }
@@ -1549,6 +1553,23 @@
         ],
         "note": "Signed January 1988; listed as starter and scorer against Hartlepool on 25 August 1990. Distinct from Andy Morrison of Plymouth.",
         "confidence": "confirmed"
+      },
+      {
+        "name": "Kenny Veysey",
+        "club": "Torquay",
+        "dateOfBirth": "1967-06-08",
+        "position": "GK",
+        "secondaryPositions": [],
+        "nationality": "England",
+        "joinedPeriod": "1987-11",
+        "membershipBasis": "senior goalkeeper; opening-day loan status unverified",
+        "sources": [
+          "https://grecianarchive.exeter.ac.uk/items/show/663",
+          "https://wrexhamafcarchive.co.uk/matchdetails.php?id=1704",
+          "https://townenders.com/images/programmes/1990-1991/PDF/1991-03-05%20Swindon%20Town%20Vs%20Oxford%20United.pdf#page=16"
+        ],
+        "note": "Torquay signed him in November 1987 and archive dates permanent Oxford transfer to October 1990. April 1990 match corroborates Torquay. March 1991 Oxford programme mentions a prior spell at Oxford without dates: retain parent-club candidate but screen out until cutoff availability is substantiated.",
+        "confidence": "strongly supported"
       }
     ]
   },

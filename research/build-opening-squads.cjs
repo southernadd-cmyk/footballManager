@@ -137,7 +137,7 @@ function buildOpeningSquads(raw, corrections, conflicts, batches, reserves, supp
   }
   assert(reviewedShortages.size===reserves.unresolved.length,"Incomplete goalkeeper follow-up");
   for(const r of supplemental.additions){
-    assert(divisions.has(r.club)&&["D","M","A"].includes(r.position),`Bad supplemental club or position ${r.name}`);
+    assert(divisions.has(r.club)&&["GK","D","M","A"].includes(r.position),`Bad supplemental club or position ${r.name}`);
     assert(/^\d{4}-\d{2}-\d{2}$/.test(r.dateOfBirth)&&/^\d{4}(-\d{2})?$/.test(r.joinedPeriod)&&r.joinedPeriod<=cutoff.slice(0,7),`Bad supplemental dates ${r.name}`);
     assert(r.sources.length>0&&r.sources.every(s=>s.startsWith("https://"))&&r.note&&r.membershipBasis,`Missing supplemental evidence ${r.name}`);
     assert(!rows.some(c=>norm(c.name)===norm(r.name))&&!candidates.some(c=>norm(c.name)===norm(r.name)),`Supplemental identity collision ${r.name}`);
@@ -191,6 +191,9 @@ function main(){
   assert.equal(find("Danny Hill","Tottenham").membershipBasis,"schoolboy");
   assert.equal(find("Oleksiy Cherednyk","Southampton").dateOfBirth,null);
   assert.equal(find("Andy Morris","Chesterfield").position,"A");
+  assert.equal(find("Keith Waugh","Coventry").confidence,"confirmed");
+  assert.equal(find("Jan Stejskal","QPR").confidence,"unresolved");
+  assert.equal(find("Kenny Veysey","Torquay").position,"GK");
   assert.equal(find("John Schofield","Lincoln").position,"M");
   assert.equal(find("Neil Adams","Oldham").position,"M");
   assert.equal(result.counts.missingDobConflicts,0);
