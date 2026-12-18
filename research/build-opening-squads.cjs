@@ -207,6 +207,7 @@ function main(){
   assert.equal(find("Mel Rees","Watford").position,"GK");
   assert.equal(find("Mel Rees","Watford").dateJoined,null);
   assert.ok(!find("Mel Rees","West Brom"));
+  assert.equal(find("Mark Samways","Doncaster").position,"GK");
   assert.equal(find("John Schofield","Lincoln").position,"M");
   assert.equal(find("Neil Adams","Oldham").position,"M");
   assert.equal(result.counts.missingDobConflicts,0);

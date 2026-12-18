@@ -3,12 +3,12 @@
   "policy": "Research candidate squads only; unverified loan placements and ambiguous missing-DOB records held out, unique undated names flagged. No gameplay activation.",
   "counts": {
     "raw": 2582,
-    "candidates": 2062,
+    "candidates": 2063,
     "clubs": 92,
     "rawExcluded": 539,
     "newClubRows": 4,
     "reserveAdditions": 4,
-    "supplementalAdditions": 11,
+    "supplementalAdditions": 12,
     "resolvedMissingDob": 1,
     "decisions": 74,
     "unresolved": 9,
@@ -922,14 +922,14 @@
     {
       "club": "Doncaster",
       "division": 4,
-      "players": 19,
+      "players": 20,
       "positions": {
-        "GK": 1,
+        "GK": 2,
         "D": 6,
         "M": 7,
         "A": 5
       },
-      "needsReview": true
+      "needsReview": false
     },
     {
       "club": "Gillingham",
@@ -1373,9 +1373,13 @@
       },
       {
         "club": "Doncaster",
-        "note": "Season appearance list again identifies only Crichton; no named reserve in reviewed source.",
+        "note": "Season appearance list again identifies only Crichton; no named reserve in reviewed source. Subsequent review of match archives and career history confirms Mark Samways; see additions below.",
         "sources": [
-          "https://www.11v11.com/teams/doncaster-rovers/tab/players/season/1991/"
+          "https://www.11v11.com/teams/doncaster-rovers/tab/players/season/1991/",
+          "https://www.soccerbase.com/players/player.sd?player_id=6996",
+          "https://www.darlostats.co.uk/People/Details/e07abf38-0c23-43f2-84a3-08dd0f2302fb",
+          "https://www.coludata.co.uk/fixtures/19891230-doncaster-rovers?frt=all&fsea=all&offset=5&order=asc&sort=sground",
+          "https://www.theposhtrust.co.uk/match/1009/19910222-doncaster-rovers?frt=all&fsea=all&offset=1&order=asc&sort=sground"
         ],
         "status": "unresolved"
       },
@@ -1623,6 +1627,24 @@
           "https://www.watfordfcarchive.co.uk/downloads/seasons/Seasons1990to2000.pdf#page=1"
         ],
         "note": "Watford archive lists Rees in goal in August 11 and August 15 friendlies. 11v11 records Watford until September 1 1990, then West Brom. The raw West Brom row remains excluded; do not carry its contract or season appearance fields forward.",
+        "confidence": "confirmed"
+      },
+      {
+        "name": "Mark Samways",
+        "club": "Doncaster",
+        "dateOfBirth": "1968-11-11",
+        "position": "GK",
+        "secondaryPositions": [],
+        "nationality": "England",
+        "joinedPeriod": "1987-08",
+        "membershipBasis": "senior goalkeeper",
+        "sources": [
+          "https://www.soccerbase.com/players/player.sd?player_id=6996",
+          "https://www.darlostats.co.uk/People/Details/e07abf38-0c23-43f2-84a3-08dd0f2302fb",
+          "https://www.coludata.co.uk/fixtures/19891230-doncaster-rovers?frt=all&fsea=all&offset=5&order=asc&sort=sground",
+          "https://www.theposhtrust.co.uk/match/1009/19910222-doncaster-rovers?frt=all&fsea=all&offset=1&order=asc&sort=sground"
+        ],
+        "note": "Soccerbase records continuous Doncaster membership from August 1987 to June 1992. Senior match records from 30 December 1989 and 22 February 1991 establish first-team participation on either side of cutoff; Darlo Stats records him as ever-present in 1989/90. Opening-day club membership is confirmed, not necessarily the role of backup.",
         "confidence": "confirmed"
       }
     ]

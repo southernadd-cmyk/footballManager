@@ -6,12 +6,12 @@
     "clubs": 92,
     "livePlayers": 1904,
     "liveFictional": 276,
-    "researchPlayers": 2062,
-    "datedResearchIds": 2060,
+    "researchPlayers": 2063,
+    "datedResearchIds": 2061,
     "reviewFlagged": 42,
-    "withoutReviewFlags": 2020,
+    "withoutReviewFlags": 2021,
     "matchTypes": {
-      "same-club-role": 481,
+      "same-club-role": 482,
       "not-in-live-roster": 1207,
       "ambiguous-name": 208,
       "different-club": 70,
@@ -24,12 +24,12 @@
       "senior-registration-review": 10
     },
     "legacySlotTypes": {
-      "same-club-name": 726,
-      "name-not-in-research": 577,
+      "same-club-name": 727,
+      "name-not-in-research": 576,
       "other-club-name": 325,
       "fictional-reserve": 276
     },
-    "ratingReviewCandidates": 479
+    "ratingReviewCandidates": 480
   },
   "rawMissingBackup": [
     "West Brom",
@@ -38,7 +38,6 @@
     "Southend",
     "Carlisle",
     "Darlington",
-    "Doncaster",
     "Hartlepool",
     "Northampton",
     "Rochdale"
@@ -54,7 +53,6 @@
     "Southend",
     "Carlisle",
     "Darlington",
-    "Doncaster",
     "Hartlepool",
     "Northampton",
     "Rochdale",
@@ -3163,33 +3161,35 @@
       "livePlayers": 20,
       "liveFictional": 3,
       "research": {
-        "players": 19,
+        "players": 20,
         "roles": {
-          "GK": 1,
+          "GK": 2,
           "D": 6,
           "M": 7,
           "A": 5
         },
         "unavailableFormations": [],
-        "missingBackupKeeper": true
+        "missingBackupKeeper": false
       },
       "withoutReviewFlags": {
-        "players": 19,
+        "players": 20,
         "roles": {
-          "GK": 1,
+          "GK": 2,
           "D": 6,
           "M": 7,
           "A": 5
         },
         "unavailableFormations": [],
-        "missingBackupKeeper": true
+        "missingBackupKeeper": false
       },
       "matches": {
         "not-in-live-roster": 18,
-        "different-club": 1
+        "different-club": 1,
+        "same-club-role": 1
       },
       "legacySlots": {
-        "name-not-in-research": 16,
+        "same-club-name": 1,
+        "name-not-in-research": 15,
         "other-club-name": 1,
         "fictional-reserve": 3
       },
