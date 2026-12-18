@@ -1,0 +1,286 @@
+{
+  "cutoff": "1990-08-25",
+  "method": "Final conflict research pass. Preferred decisions are evidence-supported but not exhaustive registration verification. Unresolved cases preserve supported parent-club candidates without selecting a playing club.",
+  "decisions": [
+    {
+      "name": "Andy Sayer",
+      "dateOfBirth": "1966-06-06",
+      "playingClub": "Leyton Orient",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Sheffield Utd"
+      ],
+      "note": "Career records show Orient was parent club; worldfootball transfer listing reports Sheffield United in January 1991 and a match sheet shows Orient March 23 then Sheffield United April 1. Precise loan start unverified; preferred Orient at cutoff.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Andy_Sayer",
+        "https://leytonorientprogrammes.com/season/1990-91/",
+        "https://www.weltfussball.de/spielbericht/co91/england-premier-league/ma570241/nottingham-forest_sheffield-united/"
+      ]
+    },
+    {
+      "name": "Billy Whitehurst",
+      "dateOfBirth": "1959-06-10",
+      "playingClub": "Sheffield Utd",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Stoke"
+      ],
+      "note": "11v11 dates Blades contract February 1990 to February 1991; September 15 and October 6 match sheets place him with Blades. Worldfootball transfer list places Stoke move in January 1991; precise loan dates not independently verified.",
+      "sources": [
+        "https://www.11v11.com/players/billy-whitehurst-38000/",
+        "https://www.weltfussball.de/wettbewerb/co61/se3782/transfers/",
+        "https://www.weltfussball.de/spielbericht/co91/england-premier-league/ma569977/southampton-fc_sheffield-united/"
+      ]
+    },
+    {
+      "name": "David Wilson",
+      "dateOfBirth": "1969-03-20",
+      "playingClub": "Man Utd",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Charlton",
+        "Lincoln"
+      ],
+      "note": "Manchester United contract through June 1991; career account dates Lincoln loan October 1990 and Charlton March 1991. Correct club absent from conflict group.",
+      "sources": [
+        "https://www.united.no/spillere/david-wilson/645657",
+        "https://en.wikipedia.org/wiki/David_Wilson_%28footballer%2C_born_1969%29"
+      ]
+    },
+    {
+      "name": "Dave Hill",
+      "dateOfBirth": "1966-06-06",
+      "playingClub": "Ipswich",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Scunthorpe"
+      ],
+      "note": "Soccerbase dates Scunthorpe loan March 28, 1991; Ipswich archive independently dates loan March 1991 and permanent transfer September 1991.",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=3497",
+        "https://prideofanglia.com/page.php?first=David&last=Hill&page=playerProfile"
+      ]
+    },
+    {
+      "name": "Pat Gavin",
+      "dateOfBirth": "1967-06-05",
+      "playingClub": "Leicester",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Peterborough"
+      ],
+      "note": "Career summary places return from Gillingham loan after 1989–90 and permanent Peterborough transfer in 1991.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Pat_Gavin",
+        "https://www.theposhtrust.co.uk/match/1009/19910827-aldershot"
+      ]
+    },
+    {
+      "name": "Gary Brook",
+      "dateOfBirth": "1964-05-09",
+      "playingClub": "Blackpool",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Notts County"
+      ],
+      "note": "Blackpool player since 1989, scored in League Cup September 4, 1990. Notts County and Scarborough loans in 1990 have unverified precise dates; preferred Blackpool, not confirmed.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Gary_Brook_%28footballer%29",
+        "https://en.wikipedia.org/wiki/1990%E2%80%9391_Blackpool_F.C._season"
+      ]
+    },
+    {
+      "name": "Peter Maguire",
+      "dateOfBirth": "1969-09-11",
+      "playingClub": "Huddersfield",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Stockport"
+      ],
+      "note": "Leeds archive lists Stockport playing dates September 1–15, 1990; career summary identifies loan from Huddersfield. Exact registration start not proven.",
+      "sources": [
+        "https://www.leeds-fans.org.uk/leeds/links/StockportCounty.html",
+        "https://www.sheridan-dictates.com/database-maguire-peter.php"
+      ]
+    },
+    {
+      "name": "Jason Lillis",
+      "dateOfBirth": "1969-10-01",
+      "playingClub": "Maidstone",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Carlisle"
+      ],
+      "note": "Soccerbase dates Carlisle stay February 28–March 19, 1991, corroborated by March 2 Carlisle match. Kent Schools FA gives 1990 only; prefer dated evidence, not its year label.",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=4518",
+        "https://wrexhamafcarchive.co.uk/matchdetails.php?id=1723",
+        "https://www.ksfa.org.uk/information/ksfa-past-players/"
+      ]
+    },
+    {
+      "name": "Graham Cooper",
+      "dateOfBirth": "1962-05-22",
+      "playingClub": "Wrexham",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Halifax",
+        "York"
+      ],
+      "note": "Wrexham archive lineups place player at Wrexham August 18 and September 25, 1990, bracketing cutoff. York loan dates unverified.",
+      "sources": [
+        "https://www.wrexhamafcarchive.co.uk/matchdetails.php?id=2567",
+        "https://wrexhamafcarchive.co.uk/matchdetails.php?id=2420",
+        "https://en.wikipedia.org/wiki/Graham_Cooper_%28footballer%2C_born_1962%29"
+      ]
+    },
+    {
+      "name": "Andy Duggan",
+      "dateOfBirth": "1967-09-19",
+      "playingClub": "Huddersfield",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Hartlepool",
+        "Rochdale"
+      ],
+      "note": "Hartlepool match archive dates arrival on loan from Huddersfield August 30, 1990, five days after cutoff. Correct club absent from conflict group.",
+      "sources": [
+        "https://www.inthemadcrowd.co.uk/ui/Person.aspx?oid=212"
+      ]
+    }
+  ],
+  "unresolvedCases": [
+    {
+      "name": "Brian Mooney",
+      "dateOfBirth": "1966-02-02",
+      "registeredClubCandidate": "Preston",
+      "candidateClubs": [
+        "Sunderland",
+        "Preston"
+      ],
+      "playingClub": null,
+      "note": "Liverpool history source lists Sheffield Wednesday loan in 1990; exact dates unknown.",
+      "sources": [
+        "https://lfchistory.net/players/382"
+      ]
+    },
+    {
+      "name": "Russell Bromage",
+      "dateOfBirth": "1959-11-09",
+      "registeredClubCandidate": "Brighton",
+      "candidateClubs": [
+        "Brighton",
+        "Maidstone"
+      ],
+      "playingClub": null,
+      "note": "Signed for Brighton for 1990–91; Maidstone loan dates unknown.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Russell_Bromage"
+      ]
+    },
+    {
+      "name": "Chris Pullan",
+      "dateOfBirth": "1967-12-11",
+      "registeredClubCandidate": "Watford",
+      "candidateClubs": [
+        "Watford",
+        "Maidstone"
+      ],
+      "playingClub": null,
+      "note": "Watford tenure until March 1991 in staged 11v11; 1990–91 Maidstone record has no exact date; uncertain loan/transfer.",
+      "sources": [
+        "https://www.11v11.com/players/chris-pullan-28058/",
+        "https://en.wikipedia.org/wiki/Chris_Pullan"
+      ]
+    },
+    {
+      "name": "Ian Scott",
+      "dateOfBirth": "1967-09-20",
+      "registeredClubCandidate": "Stoke",
+      "candidateClubs": [
+        "Crewe",
+        "Stoke"
+      ],
+      "playingClub": null,
+      "note": "Crewe loan in 1990–91; April 1991 lineup confirms later appearance but does not establish loan start.",
+      "sources": [
+        "https://www.sporting-heroes.net/football/stoke-city-fc/ian-scott-7168/league-appearances_a17983/",
+        "https://leytonorientprogrammes.com/season/1990-91/"
+      ]
+    },
+    {
+      "name": "Greg Fee",
+      "dateOfBirth": "1964-06-24",
+      "registeredClubCandidate": "Sheffield Wed",
+      "candidateClubs": [
+        "Leyton Orient",
+        "Mansfield",
+        "Preston",
+        "Northampton"
+      ],
+      "playingClub": null,
+      "note": "Parent club followed by Preston, Northampton and Orient loans before Mansfield; exact cutoff loan unknown.",
+      "sources": [
+        "https://drfox.org.uk/bufc/fee.html",
+        "https://www.adrianbullock.com/swfc/stats/play0180.htm"
+      ]
+    },
+    {
+      "name": "Mark Smith",
+      "dateOfBirth": "1964-12-16",
+      "registeredClubCandidate": "Nottm Forest",
+      "candidateClubs": [
+        "Mansfield",
+        "Reading"
+      ],
+      "playingClub": null,
+      "note": "Forest contract; Reading loan in 1990 and Mansfield in 1991. Reading loan start unknown.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Mark_Smith_%28footballer%2C_born_1964%29"
+      ]
+    },
+    {
+      "name": "David Kevan",
+      "dateOfBirth": "1968-08-31",
+      "registeredClubCandidate": "Stoke",
+      "candidateClubs": [
+        "Stoke",
+        "Maidstone"
+      ],
+      "playingClub": null,
+      "note": "Stoke signed February 1990; Maidstone loan during 1990–91, no precise dates.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dave_Kevan"
+      ]
+    },
+    {
+      "name": "Ian McInerney",
+      "dateOfBirth": "1964-01-26",
+      "registeredClubCandidate": "Stockport",
+      "candidateClubs": [
+        "Rochdale",
+        "Stockport"
+      ],
+      "playingClub": null,
+      "note": "Stockport contracted with Rochdale loan in 1990; dates unknown. Peterborough archive same-name player has youth appearances in 1990–91, do not conflate without corroboration.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Ian_McInerney",
+        "https://www.theposhtrust.co.uk/player/ian-mcinerney"
+      ]
+    },
+    {
+      "name": "Steve Lister",
+      "dateOfBirth": "1961-11-17",
+      "registeredClubCandidate": "Scunthorpe",
+      "candidateClubs": [
+        "Scunthorpe",
+        "York"
+      ],
+      "playingClub": null,
+      "note": "Scunthorpe contract 1985–92, York loan in 1990–91; exact date unknown.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Steve_Lister"
+      ]
+    }
+  ]
+}
