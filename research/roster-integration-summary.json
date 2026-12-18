@@ -1,0 +1,3888 @@
+{
+  "cutoff": "1990-08-25",
+  "status": "preview-only",
+  "policy": "No historical identity verified by a legacy name match. No rating copied, player activated, or save rewritten.",
+  "counts": {
+    "clubs": 92,
+    "livePlayers": 1904,
+    "liveFictional": 276,
+    "researchPlayers": 2057,
+    "datedResearchIds": 2055,
+    "reviewFlagged": 42,
+    "withoutReviewFlags": 2015,
+    "matchTypes": {
+      "same-club-role": 481,
+      "not-in-live-roster": 1203,
+      "ambiguous-name": 208,
+      "different-club": 69,
+      "role-conflict": 96
+    },
+    "reviewFlags": {
+      "low-confidence": 35,
+      "unknown-dob": 2,
+      "under-16": 1,
+      "senior-registration-review": 9
+    },
+    "legacySlotTypes": {
+      "same-club-name": 726,
+      "name-not-in-research": 578,
+      "other-club-name": 324,
+      "fictional-reserve": 276
+    },
+    "ratingReviewCandidates": 479
+  },
+  "rawMissingBackup": [
+    "Notts County",
+    "West Brom",
+    "Cambridge",
+    "Chester",
+    "Southend",
+    "Carlisle",
+    "Darlington",
+    "Doncaster",
+    "Hartlepool",
+    "Northampton",
+    "Rochdale",
+    "Torquay"
+  ],
+  "rawMissingDefaultFormation": [
+    "Chesterfield",
+    "Lincoln"
+  ],
+  "reviewScreenedMissingBackup": [
+    "Coventry",
+    "QPR",
+    "Hull",
+    "Notts County",
+    "Watford",
+    "West Brom",
+    "West Ham",
+    "Cambridge",
+    "Chester",
+    "Exeter",
+    "Southend",
+    "Carlisle",
+    "Darlington",
+    "Doncaster",
+    "Hartlepool",
+    "Northampton",
+    "Rochdale",
+    "Torquay"
+  ],
+  "reviewScreenedMissingDefaultFormation": [
+    "Oldham",
+    "Chesterfield",
+    "Lincoln"
+  ],
+  "clubsDetail": [
+    {
+      "club": "Arsenal",
+      "division": 1,
+      "livePlayers": 21,
+      "liveFictional": 0,
+      "research": {
+        "players": 25,
+        "roles": {
+          "GK": 2,
+          "D": 9,
+          "M": 10,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 25,
+        "roles": {
+          "GK": 2,
+          "D": 9,
+          "M": 10,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "same-club-role": 16,
+        "ambiguous-name": 3,
+        "role-conflict": 2,
+        "not-in-live-roster": 4
+      },
+      "legacySlots": {
+        "same-club-name": 21
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Aston Villa",
+      "division": 1,
+      "livePlayers": 20,
+      "liveFictional": 0,
+      "research": {
+        "players": 24,
+        "roles": {
+          "GK": 2,
+          "D": 10,
+          "M": 6,
+          "A": 6
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 24,
+        "roles": {
+          "GK": 2,
+          "D": 10,
+          "M": 6,
+          "A": 6
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "same-club-role": 14,
+        "ambiguous-name": 4,
+        "role-conflict": 2,
+        "not-in-live-roster": 4
+      },
+      "legacySlots": {
+        "same-club-name": 20
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Chelsea",
+      "division": 1,
+      "livePlayers": 26,
+      "liveFictional": 0,
+      "research": {
+        "players": 27,
+        "roles": {
+          "GK": 3,
+          "D": 10,
+          "M": 9,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 27,
+        "roles": {
+          "GK": 3,
+          "D": 10,
+          "M": 9,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "same-club-role": 20,
+        "ambiguous-name": 2,
+        "role-conflict": 2,
+        "not-in-live-roster": 2,
+        "different-club": 1
+      },
+      "legacySlots": {
+        "same-club-name": 24,
+        "name-not-in-research": 2
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Coventry",
+      "division": 1,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 26,
+        "roles": {
+          "GK": 2,
+          "D": 10,
+          "M": 9,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 25,
+        "roles": {
+          "GK": 1,
+          "D": 10,
+          "M": 9,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "matches": {
+        "not-in-live-roster": 14,
+        "different-club": 2,
+        "same-club-role": 4,
+        "ambiguous-name": 4,
+        "role-conflict": 2
+      },
+      "legacySlots": {
+        "same-club-name": 8,
+        "other-club-name": 8,
+        "name-not-in-research": 3,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Crystal Palace",
+      "division": 1,
+      "livePlayers": 21,
+      "liveFictional": 0,
+      "research": {
+        "players": 28,
+        "roles": {
+          "GK": 3,
+          "D": 11,
+          "M": 9,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 25,
+        "roles": {
+          "GK": 3,
+          "D": 9,
+          "M": 9,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 7,
+        "same-club-role": 16,
+        "ambiguous-name": 3,
+        "role-conflict": 1,
+        "different-club": 1
+      },
+      "legacySlots": {
+        "same-club-name": 20,
+        "name-not-in-research": 1
+      },
+      "withReviewFlags": 3
+    },
+    {
+      "club": "Derby",
+      "division": 1,
+      "livePlayers": 24,
+      "liveFictional": 0,
+      "research": {
+        "players": 27,
+        "roles": {
+          "GK": 3,
+          "D": 9,
+          "M": 10,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 26,
+        "roles": {
+          "GK": 3,
+          "D": 9,
+          "M": 9,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "ambiguous-name": 5,
+        "not-in-live-roster": 4,
+        "same-club-role": 17,
+        "role-conflict": 1
+      },
+      "legacySlots": {
+        "same-club-name": 23,
+        "name-not-in-research": 1
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Everton",
+      "division": 1,
+      "livePlayers": 22,
+      "liveFictional": 0,
+      "research": {
+        "players": 23,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 8,
+          "A": 6
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 23,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 8,
+          "A": 6
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 2,
+        "same-club-role": 16,
+        "ambiguous-name": 4,
+        "role-conflict": 1
+      },
+      "legacySlots": {
+        "same-club-name": 21,
+        "name-not-in-research": 1
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Leeds",
+      "division": 1,
+      "livePlayers": 21,
+      "liveFictional": 0,
+      "research": {
+        "players": 26,
+        "roles": {
+          "GK": 3,
+          "D": 11,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 25,
+        "roles": {
+          "GK": 3,
+          "D": 10,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 5,
+        "ambiguous-name": 3,
+        "same-club-role": 18
+      },
+      "legacySlots": {
+        "same-club-name": 21
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Liverpool",
+      "division": 1,
+      "livePlayers": 24,
+      "liveFictional": 0,
+      "research": {
+        "players": 27,
+        "roles": {
+          "GK": 3,
+          "D": 11,
+          "M": 8,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 27,
+        "roles": {
+          "GK": 3,
+          "D": 11,
+          "M": 8,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "same-club-role": 20,
+        "role-conflict": 1,
+        "ambiguous-name": 3,
+        "not-in-live-roster": 3
+      },
+      "legacySlots": {
+        "same-club-name": 24
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Luton",
+      "division": 1,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 24,
+        "roles": {
+          "GK": 2,
+          "D": 10,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 9,
+          "M": 7,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 17,
+        "ambiguous-name": 2,
+        "same-club-role": 4,
+        "role-conflict": 1
+      },
+      "legacySlots": {
+        "same-club-name": 7,
+        "other-club-name": 7,
+        "name-not-in-research": 5,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 2
+    },
+    {
+      "club": "Man City",
+      "division": 1,
+      "livePlayers": 20,
+      "liveFictional": 0,
+      "research": {
+        "players": 25,
+        "roles": {
+          "GK": 3,
+          "D": 7,
+          "M": 7,
+          "A": 8
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 25,
+        "roles": {
+          "GK": 3,
+          "D": 7,
+          "M": 7,
+          "A": 8
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "same-club-role": 19,
+        "ambiguous-name": 1,
+        "not-in-live-roster": 4,
+        "different-club": 1
+      },
+      "legacySlots": {
+        "same-club-name": 20
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Man Utd",
+      "division": 1,
+      "livePlayers": 23,
+      "liveFictional": 0,
+      "research": {
+        "players": 30,
+        "roles": {
+          "GK": 5,
+          "D": 10,
+          "M": 11,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 30,
+        "roles": {
+          "GK": 5,
+          "D": 10,
+          "M": 11,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "ambiguous-name": 9,
+        "not-in-live-roster": 7,
+        "same-club-role": 13,
+        "role-conflict": 1
+      },
+      "legacySlots": {
+        "same-club-name": 22,
+        "name-not-in-research": 1
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Norwich",
+      "division": 1,
+      "livePlayers": 23,
+      "liveFictional": 0,
+      "research": {
+        "players": 25,
+        "roles": {
+          "GK": 2,
+          "D": 10,
+          "M": 7,
+          "A": 6
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 25,
+        "roles": {
+          "GK": 2,
+          "D": 10,
+          "M": 7,
+          "A": 6
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "same-club-role": 18,
+        "ambiguous-name": 6,
+        "not-in-live-roster": 1
+      },
+      "legacySlots": {
+        "same-club-name": 23
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Nottm Forest",
+      "division": 1,
+      "livePlayers": 24,
+      "liveFictional": 0,
+      "research": {
+        "players": 29,
+        "roles": {
+          "GK": 3,
+          "D": 8,
+          "M": 14,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 28,
+        "roles": {
+          "GK": 3,
+          "D": 8,
+          "M": 13,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "same-club-role": 19,
+        "not-in-live-roster": 5,
+        "ambiguous-name": 2,
+        "role-conflict": 3
+      },
+      "legacySlots": {
+        "same-club-name": 24
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "QPR",
+      "division": 1,
+      "livePlayers": 23,
+      "liveFictional": 0,
+      "research": {
+        "players": 25,
+        "roles": {
+          "GK": 2,
+          "D": 12,
+          "M": 6,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 24,
+        "roles": {
+          "GK": 1,
+          "D": 12,
+          "M": 6,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "matches": {
+        "same-club-role": 15,
+        "ambiguous-name": 4,
+        "role-conflict": 3,
+        "not-in-live-roster": 3
+      },
+      "legacySlots": {
+        "same-club-name": 22,
+        "name-not-in-research": 1
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Sheffield Utd",
+      "division": 1,
+      "livePlayers": 27,
+      "liveFictional": 0,
+      "research": {
+        "players": 27,
+        "roles": {
+          "GK": 3,
+          "D": 12,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 26,
+        "roles": {
+          "GK": 2,
+          "D": 12,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "ambiguous-name": 7,
+        "same-club-role": 17,
+        "not-in-live-roster": 2,
+        "role-conflict": 1
+      },
+      "legacySlots": {
+        "same-club-name": 25,
+        "name-not-in-research": 1,
+        "other-club-name": 1
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Southampton",
+      "division": 1,
+      "livePlayers": 21,
+      "liveFictional": 0,
+      "research": {
+        "players": 25,
+        "roles": {
+          "GK": 2,
+          "D": 12,
+          "M": 6,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 23,
+        "roles": {
+          "GK": 2,
+          "D": 11,
+          "M": 6,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 4,
+        "same-club-role": 18,
+        "ambiguous-name": 3
+      },
+      "legacySlots": {
+        "same-club-name": 21
+      },
+      "withReviewFlags": 2
+    },
+    {
+      "club": "Sunderland",
+      "division": 1,
+      "livePlayers": 25,
+      "liveFictional": 0,
+      "research": {
+        "players": 26,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 11,
+          "A": 6
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 26,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 11,
+          "A": 6
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "ambiguous-name": 8,
+        "same-club-role": 16,
+        "not-in-live-roster": 2
+      },
+      "legacySlots": {
+        "same-club-name": 24,
+        "name-not-in-research": 1
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Tottenham",
+      "division": 1,
+      "livePlayers": 24,
+      "liveFictional": 0,
+      "research": {
+        "players": 31,
+        "roles": {
+          "GK": 3,
+          "D": 11,
+          "M": 12,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 30,
+        "roles": {
+          "GK": 3,
+          "D": 11,
+          "M": 11,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "same-club-role": 20,
+        "not-in-live-roster": 5,
+        "ambiguous-name": 4,
+        "role-conflict": 1,
+        "different-club": 1
+      },
+      "legacySlots": {
+        "same-club-name": 24
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Wimbledon",
+      "division": 1,
+      "livePlayers": 25,
+      "liveFictional": 0,
+      "research": {
+        "players": 28,
+        "roles": {
+          "GK": 2,
+          "D": 10,
+          "M": 9,
+          "A": 7
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 27,
+        "roles": {
+          "GK": 2,
+          "D": 10,
+          "M": 8,
+          "A": 7
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 4,
+        "same-club-role": 19,
+        "ambiguous-name": 4,
+        "role-conflict": 1
+      },
+      "legacySlots": {
+        "same-club-name": 24,
+        "name-not-in-research": 1
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Barnsley",
+      "division": 2,
+      "livePlayers": 21,
+      "liveFictional": 0,
+      "research": {
+        "players": 19,
+        "roles": {
+          "GK": 2,
+          "D": 6,
+          "M": 7,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 19,
+        "roles": {
+          "GK": 2,
+          "D": 6,
+          "M": 7,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "ambiguous-name": 5,
+        "same-club-role": 13,
+        "role-conflict": 1
+      },
+      "legacySlots": {
+        "same-club-name": 19,
+        "name-not-in-research": 1,
+        "other-club-name": 1
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Blackburn",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 10,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 10,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 16,
+        "same-club-role": 1,
+        "role-conflict": 5
+      },
+      "legacySlots": {
+        "same-club-name": 6,
+        "other-club-name": 7,
+        "name-not-in-research": 5,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Brighton",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 25,
+        "roles": {
+          "GK": 3,
+          "D": 9,
+          "M": 8,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 8,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 15,
+        "same-club-role": 8,
+        "role-conflict": 2
+      },
+      "legacySlots": {
+        "other-club-name": 3,
+        "same-club-name": 10,
+        "name-not-in-research": 6,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 3
+    },
+    {
+      "club": "Bristol City",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 20,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 6,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 19,
+        "roles": {
+          "GK": 2,
+          "D": 6,
+          "M": 6,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 14,
+        "ambiguous-name": 3,
+        "role-conflict": 2,
+        "same-club-role": 1
+      },
+      "legacySlots": {
+        "other-club-name": 6,
+        "name-not-in-research": 7,
+        "same-club-name": 5,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Bristol Rovers",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 6,
+          "M": 7,
+          "A": 6
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 6,
+          "M": 7,
+          "A": 6
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 13,
+        "same-club-role": 4,
+        "role-conflict": 3,
+        "ambiguous-name": 1
+      },
+      "legacySlots": {
+        "same-club-name": 8,
+        "other-club-name": 5,
+        "name-not-in-research": 5,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Charlton",
+      "division": 2,
+      "livePlayers": 29,
+      "liveFictional": 0,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 3,
+          "D": 6,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 3,
+          "D": 6,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "same-club-role": 17,
+        "ambiguous-name": 4
+      },
+      "legacySlots": {
+        "same-club-name": 21,
+        "name-not-in-research": 5,
+        "other-club-name": 3
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Hull",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 3,
+      "research": {
+        "players": 29,
+        "roles": {
+          "GK": 2,
+          "D": 11,
+          "M": 11,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 28,
+        "roles": {
+          "GK": 1,
+          "D": 11,
+          "M": 11,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "matches": {
+        "same-club-role": 5,
+        "not-in-live-roster": 18,
+        "ambiguous-name": 1,
+        "role-conflict": 2,
+        "different-club": 3
+      },
+      "legacySlots": {
+        "same-club-name": 8,
+        "other-club-name": 5,
+        "name-not-in-research": 4,
+        "fictional-reserve": 3
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Ipswich",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 9,
+          "M": 8,
+          "A": 2
+        },
+        "unavailableFormations": [
+          "4-3-3",
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 9,
+          "M": 8,
+          "A": 2
+        },
+        "unavailableFormations": [
+          "4-3-3",
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 10,
+        "same-club-role": 7,
+        "ambiguous-name": 3,
+        "role-conflict": 1
+      },
+      "legacySlots": {
+        "same-club-name": 10,
+        "other-club-name": 4,
+        "name-not-in-research": 4,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Leicester",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 27,
+        "roles": {
+          "GK": 2,
+          "D": 10,
+          "M": 10,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 26,
+        "roles": {
+          "GK": 2,
+          "D": 10,
+          "M": 9,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 14,
+        "ambiguous-name": 4,
+        "same-club-role": 5,
+        "role-conflict": 1,
+        "different-club": 3
+      },
+      "legacySlots": {
+        "same-club-name": 9,
+        "name-not-in-research": 3,
+        "other-club-name": 7,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Middlesbrough",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 8,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 8,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "same-club-role": 6,
+        "not-in-live-roster": 6,
+        "role-conflict": 3,
+        "ambiguous-name": 4,
+        "different-club": 2
+      },
+      "legacySlots": {
+        "same-club-name": 13,
+        "other-club-name": 4,
+        "name-not-in-research": 2,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Millwall",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 23,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 8,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 23,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 8,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "same-club-role": 5,
+        "not-in-live-roster": 14,
+        "ambiguous-name": 2,
+        "role-conflict": 2
+      },
+      "legacySlots": {
+        "same-club-name": 8,
+        "other-club-name": 5,
+        "name-not-in-research": 6,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Newcastle",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 28,
+        "roles": {
+          "GK": 3,
+          "D": 9,
+          "M": 11,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 28,
+        "roles": {
+          "GK": 3,
+          "D": 9,
+          "M": 11,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "ambiguous-name": 2,
+        "not-in-live-roster": 15,
+        "same-club-role": 7,
+        "role-conflict": 4
+      },
+      "legacySlots": {
+        "same-club-name": 13,
+        "other-club-name": 3,
+        "name-not-in-research": 3,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Notts County",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 4,
+      "research": {
+        "players": 18,
+        "roles": {
+          "GK": 1,
+          "D": 8,
+          "M": 4,
+          "A": 5
+        },
+        "unavailableFormations": [
+          "3-5-2",
+          "4-5-1"
+        ],
+        "missingBackupKeeper": true
+      },
+      "withoutReviewFlags": {
+        "players": 17,
+        "roles": {
+          "GK": 1,
+          "D": 7,
+          "M": 4,
+          "A": 5
+        },
+        "unavailableFormations": [
+          "3-5-2",
+          "4-5-1"
+        ],
+        "missingBackupKeeper": true
+      },
+      "matches": {
+        "not-in-live-roster": 8,
+        "same-club-role": 3,
+        "ambiguous-name": 3,
+        "role-conflict": 4
+      },
+      "legacySlots": {
+        "same-club-name": 8,
+        "other-club-name": 6,
+        "name-not-in-research": 2,
+        "fictional-reserve": 4
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Oldham",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 20,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 6,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 17,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 3,
+          "A": 5
+        },
+        "unavailableFormations": [
+          "4-4-2",
+          "3-5-2",
+          "4-5-1"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "ambiguous-name": 3,
+        "not-in-live-roster": 7,
+        "same-club-role": 7,
+        "different-club": 1,
+        "role-conflict": 2
+      },
+      "legacySlots": {
+        "name-not-in-research": 3,
+        "same-club-name": 10,
+        "other-club-name": 5,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 3
+    },
+    {
+      "club": "Oxford",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 4,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 13,
+        "same-club-role": 2,
+        "different-club": 1,
+        "ambiguous-name": 3,
+        "role-conflict": 2
+      },
+      "legacySlots": {
+        "same-club-name": 7,
+        "other-club-name": 5,
+        "name-not-in-research": 4,
+        "fictional-reserve": 4
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Plymouth",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 24,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 10,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 24,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 10,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "role-conflict": 2,
+        "not-in-live-roster": 19,
+        "ambiguous-name": 1,
+        "same-club-role": 2
+      },
+      "legacySlots": {
+        "same-club-name": 4,
+        "name-not-in-research": 4,
+        "other-club-name": 10,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Port Vale",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 3,
+      "research": {
+        "players": 19,
+        "roles": {
+          "GK": 2,
+          "D": 4,
+          "M": 9,
+          "A": 4
+        },
+        "unavailableFormations": [
+          "5-3-2"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 18,
+        "roles": {
+          "GK": 2,
+          "D": 4,
+          "M": 8,
+          "A": 4
+        },
+        "unavailableFormations": [
+          "5-3-2"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "role-conflict": 3,
+        "ambiguous-name": 1,
+        "not-in-live-roster": 14,
+        "same-club-role": 1
+      },
+      "legacySlots": {
+        "same-club-name": 5,
+        "other-club-name": 8,
+        "name-not-in-research": 4,
+        "fictional-reserve": 3
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Portsmouth",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 5,
+      "research": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 10,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 10,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 16,
+        "same-club-role": 1,
+        "role-conflict": 4,
+        "ambiguous-name": 1
+      },
+      "legacySlots": {
+        "same-club-name": 5,
+        "other-club-name": 8,
+        "name-not-in-research": 2,
+        "fictional-reserve": 5
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Sheffield Wed",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 4,
+          "D": 9,
+          "M": 6,
+          "A": 2
+        },
+        "unavailableFormations": [
+          "4-3-3",
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 4,
+          "D": 9,
+          "M": 6,
+          "A": 2
+        },
+        "unavailableFormations": [
+          "4-3-3",
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "same-club-role": 7,
+        "not-in-live-roster": 8,
+        "ambiguous-name": 5,
+        "role-conflict": 1
+      },
+      "legacySlots": {
+        "same-club-name": 12,
+        "other-club-name": 5,
+        "name-not-in-research": 2,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Swindon",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 7,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 7,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "same-club-role": 5,
+        "role-conflict": 3,
+        "not-in-live-roster": 11,
+        "ambiguous-name": 1,
+        "different-club": 1
+      },
+      "legacySlots": {
+        "same-club-name": 9,
+        "other-club-name": 8,
+        "name-not-in-research": 2,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Watford",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 9,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 1,
+          "D": 7,
+          "M": 9,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "matches": {
+        "same-club-role": 3,
+        "not-in-live-roster": 14,
+        "role-conflict": 2,
+        "ambiguous-name": 1,
+        "different-club": 2
+      },
+      "legacySlots": {
+        "same-club-name": 5,
+        "other-club-name": 10,
+        "name-not-in-research": 4,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "West Brom",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 26,
+        "roles": {
+          "GK": 1,
+          "D": 11,
+          "M": 9,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "withoutReviewFlags": {
+        "players": 26,
+        "roles": {
+          "GK": 1,
+          "D": 11,
+          "M": 9,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "matches": {
+        "same-club-role": 3,
+        "not-in-live-roster": 21,
+        "ambiguous-name": 1,
+        "role-conflict": 1
+      },
+      "legacySlots": {
+        "same-club-name": 5,
+        "other-club-name": 9,
+        "name-not-in-research": 4,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "West Ham",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 20,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 6,
+          "M": 9,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 20,
+        "roles": {
+          "GK": 1,
+          "D": 6,
+          "M": 9,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "matches": {
+        "not-in-live-roster": 19,
+        "different-club": 2
+      },
+      "legacySlots": {
+        "fictional-reserve": 20
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Wolves",
+      "division": 2,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 3,
+          "D": 7,
+          "M": 6,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 3,
+          "D": 7,
+          "M": 6,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 11,
+        "different-club": 1,
+        "same-club-role": 4,
+        "ambiguous-name": 2,
+        "role-conflict": 3
+      },
+      "legacySlots": {
+        "other-club-name": 6,
+        "same-club-name": 9,
+        "name-not-in-research": 3,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Birmingham",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 20,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 18,
+        "ambiguous-name": 2,
+        "different-club": 1
+      },
+      "legacySlots": {
+        "fictional-reserve": 20
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Bolton",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 10,
+          "M": 6,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 9,
+          "M": 6,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 14,
+        "ambiguous-name": 3,
+        "different-club": 1,
+        "same-club-role": 2,
+        "role-conflict": 2
+      },
+      "legacySlots": {
+        "name-not-in-research": 6,
+        "other-club-name": 6,
+        "same-club-name": 7,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Bournemouth",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 20,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 8,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 8,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "ambiguous-name": 1,
+        "not-in-live-roster": 19,
+        "different-club": 1
+      },
+      "legacySlots": {
+        "fictional-reserve": 20
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Bradford City",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 20,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 7,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 20,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 7,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 13,
+        "ambiguous-name": 4,
+        "same-club-role": 1,
+        "different-club": 1,
+        "role-conflict": 1
+      },
+      "legacySlots": {
+        "same-club-name": 3,
+        "other-club-name": 11,
+        "name-not-in-research": 4,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Brentford",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 22,
+        "roles": {
+          "GK": 3,
+          "D": 7,
+          "M": 9,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 22,
+        "roles": {
+          "GK": 3,
+          "D": 7,
+          "M": 9,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 13,
+        "same-club-role": 4,
+        "role-conflict": 5
+      },
+      "legacySlots": {
+        "same-club-name": 9,
+        "other-club-name": 6,
+        "name-not-in-research": 3,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Bury",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 0,
+      "research": {
+        "players": 20,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 6,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 20,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 6,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 17,
+        "ambiguous-name": 2,
+        "different-club": 1
+      },
+      "legacySlots": {
+        "name-not-in-research": 14,
+        "other-club-name": 5,
+        "same-club-name": 1
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Cambridge",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 18,
+        "roles": {
+          "GK": 1,
+          "D": 6,
+          "M": 8,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": true
+      },
+      "withoutReviewFlags": {
+        "players": 18,
+        "roles": {
+          "GK": 1,
+          "D": 6,
+          "M": 8,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": true
+      },
+      "matches": {
+        "not-in-live-roster": 14,
+        "same-club-role": 3,
+        "ambiguous-name": 1
+      },
+      "legacySlots": {
+        "same-club-name": 4,
+        "name-not-in-research": 13,
+        "other-club-name": 2,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Chester",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 19,
+        "roles": {
+          "GK": 1,
+          "D": 7,
+          "M": 7,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "withoutReviewFlags": {
+        "players": 18,
+        "roles": {
+          "GK": 1,
+          "D": 7,
+          "M": 6,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "matches": {
+        "same-club-role": 2,
+        "not-in-live-roster": 14,
+        "ambiguous-name": 1,
+        "different-club": 1,
+        "role-conflict": 1
+      },
+      "legacySlots": {
+        "same-club-name": 4,
+        "name-not-in-research": 6,
+        "other-club-name": 8,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Crewe",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 24,
+        "roles": {
+          "GK": 3,
+          "D": 9,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 22,
+        "roles": {
+          "GK": 3,
+          "D": 8,
+          "M": 6,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 19,
+        "ambiguous-name": 3,
+        "role-conflict": 1,
+        "same-club-role": 1
+      },
+      "legacySlots": {
+        "other-club-name": 8,
+        "same-club-name": 2,
+        "name-not-in-research": 9,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 2
+    },
+    {
+      "club": "Exeter",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 20,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 7,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 19,
+        "roles": {
+          "GK": 1,
+          "D": 8,
+          "M": 7,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": true
+      },
+      "matches": {
+        "not-in-live-roster": 15,
+        "ambiguous-name": 3,
+        "different-club": 1,
+        "role-conflict": 1
+      },
+      "legacySlots": {
+        "same-club-name": 2,
+        "name-not-in-research": 12,
+        "other-club-name": 4,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Fulham",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 16,
+        "same-club-role": 4,
+        "ambiguous-name": 2
+      },
+      "legacySlots": {
+        "same-club-name": 5,
+        "other-club-name": 8,
+        "name-not-in-research": 6,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Grimsby",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 18,
+        "roles": {
+          "GK": 2,
+          "D": 5,
+          "M": 7,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 18,
+        "roles": {
+          "GK": 2,
+          "D": 5,
+          "M": 7,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "same-club-role": 2,
+        "ambiguous-name": 1,
+        "not-in-live-roster": 14,
+        "different-club": 1
+      },
+      "legacySlots": {
+        "same-club-name": 2,
+        "other-club-name": 2,
+        "name-not-in-research": 14,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Huddersfield",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 23,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 6,
+          "A": 7
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 23,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 6,
+          "A": 7
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 20,
+        "ambiguous-name": 3
+      },
+      "legacySlots": {
+        "other-club-name": 7,
+        "name-not-in-research": 9,
+        "same-club-name": 2,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Leyton Orient",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 24,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 9,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 24,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 9,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "different-club": 1,
+        "same-club-role": 1,
+        "not-in-live-roster": 19,
+        "role-conflict": 1,
+        "ambiguous-name": 2
+      },
+      "legacySlots": {
+        "same-club-name": 4,
+        "other-club-name": 3,
+        "name-not-in-research": 11,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Mansfield",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 6,
+          "M": 9,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 20,
+        "roles": {
+          "GK": 2,
+          "D": 6,
+          "M": 8,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "same-club-role": 1,
+        "not-in-live-roster": 19,
+        "different-club": 1
+      },
+      "legacySlots": {
+        "name-not-in-research": 13,
+        "other-club-name": 4,
+        "same-club-name": 1,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Preston",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 10,
+          "M": 5,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 10,
+          "M": 5,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 15,
+        "same-club-role": 1,
+        "ambiguous-name": 5
+      },
+      "legacySlots": {
+        "same-club-name": 4,
+        "other-club-name": 8,
+        "name-not-in-research": 6,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Reading",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 0,
+      "research": {
+        "players": 20,
+        "roles": {
+          "GK": 2,
+          "D": 5,
+          "M": 9,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 20,
+        "roles": {
+          "GK": 2,
+          "D": 5,
+          "M": 9,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 14,
+        "ambiguous-name": 1,
+        "different-club": 3,
+        "same-club-role": 2
+      },
+      "legacySlots": {
+        "same-club-name": 3,
+        "other-club-name": 7,
+        "name-not-in-research": 10
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Rotherham",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 22,
+        "roles": {
+          "GK": 3,
+          "D": 8,
+          "M": 7,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 22,
+        "roles": {
+          "GK": 3,
+          "D": 8,
+          "M": 7,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 20,
+        "same-club-role": 1,
+        "ambiguous-name": 1
+      },
+      "legacySlots": {
+        "same-club-name": 1,
+        "other-club-name": 4,
+        "name-not-in-research": 13,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Shrewsbury",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 5,
+          "M": 11,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 5,
+          "M": 11,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 17,
+        "same-club-role": 1,
+        "ambiguous-name": 3
+      },
+      "legacySlots": {
+        "same-club-name": 2,
+        "other-club-name": 4,
+        "name-not-in-research": 13,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Southend",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 5,
+      "research": {
+        "players": 18,
+        "roles": {
+          "GK": 1,
+          "D": 7,
+          "M": 8,
+          "A": 2
+        },
+        "unavailableFormations": [
+          "4-3-3",
+          "4-2-4"
+        ],
+        "missingBackupKeeper": true
+      },
+      "withoutReviewFlags": {
+        "players": 18,
+        "roles": {
+          "GK": 1,
+          "D": 7,
+          "M": 8,
+          "A": 2
+        },
+        "unavailableFormations": [
+          "4-3-3",
+          "4-2-4"
+        ],
+        "missingBackupKeeper": true
+      },
+      "matches": {
+        "same-club-role": 1,
+        "not-in-live-roster": 13,
+        "different-club": 2,
+        "ambiguous-name": 2
+      },
+      "legacySlots": {
+        "same-club-name": 2,
+        "other-club-name": 2,
+        "name-not-in-research": 11,
+        "fictional-reserve": 5
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Stoke",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 26,
+        "roles": {
+          "GK": 3,
+          "D": 8,
+          "M": 11,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 24,
+        "roles": {
+          "GK": 3,
+          "D": 8,
+          "M": 9,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 17,
+        "same-club-role": 4,
+        "role-conflict": 1,
+        "ambiguous-name": 3,
+        "different-club": 1
+      },
+      "legacySlots": {
+        "same-club-name": 7,
+        "other-club-name": 8,
+        "name-not-in-research": 3,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 2
+    },
+    {
+      "club": "Swansea",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 3,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 9,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 9,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 16,
+        "ambiguous-name": 1,
+        "same-club-role": 2,
+        "different-club": 2
+      },
+      "legacySlots": {
+        "other-club-name": 2,
+        "same-club-name": 3,
+        "name-not-in-research": 12,
+        "fictional-reserve": 3
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Tranmere",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 3,
+      "research": {
+        "players": 18,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 6,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 18,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 6,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 12,
+        "same-club-role": 3,
+        "ambiguous-name": 1,
+        "different-club": 1,
+        "role-conflict": 1
+      },
+      "legacySlots": {
+        "same-club-name": 5,
+        "name-not-in-research": 9,
+        "other-club-name": 3,
+        "fictional-reserve": 3
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Wigan",
+      "division": 3,
+      "livePlayers": 20,
+      "liveFictional": 4,
+      "research": {
+        "players": 18,
+        "roles": {
+          "GK": 2,
+          "D": 4,
+          "M": 9,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "5-3-2",
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 18,
+        "roles": {
+          "GK": 2,
+          "D": 4,
+          "M": 9,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "5-3-2",
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "same-club-role": 1,
+        "not-in-live-roster": 14,
+        "ambiguous-name": 1,
+        "different-club": 2
+      },
+      "legacySlots": {
+        "name-not-in-research": 11,
+        "other-club-name": 4,
+        "same-club-name": 1,
+        "fictional-reserve": 4
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Aldershot",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 22,
+        "roles": {
+          "GK": 3,
+          "D": 8,
+          "M": 7,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 3,
+          "D": 8,
+          "M": 6,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 20,
+        "same-club-role": 1,
+        "different-club": 1
+      },
+      "legacySlots": {
+        "same-club-name": 1,
+        "name-not-in-research": 15,
+        "other-club-name": 3,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Blackpool",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 20,
+      "research": {
+        "players": 23,
+        "roles": {
+          "GK": 2,
+          "D": 9,
+          "M": 8,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 23,
+        "roles": {
+          "GK": 2,
+          "D": 9,
+          "M": 8,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 20,
+        "different-club": 2,
+        "ambiguous-name": 1
+      },
+      "legacySlots": {
+        "fictional-reserve": 20
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Burnley",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 20,
+      "research": {
+        "players": 23,
+        "roles": {
+          "GK": 2,
+          "D": 9,
+          "M": 9,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 9,
+          "M": 9,
+          "A": 2
+        },
+        "unavailableFormations": [
+          "4-3-3",
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 21,
+        "different-club": 1,
+        "ambiguous-name": 1
+      },
+      "legacySlots": {
+        "fictional-reserve": 20
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Cardiff",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 16,
+        "different-club": 1,
+        "ambiguous-name": 2,
+        "same-club-role": 2,
+        "role-conflict": 1
+      },
+      "legacySlots": {
+        "other-club-name": 10,
+        "name-not-in-research": 5,
+        "same-club-name": 3,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 1
+    },
+    {
+      "club": "Carlisle",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 22,
+        "roles": {
+          "GK": 1,
+          "D": 10,
+          "M": 6,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "withoutReviewFlags": {
+        "players": 22,
+        "roles": {
+          "GK": 1,
+          "D": 10,
+          "M": 6,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "matches": {
+        "not-in-live-roster": 21,
+        "different-club": 1
+      },
+      "legacySlots": {
+        "name-not-in-research": 17,
+        "other-club-name": 2,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Chesterfield",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 0,
+      "research": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 11,
+          "A": 1
+        },
+        "unavailableFormations": [
+          "4-4-2",
+          "4-3-3",
+          "5-3-2",
+          "3-5-2",
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 11,
+          "A": 1
+        },
+        "unavailableFormations": [
+          "4-4-2",
+          "4-3-3",
+          "5-3-2",
+          "3-5-2",
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 19,
+        "different-club": 1,
+        "ambiguous-name": 2
+      },
+      "legacySlots": {
+        "other-club-name": 6,
+        "name-not-in-research": 13,
+        "same-club-name": 1
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Darlington",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 4,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 1,
+          "D": 10,
+          "M": 4,
+          "A": 6
+        },
+        "unavailableFormations": [
+          "3-5-2",
+          "4-5-1"
+        ],
+        "missingBackupKeeper": true
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 1,
+          "D": 10,
+          "M": 4,
+          "A": 6
+        },
+        "unavailableFormations": [
+          "3-5-2",
+          "4-5-1"
+        ],
+        "missingBackupKeeper": true
+      },
+      "matches": {
+        "same-club-role": 1,
+        "not-in-live-roster": 15,
+        "ambiguous-name": 3,
+        "different-club": 2
+      },
+      "legacySlots": {
+        "same-club-name": 3,
+        "name-not-in-research": 12,
+        "other-club-name": 1,
+        "fictional-reserve": 4
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Doncaster",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 3,
+      "research": {
+        "players": 19,
+        "roles": {
+          "GK": 1,
+          "D": 6,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "withoutReviewFlags": {
+        "players": 19,
+        "roles": {
+          "GK": 1,
+          "D": 6,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "matches": {
+        "not-in-live-roster": 18,
+        "different-club": 1
+      },
+      "legacySlots": {
+        "name-not-in-research": 16,
+        "other-club-name": 1,
+        "fictional-reserve": 3
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Gillingham",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 25,
+        "roles": {
+          "GK": 2,
+          "D": 11,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 10,
+          "M": 5,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 20,
+        "same-club-role": 2,
+        "ambiguous-name": 1,
+        "role-conflict": 2
+      },
+      "legacySlots": {
+        "same-club-name": 4,
+        "other-club-name": 4,
+        "name-not-in-research": 11,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 3
+    },
+    {
+      "club": "Halifax",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 0,
+      "research": {
+        "players": 19,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 7,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 19,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 7,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 16,
+        "ambiguous-name": 1,
+        "different-club": 2
+      },
+      "legacySlots": {
+        "name-not-in-research": 16,
+        "other-club-name": 4
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Hartlepool",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 5,
+      "research": {
+        "players": 20,
+        "roles": {
+          "GK": 1,
+          "D": 6,
+          "M": 6,
+          "A": 7
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "withoutReviewFlags": {
+        "players": 20,
+        "roles": {
+          "GK": 1,
+          "D": 6,
+          "M": 6,
+          "A": 7
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "matches": {
+        "not-in-live-roster": 20
+      },
+      "legacySlots": {
+        "other-club-name": 4,
+        "name-not-in-research": 11,
+        "fictional-reserve": 5
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Hereford",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 19,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 7,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 19,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 7,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "same-club-role": 1,
+        "not-in-live-roster": 15,
+        "ambiguous-name": 1,
+        "role-conflict": 1,
+        "different-club": 1
+      },
+      "legacySlots": {
+        "same-club-name": 3,
+        "other-club-name": 1,
+        "name-not-in-research": 15,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Lincoln",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 3,
+      "research": {
+        "players": 18,
+        "roles": {
+          "GK": 2,
+          "D": 9,
+          "M": 3,
+          "A": 4
+        },
+        "unavailableFormations": [
+          "4-4-2",
+          "3-5-2",
+          "4-5-1"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 18,
+        "roles": {
+          "GK": 2,
+          "D": 9,
+          "M": 3,
+          "A": 4
+        },
+        "unavailableFormations": [
+          "4-4-2",
+          "3-5-2",
+          "4-5-1"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "role-conflict": 1,
+        "same-club-role": 1,
+        "not-in-live-roster": 13,
+        "different-club": 1,
+        "ambiguous-name": 2
+      },
+      "legacySlots": {
+        "name-not-in-research": 12,
+        "same-club-name": 2,
+        "other-club-name": 3,
+        "fictional-reserve": 3
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Maidstone",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 7,
+          "M": 7,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 19,
+        "ambiguous-name": 2
+      },
+      "legacySlots": {
+        "same-club-name": 2,
+        "name-not-in-research": 15,
+        "other-club-name": 1,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Northampton",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 1,
+          "D": 10,
+          "M": 6,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 1,
+          "D": 10,
+          "M": 6,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "matches": {
+        "not-in-live-roster": 17,
+        "ambiguous-name": 2,
+        "different-club": 2
+      },
+      "legacySlots": {
+        "name-not-in-research": 14,
+        "other-club-name": 3,
+        "same-club-name": 1,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Peterborough",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 5,
+      "research": {
+        "players": 19,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 4,
+          "A": 5
+        },
+        "unavailableFormations": [
+          "3-5-2",
+          "4-5-1"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 19,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 4,
+          "A": 5
+        },
+        "unavailableFormations": [
+          "3-5-2",
+          "4-5-1"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 16,
+        "different-club": 1,
+        "ambiguous-name": 2
+      },
+      "legacySlots": {
+        "other-club-name": 3,
+        "name-not-in-research": 11,
+        "same-club-name": 1,
+        "fictional-reserve": 5
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Rochdale",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 6,
+      "research": {
+        "players": 18,
+        "roles": {
+          "GK": 1,
+          "D": 7,
+          "M": 6,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "withoutReviewFlags": {
+        "players": 18,
+        "roles": {
+          "GK": 1,
+          "D": 7,
+          "M": 6,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": true
+      },
+      "matches": {
+        "not-in-live-roster": 17,
+        "different-club": 1
+      },
+      "legacySlots": {
+        "other-club-name": 5,
+        "name-not-in-research": 9,
+        "fictional-reserve": 6
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Scarborough",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 5,
+      "research": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 9,
+          "M": 6,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 21,
+        "roles": {
+          "GK": 2,
+          "D": 9,
+          "M": 6,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 20,
+        "ambiguous-name": 1
+      },
+      "legacySlots": {
+        "same-club-name": 1,
+        "other-club-name": 1,
+        "name-not-in-research": 13,
+        "fictional-reserve": 5
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Scunthorpe",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 20,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 7,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 20,
+        "roles": {
+          "GK": 2,
+          "D": 8,
+          "M": 7,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 15,
+        "ambiguous-name": 2,
+        "different-club": 3
+      },
+      "legacySlots": {
+        "same-club-name": 2,
+        "other-club-name": 2,
+        "name-not-in-research": 14,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Stockport",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 3,
+      "research": {
+        "players": 19,
+        "roles": {
+          "GK": 2,
+          "D": 11,
+          "M": 4,
+          "A": 2
+        },
+        "unavailableFormations": [
+          "4-3-3",
+          "3-5-2",
+          "4-5-1",
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 19,
+        "roles": {
+          "GK": 2,
+          "D": 11,
+          "M": 4,
+          "A": 2
+        },
+        "unavailableFormations": [
+          "4-3-3",
+          "3-5-2",
+          "4-5-1",
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 16,
+        "different-club": 1,
+        "ambiguous-name": 2
+      },
+      "legacySlots": {
+        "name-not-in-research": 14,
+        "other-club-name": 3,
+        "fictional-reserve": 3
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Torquay",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 2,
+      "research": {
+        "players": 18,
+        "roles": {
+          "GK": 1,
+          "D": 8,
+          "M": 6,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": true
+      },
+      "withoutReviewFlags": {
+        "players": 18,
+        "roles": {
+          "GK": 1,
+          "D": 8,
+          "M": 6,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": true
+      },
+      "matches": {
+        "not-in-live-roster": 15,
+        "ambiguous-name": 2,
+        "different-club": 1
+      },
+      "legacySlots": {
+        "name-not-in-research": 18,
+        "fictional-reserve": 2
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Walsall",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 20,
+      "research": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 9,
+          "M": 6,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 9,
+          "M": 6,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 19,
+        "different-club": 2,
+        "ambiguous-name": 1
+      },
+      "legacySlots": {
+        "fictional-reserve": 20
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "Wrexham",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 20,
+      "research": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 6,
+          "M": 9,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 22,
+        "roles": {
+          "GK": 2,
+          "D": 6,
+          "M": 9,
+          "A": 5
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 20,
+        "ambiguous-name": 2
+      },
+      "legacySlots": {
+        "fictional-reserve": 20
+      },
+      "withReviewFlags": 0
+    },
+    {
+      "club": "York",
+      "division": 4,
+      "livePlayers": 20,
+      "liveFictional": 1,
+      "research": {
+        "players": 20,
+        "roles": {
+          "GK": 3,
+          "D": 7,
+          "M": 7,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
+        "players": 20,
+        "roles": {
+          "GK": 3,
+          "D": 7,
+          "M": 7,
+          "A": 3
+        },
+        "unavailableFormations": [
+          "4-2-4"
+        ],
+        "missingBackupKeeper": false
+      },
+      "matches": {
+        "not-in-live-roster": 18,
+        "role-conflict": 1,
+        "different-club": 1
+      },
+      "legacySlots": {
+        "name-not-in-research": 16,
+        "other-club-name": 2,
+        "same-club-name": 1,
+        "fictional-reserve": 1
+      },
+      "withReviewFlags": 0
+    }
+  ]
+}
