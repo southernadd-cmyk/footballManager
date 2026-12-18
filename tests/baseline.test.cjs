@@ -6,7 +6,7 @@ const html=fs.readFileSync('index.html','utf8');
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 function game(){
  const storage=new Map();
- const ctx=vm.createContext({setTimeout:()=>1,clearTimeout(){},document:{addEventListener(){},getElementById(){return null}},localStorage:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)??null}});
+ const ctx=vm.createContext({URLSearchParams,URL,setTimeout:()=>1,clearTimeout(){},document:{addEventListener(){},getElementById(){return null}},localStorage:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)??null}});
  vm.runInContext(fs.readFileSync('fm-data.js','utf8'),ctx);
  vm.runInContext(fs.readFileSync('fm-era.js','utf8'),ctx);
  vm.runInContext(fs.readFileSync('fm-match.js','utf8'),ctx);
@@ -163,4 +163,62 @@ test('FM13 Continue returns to a match in progress, and both matches checkpoint'
  assert.match(html,/client\.request\('replay',\{seed,fixture:kickoff,log,tick:resume\.tick\}\)/);
  assert.match(html,/kickoff=JSON\.parse\(JSON\.stringify\(fixture\)\)/,'kick-off squads saved before substitutions change them');
  assert.ok(html.includes("function leave(){forget();"),'abandoning records no result and clears the checkpoint');
+});
+
+// US16: a game loaded as if the Switch hub launched it, sharing one localStorage between launches.
+function hubGame(storage,search,{parentOrigin='https://host.test',path='/switch/'}={}){
+ const parent={location:{origin:parentOrigin,pathname:path},postMessage(){}};
+ const win={location:{origin:'https://host.test',search},parent,addEventListener(){}};
+ const ctx=vm.createContext({URLSearchParams,URL,window:win,location:win.location,setTimeout:()=>1,clearTimeout(){},document:{referrer:'',addEventListener(){},getElementById(){return null}},
+  localStorage:{setItem:(k,v)=>storage.set(k,String(v)),getItem:k=>storage.get(k)??null}});
+ for(const f of ['fm-data.js','fm-era.js','fm-match.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx);
+ vm.runInContext(script.replace(/showStart\(\);\s*$/,''),ctx);
+ return code=>vm.runInContext(code,ctx);
+}
+const PLAYER_A='0123456789abcdef0123456789abcdef',PLAYER_B='fedcba9876543210fedcba9876543210';
+
+test('US16 profile launch validation follows the hub contract',()=>{const g=game();
+ const win=(search,parent)=>{const w={location:{origin:'https://host.test',search}};w.parent=parent===undefined?{location:{origin:'https://host.test',pathname:'/switch/'}}:parent===null?w:parent;return w;};
+ const mode=(search,parent)=>g('storageProfile')(search,win(search,parent)).mode;
+ assert.equal(mode(''),'standalone');
+ assert.equal(mode('?hubProfile='+PLAYER_A),'profile');
+ assert.equal(mode('?hubProfile=ABC'),'invalid','malformed identity');
+ assert.equal(mode('?hubProfile='+PLAYER_A.toUpperCase()),'invalid','must be lowercase');
+ assert.equal(mode('?hubProfile='+PLAYER_A,null),'invalid','not inside a frame');
+ assert.equal(mode('?hubProfile='+PLAYER_A,{location:{origin:'https://other.test',pathname:'/switch/'}}),'invalid','different origin');
+ assert.equal(mode('?hubProfile='+PLAYER_A,{location:{origin:'https://host.test',pathname:'/benny/'}}),'invalid','not the Switch hub');
+ assert.equal(mode('?hubProfile='+PLAYER_A,{get location(){throw Error('cross-origin')}}),'invalid','unreadable parent');
+});
+
+test('US16 each hub player keeps a separate career and the shared save is untouched',()=>{
+ const storage=new Map();
+ const solo=game();solo("ST=freshState('Burnley');save()");
+ // game() keeps its own storage, so seed the shared standalone save directly.
+ storage.set('football-manager-1990-save',JSON.stringify({schema:2,career:solo("ST"),match:null}));storage.set('fm-scan-prefs','{"interval":2000}');
+ const a=hubGame(storage,'?hubProfile='+PLAYER_A);
+ assert.equal(a("PROFILE.mode"),'profile');
+ assert.equal(a("hasSave()"),false,'no fallback to the shared save');
+ assert.equal(a("scanPrefs.interval"),1500,'shared scan preferences not read');
+ a("ST=freshState('Walsall');save();scanPrefs.interval=900;gameStore.setItem('fm-scan-prefs',JSON.stringify(scanPrefs))");
+ const b=hubGame(storage,'?hubProfile='+PLAYER_B);
+ assert.equal(b("hasSave()"),false,'another player sees no career');
+ b("ST=freshState('Aldershot');save()");
+ assert.equal(JSON.parse(storage.get('switch-hub-save-v1:'+PLAYER_A+':football-manager:career')).career.teamName,'Walsall');
+ assert.equal(JSON.parse(storage.get('switch-hub-save-v1:'+PLAYER_B+':football-manager:career')).career.teamName,'Aldershot');
+ assert.equal(JSON.parse(storage.get('switch-hub-save-v1:'+PLAYER_A+':football-manager:scan-prefs')).interval,900);
+ assert.equal(JSON.parse(storage.get('football-manager-1990-save')).career.teamName,'Burnley','standalone save unchanged');
+ assert.equal(storage.get('fm-scan-prefs'),'{"interval":2000}','standalone preferences unchanged');
+ assert.equal(hubGame(storage,'?hubProfile='+PLAYER_A)("load()&&ST.teamName"),'Walsall','player A resumes their own career');
+ assert.ok([...storage.keys()].every(k=>['football-manager-1990-save','fm-scan-prefs'].includes(k)||/^switch-hub-save-v1:[0-9a-f]{32}:football-manager:(career|scan-prefs)$/.test(k)),'only contract keys written');
+});
+
+test('US16 a malformed hub launch saves nothing',()=>{
+ const storage=new Map([['football-manager-1990-save','{"schema":2,"career":{"teamName":"Burnley"},"match":null}']]);
+ const bad=hubGame(storage,'?hubProfile=not-a-player');
+ assert.equal(bad("PROFILE.mode"),'invalid');
+ assert.equal(bad("hasSave()"),false);
+ assert.equal(bad("ST=freshState('Walsall');save()"),false,'save reports failure');
+ assert.deepEqual([...storage.keys()],['football-manager-1990-save']);
+ assert.equal(JSON.parse(storage.get('football-manager-1990-save')).career.teamName,'Burnley');
+ assert.match(html,/This hub launch could not be matched to a player, so progress will not be saved/);
 });

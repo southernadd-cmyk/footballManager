@@ -90,7 +90,7 @@ FM06A.5 must run repeatable multi-seed fixtures and compare goal, shot, possessi
 Career {schemaVersion, clubId, season, division membership, leagueLegs, leagueMatchDay, fixtures, cup state, finances, roster, formation, tactics, careerHistory, matchCheckpoint}. Player {id, name, role, skill, fitness, injury, value, wage, provenance, selected}. Match {id, competition, homeClub, awayClub, phase, clock, score, lineups, substitutions, tactics, seed, eventCursor, participation}. Event {id, minute, sequence, type, side, actorId, targetId?, outcome, ball/location?, scoreAfter}. Immutable event log; score changes only on goal events; renderer and commentary consume same record. Checkpoint stores enough deterministic state to resume. This is a target schema; current ST state differs.
 Modules: data/provenance; league/cups; match simulation; career/finance/transfers; save/migration; scan/speech/bridge; screens; graphics/audio. Existing monolithic index.html progressively refactored under regression coverage.
 Match state machine: PREVIEW → FIRST_HALF → HALFTIME → SECOND_HALF → FULLTIME → COMMITTED. Pause is orthogonal playback state. Cup tie resolution before commit; result ID used for idempotency. No second-half generation before halftime choice. Renderer does not determine football outcomes.
-Use shared Narbe messages per hub protocol; profile opt-in only after verified implementation. Manifest flags currently both false. Reference: https://github.com/southernadd-cmyk/switch/blob/main/accessibility.md and docs/PROTOCOL.md in that repo; Benny shared scan/voice manager in https://github.com/NARBEHOUSE/Benny-s-Accessibility-Hub-2.0.
+Use shared Narbe messages per hub protocol; profile opt-in only after verified implementation. Manifest hub flags currently both false; `profileSaves: 1` is declared. Reference: https://github.com/southernadd-cmyk/switch/blob/main/accessibility.md and docs/PROTOCOL.md in that repo; Benny shared scan/voice manager in https://github.com/NARBEHOUSE/Benny-s-Accessibility-Hub-2.0.
 
 ## 8. Roadmap and traceability
 | Stage | Deliverable | Requirements / stories | Baseline status |
@@ -111,7 +111,7 @@ Use shared Narbe messages per hub protocol; profile opt-in only after verified i
 | FM10 | Difficulty and relaxed mode | US19 | planned |
 | FM11 | Career records and promotion/relegation refinements | FR12; US15,20 | planned |
 | FM12 | Historical squad validation/editor | FR01; US21 | planned; editor optional |
-| FM13 | Versioned saves and match recovery/profile isolation | FR13; US16–17 | versioned saves, match recovery and single-apply results done (FM13-MATCH-RECOVERY.md); profile isolation outstanding |
+| FM13 | Versioned saves and match recovery/profile isolation | FR13; US16–17 | done: versioned saves, match recovery, single-apply results and hub profile saves (FM13-MATCH-RECOVERY.md) |
 | FM14 | Tutorial and comprehensive speech/access audit | US01–04,18; NFR01–05 | planned |
 | FM15 | Hub integration, optional achievements | FR14; US20 | planned |
 | FM16 | Visual polish and release acceptance | all must requirements | planned |
@@ -127,6 +127,6 @@ Every PR references requirement IDs, specifies changes, adds regression coverage
 - Balance modifiers and finances need playtesting; avoid dominant tactics and unrecoverable failure.
 - Current halftime uses two same-position substitutions; confirm period accuracy versus gameplay preference.
 - Speech/browser variance can cause interrupted announcements; test actual audio and fallback.
-- Saves now recover mid-match (FM13) but lack profile opt-in; do not advertise isolation yet.
+- Saves recover mid-match and follow the hub profile save contract (FM13); the manifest opts in with `profileSaves: 1`. Isolation is logical separation between trusted same-origin games, not security.
 - Decide final title/branding, graphical direction, difficulty defaults, sponsorship model, historical editor scope, supported minimum viewport and whether to allow optional tactical decisions during live play.
 - Validate personas with real feedback before claiming user research.
