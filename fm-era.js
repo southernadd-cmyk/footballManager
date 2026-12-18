@@ -4871,6 +4871,30 @@ function tacticalStrength(attack,midfield,defence,opp,input){
  return {attack:a,defence:d,extraEnergy:t.marking==='man'?1:0};
 }
 function tacticalSummary(input){const t=normalizeTactics(input);return Object.keys(TACTIC_OPTIONS).map(k=>TACTIC_OPTIONS[k].choices[t[k]][0]).join(' · ');}
+// FM13F: computer-managed clubs set up from their own squad and the fixture. A few clubs
+// carry a playing identity widely reported for 1990-91; these are game profiles, not records.
+const CLUB_STYLE_PROFILES={Wimbledon:{length:'long',height:'high',marking:'man'},Liverpool:{length:'short',height:'ground'},'Nottm Forest':{length:'short',height:'ground'}};
+function squadLines(players){
+ const best=(role,n)=>players.filter(p=>p.role===role&&eligiblePlayer(p)).map(p=>p.skill).sort((a,b)=>b-a).slice(0,n);
+ const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
+ const attack=avg(best('A',2)),midfield=avg(best('M',4)),defence=avg(best('D',4));
+ return {attack,midfield,defence,level:(attack+midfield+defence)/3};
+}
+// context.opponent: the other side's squadLines level; context.home: whether this club is at home.
+function clubSetup(name,players,context={}){
+ const l=squadLines(players),profile=CLUB_STYLE_PROFILES[name]||{};
+ // Forwards are usually rated about half a point above midfield, so measure from there.
+ const lean=l.attack-l.midfield-0.5;
+ const gap=Number.isFinite(context.opponent)?l.level-context.opponent:0;
+ const style=gap<=-1.5?'defensive':gap>=1.5&&context.home?'attacking':'balanced';
+ const tactics=normalizeTactics({style,length:profile.length||(lean>=0.8?'long':lean<=-0.8?'short':'mixed'),height:profile.height||(lean>=0.5?'high':lean<=-0.5?'ground':'mixed'),marking:profile.marking||(l.defence-l.midfield>=0.6?'man':'zonal')});
+ // Most sides play 4-4-2; outmatched sides pack midfield or add a sweeper.
+ let formation='4-4-2';
+ if(style==='defensive')formation=l.defence>=l.midfield+0.5?'5-3-2':'4-5-1';
+ if(!formationAvailable(players,formation))formation='4-4-2';
+ return {formation,tactics};
+}
+function setupSummary(setup){return setup.formation+' · '+tacticalSummary(setup.tactics);}
 
 const CUP_NAMES={fa:'FA Cup',league:'League Cup'};
 function cupShuffle(items,rng=Math.random){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}

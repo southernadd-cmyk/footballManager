@@ -597,6 +597,13 @@ function mkOpponent(){
   return {name,home:pair[0]===ST.teamName,attack:Math.round(strength(p,'A')),midfield:Math.round(strength(p,'M')),defence:Math.round(strength(p,'D')+strength(p,'GK'))};
 }
 
+// The opponent's squad and set-up for a fixture; the pre-match screen and the match agree.
+function opponentSetup(opp){
+ const players=makeSquad(opp.name,opp.division||ST.division),setup=clubSetup(opp.name,players,{opponent:squadLines(ST.players).level,home:!opp.home});
+ if(!pickFormation(players,setup.formation)){setup.formation='4-4-2';pickFormation(players,'4-4-2');}
+ return {...setup,players};
+}
+
 function nextCupOpponent(){
  if(!ST.cups)ST.cups=newCups(ST.divisions);
  for(const key of Object.keys(CUP_NAMES)){
@@ -946,7 +953,7 @@ function showPreMatch() {
   if(!opp){showSeasonEnd();return;}
   const el = document.getElementById('s4-content');
 
-  const myA = atk(), myM = mid(), myD = def();
+  const myA = atk(), myM = mid(), myD = def(), theirSetup = opponentSetup(opp);
 
   el.innerHTML = `
     <div class="vs-row">
@@ -958,6 +965,7 @@ function showPreMatch() {
       <div class="vs-team">
         <div class="vs-tn">${opp.name}</div>
         <div class="vs-div">Division ${opp.division||ST.division}</div>
+        <div class="vs-div">${setupSummary(theirSetup)}</div>
       </div>
     </div>
     <div class="box">
@@ -996,7 +1004,7 @@ function showPreMatch() {
   if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('spatial')==='research'&&typeof Worker!=='undefined'){
    const trial=btn('Experimental match preview (no career result)',()=>showSpatialPreview(opp));controls.insertBefore(trial,backBtn);choices.splice(4,0,trial);
   }
-  const readBtn=btn('Read match preview',()=>speak(`${ST.teamName}, ${opp.home?'home':'away'} to ${opp.name}. ${opp.competition?CUP_NAMES[opp.competition]+', '+opp.round:'League match '+(ST.matchDay+1)+' of '+seasonLength()}. Your attack ${myA} against their defence ${opp.defence}. Midfield ${myM} against ${opp.midfield}. Your defence ${myD} against their attack ${opp.attack}. Morale ${ST.morale} out of 20.`));
+  const readBtn=btn('Read match preview',()=>speak(`${ST.teamName}, ${opp.home?'home':'away'} to ${opp.name}. ${opp.competition?CUP_NAMES[opp.competition]+', '+opp.round:'League match '+(ST.matchDay+1)+' of '+seasonLength()}. Your attack ${myA} against their defence ${opp.defence}. Midfield ${myM} against ${opp.midfield}. Your defence ${myD} against their attack ${opp.attack}. Morale ${ST.morale} out of 20. ${opp.name} are expected to play ${setupSummary(theirSetup).replaceAll(' · ',', ')}.`));
   controls.insertBefore(readBtn,backBtn);choices.splice(-1,0,readBtn);
   startScan(choices);
 }
@@ -1094,8 +1102,8 @@ function showSpatialPreview(opp,career=false){
  }
  draw();applyView();ep.textContent=career?'Preparing match':'Experimental preview · no career result';status(latest);controls([[career?'Abandon match (no result)':'Exit experimental preview',leave]]);
  try{
-  const other=makeSquad(opp.name,opp.division||ST.division);pickFormation(other,'4-4-2');
-  const ours={name:ST.teamName,formation:ST.formation,players:squad,tactics},theirs={name:opp.name,formation:'4-4-2',players:other};
+  const setup=opponentSetup(opp);
+  const ours={name:ST.teamName,formation:ST.formation,players:squad,tactics},theirs={name:opp.name,formation:setup.formation,players:setup.players,tactics:setup.tactics};
   const fixture=opp.home?{home:ours,away:theirs}:{home:theirs,away:ours};
   client=spatialWorkerClient(new Worker('spatial-worker.mjs',{type:'module'}));
   client.request('init',{seed:career?Math.floor(Math.random()*4294967296):42,fixture}).then(f=>{if(closed)return;present(f);paused=false;playControls();schedule();}).catch(fail);

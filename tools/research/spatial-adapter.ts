@@ -23,8 +23,17 @@ export function mapTactics(side:EraSide){
  const t=side.tactics??{};
  const mentality=t.style==='attacking'?'attacking':t.style==='defensive'?'defensive':'balanced';
  const style=t.length==='short'?'possession':t.length==='long'?'direct':'balanced';
- // Height and marking have no exact upstream equivalents; do not silently pretend otherwise.
- return {formation:side.formation,mentality,style} as const;
+ // FM13F: every era option reaches the engine. Mentality sets the block's depth and
+ // pressing; passing length sets tempo; passing height sets width and attacking focus;
+ // marking selects the engine's man or zonal defending (see patch-era-engine.cjs).
+ const man=t.marking==='man';
+ const defensiveLine={attacking:60,balanced:50,defensive:36}[mentality];
+ const press={attacking:60,balanced:50,defensive:38}[mentality]+(man?8:0);
+ const compactness={attacking:46,balanced:52,defensive:64}[mentality]+(man?-6:6);
+ const tempo=t.length==='long'?68:t.length==='short'?42:50;
+ const width=t.height==='high'?62:t.height==='ground'?50:55;
+ const focus=t.height==='high'?'wide':t.height==='ground'?'central':'balanced';
+ return {formation:side.formation,mentality,style,press,width,tempo,defensiveLine,compactness,focus,marking:man?'man':'zonal'} as const;
 }
 export function mapSide(side:EraSide,home:boolean){
  if(!side||typeof side.name!=='string'||!side.name.trim()||!Array.isArray(side.players)||!Object.hasOwn(slots,side.formation))throw Error('Invalid squad or formation');
@@ -54,6 +63,7 @@ export class SpatialSession{
  private retainHistory:boolean;
  private substitutionRequested=false;
  private managed=false;
+ private sides:Partial<Record<'home'|'away',EraSide>>={};
  private gate:'running'|'halftime'|'substitution'|'ended'='running';
  constructor(seed:number,homeSkill=12,awaySkill=12,length=5400,fixture?:EraFixture,retainHistory=false){
   this.retainHistory=retainHistory;this.duration=length;
@@ -71,6 +81,7 @@ export class SpatialSession{
     // No invented reserves or automatic substitutions in mapped fixtures.
     this.engine.state.bench[side].length=0;
     const source=side==='home'?fixture!.home:fixture!.away;
+    this.sides[side]=source;
     for(const p of ordered)this.roles.set(side+':'+p.id,p.role);
     this.reserves[side]=source.players.filter(p=>!p.selected&&!p.injured&&!(p.suspension&&p.suspension>0)&&Number.isFinite(p.energy)&&p.energy>0&&p.energy<=20&&Number.isFinite(p.skill)&&p.skill>=1&&p.skill<=20&&typeof p.id==='string'&&typeof p.name==='string').map(p=>({...p}));
     if(new Set(source.players.map(p=>p.id)).size!==source.players.length)throw Error('Duplicate squad ID');
@@ -139,6 +150,9 @@ export class SpatialSession{
   if(this.gate!=='halftime')throw Error('Not at halftime');
   if(!['defensive','balanced','attacking'].includes(mentality))throw Error('Invalid mentality');
   this.withdrawForced();
-  const e=event(this.engine.applyTacticalChange(side,{mentality}));this.trim();this.gate='running';return {...e,actorId:e.actorId===null?null:this.ids.get(e.actorId)??e.actorId,targetId:e.targetId===null?null:this.ids.get(e.targetId)??e.targetId};
+  // A mapped side keeps its passing and marking; the new mentality resets line and press.
+  const source=this.sides[side];
+  const change=source?mapTactics({...source,tactics:{...source.tactics,style:mentality}}):{mentality};
+  const e=event(this.engine.applyTacticalChange(side,change));this.trim();this.gate='running';return {...e,actorId:e.actorId===null?null:this.ids.get(e.actorId)??e.actorId,targetId:e.targetId===null?null:this.ids.get(e.targetId)??e.targetId};
  }
 }
