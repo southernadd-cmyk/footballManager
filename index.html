@@ -822,13 +822,14 @@ function getOpp() {
 // MATCH ENGINE
 // ───────────────────────────────────────────────────────────
 
-function simulateHalf(opp,half,startMy=0,startOpp=0,seed=Math.floor(Math.random()*4294967296)){
- const division=opp.division||ST.division;
- const theirs=clubSquad(opp.name,division).filter(p=>p.selected);
- return matchHalf({ours:{name:ST.teamName,players:selPlayers()},theirs:{name:opp.name,players:theirs},half,startMy,startOpp,seed,tactics:ST.tactics,home:opp.home,morale:ST.morale});
+// FM16: the classic match uses the same opponent line-up and tactics the pre-match screen shows.
+// `prior` is the first half's events, so players sent off or badly injured miss the second half.
+function simulateHalf(opp,half,startMy=0,startOpp=0,seed=Math.floor(Math.random()*4294967296),prior=[]){
+ const setup=opponentSetup(opp);
+ return matchHalf({ours:{name:ST.teamName,players:selPlayers()},theirs:{name:opp.name,players:setup.players.filter(p=>p.selected),tactics:setup.tactics},half,startMy,startOpp,seed,tactics:ST.tactics,home:opp.home,morale:ST.morale,prior});
 }
 function simMatch(opp){
- const first=simulateHalf(opp,1),second=simulateHalf(opp,2,first.myG,first.oppG);
+ const first=simulateHalf(opp,1),second=simulateHalf(opp,2,first.myG,first.oppG,undefined,first.events);
  return {events:first.events.concat(second.events),myG:second.myG,oppG:second.oppG};
 }
 const SUB_LIMIT=2;
@@ -1371,11 +1372,13 @@ function showMatch(opp,resume=null) {
  showScreen('s-match');
  const scoreEl=document.getElementById('s5-score'),epEl=document.getElementById('s5-ep'),eventsEl=document.getElementById('s5-events'),ctrlEl=document.getElementById('s5-ctrl');
  const ledger=new Map(resume?.ledger||[]),removed=new Set(resume?.removed||[]);
- let used=resume?.used||0,half=resume?.half||1,events=resume?resume.events:simulateHalf(opp,1).events,idx=resume?.idx||0,curMyS=resume?.myG||0,curOppS=resume?.oppG||0,done=false,paused=false,timer=null,latest='Kick off',halfAnnounced=false;
+ let used=resume?.used||0,half=resume?.half||1,events=resume?resume.events:simulateHalf(opp,1).events,idx=resume?.idx||0,curMyS=resume?.myG||0,curOppS=resume?.oppG||0,done=false,paused=false,timer=null,latest='Kick off',halfAnnounced=false,prior=resume?.prior||[];
  inMatch=true;onMatchKey=null;
  if(!resume)recordHalf(ledger,ST.players,ST.tactics);
  // Saved with the career after every event and decision. Substitutions and tactics already live in ST.
- function checkpoint(phase){MATCH={kind:'classic',key:fixtureKey(opp),opp,phase,half,events,idx,myG:curMyS,oppG:curOppS,used,removed:[...removed],ledger:[...ledger]};save();}
+ function checkpoint(phase){MATCH={kind:'classic',key:fixtureKey(opp),opp,phase,half,events,prior,idx,myG:curMyS,oppG:curOppS,used,removed:[...removed],ledger:[...ledger]};save();}
+ // Your players sent off or forced off injured so far; a sent-off player cannot be replaced.
+ const myIncidents=kind=>prior.concat(half===1?events:[]).filter(e=>e.side==='my'&&e.kind===kind&&(kind!=='injury'||e.outcome==='forced'));
  function drawScore(){scoreEl.innerHTML=`<div class="scoreboard"><div class="score-teams"><span>${ST.teamName}</span><span>${opp.name}</span></div><div class="score-num">${curMyS} – ${curOppS}</div></div>`;}
  function setControls(choices){ctrlEl.replaceChildren();const items=choices.map(([label,fn])=>btn(label,fn));items.forEach(b=>ctrlEl.appendChild(b));startScan(items);return items;}
  function status(text){eventsEl.textContent=text;}
@@ -1393,7 +1396,8 @@ function showMatch(opp,resume=null) {
  }
  function halftime(){
   paused=true;clearTimeout(timer);epEl.textContent='Half time';checkpoint('halftime');
-  status('Half time. '+ST.teamName+' '+curMyS+' – '+curOppS+' '+opp.name+'. Substitutions remaining: '+(SUB_LIMIT-used)+'.');
+  const off=myIncidents('red_card').map(e=>e.actorName),hurt=myIncidents('injury').map(e=>e.actorName).filter(n=>ST.players.some(p=>p.name===n&&p.selected));
+  status('Half time. '+ST.teamName+' '+curMyS+' – '+curOppS+' '+opp.name+'.'+(off.length?' Sent off: '+off.join(', ')+'.':'')+(hurt.length?' Injured and unable to continue: '+hurt.join(', ')+'. Bring on a substitute.':'')+' Substitutions remaining: '+(SUB_LIMIT-used)+'.');
   // Announce the score once on reaching half time, not each time the user returns from tactics or substitutions.
   if(!halfAnnounced){halfAnnounced=true;speak(eventsEl.textContent);}
   setControls([['Start second half',secondHalf],['Change tactics',()=>halfTactics()],['Substitutions ('+(SUB_LIMIT-used)+' remaining)',()=>chooseOut()],['Read half time score',()=>speak(eventsEl.textContent)]]);
@@ -1405,7 +1409,8 @@ function showMatch(opp,resume=null) {
  }
  function chooseOut(page=0){
   if(used>=SUB_LIMIT){status('Both substitutions used.');setControls([['Back to half time',halftime]]);return;}
-  const players=ST.players.filter(p=>p.selected),view=pageSlice(players,page,3);
+  const sentOff=new Set(myIncidents('red_card').map(e=>e.actorId));
+  const players=ST.players.filter(p=>p.selected&&!sentOff.has(p.id)),view=pageSlice(players,page,3);
   status('Choose player to replace · page '+(view.index+1)+' of '+view.pages);
   const choices=view.items.map(p=>[p.name+' · '+ROLE_NAMES[p.role]+' · energy '+p.energy,()=>chooseIn(p.id,view.index)]);
   if(view.index>0)choices.push(['Previous players',()=>chooseOut(view.index-1)]);
@@ -1424,14 +1429,14 @@ function showMatch(opp,resume=null) {
  function secondHalf(){
   if(!formationValid(ST.players,ST.formation)){status('Starting eleven does not match formation.');return;}
   half=2;idx=0;paused=false;
-  recordHalf(ledger,ST.players,ST.tactics);events=simulateHalf(opp,2,curMyS,curOppS).events;checkpoint('play');
+  recordHalf(ledger,ST.players,ST.tactics);prior=events;events=simulateHalf(opp,2,curMyS,curOppS,undefined,prior).events;checkpoint('play');
   latest='Second half kick off';status(latest);epEl.textContent='Second half';playback();speak(latest);scheduleEvent(600);
  }
  function finish(){
   if(done)return;done=true;inMatch=false;clearTimeout(timer);checkpoint('fulltime');
   const res='Full time! '+ST.teamName+' '+curMyS+' – '+curOppS+' '+opp.name;
   status(res);speak(res);epEl.textContent='Full time';
-  let applied=false;setControls([['Continue',()=>{if(applied)return;applied=true;const result=applyResult(curMyS,curOppS,opp,ledger);if(opp.competition){const text=CUP_NAMES[opp.competition]+' '+opp.round+'. '+result.winner+' wins'+(result.penalties?' on penalties':'')+'. '+(result.winner===ST.teamName?'You progress.':'You are eliminated.');status(text);speak(text);setControls([['Return to club',showHub],['Read cup result',()=>speak(text)]]);}else showHub();}],['Read final score',()=>speak(res)]]);
+  let applied=false;setControls([['Continue',()=>{if(applied)return;applied=true;const result=applyResult(curMyS,curOppS,opp,ledger,prior.concat(events));if(opp.competition){const text=CUP_NAMES[opp.competition]+' '+opp.round+'. '+result.winner+' wins'+(result.penalties?' on penalties':'')+'. '+(result.winner===ST.teamName?'You progress.':'You are eliminated.');status(text);speak(text);setControls([['Return to club',showHub],['Read cup result',()=>speak(text)]]);}else showHub();}],['Read final score',()=>speak(res)]]);
  }
  if(resume){
   drawScore();
