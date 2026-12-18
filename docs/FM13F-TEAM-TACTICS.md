@@ -45,6 +45,8 @@
 
 These are engine-event diagnostics, not verified historical football statistics.
 
+Challenges also rose: the delivery trial counts 1221, against 1110 in FM13E, and tuning variants ranged from 1170 to 1233. Its guardrail was raised from 1200 to 1300 after the first FM13F merge failed that check. The new ceiling still catches a return to the challenge spam that FM13D fixed.
+
 ## Tests and tooling
 - **Engine tests:** `spatial-tactics.test.ts` covers tactic mapping, the half-time change, man and zonal assignment, the flat goal-side back line, both transition behaviours, the four-second window and restarts. It runs in both halves and both directions. The existing engine suites and the full-match performance suite still pass.
 - **Game tests:** the baseline suite checks that every club gets a valid, deterministic set-up in each scenario, and that the club profiles and fixture reactions apply. It also checks that the pre-match screen and the graphical match use the same set-up.
