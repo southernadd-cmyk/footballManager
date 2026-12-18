@@ -695,6 +695,8 @@ function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
 // Names come from bundled data and saves; escape them wherever they go into HTML.
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
+// Exact pounds for weekly sums, where £k rounding would hide a wage.
+function pounds(n){return (n<0?'-':'')+'£'+Math.abs(Math.round(n)).toLocaleString('en-GB');}
 function money(n) {
   if(n<0)return '-'+money(-n);
   if (n >= 1000000) return '£' + (n / 1000000).toFixed(2) + 'm';
@@ -1787,70 +1789,102 @@ function showTrimPlan(){
  add('Choose players myself',()=>showContracts());
  startScan(items);speak(text);
 }
-// S8: Transfers
 // Who makes room in a full squad for a new player of `role`: an unselected temporary academy player first,
 // then the least skilled unselected player, never the new arrival, keeping two keepers and a playable formation.
 function releaseCandidate(role){
  const arrival={role,id:'arrival'},squad=[...ST.players,arrival];
  return leaveOrder(squad,ST.division).filter(p=>p!==arrival).sort((a,b)=>Number(a.selected)-Number(b.selected))[0]||null;
 }
-function showTransfers() {
-  showScreen('s-transfers');
+// S8: Transfer market (FM18). A fixed shortlist each match week; clubs accept, counter or refuse bids.
+function ensureMarket(){
+ const key=shortlistKey(ST.season,ST.matchDay);
+ if(ST.market?.key!==key)ST.market={key,list:marketShortlist({team:ST.teamName,division:ST.division,divisions:ST.divisions,players:ST.players,season:ST.season,matchDay:ST.matchDay,squadOf:(t,d)=>clubSquad(t,d)}),talks:{}};
+ // A player who has since left his club (or joined yours) drops off the list.
+ ST.market.list=ST.market.list.filter(e=>ST.clubs?.[e.team]?.some(r=>r[0]===e.id)&&!ST.players.some(p=>p.name.toLowerCase()===e.name.toLowerCase()));
+ return ST.market;
+}
+function talkStatus(e){const t=ST.market.talks[e.id];return !t?'':t.status==='refused'?'Talks ended this week':t.status==='countered'?'Counter-offer '+money(t.price):'';}
+function entryLine(e){return e.name+' · '+ROLE_NAMES[e.role]+' · skill '+e.skill+' · '+e.team+(e.division!==ST.division?' (Division '+e.division+')':'')+' · asking '+money(e.asking)+(talkStatus(e)?' · '+talkStatus(e):'');}
+function embargoScreen(contentEl,actEl){
+ const text=embargoText();contentEl.innerHTML=`<div class="box board-warning"><p>${esc(text)}</p></div>`;actEl.replaceChildren();
+ const sq=btn('Squad and contracts',()=>showContracts()),back=btn('Back to club',showHub);actEl.append(sq,back);startScan([sq,back]);speak(text);
+}
+function showTransfers(said=null) {
+  showScreen('s-transfers','Transfer Market');
   const contentEl = document.getElementById('s8-content');
   const actEl     = document.getElementById('s8-actions');
-  if(ST.balance<0){
-    const text=embargoText();contentEl.innerHTML=`<div class="box board-warning"><p>${text}</p></div>`;actEl.replaceChildren();
-    const sq=btn('Squad and contracts',()=>showContracts()),back=btn('Back to club',showHub);actEl.append(sq,back);startScan([sq,back]);speak(text);return;
-  }
-
-  const taken=new Set(ST.players.map(p=>p.name.toLowerCase()));
-  // Players from the rest of the division that their club can spare; temporary academy players are never offered.
-  const candidates=ST.divisions[ST.division].filter(t=>t!==ST.teamName).flatMap(t=>{const squad=clubSquad(t,ST.division);return squad.filter(p=>!isTemporary(p)&&!taken.has(p.name.toLowerCase())&&!leaveBlock(squad,p)).map(p=>({...p,fromClub:t}));});
-  const candidate=candidates.length?pick(candidates):{name:'Academy trialist '+rnd(100,999),role:pick(['GK','D','M','A']),skill:rnd(5,10),energy:18};
-  const {name,role,skill,energy}=candidate;
-  const value=candidate.value||marketValue(role,skill,ST.division);
-  const bid=Math.round(value*(0.8+Math.random()*0.5)/100)*100;
-  const rFull=ROLE_NAMES[role];
-  const player={name,role,skill,energy,value,selected:false,injured:false,source:candidate.fromClub?candidate.source:'fictional reserve',fromClub:candidate.fromClub,...(candidate.dateOfBirth?{dateOfBirth:candidate.dateOfBirth}:{}),id:candidate.id&&!ST.players.some(p=>p.id===candidate.id)?candidate.id:'transfer:'+ST.season+':'+ST.matchDay+':'+name};
-
-  const full=ST.players.length>=MAX_SQUAD,leaving=full?releaseCandidate(role):null,payoff=leaving?releaseCost(leaving,ST.division):0,total=bid+payoff;
+  if(ST.balance<0){embargoScreen(contentEl,actEl);return;}
+  const market=ensureMarket();save();
+  contentEl.innerHTML=`<p class="page-label">Shortlist for match week ${ST.matchDay+1} · a new list after your next league match</p>
+   <div class="box"><div class="row"><span class="lbl">Club balance</span><span class="val ${ST.balance>=0?'ok':'bad'}">${money(ST.balance)}</span></div><div class="row"><span class="lbl">Weekly balance</span><span class="val ${clubFinance(ST.players,ST.division).net>=0?'ok':'bad'}">${pounds(clubFinance(ST.players,ST.division).net)}</span></div></div>
+   ${market.list.length?'':'<p class="box">Every player on this week\'s list has gone. A new list comes after your next league match.</p>'}`;
+  actEl.replaceChildren();
+  const items=market.list.map(e=>btn(entryLine(e),()=>showOffer(e.id)));
+  const read=btn('Read shortlist',()=>speak(market.list.length?market.list.map((e,i)=>(i+1)+'. '+entryLine(e).replaceAll(' · ',', ')).join('. ')+'.':'The shortlist is empty this week.'));
+  const back=btn('Back to club',showHub);
+  actEl.append(...items,read,back);startScan([...items,read,back]);
+  if(said)speak(said);
+}
+function showOffer(id){
+  showScreen('s-transfers','Transfer Offer');
+  const contentEl=document.getElementById('s8-content'),actEl=document.getElementById('s8-actions');
+  if(ST.balance<0){embargoScreen(contentEl,actEl);return;}
+  const market=ensureMarket(),e=market.list.find(x=>x.id===id);if(!e){showTransfers();return;}
+  const talk=market.talks[e.id],age=e.dateOfBirth?ageOn(e.dateOfBirth,seasonCutoff(ST.season)):null,wage=weeklyWage(e,ST.division);
+  const before=clubFinance(ST.players,ST.division).net,after=clubFinance([...ST.players,e],ST.division).net;
+  const full=ST.players.length>=MAX_SQUAD,leaving=full?releaseCandidate(e.role):null,payoff=leaving?releaseCost(leaving,ST.division):0;
+  const after2=leaving?clubFinance([...ST.players.filter(p=>p!==leaving),e],ST.division).net:after;
   const consequence=full?(leaving?'Squad full: signing releases '+leaving.name+', '+ROLE_NAMES[leaving.role].toLowerCase()+', skill '+leaving.skill+(payoff?', paying up his contract for '+money(payoff):', free as an academy player')+'.':'Squad full: no player can be released.'):'';
-  contentEl.innerHTML = `
-    <div class="box" style="padding:18px">
-      <div style="font-size:1.4rem;font-weight:700;margin-bottom:6px">${name}</div>
-      <span class="prole role-${role}" style="margin-bottom:12px;display:inline-block">${role}</span>
-      <span style="color:var(--dim);font-size:0.88rem;margin-left:6px">${rFull}</span>
-      <div class="box" style="margin-top:12px">
-        <div class="row"><span class="lbl">Skill</span>  <span class="val">${skill}/20</span></div>
-        <div class="row"><span class="lbl">Energy</span> <span class="val">${energy}/20</span></div>
-        <div class="row"><span class="lbl">Value</span>  <span class="val acc">${money(value)}</span></div>
-        <div class="row"><span class="lbl">Bid</span>    <span class="val hi">${money(bid)}</span></div>
-        <div class="row"><span class="lbl">Balance</span><span class="val ${ST.balance>=total?'ok':'bad'}">${money(ST.balance)}</span></div>
-      </div>
-      ${consequence?`<p class="hi">${esc(consequence)}</p>`:''}
-    </div>`;
-
-  actEl.innerHTML = '';
-
-  const bidBtn = btn(`Bid ${money(bid)}`, () => {
-    if (ST.balance < total) { speak('Insufficient funds: this deal costs '+money(total)+(payoff?' including '+money(payoff)+' to release '+leaving.name:'')); return; }
-    if(role==='GK'&&ST.players.filter(p=>p.role==='GK').length>=MAX_KEEPERS){speak('Already have three goalkeepers');return;}
-    if(full&&!leaving){speak(consequence);return;}
-    ST.balance -= total;
-    if(leaving)ST.players.splice(ST.players.indexOf(leaving),1);
-    // He leaves his old club's squad for good.
-    if(candidate.fromClub)registerTake(ST.clubs,ST.divisions,candidate.fromClub,candidate.id);
-    delete player.fromClub;ST.players.push(player);
-    save();
-    showHub();
-    speak(`${name} signed for ${money(bid)}.`+(leaving?` ${leaving.name} released.`:''));
-  });
-  if (ST.balance < total) bidBtn.classList.add('disabled');
-
-  const passBtn = btn('Pass', () => showHub());
-  const readBtn=btn('Read player details',()=>speak(`${name}, ${rFull}. Skill ${skill}, energy ${energy}, out of 20. Value ${money(value)}. Bid ${money(bid)}. Your balance ${money(ST.balance)}. ${consequence}`));
-  actEl.append(readBtn,bidBtn,passBtn);
-  startScan([readBtn,bidBtn,passBtn]);
+  const keepers=e.role==='GK'&&ST.players.filter(p=>p.role==='GK').length>=MAX_KEEPERS&&!(leaving&&leaving.role==='GK');
+  contentEl.innerHTML=`<div class="box player-detail">
+    <div class="pd-name">${esc(e.name)}</div><span class="prole role-${e.role}">${e.role}</span> <span class="pd-role">${ROLE_NAMES[e.role]}</span>
+    <div class="row"><span class="lbl">Club</span><span class="val">${esc(e.team)} · Division ${e.division}${e.starter?' · first team':' · reserve'}</span></div>
+    ${age!==null?`<div class="row"><span class="lbl">Age</span><span class="val">${age}</span></div>`:''}
+    <div class="row"><span class="lbl">Skill</span><span class="val">${e.skill}/20</span></div>
+    <div class="row"><span class="lbl">Asking price</span><span class="val acc">${money(e.asking)}</span></div>
+    <div class="row"><span class="lbl">Wage with you</span><span class="val">${pounds(wage)} a week</span></div>
+    <div class="row"><span class="lbl">Weekly balance</span><span class="val ${after2>=0?'ok':'bad'}">${pounds(before)} now · ${pounds(after2)} after signing</span></div>
+    <div class="row"><span class="lbl">Club balance</span><span class="val">${money(ST.balance)}</span></div>
+    ${consequence?`<p class="hi">${esc(consequence)}</p>`:''}
+    ${keepers?'<p class="hi">You already have three goalkeepers.</p>':''}
+    ${talk?`<p class="box confirm-q">${talk.status==='refused'?esc(e.team)+' have ended talks for this week.':esc(e.team)+' want '+money(talk.price)+'.'}</p>`:''}
+   </div>`;
+  const details=entryLine(e).replaceAll(' · ',', ')+'. '+(age!==null?'Age '+age+'. ':'')+(e.starter?'A first-team player':'A reserve')+'. Wage with you '+pounds(wage)+' a week; your weekly balance goes from '+pounds(before)+' to '+pounds(after2)+'. Club balance '+money(ST.balance)+'. '+consequence+(keepers?' You already have three goalkeepers.':'');
+  actEl.replaceChildren();
+  const items=[],add=(label,fn)=>{const b=btn(label,fn);actEl.appendChild(b);items.push(b);};
+  const deal=amount=>{
+   const total=amount+payoff;
+   if(keepers){speak('You already have three goalkeepers.');return false;}
+   if(full&&!leaving){speak(consequence);return false;}
+   if(ST.balance<total){speak('Not enough money: this deal costs '+money(total)+(payoff?' including '+money(payoff)+' to release '+leaving.name:'')+'. Your balance is '+money(ST.balance)+'.');return false;}
+   return true;
+  };
+  if(talk?.status==='countered'){
+   add('Accept '+money(talk.price),()=>{if(deal(talk.price))completeSigning(e,talk.price,leaving,payoff);});
+   add('Walk away',()=>{market.talks[e.id]={status:'refused'};save();showTransfers('You walked away from the deal for '+e.name+'.');});
+  }else if(!talk){
+   for(const share of BID_SHARES){const amount=Math.round(e.asking*share/500)*500;add((share===1?'Offer the asking price ':'Offer ')+money(amount),()=>{if(deal(amount))makeOffer(e,amount,leaving,payoff);});}
+  }
+  add('Read player details',()=>speak(details));
+  add('Back to shortlist',()=>showTransfers());
+  startScan(items);speak(talk?(talk.status==='refused'?e.team+' have ended talks for this week.':e.team+' want '+money(talk.price)+'.'):details);
+}
+function makeOffer(e,amount,leaving,payoff){
+  const market=ST.market,reply=sellerResponse(e,amount,market.key);
+  if(reply.answer==='accept'){completeSigning(e,amount,leaving,payoff);return;}
+  market.talks[e.id]=reply.answer==='counter'?{status:'countered',price:reply.price}:{status:'refused'};save();
+  showOffer(e.id);
+}
+function completeSigning(e,fee,leaving,payoff){
+  ST.balance-=fee+payoff;
+  if(leaving)ST.players.splice(ST.players.indexOf(leaving),1);
+  // He leaves his old club's register for good and joins on your division's terms.
+  const row=registerTake(ST.clubs,ST.divisions,e.team,e.id),[player]=unpackSquad([row],ST.division);
+  player.selected=false;player.energy=18;if(ST.players.some(p=>p.id===player.id))player.id='transfer:'+ST.season+':'+ST.matchDay+':'+player.name;
+  ST.players.push(player);
+  ST.market.list=ST.market.list.filter(x=>x.id!==e.id);delete ST.market.talks[e.id];
+  save();
+  showTransfers(e.name+' signed from '+e.team+' for '+money(fee)+'.'+(leaving?' '+leaving.name+' released.':''));
 }
 
 // S9: Finances

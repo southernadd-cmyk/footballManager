@@ -5191,3 +5191,34 @@ function scorerText(names=[]){
  const counts=new Map();for(const n of names)counts.set(n,(counts.get(n)||0)+1);
  return [...counts].map(([n,c])=>c>1?n+' '+c:n).join(', ');
 }
+
+// ── FM18 transfer market ────────────────────────────────────────────────────
+// A fixed shortlist each match week from your division and the ones either side, priced by the selling
+// club, which can accept, counter or refuse. Provisional game-balance figures, docs/FM18-TRANSFER-MARKET.md.
+const SHORTLIST_SIZE=6,STARTER_PREMIUM=1.25,BID_SHARES=[1,.85,.7];
+function shortlistKey(season,matchDay){return season+':'+matchDay;}
+function askingPrice(p,sellerDivision){return Math.max(1000,Math.round(marketValue(p.role,p.skill,sellerDivision)*(p.selected?STARTER_PREMIUM:1)/500)*500);}
+// Players worth a look: near your eleven's level, never temporary, and only those their club can spare.
+function marketShortlist({team,division,divisions,players,season,matchDay,squadOf}){
+ const rng=seededRng('market|'+team+'|'+shortlistKey(season,matchDay)),taken=new Set(players.map(p=>p.name.toLowerCase()));
+ const xi=players.filter(p=>p.selected),level=xi.length?xi.reduce((s,p)=>s+p.skill,0)/xi.length:10;
+ const pool=[division-1,division,division+1].filter(d=>divisions[d]).flatMap(d=>divisions[d].filter(t=>t!==team).flatMap(t=>{
+  const squad=squadOf(t,d);return squad.filter(p=>!isTemporary(p)&&!taken.has(p.name.toLowerCase())&&!leaveBlock(squad,p)).map(p=>({p,team:t,division:d}));}));
+ const near=(c,w)=>c.p.skill>=level-w&&c.p.skill<=level+w+2,chosen=[];
+ const take=list=>{const left=list.filter(c=>!chosen.includes(c));if(left.length)chosen.push(left[Math.floor(rng()*left.length)]);};
+ // One of each position first, then the best of the rest, widening the search when a position is thin.
+ for(const role of ['GK','D','M','A']){const r=pool.filter(c=>c.p.role===role);take(r.filter(c=>near(c,2)).length?r.filter(c=>near(c,2)):r.filter(c=>near(c,5)).length?r.filter(c=>near(c,5)):r);}
+ while(chosen.length<SHORTLIST_SIZE&&chosen.length<pool.length){const w=pool.filter(c=>near(c,2));take(w.filter(c=>!chosen.includes(c)).length?w:pool);}
+ return chosen.map(({p,team:club,division:d})=>({id:p.id,name:p.name,role:p.role,skill:p.skill,...(p.dateOfBirth?{dateOfBirth:p.dateOfBirth}:{}),secondaryRoles:p.secondaryRoles||[],
+  team:club,division:d,starter:!!p.selected,asking:askingPrice(p,d)}));
+}
+// The selling club's answer. Deterministic for a given week, player and offer, so asking again changes nothing.
+function sellerResponse(entry,offer,key){
+ if(offer>=entry.asking)return {answer:'accept'};
+ const share=offer/entry.asking;
+ if(share<.7)return {answer:'refuse'};
+ const r=seededRng('bid|'+key+'|'+entry.id+'|'+offer)(),accept=(share-.7)/.3*(entry.starter?.3:.55);
+ if(r<accept)return {answer:'accept'};
+ if(r<accept+.5)return {answer:'counter',price:Math.round((offer+entry.asking)/2/500)*500};
+ return {answer:'refuse'};
+}
