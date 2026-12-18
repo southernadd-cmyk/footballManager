@@ -160,5 +160,102 @@ replace(`            const intentTarget = player.currentIntent.target;
 replace('const passChance = 0.12 + tempo * 0.22 + this.stylePassFrequencyBonus(tactics.style);','const passChance = this.clamp(0.035 + tempo * 0.085 + this.stylePassFrequencyBonus(tactics.style)*0.35 + this.pressureAround(player)*0.035,0.035,0.19);');
 replace('receiver.actionCooldown = roll < firstTouchChance * 0.82 ? 0.18 : 0.45;','receiver.actionCooldown = roll < firstTouchChance * 0.82 ? 0.75 : 1.1;');
 replace('const forwardWeight = pressure > 0.45 ? -0.12 : 0.08 + tempo * 0.12 + directness * 0.1;','const forwardWeight = pressure > 0.45 ? -0.08 : 0.18 + tempo * 0.16 + directness * 0.12;');
+// FM13B: possession-aware phase transitions, intelligent pass lanes and runs.
+replace("    private updateTacticalTargetPositions(): void {", `    private eraShapeShift: Record<TeamSide,number> = {home:0,away:0};
+    private eraLastPass: {from:string,to:string,possessionId:number,time:number}|null = null;
+
+    private eraPossessingSide(): TeamSide|null {
+        // A pass in flight is still attacking possession, rather than a turnover.
+        return this.state.ball.owner?.side ?? this.state.activeBallAction?.teamSide ?? null;
+    }
+
+    private updateTacticalTargetPositions(): void {`);
+replace("            const hasBall = this.state.ball.owner?.side === side;", "            const hasBall = this.eraPossessingSide() === side;");
+replace("            const possessionShift = hasBall ? 6 : -4 + (tactics.defensiveLine - 50) * 0.05;", `            const desiredShift = hasBall ? 6 : -4 + (tactics.defensiveLine - 50) * 0.05;
+            // Recover quickly when losing possession; build forward gradually.
+            // Restart placements keep their immediate, legal shape.
+            const blend = this.state.phase !== 'open_play' ? 1 : Math.min(1,this.tickSeconds*(hasBall?1.5:3));
+            this.eraShapeShift[side] += (desiredShift-this.eraShapeShift[side])*blend;
+            const possessionShift = this.eraShapeShift[side];`);
+replace(`            if (!ballOwner) {
+                player.currentIntent = this.state.secondBall`,`            if (!ballOwner) {
+                if (activePass?.teamSide === player.side && activePass.targetPlayer && activePass.targetPlayer !== player) {
+                    // Support the anticipated receiver while the ball travels.
+                    player.currentIntent = this.intentForTeammateInPossession(player,activePass.targetPlayer);
+                    return;
+                }
+                player.currentIntent = this.state.secondBall`);
+replace("            this.recordSuccessfulPass(action.route || 'open_play', receiver);",`            this.recordSuccessfulPass(action.route || 'open_play', receiver);
+            this.eraLastPass={from:action.from.id,to:receiver.id,possessionId:this.state.possession.id,time:this.state.time};`);
+replace("    private selectPassTarget(owner: SimulatedPlayer): SimulatedPlayer | null {",`    // How exposed is the interior of a passing lane? Exclude the immediate
+    // carrier/receiver zones (already assessed by pressure and receiver space).
+    private eraLaneRisk(owner: SimulatedPlayer, target: Vector2): number {
+        const dx=target.x-owner.x,dy=target.y-owner.y,length=Math.hypot(dx,dy);
+        if (length<1) return 0;
+        let risk=0;
+        for (const defender of this.playersAgainst(owner.side)) {
+            if (!defender.onPitch || defender.redCard) continue;
+            const along=((defender.x-owner.x)*dx+(defender.y-owner.y)*dy)/length;
+            if (along<3 || along>length-2.5) continue;
+            const lateral=Math.abs((defender.x-owner.x)*dy-(defender.y-owner.y)*dx)/length;
+            const reach=2.2+Math.min(2,along/14);
+            risk=Math.max(risk,this.clamp(1-lateral/reach,0,1));
+        }
+        return risk;
+    }
+
+    private eraReturnPassPenalty(owner: SimulatedPlayer,target: SimulatedPlayer,pressure:number): number {
+        const last=this.eraLastPass;
+        if (!last || last.possessionId!==this.state.possession.id || this.state.time-last.time>5
+            || last.to!==owner.id || last.from!==target.id) return 0;
+        // Recycling under pressure is legitimate; only discourage unforced ping-pong.
+        return Math.max(0,1-pressure*1.8)*6;
+    }
+
+    private selectPassTarget(owner: SimulatedPlayer): SimulatedPlayer | null {`);
+replace("            .filter((player) => player !== owner)\n            .map((player) => {", "            .filter((player) => player !== owner && player.onPitch && !player.redCard && player.injurySeverity !== 'forced')\n            .map((player) => {");
+replace("                const score = forwardValue * forwardWeight",`                const laneRisk = this.eraLaneRisk(owner,player);
+                // Lofted routes can clear an intermediate opponent, unlike a ground pass.
+                const lanePenalty = laneRisk * (['cross','switch_of_play'].includes(route)?5:12);
+                const score = forwardValue * forwardWeight - lanePenalty - this.eraReturnPassPenalty(owner,player,pressure)`);
+replace(`        const point = ['through_ball', 'cross', 'cutback', 'overlap_pass', 'underlap_pass'].includes(route)
+            ? this.pointTowards(target, targetIntent, leadDistance)
+            : this.pointTowards(target, targetIntent, Math.min(leadDistance, 3));
+
+        return this.clampPassTarget(point);`,`        const point = ['through_ball', 'cross', 'cutback', 'overlap_pass', 'underlap_pass'].includes(route)
+            ? this.pointTowards(target, targetIntent, leadDistance)
+            : this.pointTowards(target, targetIntent, Math.min(leadDistance, 3));
+
+        if (route === 'through_ball' && target.currentIntent.type==='make_forward_run') {
+            const direction=this.attackDirection(owner.side);
+            const lead=this.clamp(leadDistance,2,7);
+            // The offside snapshot remains at the instant of the kick. Lead the
+            // onside runner into available space, not merely to their old feet.
+            point.x = (Math.max(point.x*direction,target.x*direction+lead))*direction;
+        }
+        return this.clampPassTarget(point);`);
+// Make forward progression and real onside runs useful, without removing safe resets.
+replace("                const score = forwardValue * forwardWeight - lanePenalty - this.eraReturnPassPenalty(owner,player,pressure)",`                const recyclePenalty = forwardValue < -4 ? Math.max(0,1-pressure*2)*4 : 0;
+                const keeperPenalty = player.role===Position.GK && progress>-22 ? Math.max(0,1-pressure*2)*5 : 0;
+                const score = forwardValue * forwardWeight - lanePenalty - recyclePenalty - keeperPenalty - this.eraReturnPassPenalty(owner,player,pressure)`);
+replace("        if (forwardValue < -4) {\n            return 'backward_reset';\n        }",`        if (ownerWide && targetZones.includes('box') && ownerProgress>18 && lateralDistance>12 && forwardValue>=-8) {
+            return 'cross';
+        }
+
+        if (forwardValue < -4) {
+            return 'backward_reset';
+        }`);
+replace("if (forwardValue > 16 && this.canPlayThroughBall(owner, target))","if (forwardValue > 8 && this.canPlayThroughBall(owner, target))");
+replace(`return ownerProgress > 8
+            && this.pressureAround(owner) < 0.42
+            && this.runnerSeparation(target) > 1.2
+            && this.distance(target.currentIntent.target, goal) > 8
+            && this.passingLanePressure(owner, target) < 0.48;`,`return ownerProgress > -8
+            && this.pressureAround(owner) < 0.48
+            && this.distance(target,goal)>10
+            && (target.currentIntent.target.x-target.x)*direction >= -1
+            && this.eraLaneRisk(owner,target)<0.6
+            && this.distance(target,this.nearestOpponent(owner.side,target)??goal)>2.2;`);
+replace("return 12 + this.runnerSeparation(target) * 2;","return 10 + this.clamp(this.runnerSeparation(target),0,4)*1.5;");
 fs.writeFileSync(file,source);
-console.log('Applied era rules and FM13A team shape / possession tempo fixes');
+console.log('Applied era rules, team shape and FM13B possession intelligence');
