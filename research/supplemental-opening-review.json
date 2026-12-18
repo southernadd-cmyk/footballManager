@@ -1,0 +1,234 @@
+{
+  "cutoff": "1990-08-25",
+  "policy": "Retain only evidence-backed opening-day club membership. No future signings or unidentified goalkeepers. Where month/day is unavailable use a year or month as reported, not an invented day.",
+  "goalkeeperFollowups": [
+    {
+      "club": "Notts County",
+      "note": "Aidan Davison departed October 1989; Steve Cherry was ever-present for three consecutive seasons. No reserve goalkeeper identified.",
+      "sources": [
+        "https://www.11v11.com/players/aidan-davison-64/",
+        "https://cdn.hattersheritage.co.uk/archive/1991-92%2BSeason%2BDONE/Matches/M4008%2BNotts%2BCounty%2Bv%2BLuton%2BTown/Programme/Programme.pdf#page=19"
+      ],
+      "status": "unresolved"
+    },
+    {
+      "club": "West Brom",
+      "note": "Paul Bradshaw's Posh start dates conflict (June versus September 1990); cannot assume he remained at Albion.",
+      "sources": [
+        "https://www.11v11.com/players/paul-bradshaw-23231/",
+        "https://www.theposhtrust.co.uk/players/p-bradshaw"
+      ],
+      "status": "unresolved"
+    },
+    {
+      "club": "Cambridge",
+      "note": "Paul Bastock left June 1989 for other clubs; Berryman arrived March 1991.",
+      "sources": [
+        "https://www.11v11.com/players/paul-bastock-19181/",
+        "https://grecianarchive.exeter.ac.uk/items/show/3318"
+      ],
+      "status": "unresolved"
+    },
+    {
+      "club": "Chester",
+      "note": "Fred Barber's two Chester loans began October 1990 and March 1991. Official team photo only substantiates Stewart as keeper.",
+      "sources": [
+        "https://www.pitchpublishing.co.uk/sites/default/files/associated_downloads/Another%20Hundred%20of%20the%20Best%20%20SAMPLE.pdf#page=12",
+        "https://chesterfc.com/captions19802004/"
+      ],
+      "status": "unresolved"
+    },
+    {
+      "club": "Southend",
+      "note": "Paul Newell departed in early August 1990. August 8 friendly programme names only Sansome among goalkeepers. Youth match report lacks opponent names.",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=5831",
+        "https://www.coludata.co.uk/all-matches/19900808-southend-united?frt=all&fsea=all&offset=9&order=asc&sort=scomp",
+        "https://mehstg.co.uk/wp/southendyouthmatch/"
+      ],
+      "status": "unresolved"
+    },
+    {
+      "club": "Carlisle",
+      "note": "Tony Caig's general biography starts career in 1990 but Soccerbase gives July 1992 trainee entry. No dated 1990 registration evidence.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Tony_Caig",
+        "https://www.soccerbase.com/players/player.sd?player_id=1221"
+      ],
+      "status": "unresolved"
+    },
+    {
+      "club": "Darlington",
+      "note": "Team photograph caption names Matthew Codding without position or dated registration; no independent keeper corroboration.",
+      "sources": [
+        "https://darlingtonfc.co.uk/wp-content/uploads/2017/01/Telford-programme-2017-08-19.pdf#page=28"
+      ],
+      "status": "unresolved"
+    },
+    {
+      "club": "Doncaster",
+      "note": "Season appearance list again identifies only Crichton; no named reserve in reviewed source.",
+      "sources": [
+        "https://www.11v11.com/teams/doncaster-rovers/tab/players/season/1991/"
+      ],
+      "status": "unresolved"
+    },
+    {
+      "club": "Hartlepool",
+      "note": "Reserve team result archive lists fixtures but no player records for 1990/91.",
+      "sources": [
+        "https://www.inthemadcrowd.co.uk/ui/Season.aspx?oid=1990%2F91&t=6"
+      ],
+      "status": "unresolved"
+    },
+    {
+      "club": "Northampton",
+      "note": "January 1990 reserve report mentions a young opposing keeper but no name; no corroborated cutoff roster.",
+      "sources": [
+        "https://www.theposhtrust.co.uk/match/1009/19900129-northampton-town-reserves?frt=all&fsea=all&offset=14&order=asc&sort=sopp"
+      ],
+      "status": "unresolved"
+    },
+    {
+      "club": "Rochdale",
+      "note": "Neil Edwards was with Leeds until September 1991, and Rose joined on loan in 1991.",
+      "sources": [
+        "https://www.11v11.com/players/neil-edwards-5262/",
+        "https://en.wikipedia.org/wiki/Kevin_Rose_%28footballer%2C_born_1960%29"
+      ],
+      "status": "unresolved"
+    },
+    {
+      "club": "Torquay",
+      "note": "Season appearance list names only Howells; no dated second keeper in reviewed source.",
+      "sources": [
+        "https://www.11v11.com/teams/torquay-united/tab/players/season/1991/"
+      ],
+      "status": "unresolved"
+    }
+  ],
+  "resolvedMissingDob": [
+    {
+      "name": "Robbie Earle",
+      "club": "Port Vale",
+      "competingClubs": [
+        "Wimbledon"
+      ],
+      "dateOfBirth": "1965-01-27",
+      "nationality": "Jamaica",
+      "apps1990_91": 35,
+      "goals1990_91": 11,
+      "note": "Port Vale registration until 19 July 1991; Wimbledon is a subsequent club. Both raw DOBs were null. Correct Port Vale league count from 2 to 35 using season statistics.",
+      "sources": [
+        "https://www.11v11.com/players/robbie-earle-609/",
+        "https://www.onevalefan.co.uk/2015/04/robbie-earle-player-profile/",
+        "https://www.transfermarkt.co.uk/robbie-earle/debuets/spieler/109504",
+        "https://en.wikipedia.org/wiki/1990%E2%80%9391_Port_Vale_F.C._season"
+      ]
+    }
+  ],
+  "additions": [
+    {
+      "name": "Mark Draper",
+      "club": "Notts County",
+      "dateOfBirth": "1970-11-11",
+      "position": "M",
+      "secondaryPositions": [],
+      "nationality": "England",
+      "joinedPeriod": "1988-12",
+      "membershipBasis": "senior midfielder",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=2161",
+        "https://www.saintsplayers.co.uk/player/mark-draper/",
+        "https://www.sporting-heroes.net/football/notts-county/mark-draper-8631/league-appearances_a42131/"
+      ],
+      "note": "Established first team player since 1988; 45 league appearances in 1990/91.",
+      "confidence": "strongly supported"
+    },
+    {
+      "name": "Paul Cox",
+      "club": "Notts County",
+      "dateOfBirth": "1972-01-06",
+      "position": "D",
+      "secondaryPositions": [],
+      "nationality": "England",
+      "joinedPeriod": "1987",
+      "membershipBasis": "apprentice then professional",
+      "sources": [
+        "https://www.oncloudseven.com/705-paul-cox/",
+        "https://www.soccerbase.com/players/player.sd?player_id=1718"
+      ],
+      "note": "Apprentice from summer 1987, professional in 1989; February 1991 loan corroborates retention.",
+      "confidence": "strongly supported"
+    },
+    {
+      "name": "Kevin Finney",
+      "club": "Port Vale",
+      "dateOfBirth": "1969-10-19",
+      "position": "M",
+      "secondaryPositions": [],
+      "nationality": "England",
+      "joinedPeriod": "1986-05",
+      "membershipBasis": "YTS then professional",
+      "sources": [
+        "https://www.onevalefan.co.uk/2012/01/06-kevin-finney/",
+        "https://en.wikipedia.org/wiki/Kevin_Finney",
+        "https://townenders.com/images/programmes/1991-1992/PDF/1991-09-07%20Port%20Vale%20Vs%20Swindon%20Town.pdf#page=24"
+      ],
+      "note": "Professional from May 1987 and remained until 1991.",
+      "confidence": "strongly supported"
+    },
+    {
+      "name": "Roger Preece",
+      "club": "Chester",
+      "dateOfBirth": "1969-06-09",
+      "position": "D",
+      "secondaryPositions": [
+        "M"
+      ],
+      "nationality": "England",
+      "joinedPeriod": "1990-08",
+      "membershipBasis": "senior right-back/midfielder",
+      "sources": [
+        "https://www.wrexhamafcarchive.co.uk/player.php?id=1287",
+        "https://www.soccerbase.com/players/player.sd?player_id=6452",
+        "https://chesterfc.com/captions19802004/"
+      ],
+      "note": "Signed 14 August 1990; club archive and Soccerbase agree on 1969 DOB, conflicting with Wikipedia's 1968. Primary position right-back per Wrexham archive; midfield secondary.",
+      "confidence": "strongly supported"
+    },
+    {
+      "name": "Karl Senior",
+      "club": "Chester",
+      "dateOfBirth": "1972-09-03",
+      "position": "M",
+      "secondaryPositions": [],
+      "nationality": "England",
+      "joinedPeriod": "1989",
+      "membershipBasis": "apprentice",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Karl_Senior",
+        "https://www.11v11.com/teams/chester-city/tab/players/season/1990/"
+      ],
+      "note": "Chester spell 1989–91 with league debut January 1990; exact registration date unknown.",
+      "confidence": "strongly supported"
+    },
+    {
+      "name": "Dean Austin",
+      "club": "Southend",
+      "dateOfBirth": "1970-04-26",
+      "position": "D",
+      "secondaryPositions": [],
+      "nationality": "England",
+      "joinedPeriod": "1990-03",
+      "membershipBasis": "senior defender",
+      "sources": [
+        "https://www.11v11.com/players/dean-austin-721/",
+        "https://www.soccerbase.com/players/player.sd?player_id=295",
+        "https://www.coludata.co.uk/all-matches/19900808-southend-united?frt=all&fsea=all&offset=9&order=asc&sort=scomp"
+      ],
+      "note": "Signed 22 March 1990, appeared in previous season and named in August pre-season squad.",
+      "confidence": "strongly supported"
+    }
+  ]
+}
