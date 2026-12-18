@@ -122,3 +122,24 @@ test('FM13 playback resumes from a restored frame without recounting its events'
  assert.equal(next[0].type,'opp-goal');assert.equal(next[0].ms,2);assert.equal(next[0].os,1);
  assert.equal(g('sampleFrames')([restored],1800).tick,7200,'display state carries the frame tick');
 });
+test('Simulate to full time: finish hands back every unshown event once, even with a step in flight',async()=>{
+ for(const watch of [0,1000,6000]){
+  const g=load(),[first,second]=script(),shown=[];let fn=null,now=0,release=null;
+  const bridge=g('(f)=>spatialPlayback("home",f)')(frame(0,.5));
+  const p=g('(h)=>matchPresentation(h)')({canvas:stubCanvas(),teams:{home:'Liverpool',away:'Everton'},ownSide:'home',prefs:{view:'whole',speed:'standard'},
+   requestFrame:f=>{fn=f;return 1;},cancelFrame:()=>{fn=null;},
+   // The second batch is held back, so finish() is called while the engine is still answering.
+   step:()=>new Promise(r=>{const reply=()=>r({frames:first.splice(0,10),gate:first.length?'running':'halftime'});if(first.length<40)release=reply;else reply();}),
+   convert:f=>bridge.consume(f),voice:{speak(){},isSpeaking:()=>false,scanMark:()=>null},
+   onScore:e=>shown.push(e.kind),onClock(){},onText(){},onBoundary(){},onError:e=>{throw e;}});
+  p.start(frame(0,.5),[]);p.resize(800,400,1);p.play();
+  for(const end=now+watch;now<end&&fn;){now+=50;const f=fn;fn=null;f(now);await null;await null;}
+  const done=p.finish();release?.();const rest=await done;
+  assert.equal(fn,null,'playback stopped');
+  // The caller simulates the rest straight from the engine through the same bridge.
+  const later=[...first,...second].flatMap(f=>bridge.consume(f).map(e=>e.kind));
+  assert.deepEqual([...shown,...rest.commentary.map(e=>e.kind),...later],['shot','goal','kickoff','half_time','miss','full_time'],'watched '+watch+' ms');
+  assert.ok(['running','halftime'].includes(rest.gate));
+  assert.deepEqual(plain(bridge.score()),{myG:1,oppG:0});
+ }
+});

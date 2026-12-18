@@ -72,7 +72,9 @@ function matchTimeline({keep=20}={}){
   return crossed;
  }
  return {push,advance,ahead,drained,chanceNear,time:()=>t,size:()=>frames.length,
-  sample:(before=false)=>sampleFrames(frames,t,before),clip:()=>clip};
+  sample:(before=false)=>sampleFrames(frames,t,before),clip:()=>clip,
+  // Commentary of frames fetched but not yet played, in order. Used when the rest of a match is simulated.
+  rest:()=>frames.slice(cursor).flatMap(f=>items.get(f)||[])};
 }
 
 // Display seconds are supplied by the adapter, separately from monotonic simulation time.

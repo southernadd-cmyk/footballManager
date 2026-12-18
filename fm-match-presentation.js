@@ -43,7 +43,7 @@ function matchPresentation(host){
  const raf=host.requestFrame||(fn=>requestAnimationFrame(fn)),caf=host.cancelFrame||(id=>cancelAnimationFrame(id));
  const actions=new Map();
  let substitutionPending=false;
- let request=null,last=null,playing=false,stopped=false,busy=false,gate='running',pace=MATCH_SPEEDS[host.prefs.speed][1];
+ let request=null,last=null,playing=false,stopped=false,busy=false,filling=null,gate='running',pace=MATCH_SPEEDS[host.prefs.speed][1];
  let hold=null,replay=null,lines=[],chance='',boundary=false,clockText='',stillAt=-Infinity,ballAt=-Infinity,lineAt=-Infinity,ballLine='';
  // Quiet spells show who is on the ball, so the commentary area never goes stale.
  const show=fresh=>host.onText(lines,ballLine,fresh);
@@ -51,10 +51,10 @@ function matchPresentation(host){
  function add(frame){timeline.push(frame,host.convert(frame));}
  async function fill(){
   if(busy||stopped||gate!=='running'||timeline.ahead()>=BUFFER_SECONDS)return;
-  busy=true;
+  busy=true;let done;filling=new Promise(r=>done=r);
   try{if(substitutionPending){await host.requestSubstitution();substitutionPending=false;}const batch=await host.step(STEP_TICKS);if(stopped)return;batch.frames.forEach(add);gate=batch.gate;}
   catch(e){if(!stopped){stop();host.onError(e);}}
-  finally{busy=false;}
+  finally{busy=false;done();}
  }
  function act(e,now){
   const pose={pass:['kick',260],shot:['kick',320],save:['dive',900],goal:['cheer',6000]}[e.kind];
@@ -125,6 +125,9 @@ function matchPresentation(host){
   pause(){playing=false;replay=null;voice.clear();},
   resize(w,h,ratio){renderer.resize(w,h,ratio);refresh();},
   refresh,stop,
+  // Stops playback for good and hands back every event the engine has produced but the screen has not
+  // shown, plus where the engine stopped, so the caller can simulate the rest without losing or repeating one.
+  async finish(){playing=false;replay=null;hold=null;if(request!==null)caf(request);request=null;voice.clear();if(busy)await filling;const rest=timeline.rest();stop();return {commentary:rest,gate};},
   // Returns the words for the last chance, so a replay never depends on seeing it.
   replay(){const c=timeline.clip();if(!c)return '';if(host.prefs.view==='text')return chance;replay={...c,t:c.frames[0].time};stillAt=-Infinity;loop();return 'Replay. '+chance;}
  };
