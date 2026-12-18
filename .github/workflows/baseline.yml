@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/baseline.test.cjs tests/match-view.test.cjs tests/roster-integration.test.cjs
+      - run: node --test tests/baseline.test.cjs tests/match-view.test.cjs tests/roster-integration.test.cjs tests/historical-careers.test.cjs
 
       - run: node research/build-opening-squads.cjs --check
       - run: node research/preview-roster-integration.cjs --check

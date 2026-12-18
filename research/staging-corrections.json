@@ -263,6 +263,46 @@
         "https://www.theposhtrust.co.uk/matchesplayed/1009/garry-butterworth/19900825-wrexham?order=asc&sort=srt"
       ],
       "note": "Opening-day match evidence supersedes earlier-spell departure; exact dates remain unknown."
+    },
+    {
+      "club": "Lincoln",
+      "name": "John Schofield",
+      "before": {
+        "position": "D",
+        "dateOfBirth": "1965-05-16"
+      },
+      "after": {
+        "position": "M",
+        "secondaryPositions": [
+          "D"
+        ]
+      },
+      "sources": [
+        "https://www.11v11.com/players/john-schofield-2362/",
+        "https://www.oncloudseven.com/775-john-schofield/",
+        "https://en.wikipedia.org/wiki/John_Schofield_%28footballer%29"
+      ],
+      "note": "Career accounts identify a midfielder; all 1990/91 starts in number seven shirt. Retain defence as secondary."
+    },
+    {
+      "club": "Oldham",
+      "name": "Neil Adams",
+      "before": {
+        "position": "D",
+        "dateOfBirth": "1965-11-23"
+      },
+      "after": {
+        "position": "M",
+        "secondaryPositions": [
+          "D"
+        ]
+      },
+      "sources": [
+        "https://www.evertonencyclopedia.com/players/1/neil-adams/",
+        "https://www.itv.com/news/anglia/2014-04-07/neil-adams-factfile",
+        "https://www.wrexhamafcarchive.co.uk/matchdetails.php?id=2567"
+      ],
+      "note": "Career sources identify right winger or midfielder; 18 August 1990 preseason lineup lists him at number seven. Retain wing-back cover as defensive secondary."
     }
   ]
 }

@@ -190,6 +190,9 @@ function main(){
   assert.ok(!result.candidates.some(r=>r.name==="Andy Rowland"||r.name==="Gary Chapmam"||r.name==="Brian Stein"||r.name==="Ivo Staš"));
   assert.equal(find("Danny Hill","Tottenham").membershipBasis,"schoolboy");
   assert.equal(find("Oleksiy Cherednyk","Southampton").dateOfBirth,null);
+  assert.equal(find("Andy Morris","Chesterfield").position,"A");
+  assert.equal(find("John Schofield","Lincoln").position,"M");
+  assert.equal(find("Neil Adams","Oldham").position,"M");
   assert.equal(result.counts.missingDobConflicts,0);
   assert.equal(result.counts.uniqueUndated,2);
   assert.ok(result.clubs.every(c=>c.players>=18),"Supplemental coverage regression");
