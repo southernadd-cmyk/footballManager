@@ -309,7 +309,7 @@ test('adding real players to the data automatically drops the academy players th
 test('existing saves keep their squads, and the transfer market offers real players only',()=>{const g=game();
  g("ST=freshState('Hull');ST.players=legacySquad('Hull',2);save();ST=null;load()");
  assert.equal(g("ST.players.some(p=>p.source==='academy')"),false,'a saved squad is not rebuilt on load');
- assert.ok(html.includes("squad.filter(p=>!isTemporary(p)&&!taken.has(p.name.toLowerCase())&&!leaveBlock(squad,p))"),'academy players are never offered, nor players their club cannot spare');
+ assert.equal(g("save=()=>true;ST=freshState('Hull');ensureMarket().list.every(e=>{const squad=clubSquad(e.team,e.division),p=squad.find(q=>q.id===e.id);return p&&!isTemporary(p)&&!leaveBlock(squad,p);})"),true,'academy players are never offered, nor players their club cannot spare');
  assert.ok(html.includes("player.source==='academy'?' (academy)'"),'academy shown on the squad screen');
  assert.ok(html.includes("player.source==='academy'?', academy player':''"),'and read out');
  assert.match(html,/<script src="fm-data\.js"><\/script>\n<script src="fm-squads\.js"><\/script>\n<script src="fm-era\.js"><\/script>/);
@@ -389,7 +389,7 @@ test('FM14 a player may not leave if it breaks the squad, and signings never rel
 test('FM14 emergency cover returns to the academy once the regulars can play, and the season prize is paid once',()=>{const g=game();
  assert.equal(g("ST=freshState('Exeter');ST.players.filter(p=>p.role==='GK').forEach(p=>p.suspension=2);const added=disciplinaryCover(ST.players,ST.teamName,ST.division);const stays=coverNoLongerNeeded(ST.players).length;ST.players.forEach(p=>{if(!p.disciplinaryCover)p.suspension=0;});added>0&&stays===0&&coverNoLongerNeeded(ST.players).length===added"),true);
  assert.ok(html.includes("if(started)return;started=true;\n    applySeasonEnd(plan,")&&html.includes(" ST.balance+=prize+bonus;\n ST.season++;"));
- assert.ok(html.includes("if(ST.balance<0){\n    const text=embargoText();"),'overdrawn clubs cannot sign players');
+ assert.ok(html.includes("if(ST.balance<0){embargoScreen(contentEl,actEl);return;}"),'overdrawn clubs cannot sign players');
  assert.ok(html.includes("const b1 = over?btn('Register squad: release '"),'an oversized squad registers before playing');
 });
 
@@ -399,7 +399,7 @@ test('FM15 computer clubs keep their own squads: a player taken from a club is g
   row[1]===star.name&&!clubSquad('Coventry',1).some(p=>p.name===star.name)&&clubSquad('Coventry',1).length>=20&&validXI(clubSquad('Coventry',1))`),true);
  // A player you sell joins a club in your division that has room.
  assert.equal(g("const buyer=registerBuyer(ST.clubs,ST.divisions,3,'Exeter','A');ST.divisions[3].includes(buyer)&&buyer!=='Exeter'&&ST.clubs[buyer].length<MAX_SQUAD"),true);
- assert.ok(html.includes("if(candidate.fromClub)registerTake(ST.clubs,ST.divisions,candidate.fromClub,candidate.id);"),'signing removes the player from his old club');
+ assert.ok(html.includes("const row=registerTake(ST.clubs,ST.divisions,e.team,e.id)"),'signing removes the player from his old club');
  assert.ok(html.includes("if(buyer)ST.clubs[buyer].push(packPlayer("),'a sold player joins his new club');
 });
 
@@ -500,4 +500,34 @@ test('FM17 saves from before the information screens load with empty records',()
 });
 test('FM17 the graphical match passes its goals, with names, to the result',()=>{
  assert.ok(html.includes("if(career&&e.kind==='goal'&&!discipline.some(d=>d.id===e.id))"));
+});
+
+// FM18 transfer market.
+test('FM18 the shortlist is fixed for the match week, then renewed, and offers spare players near your level',()=>{const g=game();
+ const r=JSON.parse(g(`save=()=>true;ST=freshState('Exeter');const ids=()=>ensureMarket().list.map(e=>e.id).join();const a=ids(),again=ids();ST.matchDay=1;const b=ids();
+  const list=ensureMarket().list;JSON.stringify({a,again,b,size:list.length,roles:[...new Set(list.map(e=>e.role))].length,divisions:list.every(e=>Math.abs(e.division-3)<=1&&e.team!=='Exeter'),
+   priced:list.every(e=>e.asking===askingPrice(clubSquad(e.team,e.division).find(p=>p.id===e.id),e.division))})`));
+ assert.equal(r.a,r.again,'leaving and returning does not reroll the list');assert.notEqual(r.a,r.b,'a new week brings a new list');
+ assert.equal(r.size,6);assert.equal(r.roles,4,'every position is on the list');assert.ok(r.divisions);assert.ok(r.priced);
+});
+test('FM18 clubs accept the asking price, refuse lowballs, and answer the same way when asked again',()=>{const g=game();
+ const r=JSON.parse(g(`const e={id:'x',asking:100000,starter:true};const answers=[];for(let k=0;k<300;k++)answers.push(sellerResponse(e,85000,'k'+k));
+  JSON.stringify({full:sellerResponse(e,100000,'k').answer,low:sellerResponse(e,60000,'k').answer,same:JSON.stringify(sellerResponse(e,85000,'k7'))===JSON.stringify(sellerResponse(e,85000,'k7')),
+   kinds:[...new Set(answers.map(a=>a.answer))].sort(),counter:answers.find(a=>a.answer==='counter').price})`));
+ assert.equal(r.full,'accept');assert.equal(r.low,'refuse');assert.ok(r.same);
+ assert.deepEqual(r.kinds,['accept','counter','refuse']);assert.ok(r.counter>85000&&r.counter<100000,'a counter-offer meets in the middle');
+});
+test('FM18 a signing pays the fee, moves the player from his old club and takes him off the list; a refusal ends talks',()=>{const g=game();
+ const r=JSON.parse(g(`save=()=>true;showTransfers=()=>{};showOffer=()=>{};ST=freshState('Exeter');ST.balance=5000000;const m=ensureMarket(),e=m.list[0],before=ST.balance,squad=ST.players.length;
+  completeSigning(e,e.asking,null,0);
+  const at=ST.players.find(p=>p.name===e.name),stillThere=ST.clubs[e.team].some(r=>r[0]===e.id);
+  const next=m.list[0];
+  makeOffer(next,Math.round(next.asking*.7/500)*500,null,0);
+  JSON.stringify({paid:before-ST.balance,fee:e.asking,squad:ST.players.length-squad,at:!!at,selected:at.selected,stillThere,listed:m.list.some(x=>x.id===e.id),talk:m.talks[next.id]||(ST.players.some(p=>p.name===next.name)?'signed':null)})`));
+ assert.equal(r.paid,r.fee);assert.equal(r.squad,1);assert.ok(r.at);assert.equal(r.selected,false);assert.equal(r.stillThere,false);assert.equal(r.listed,false);
+ assert.ok(r.talk==='signed'||['refused','countered'].includes(r.talk.status),'a low bid is answered and remembered');
+});
+test('FM18 offers show the wage and weekly balance, current club, and keep unaffordable bids reachable with a reason',()=>{
+ for(const s of ["<span class=\"lbl\">Wage with you</span>","<span class=\"lbl\">Weekly balance</span>","<span class=\"lbl\">Club</span>","'Not enough money: this deal costs '","add('Walk away'","'Read shortlist'"])assert.ok(html.includes(s),s);
+ assert.ok(!/showOffer[\s\S]*?classList\.add\('disabled'\)[\s\S]*?function makeOffer/.test(html),'no bid button is hidden from the scan');
 });
