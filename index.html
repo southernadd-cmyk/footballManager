@@ -1006,7 +1006,7 @@ function showSpatialPreview(opp,career=false){
  const squad=ST.players.map(p=>({...p})),tactics={...ST.tactics},ledger=new Map(),removed=new Set(),discipline=[];
  let used=0,applied=false;
  if(career)recordHalf(ledger,squad,tactics);
- const mode=career?'League or cup match':'Research preview';
+ const mode=!career?'Research preview':opp.competition?CUP_NAMES[opp.competition]+' · '+opp.round:'Division '+ST.division+' · League match '+(ST.matchDay+1)+' of '+seasonLength();
  showScreen('s-match');inMatch=true;
  const scoreEl=document.getElementById('s5-score'),ep=document.getElementById('s5-ep'),ev=document.getElementById('s5-events'),ctrl=document.getElementById('s5-ctrl');
  let client,bridge,gate='running',paused=true,closed=false,busy=false,latest='Preparing graphical match',scores={myG:0,oppG:0},mentality=ST.tactics.style;
