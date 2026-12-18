@@ -1,0 +1,212 @@
+{
+  "cutoff": "1990-08-25",
+  "method": "External historical sources inspected; corroboration not exhaustive registration audit. Preferred assignments are not activation instructions. Debut dates are not registration dates.",
+  "decisions": [
+    {
+      "name": "Bernard Gallacher",
+      "dateOfBirth": "1967-03-22",
+      "playingClub": "Aston Villa",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Blackburn"
+      ],
+      "note": "Transfermarkt dates Blackburn arrival November 1990, after cutoff; career timeline lists Blackburn loan.",
+      "sources": [
+        "https://www.transfermarkt.co.uk/blackburn-rovers/kader/verein/164/saison_id/1990/plus/1",
+        "https://en.wikipedia.org/wiki/Bernie_Gallacher"
+      ]
+    },
+    {
+      "name": "Tommy Gaynor",
+      "dateOfBirth": "1963-01-29",
+      "playingClub": "Nottm Forest",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Newcastle"
+      ],
+      "note": "Forest historical archive lists Newcastle departure in 1992, not 1990. Staged 11v11 departure differs; neither date affects cutoff.",
+      "sources": [
+        "https://www.thecityground.com/player.php?player_name=Tommy+Gaynor",
+        "https://www.11v11.com/players/tommy-gaynor-31927/"
+      ]
+    },
+    {
+      "name": "Adrian Owers",
+      "dateOfBirth": "1965-02-26",
+      "playingClub": "Brighton",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Gillingham"
+      ],
+      "note": "Brighton career 1987–91 with Gillingham loan in 1990–91; Gillingham heritage register dates debut 1 April 1991. Preferred assignment, exact loan date unverified.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Adrian_Owers",
+        "https://www.gillinghamfcscrapbook.co.uk/DisplayHeritageNumbers.php"
+      ]
+    },
+    {
+      "name": "Ken De Mange",
+      "dateOfBirth": "1964-09-03",
+      "playingClub": "Hull",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Cardiff"
+      ],
+      "note": "Leeds historical archive dates first Cardiff loan to November 1990 and second to March 1991; Hull contract spans cutoff.",
+      "sources": [
+        "https://www.leeds-fans.org.uk/leeds/players/97.html"
+      ]
+    },
+    {
+      "name": "Mike Fillery",
+      "dateOfBirth": "1960-09-17",
+      "playingClub": "Portsmouth",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Millwall",
+        "Oldham"
+      ],
+      "note": "Sporting Heroes dates Oldham transfer October 1990, Millwall loan listed after Oldham. Exact Millwall loan date unverified.",
+      "sources": [
+        "https://www.sporting-heroes.net/football/portsmouth-fc/mike-fillery-9022/league-appearances_a14474/",
+        "https://www.11v11.com/players/mike-fillery-33466/"
+      ]
+    },
+    {
+      "name": "Paul Miller",
+      "dateOfBirth": "1959-10-11",
+      "playingClub": "Bournemouth",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Swansea"
+      ],
+      "note": "11v11 lists Bournemouth until January 1991; Swansea supporters' trust legacy list dates first appearance January 26, 1991.",
+      "sources": [
+        "https://www.11v11.com/players/paul-miller-37007/",
+        "https://www.swanstrust.co.uk/newsite/wp-content/uploads/2026/10/Swans-Legacy-Numbering-Project.pdf#page=31"
+      ]
+    },
+    {
+      "name": "Mike Cook",
+      "dateOfBirth": "1968-10-18",
+      "playingClub": "Cambridge",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "York"
+      ],
+      "note": "TownEnders dates Cambridge transfer June 1989 and York loan November 1990; previous York loan in 1987.",
+      "sources": [
+        "https://www.townenders.com/profile.php?person_code=COOKMIKE"
+      ]
+    },
+    {
+      "name": "Darren Foreman",
+      "dateOfBirth": "1968-02-12",
+      "playingClub": "Crewe",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Scarborough"
+      ],
+      "note": "11v11 dates Crewe March 1990 to March 1991; separate career summary places Scarborough from 1991.",
+      "sources": [
+        "https://www.11v11.com/players/darren-foreman-36705/",
+        "https://en.wikipedia.org/wiki/Darren_Foreman_%28footballer%29"
+      ]
+    },
+    {
+      "name": "Ian Hathaway",
+      "dateOfBirth": "1968-08-22",
+      "playingClub": "Mansfield",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Rotherham"
+      ],
+      "note": "Soccerbase dates transfer from Mansfield to Rotherham March 22, 1991.",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=3333"
+      ]
+    },
+    {
+      "name": "Paul Wimbleton",
+      "dateOfBirth": "1964-11-13",
+      "playingClub": "Shrewsbury",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Maidstone"
+      ],
+      "note": "Exeter Grecian Archive places Shrewsbury move after January 1990 and Maidstone spell after about a year there.",
+      "sources": [
+        "https://grecianarchive.exeter.ac.uk/items/show/504"
+      ]
+    },
+    {
+      "name": "Mark Taylor",
+      "dateOfBirth": "1964-11-20",
+      "playingClub": "Blackpool",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Cardiff"
+      ],
+      "note": "Career biography describes starting 1990–91 on Blackpool bench; Cardiff loan occurred in 1991–92. Staged dated club span corroborates.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Mark_Taylor_%28footballer%2C_born_1964%29",
+        "https://www.wrexhamafcarchive.co.uk/player.php?id=574"
+      ]
+    },
+    {
+      "name": "Colin Methven",
+      "dateOfBirth": "1955-12-10",
+      "playingClub": "Blackpool",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Carlisle",
+        "Walsall"
+      ],
+      "note": "Wigan heritage archive dates Carlisle loan September 1990, followed by Walsall transfer; correct cutoff club absent from conflict group.",
+      "sources": [
+        "https://www.wiganathleticheritage.co.uk/player-profile/288/colin-methven"
+      ]
+    },
+    {
+      "name": "Lee Turnbull",
+      "dateOfBirth": "1967-09-27",
+      "playingClub": "Doncaster",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Chesterfield"
+      ],
+      "note": "Soccerbase dates Chesterfield transfer February 14, 1991; Doncaster since November 1987.",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=8062"
+      ]
+    },
+    {
+      "name": "Peter Gleasure",
+      "dateOfBirth": "1960-10-08",
+      "playingClub": "Northampton",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Gillingham"
+      ],
+      "note": "Gillingham heritage register dates first appearance March 2, 1991; career summary identifies loan year as 1991.",
+      "sources": [
+        "https://www.gillinghamfcscrapbook.co.uk/DisplayHeritageNumbers.php",
+        "https://en.wikipedia.org/wiki/Peter_Gleasure"
+      ]
+    },
+    {
+      "name": "Gary Powell",
+      "dateOfBirth": "1969-04-02",
+      "playingClub": "Everton",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Lincoln",
+        "Scunthorpe"
+      ],
+      "note": "Everton transfer archive dates Lincoln loan September 1990 and Scunthorpe loan November 22, 1990; correct parent/playing club at cutoff absent from conflict group.",
+      "sources": [
+        "https://www.efcstatto.com/transfers/1990-91/"
+      ]
+    }
+  ]
+}
