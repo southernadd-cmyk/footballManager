@@ -4,14 +4,14 @@ const fs=require("node:fs");
 const path=require("node:path");
 const crypto=require("node:crypto");
 const assert=require("node:assert/strict");
-function buildOpeningSquads(raw, corrections, conflicts, batches) {
+function buildOpeningSquads(raw, corrections, conflicts, batches, reserves) {
   const cutoff="1990-08-25", norm=s=>s.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^a-z0-9]/g,"");
   const key=r=>`${norm(r.name)}|${r.dateOfBirth??""}`, clubKey=r=>`${r.club}|${norm(r.name)}`;
   const assert=(condition,message)=>{if(!condition)throw new Error(message)};
   const rows=JSON.parse(JSON.stringify(raw));
   const divisions=new Map();
   for(const r of rows){assert(!divisions.has(r.club)||divisions.get(r.club)===r.division,`Division conflict ${r.club}`);divisions.set(r.club,r.division);}
-  assert([corrections,conflicts,...batches].every(x=>x.cutoff===cutoff),"Cutoff mismatch");
+  assert([corrections,conflicts,...batches,reserves].every(x=>x.cutoff===cutoff),"Cutoff mismatch");
   const used=new Set(), excluded=[], candidates=[];
   function exclude(r,reason){assert(!used.has(r),"Row accounted twice");used.add(r);excluded.push({name:r.name,dateOfBirth:r.dateOfBirth,club:r.club,reason});}
   function keep(r,result){assert(!used.has(r),"Row accounted twice");used.add(r);candidates.push(result??{...r,assignmentStatus:"staged-opening-day"});}
@@ -73,16 +73,32 @@ function buildOpeningSquads(raw, corrections, conflicts, batches) {
   for(const r of rows)if(!used.has(r))keep(r,{...r,assignmentStatus:ambiguousNames.has(norm(r.name))?"dated-name-collision":r.dateOfBirth?"staged-opening-day":"undated-identity"});
   assert(used.size===raw.length,"Unaccounted raw rows");
   for(const r of candidates)if(ambiguousNames.has(norm(r.name)))r.nameCollisionReview=true;
+  // Keep reserve evidence distinct from the raw senior appearance/transfer records.
+  const reviewedClubs=new Set();
+  const shortBefore=[...divisions.keys()].filter(club=>candidates.filter(r=>r.club===club&&r.position==="GK").length<2);
+  for(const r of [...reserves.additions,...reserves.unresolved]){
+    assert(shortBefore.includes(r.club)&&!reviewedClubs.has(r.club),`Unexpected reserve review ${r.club}`);
+    reviewedClubs.add(r.club);
+    assert(r.sources.length>0&&r.sources.every(s=>s.startsWith("https://")),`Missing reserve evidence ${r.club}`);
+  }
+  assert(reviewedClubs.size===shortBefore.length,"Incomplete goalkeeper review");
+  for(const r of reserves.additions){
+    assert(/^\d{4}-\d{2}-\d{2}$/.test(r.dateOfBirth)&&/^\d{4}-\d{2}$/.test(r.joinedMonth)&&r.joinedMonth<=cutoff.slice(0,7),`Invalid reserve dates ${r.name}`);
+    assert(!candidates.some(c=>norm(c.name)===norm(r.name)),`Reserve identity collision ${r.name}`);
+    assert(r.membershipBasis&&r.note,`Missing reserve membership basis ${r.name}`);
+    candidates.push({...r,division:divisions.get(r.club),position:"GK",secondaryPositions:[],dateJoined:null,dateDeparted:null,apps1990_91:null,goals1990_91:null,openingDayMember:true,inExistingDatabase:null,assignmentStatus:"research-reserve"});
+  }
+  for(const r of reserves.unresolved)assert(candidates.some(c=>c.club===r.club&&c.position==="GK"&&c.name===r.existingKeeper),`Keeper mismatch ${r.club}`);
   const ids=new Set();
   for(const r of candidates){assert(!ids.has(key(r)),`Duplicate candidate ${r.name}`);ids.add(key(r));}
   const clubs=[...divisions].map(([club,division])=>{const members=candidates.filter(r=>r.club===club);const positions={GK:0,D:0,M:0,A:0};for(const r of members){assert(r.position in positions,`Bad position ${r.name}`);positions[r.position]++;}return {club,division,players:members.length,positions,needsReview:members.length<18||positions.GK<2};});
   const reasons={};for(const r of excluded)reasons[r.reason]=(reasons[r.reason]??0)+1;
-  return {cutoff,policy:"Research candidate squads only; unverified loan placements and ambiguous missing-DOB records held out, unique undated names flagged. No gameplay activation.",counts:{raw:raw.length,candidates:candidates.length,clubs:clubs.length,rawExcluded:excluded.length,newClubRows:recovered.length,decisions:decisions.size,unresolved:unresolved.size,missingDobConflicts:missingDobConflicts.length,uniqueUndated:candidates.filter(r=>!r.dateOfBirth).length},clubs,recovered,excludedByReason:reasons,unresolvedCases:[...unresolved.values()],missingDobConflicts,excluded,candidates};
+  return {cutoff,policy:"Research candidate squads only; unverified loan placements and ambiguous missing-DOB records held out, unique undated names flagged. No gameplay activation.",counts:{raw:raw.length,candidates:candidates.length,clubs:clubs.length,rawExcluded:excluded.length,newClubRows:recovered.length,reserveAdditions:reserves.additions.length,decisions:decisions.size,unresolved:unresolved.size,missingDobConflicts:missingDobConflicts.length,uniqueUndated:candidates.filter(r=>!r.dateOfBirth).length},clubs,recovered,reserveReview:reserves,excludedByReason:reasons,unresolvedCases:[...unresolved.values()],missingDobConflicts,excluded,candidates};
 }
 
 function render(result){
   const {candidates,...audit}=result;
-  const records=candidates.map(({name,dateOfBirth,club,division,position,secondaryPositions,nationality,confidence,assignmentStatus,parentClub,nameCollisionReview})=>({name,dateOfBirth,club,division,position,secondaryPositions,nationality,confidence,assignmentStatus,parentClub:parentClub??null,nameCollisionReview:nameCollisionReview??false}));
+  const records=candidates.map(({name,dateOfBirth,club,division,position,secondaryPositions,nationality,confidence,assignmentStatus,parentClub,nameCollisionReview,membershipBasis,joinedMonth})=>({name,dateOfBirth,club,division,position,secondaryPositions,nationality,confidence,assignmentStatus,parentClub:parentClub??null,nameCollisionReview:nameCollisionReview??false,...(membershipBasis?{membershipBasis,joinedMonth}:{})}));
   const roster="{\n  \"cutoff\": "+JSON.stringify(result.cutoff)+",\n  \"status\": \"research-only\",\n  \"players\": [\n"+records.map(x=>"    "+JSON.stringify(x)).join(",\n")+"\n  ]\n}\n";
   return {"opening-squads-1990-91.json":roster,"opening-squad-audit.json":JSON.stringify(audit,null,2)+"\n"};
 }
@@ -95,14 +111,18 @@ function main(){
   const raw=JSON.parse(rawBytes);
   assert.equal(raw.length,manifest.records);
   const batches=fs.readdirSync(__dirname).filter(p=>/^identity-decisions-batch\d+\.json$/.test(p)).sort((a,b)=>Number(a.match(/\d+/)[0])-Number(b.match(/\d+/)[0])).map(read);
-  const result=buildOpeningSquads(raw,read("staging-corrections.json"),read("identity-conflicts.json"),batches);
+  const result=buildOpeningSquads(raw,read("staging-corrections.json"),read("identity-conflicts.json"),batches,read("goalkeeper-reserve-review.json"));
   assert.equal(result.clubs.length,manifest.clubs);
-  assert.equal(result.counts.raw-result.counts.rawExcluded+result.counts.newClubRows,result.counts.candidates);
+  assert.equal(result.counts.raw-result.counts.rawExcluded+result.counts.newClubRows+result.counts.reserveAdditions,result.counts.candidates);
   const find=(name,club)=>result.candidates.find(r=>r.name===name&&r.club===club);
   assert.equal(find("Darren Boughey","Stoke").dateOfBirth,"1970-11-30");
   assert.ok(find("Ken De Mange","Hull"));
   assert.ok(!result.candidates.some(r=>r.name==="Ken DeMange"||r.name==="+Player statistics"));
   assert.equal(find("David Wilson","Man Utd").apps1990_91,null);
+  assert.equal(find("Steve Wilson","Hull").membershipBasis,"YTS trainee");
+  assert.equal(find("Simon Sheppard","Watford").joinedMonth,"1989-07");
+  assert.ok(!find("Steve Berryman","Cambridge"));
+  assert.equal(find("Steve Berryman","Exeter").dateJoined,null);
   for(const [file,content] of Object.entries(render(result))){
     const out=path.join(__dirname,file);
     if(process.argv.includes("--check"))assert.equal(crypto.createHash("sha256").update(fs.readFileSync(out)).digest("hex"),crypto.createHash("sha256").update(content).digest("hex"),file+" does not match regenerated output");
