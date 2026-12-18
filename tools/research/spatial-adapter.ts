@@ -90,11 +90,13 @@ export class SpatialSession{
  }
  private trim(){if(!this.retainHistory){this.engine.snapshots.length=0;this.engine.events.length=0;}}
  private translate(f:ReturnType<typeof frame>){const offset=f.period===1?0:this.firstHalfAdded;const id=(x:string|null)=>x===null?null:this.ids.get(x)??x;return {...f,clockTime:f.time-offset,ball:{...f.ball,ownerId:id(f.ball.ownerId)},players:f.players.map(p=>({...p,id:id(p.id)!})),events:f.events.map(e=>({...e,clockTime:e.time-(e.kind==='half_time'?0:offset),actorId:id(e.actorId),targetId:id(e.targetId)}))};}
- start(){const f=this.translate(frame(this.engine.start()));this.trim();return f;}
+ start(){const f={...this.translate(frame(this.engine.start())),tick:0};this.trim();return f;}
+ get ticks(){return this.total;}
+ get currentGate(){return this.gate;}
  requestSubstitution(){if(this.gate==='ended')throw Error('Match ended');this.substitutionRequested=this.gate==='running';return this.gate;}
  step(count:number){
   if(!Number.isInteger(count)||count<1||count>MAX_TICKS)throw Error('Invalid tick budget');
-  const frames:ReturnType<typeof frame>[]=[];let steps=0;
+  const frames:(ReturnType<typeof frame>&{tick:number})[]=[];let steps=0;
   while(this.gate==='running'&&steps<count){
    if(this.total>=MAX_TOTAL_TICKS)throw Error('Match tick budget exceeded');
    const slice=this.engine.tick();steps++;this.total++;
@@ -102,7 +104,7 @@ export class SpatialSession{
    if(slice.snapshot.period==='ended')this.gate='ended';
    if(this.gate==='running'&&(this.substitutionRequested||(this.managed&&this.engine.state.players.some(p=>p.injurySeverity==='forced')))&&this.engine.state.restart&&!this.engine.state.activeBallAction){this.gate='substitution';}
    if(this.gate!=='running')this.substitutionRequested=false;
-   if(slice.events.length||this.total%8===0||steps===count||this.gate!=='running')frames.push(this.translate(frame(slice.snapshot)));
+   if(slice.events.length||this.total%8===0||steps===count||this.gate!=='running')frames.push({...this.translate(frame(slice.snapshot)),tick:this.total});
    this.trim();
   }
   return {frames,steps,total:this.total,gate:this.gate,retainedSnapshots:this.engine.snapshots.length,retainedEvents:this.engine.events.length};
@@ -155,4 +157,34 @@ export class SpatialSession{
   const change=source?mapTactics({...source,tactics:{...source.tactics,style:mentality}}):{mentality};
   const e=event(this.engine.applyTacticalChange(side,change));this.trim();this.gate='running';return {...e,actorId:e.actorId===null?null:this.ids.get(e.actorId)??e.actorId,targetId:e.targetId===null?null:this.ids.get(e.targetId)??e.targetId};
  }
+}
+
+// FM13 match recovery. The engine is deterministic for a seed whatever the step batching,
+// so a saved match is rebuilt by replaying the manager's decisions at the ticks they were made.
+export type ReplayEntry={at:number,type:'requestSubstitution'|'substitute'|'resume',args?:{side?:'home'|'away',outId?:string,inId?:string,mentality?:'defensive'|'balanced'|'attacking'}};
+export function applyEntry(s:SpatialSession,e:ReplayEntry){
+ const a=e.args??{};
+ if(e.type==='requestSubstitution')return s.requestSubstitution();
+ if(e.type==='substitute')return s.substitute(a.side!,a.outId!,a.inId!);
+ if(e.type==='resume')return s.resume(a.mentality,a.side);
+ throw Error('Unknown replay entry');
+}
+export function replaySession(seed:number,fixture:EraFixture,log:ReplayEntry[],tick:number){
+ if(!Number.isInteger(tick)||tick<0||tick>MAX_TOTAL_TICKS)throw Error('Invalid replay tick');
+ if(!Array.isArray(log)||log.some((e,i)=>!Number.isInteger(e?.at)||e.at<0||(i&&e.at<log[i-1].at)))throw Error('Invalid replay log');
+ const s=new SpatialSession(seed,12,12,5400,fixture);
+ let frame:any=s.start(),i=0;
+ for(;;){
+  while(i<log.length&&log[i].at<=s.ticks)applyEntry(s,log[i++]);
+  if(s.ticks>=tick)break;
+  const next=i<log.length?Math.min(log[i].at,tick):tick;
+  const b=s.step(Math.min(MAX_TICKS,Math.max(1,next-s.ticks)));
+  if(b.frames.length)frame=b.frames[b.frames.length-1];
+  // Stopped at half time or a stoppage with no decision recorded there: resume from the gate.
+  if(!b.steps&&!(i<log.length&&log[i].at<=s.ticks))break;
+ }
+ // Only a requested substitution can be logged ahead of what was on screen.
+ const pending=log.slice(i).filter(e=>e.type==='requestSubstitution');
+ if(pending.length!==log.length-i)throw Error('Replay log ahead of saved point');
+ return {session:s,frame,gate:s.currentGate,pending};
 }

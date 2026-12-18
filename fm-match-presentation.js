@@ -37,7 +37,7 @@ function commentaryLine(e,teams,ownSide){
 }
 
 /* host: {canvas, teams:{home,away}, ownSide, prefs, step(count)→Promise<batch>, convert(frame)→commentary[],
-          voice:{speak,isSpeaking,scanMark}, onScore(event), onClock(text), onText(lines), onBoundary(gate), onError(error)} */
+          voice:{speak,isSpeaking,scanMark}, onScore(event), onClock(text, period, state), onText(lines), onBoundary(gate), onError(error)} */
 function matchPresentation(host){
  const timeline=matchTimeline(),renderer=matchRenderer(host.canvas,{ownSide:host.ownSide}),voice=commentaryVoice(host.voice);
  const raf=host.requestFrame||(fn=>requestAnimationFrame(fn)),caf=host.cancelFrame||(id=>cancelAnimationFrame(id));
@@ -94,7 +94,7 @@ function matchPresentation(host){
   for(const [id,a] of actions)if(now>=a.until)actions.delete(id);
   const state=replay?sampleFrames(replay.frames,replay.t,true):timeline.sample(!!hold);
   if(!state)return;
-  if(!replay){const text=matchClock(state.clockTime??state.time,state.period);if(text!==clockText){clockText=text;host.onClock(text,state.period);}describeBall(state,now);}
+  if(!replay){const text=matchClock(state.clockTime??state.time,state.period);if(text!==clockText){clockText=text;host.onClock(text,state.period,state);}describeBall(state,now);}
   const view=host.prefs.view;
   if(view==='text')return;
   const still=view==='still';

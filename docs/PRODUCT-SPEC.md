@@ -111,7 +111,7 @@ Use shared Narbe messages per hub protocol; profile opt-in only after verified i
 | FM10 | Difficulty and relaxed mode | US19 | planned |
 | FM11 | Career records and promotion/relegation refinements | FR12; US15,20 | planned |
 | FM12 | Historical squad validation/editor | FR01; US21 | planned; editor optional |
-| FM13 | Versioned saves and match recovery/profile isolation | FR13; US16–17 | planned |
+| FM13 | Versioned saves and match recovery/profile isolation | FR13; US16–17 | versioned saves, match recovery and single-apply results done (FM13-MATCH-RECOVERY.md); profile isolation outstanding |
 | FM14 | Tutorial and comprehensive speech/access audit | US01–04,18; NFR01–05 | planned |
 | FM15 | Hub integration, optional achievements | FR14; US20 | planned |
 | FM16 | Visual polish and release acceptance | all must requirements | planned |
@@ -127,6 +127,6 @@ Every PR references requirement IDs, specifies changes, adds regression coverage
 - Balance modifiers and finances need playtesting; avoid dominant tactics and unrecoverable failure.
 - Current halftime uses two same-position substitutions; confirm period accuracy versus gameplay preference.
 - Speech/browser variance can cause interrupted announcements; test actual audio and fallback.
-- Existing saves lack full mid-match recovery and profile opt-in; do not advertise isolation yet.
+- Saves now recover mid-match (FM13) but lack profile opt-in; do not advertise isolation yet.
 - Decide final title/branding, graphical direction, difficulty defaults, sponsorship model, historical editor scope, supported minimum viewport and whether to allow optional tactical decisions during live play.
 - Validate personas with real feedback before claiming user research.

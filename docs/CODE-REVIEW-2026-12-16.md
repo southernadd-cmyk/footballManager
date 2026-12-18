@@ -22,8 +22,8 @@ These change game balance or rules, so they are not altered here.
 2. **Other clubs' results are random.** League and cup scores between other clubs ignore squad strength (`applyResult`, `advanceCup`), so the table does not reflect quality. They are also unseeded.
 3. **Promotion.** Two up and two down in every division, only the managed club moves, and it swaps with whichever club is last in the other list.
 4. **Transfers.** Every affordable bid succeeds, reopening the market offers a new player without limit, there is no selling, and a signed player still appears for the old club.
-5. **Mid-match reload (FM13).** Reloading before Continue at full time discards a defeat. Halftime tactics may already have been saved.
-6. **Opponents** always field a fresh 4-4-2 with starting energy.
+5. **Mid-match reload (FM13).** Reloading before Continue at full time discards a defeat. Halftime tactics may already have been saved. *Fixed by FM13: matches resume after a reload and each result is applied once.*
+6. **Opponents** always field a fresh 4-4-2 with starting energy. *FM13F: opponents now choose a formation and tactics; they still start fresh.*
 
 ## Performance
 No optimisation was justified: fixtures, opponent creation, a half and a save each take under 0.1 ms in Node, and a new save is about 8 KB.

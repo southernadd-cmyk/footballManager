@@ -1,6 +1,7 @@
 'use strict';
 // Research playback bridge: no career result is committed by this module.
-function spatialPlayback(ownSide,initial){
+// resumed: the initial frame comes from a restored match, so its events were already counted.
+function spatialPlayback(ownSide,initial,resumed=false){
  if(!['home','away'].includes(ownSide))throw Error('Invalid side');
  const names=new Map();let seq=0,clock=0,ms=0,os=0,half=1;
  const score=s=>ownSide==='home'?[s.home,s.away]:[s.away,s.home];
@@ -26,7 +27,8 @@ function spatialPlayback(ownSide,initial){
   const [my,opp]=score(f.score);if(my!==ms||opp!==os)throw Error('Frame score mismatch');
   return out;
  }
- return {initial:convert(initial),consume:convert,score:()=>({myG:ms,oppG:os}),half:()=>half};
+ if(resumed){remember(initial);[ms,os]=score(initial.score);half=initial.period===1?1:2;clock=Math.min(90,Math.ceil(initial.time/60));}
+ return {initial:resumed?[]:convert(initial),consume:convert,score:()=>({myG:ms,oppG:os}),half:()=>half};
 }
 function spatialWorkerClient(worker,timeoutMs=15000){
  let next=0,closed=false,pending=null;

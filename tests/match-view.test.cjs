@@ -109,3 +109,16 @@ test('display clock resets while timeline remains monotonic',()=>{
  assert.equal(clock(sample([a,b,c],2780).clockTime,2),'45:00');
  assert.equal(clock(sample([a,b,c],2781).clockTime,2),'45:01');
 });
+
+test('FM13 playback resumes from a restored frame without recounting its events',()=>{
+ const g=load();
+ const goal=ev('goal',1800,'home','h1',{home:2,away:0});
+ const restored={...frame(1800,.7,{events:[goal],score:{home:2,away:0}}),tick:7200};
+ assert.throws(()=>g('(f)=>spatialPlayback("home",f)')(restored),/score|Goal/,'a fresh bridge rejects a mid-match frame');
+ const bridge=g('(f)=>spatialPlayback("home",f,true)')(restored);
+ assert.equal(bridge.initial.length,0,'already-counted events are not replayed');
+ assert.deepEqual(plain(bridge.score()),{myG:2,oppG:0});
+ const next=bridge.consume(frame(1830,.8,{events:[ev('goal',1830,'away','a0',{home:2,away:1})],score:{home:2,away:1}}));
+ assert.equal(next[0].type,'opp-goal');assert.equal(next[0].ms,2);assert.equal(next[0].os,1);
+ assert.equal(g('sampleFrames')([restored],1800).tick,7200,'display state carries the frame tick');
+});

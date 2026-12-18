@@ -22,14 +22,14 @@ function sampleFrames(frames,t,before=false){
  let i=0,hi=frames.length-1;
  while(i<hi){const m=(i+hi+1)>>1;if(before?frames[m].time<t:frames[m].time<=t)i=m;else hi=m-1;}
  const a=frames[i],b=frames[i+1];
- if(!b||t<=a.time)return {time:a.time,clockTime:a.clockTime??a.time,score:a.score,phase:a.phase,period:a.period,ball:{...a.ball,vx:0,vy:0},players:a.players.map(p=>({...p,vx:0,vy:0}))};
+ if(!b||t<=a.time)return {time:a.time,tick:a.tick,clockTime:a.clockTime??a.time,score:a.score,phase:a.phase,period:a.period,ball:{...a.ball,vx:0,vy:0},players:a.players.map(p=>({...p,vx:0,vy:0}))};
  const dt=b.time-a.time,u=Math.min(1,(t-a.time)/dt),next=new Map(b.players.map(p=>[p.id,p]));
  const mix=(p,q,limit)=>{
   if(!q||gapMetres(p,q)/dt>limit)return {x:p.x,y:p.y,vx:0,vy:0};
   return {x:p.x+(q.x-p.x)*u,y:p.y+(q.y-p.y)*u,vx:(q.x-p.x)*PITCH_M.length/dt,vy:(q.y-p.y)*PITCH_M.width/dt};
  };
  const exit=ballExit(b);
- return {time:t,clockTime:(a.clockTime??a.time)+(t-a.time),score:a.score,phase:a.phase,period:a.period,
+ return {time:t,tick:a.tick,clockTime:(a.clockTime??a.time)+(t-a.time),score:a.score,phase:a.phase,period:a.period,
   ball:{ownerId:exit?null:a.ball.ownerId,...mix(a.ball,exit||b.ball,exit?Infinity:BALL_CUT_SPEED)},
   players:a.players.map(p=>({...p,...mix(p,next.get(p.id),CUT_SPEED)}))};
 }

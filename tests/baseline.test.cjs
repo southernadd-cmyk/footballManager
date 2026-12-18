@@ -129,3 +129,38 @@ test('FM13F graphical match and pre-match screen use the opponent set-up',()=>{
  const g=game();g("ST=freshState('Burnley')");
  assert.equal(g(`(()=>{const opp={name:'Walsall',home:true},a=opponentSetup(opp),b=opponentSetup(opp);return formationValid(a.players,a.formation)&&setupSummary(a)===setupSummary(b)})()`),true);
 });
+
+test('FM13 saves are versioned and schema 1 careers still load',()=>{const g=game();
+ g("ST=freshState('Burnley');save()");
+ assert.equal(g("JSON.parse(localStorage.getItem(SAVE_KEY)).schema"),2);
+ assert.equal(g("JSON.parse(localStorage.getItem(SAVE_KEY)).career.teamName"),'Burnley');
+ g("localStorage.setItem(SAVE_KEY,JSON.stringify(freshState('Walsall')))");
+ assert.equal(g("ST=null;load()&&ST.teamName+':'+(MATCH===null)"),'Walsall:true');
+ g("localStorage.setItem(SAVE_KEY,JSON.stringify({schema:3,career:freshState('Walsall')}))");
+ assert.equal(g("ST=null;load()"),false,'a save from a newer version is refused, not misread');
+});
+
+test('FM13 match checkpoint travels with the career and clears with the result',()=>{const g=game();
+ g("ST=freshState(DIVS[4][0]);var opp=getOpp();MATCH={kind:'classic',key:fixtureKey(opp),opp,phase:'play',half:2,events:[],idx:0,myG:0,oppG:2,used:1,removed:[],ledger:[]};save()");
+ assert.equal(g("ST=null;MATCH=null;load()&&MATCH.kind+':'+MATCH.oppG+':'+MATCH.used"),'classic:2:1','reload keeps the match in progress');
+ g("applyResult(0,2,MATCH.opp)");
+ const saved=JSON.parse(g("localStorage.getItem(SAVE_KEY)"));
+ assert.equal(saved.match,null,'result and checkpoint clearance in one write');
+ assert.equal(saved.career.matchDay,1);
+ // Applying the same fixture again changes nothing.
+ g("var before=JSON.stringify(ST.leagueTable);applyResult(0,2,opp)");
+ assert.equal(g("ST.matchDay"),1);assert.equal(g("JSON.stringify(ST.leagueTable)===before"),true);
+ // A checkpoint for a fixture whose result is already recorded is dropped on load.
+ g("ST.matchDay=0;MATCH={kind:'classic',key:ST.lastResult.key,opp,phase:'fulltime',half:2,events:[],idx:0,myG:0,oppG:2,used:0,removed:[],ledger:[]};save()");
+ assert.equal(g("load()&&MATCH===null"),true);
+ // A new career never inherits another career's match.
+ g("MATCH={kind:'classic',opp};ST=freshState('Burnley')");assert.equal(g("MATCH"),null);
+});
+
+test('FM13 Continue returns to a match in progress, and both matches checkpoint',()=>{
+ assert.match(html,/if \(load\(\)\) \{ if\(MATCH\)resumeMatch\(\); else showHub\(\); \}/);
+ for(const phase of ["checkpoint('play')","checkpoint('halftime')","checkpoint('fulltime')"])assert.ok(html.includes(phase),phase);
+ assert.match(html,/client\.request\('replay',\{seed,fixture:kickoff,log,tick:resume\.tick\}\)/);
+ assert.match(html,/kickoff=JSON\.parse\(JSON\.stringify\(fixture\)\)/,'kick-off squads saved before substitutions change them');
+ assert.ok(html.includes("function leave(){forget();"),'abandoning records no result and clears the checkpoint');
+});
