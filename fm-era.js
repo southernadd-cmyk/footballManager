@@ -19,11 +19,50 @@ function formationValid(players,name){return validXI(players)&&Object.entries(fo
 function pickFormation(players,name){if(!formationAvailable(players,name))return false;players.forEach(p=>p.selected=false);for(const [role,count] of Object.entries(formationCounts(name)))players.filter(p=>p.role===role&&eligiblePlayer(p)).sort((a,b)=>b.skill*b.energy-a.skill*a.energy||b.skill-a.skill).slice(0,count).forEach(p=>p.selected=true);return formationValid(players,name);}
 const SQUAD_TARGET={GK:2,D:6,M:6,A:6};
 const MIN_KEEPERS=2, MAX_KEEPERS=3;
-const ERA_INCOME={1:85000,2:34000,3:12000,4:4200}; // abstract match-week receipts (gate share and other income), game-balance estimates
+// Abstract match-week receipts (gate share and other income), game-balance estimates. Division 1 was raised
+// from £85k in FM14 so a 24-man top-flight squad can roughly break even (see docs/FM14-SQUAD-MONEY.md).
+const ERA_INCOME={1:100000,2:34000,3:12000,4:4200};
 const ERA_RENT={1:5000,2:2000,3:750,4:300};
 function marketValue(role,skill,division){return Math.max(1000,Math.round(VALUE_SCALE[role][division]*skill/20/100)*100);}
 function weeklyWage(player,division){const r=WAGES_PER_WEEK[division];return Math.round((r.min+(r.max-r.min)*(Math.max(1,Math.min(20,player.skill))-1)/19)/10)*10;}
 function clubFinance(players,division){const wages=players.reduce((s,p)=>s+weeklyWage(p,division),0),rent=ERA_RENT[division],income=ERA_INCOME[division];return {wages,rent,income,net:income-wages-rent};}
+
+// FM14 squad and money rules. Provisional game-balance figures, documented in docs/FM14-SQUAD-MONEY.md.
+const MAX_SQUAD=24,MIN_SQUAD_AFTER_SALE=16,PAYOFF_WEEKS=10,SALE_SHARE=.85;
+const PRIZE_TOP={1:500000,2:200000,3:80000,4:30000}; // champions' prize, falling evenly to nothing for last place
+function isTemporary(p){return !!(p.temporary||p.disciplinaryCover||p.source==='academy');}
+// Releasing pays up the contract (ten weeks' wages); temporary academy players leave for free.
+function releaseCost(p,division){return isTemporary(p)?0:weeklyWage(p,division)*PAYOFF_WEEKS;}
+// Another club pays 85% of value. Temporary academy players have no transfer value.
+function saleValue(p,division){return isTemporary(p)?0:Math.round((p.value||marketValue(p.role,p.skill,division))*SALE_SHARE/100)*100;}
+function prizeMoney(position,total,division){return total>1?Math.round(PRIZE_TOP[division]*(total-position)/(total-1)/1000)*1000:0;}
+function promotionBonus(newDivision){return PRIZE_TOP[newDivision]/2;}
+// Why a player may not leave: the squad must keep 16 players, two keepers and enough players to fill a formation.
+function leaveBlock(players,p){
+ const rest=players.filter(q=>q!==p),count=r=>rest.filter(q=>q.role===r).length;
+ if(rest.length<MIN_SQUAD_AFTER_SALE)return 'The squad cannot drop below '+MIN_SQUAD_AFTER_SALE+' players';
+ if(p.role==='GK'&&count('GK')<MIN_KEEPERS)return 'You need at least two goalkeepers';
+ if(!Object.values(FORMATIONS).some(f=>Object.entries(f).every(([r,n])=>count(r)>=n)))return 'No formation could be filled without him';
+ return null;
+}
+function squadExcess(players){return {players:Math.max(0,players.length-MAX_SQUAD),keepers:Math.max(0,players.filter(p=>p.role==='GK').length-MAX_KEEPERS)};}
+// Suggested order to leave: spare keepers when over the keeper limit, then temporary academy players, then the least skilled.
+function leaveOrder(players,division){
+ const extraKeepers=squadExcess(players).keepers>0;
+ return players.filter(p=>!leaveBlock(players,p)).sort((a,b)=>(extraKeepers?Number(b.role==='GK')-Number(a.role==='GK'):0)||Number(isTemporary(b))-Number(isTemporary(a))||a.skill-b.skill||releaseCost(a,division)-releaseCost(b,division));
+}
+// Players the registration trim would release, in order, without changing the squad.
+function trimPlan(players,division){
+ const left=[...players],out=[];
+ while(squadExcess(left).players||squadExcess(left).keepers){const p=leaveOrder(left,division)[0];if(!p)break;out.push(p);left.splice(left.indexOf(p),1);}
+ return out;
+}
+// Emergency academy cover leaves once the regular squad can fill a formation again.
+function coverNoLongerNeeded(players){
+ const regulars=players.filter(p=>!p.disciplinaryCover);
+ if(!Object.keys(FORMATIONS).some(f=>formationAvailable(regulars,f)))return [];
+ return players.filter(p=>p.disciplinaryCover&&!p.selected);
+}
 // Independently compiled historical starting-roster candidates; not a complete registration census.
 // See docs/FM12B1-ROSTERS.md for evidence and exclusions.
 const HISTORICAL_STARTERS={

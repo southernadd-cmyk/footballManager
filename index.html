@@ -431,6 +431,19 @@ tr.me td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
 @media(max-width:600px){.office{grid-template-columns:1fr}}
 /* Keyboard focus stays visible (dashed, so it differs from the solid scan highlight). */
 .btn:focus-visible,.player-card:focus-visible,button:focus-visible{outline:3px dashed var(--accent);outline-offset:2px}
+/* Board notices, squad and contracts. */
+.board-warning{border-left:4px solid var(--danger)!important}
+.board-warning p{margin:4px 0}
+.panel.board-warning{margin-bottom:8px}
+.panel.board-warning p{padding:2px 10px}
+.player-detail .pd-name{font-size:1.3rem;font-weight:700;margin-bottom:6px}
+.player-detail .pd-role{color:var(--dim);font-size:.9rem}
+.player-detail .row{margin-top:2px}
+.confirm-q{border-left:4px solid var(--accent)!important;font-weight:700}
+.contract-list{border:1px solid var(--line);margin-bottom:8px}
+.contracts-note{font-size:.92rem}
+.season-money{margin-top:10px;color:var(--accent);font-weight:700}
+.fin-note{font-size:.9rem;color:var(--dim);text-align:center}
 /* League zones: a left rule, an arrow and a hidden spoken label, never colour alone. */
 tr.zone-promotion td:first-child{box-shadow:inset 4px 0 0 var(--success)}
 tr.zone-relegation td:first-child{box-shadow:inset 4px 0 0 var(--danger)}
@@ -516,6 +529,13 @@ body.match-view #s5-pitch:not([hidden]){border-radius:0;border:1px solid var(--l
     <h2>Transfer Market</h2>
     <div id="s8-content"></div>
     <div id="s8-actions"></div>
+  </div>
+
+  <!-- S10 Squad and contracts -->
+  <div id="s-contracts" class="screen">
+    <h2>Squad and Contracts</h2>
+    <div id="s10-content"></div>
+    <div id="s10-actions"></div>
   </div>
 
   <!-- S9 Finances -->
@@ -658,6 +678,8 @@ document.addEventListener('focusin',e=>{
 function rnd(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
+// Names come from bundled data and saves; escape them wherever they go into HTML.
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
 function money(n) {
   if(n<0)return '-'+money(-n);
   if (n >= 1000000) return '£' + (n / 1000000).toFixed(2) + 'm';
@@ -680,7 +702,7 @@ function btn(label, onClick, extra) {
 }
 
 // Career screens show the club status bar: club, division, season and match day, balance.
-const CAREER_SCREENS=['s-squad','s-prematch','s-table','s-hub','s-transfers','s-finances'];
+const CAREER_SCREENS=['s-squad','s-prematch','s-table','s-hub','s-transfers','s-finances','s-contracts'];
 function careerBar(id){
   const bar=document.getElementById('career-bar');if(!bar)return;
   bar.hidden=!(ST&&CAREER_SCREENS.includes(id));if(bar.hidden)return;
@@ -817,6 +839,8 @@ function restExhaustedSquad(){
  if(days)ST.restNotice=true;
  return days;
 }
+// Emergency academy cover goes back once the regular squad can field a team, so its wages stop.
+function returnCover(){const gone=coverNoLongerNeeded(ST.players);if(gone.length){ST.players=ST.players.filter(p=>!gone.includes(p));ST.coverLeft=(ST.coverLeft||0)+gone.length;}}
 function applyMatchFatigue(ledger,congested=false){
  const normalLoad=2+(normalizeTactics(ST.tactics).marking==='man'?1:0);
  ST.players.forEach(p=>{
@@ -835,6 +859,7 @@ function applyCupResult(myG,oppG,opp,ledger,discipline=[]){
  settleDiscipline(ST.players,discipline);
  settleInjuries(ST.players,discipline);
  applyMatchFatigue(ledger,true);
+ returnCover();
  // Extra cup receipts, not a second weekly wage/rent charge. Provisional balance estimate.
  ST.balance+=Math.round(clubFinance(ST.players,ST.division).income*(opp.home?.55:.25));
  return result;
@@ -869,6 +894,7 @@ function recordResult(myG, oppG, opp, ledger=null,discipline=[]) {
   settleDiscipline(ST.players,discipline);
  settleInjuries(ST.players,discipline);
  applyMatchFatigue(ledger);
+ returnCover();
   ST.balance+=clubFinance(ST.players,ST.division).net;
 
   ST.matchDay++;
@@ -1482,9 +1508,18 @@ function showHub() {
       </section>
     </div>`;
 
+  // Board and registration notices sit above the office panels.
+  const ex=squadExcess(ST.players),over=ex.players||ex.keepers,notices=[];
+  if(over)notices.push(registrationText(ex));
+  if(ST.balance<0)notices.push(embargoText());
+  if(notices.length)hdr.insertAdjacentHTML('afterbegin',`<section class="panel board-warning" aria-label="Board notices"><h3 class="panel-title">From the board</h3>${notices.map(n=>`<p>${esc(n)}</p>`).join('')}</section>`);
+
   btns.innerHTML = '';
 
-  const b1 = btn((next.competition?CUP_NAMES[next.competition]+': ':'Play ')+next.name+' ('+(next.home?'home':'away')+')', () => showSquad(true));
+  // Over the registration limit, the next match waits until the squad is trimmed.
+  const need=Math.max(ex.players,ex.keepers);
+  const b1 = over?btn('Register squad: release '+need+' player'+(need>1?'s':''),()=>showContracts())
+    :btn((next.competition?CUP_NAMES[next.competition]+': ':'Play ')+next.name+' ('+(next.home?'home':'away')+')', () => showSquad(true));
   const b2 = btn('League table',           () => showTable());
   const b3 = btn('Transfer market',             () => showTransfers());
   const b4 = btn('Finances',                    () => showFinances());
@@ -1497,8 +1532,13 @@ function showHub() {
   const b6 = btn(embedded?'Return to hub':'Return to main menu',exitGame);
 
   const cups=btn('Cup competitions',showCups);
-  [b1,b2,b3,b4,cups,b5,b6].forEach(b => btns.appendChild(b));
-  startScan([b1,b2,b3,b4,cups,b5,b6]);
+  const contracts=btn('Squad and contracts',()=>showContracts());
+  [b1,b2,contracts,b3,b4,cups,b5,b6].forEach(b => btns.appendChild(b));
+  startScan([b1,b2,contracts,b3,b4,cups,b5,b6]);
+  // Say board notices once per match day, not on every visit to the club.
+  const noticeKey=ST.season+':'+ST.matchDay+':'+notices.join('|');
+  if(notices.length&&ST.noticeSpoken!==noticeKey){ST.noticeSpoken=noticeKey;speak(notices.join(' '));}
+  if(ST.coverLeft){const note=ST.coverLeft+' emergency academy player'+(ST.coverLeft>1?'s':'')+' returned to the academy now the regular squad is available.';delete ST.coverLeft;save();scanStatus(note);speak(note);}
   if(ST.coverNotice){const note=ST.coverNotice+' emergency academy players added because of injuries or suspensions. Use Auto pick to select an eligible team.';delete ST.coverNotice;save();scanStatus(note);speak(note);}else if(ST.restNotice){delete ST.restNotice;save();const note='Your squad was exhausted, so every player has been given extra rest. Use Auto pick to choose a fit team.';scanStatus(note);speak(note);}
 }
 
@@ -1521,16 +1561,105 @@ function showCups(){
  }
  const back=btn('Back to club',showHub);el.appendChild(back);items.push(back);startScan(items);
 }
+// S10: Squad and contracts. Sell or release players. Also the registration trim: a squad over 24 players
+// or 3 keepers must shed players before its next match, chosen by the manager, never released silently.
+function registrationText(ex){const parts=[];if(ex.players)parts.push('release '+ex.players+' player'+(ex.players>1?'s':'')+' to register '+MAX_SQUAD);if(ex.keepers)parts.push('keep no more than '+MAX_KEEPERS+' goalkeepers ('+ex.keepers+' too many)');return 'Squad registration: '+parts.join(' and ')+' before the next match.';}
+function embargoText(){return 'Transfer embargo: the club is '+money(-ST.balance)+' overdrawn, so the board has frozen signings. Sell or release players to cut the wage bill.';}
+function contractLine(p){const status=p.injuryMatches>0?', injured':p.suspension>0?', suspended':'';return p.name+(isTemporary(p)?', academy player':'')+', '+ROLE_NAMES[p.role]+', skill '+p.skill+', wage '+money(weeklyWage(p,ST.division))+' a week'+status;}
+function showContracts(page=0,said=null){
+ showScreen('s-contracts');
+ const el=document.getElementById('s10-content'),act=document.getElementById('s10-actions');el.replaceChildren();act.replaceChildren();
+ const ex=squadExcess(ST.players),over=ex.players||ex.keepers;
+ const note=document.createElement('p');note.className='box contracts-note'+(over?' board-warning':'');
+ note.textContent=over?registrationText(ex):ST.players.length+' of '+MAX_SQUAD+' players. Choose a player to sell or release. Releasing pays up '+PAYOFF_WEEKS+' weeks of wages; academy players leave for free.';
+ el.appendChild(note);
+ const order=['GK','D','M','A'].flatMap(r=>ST.players.filter(p=>p.role===r));
+ const view=pageSlice(order,page,compactPageSize(6,4)),items=[];
+ const label=document.createElement('p');label.className='page-label';label.textContent='Players — page '+(view.index+1)+' of '+view.pages;el.appendChild(label);
+ const list=document.createElement('div');list.className='contract-list';
+ for(const p of view.items){
+  const b=document.createElement('button');b.className='player-card';b.dataset.speak=contractLine(p);
+  b.innerHTML=`<span class="prole role-${p.role}">${p.role}</span><span class="pname">${esc(p.name)}${isTemporary(p)?' (academy)':''}</span><span class="pstats"><span>Skill <span class="sv">${p.skill}</span></span><span>${money(weeklyWage(p,ST.division))}/wk</span></span>`;
+  b.addEventListener('click',()=>showPlayer(p.id,view.index));list.appendChild(b);items.push(b);
+ }
+ el.appendChild(list);
+ const add=(text,fn)=>{const b=btn(text,fn);act.appendChild(b);items.push(b);};
+ if(view.index>0)add('Previous players',()=>showContracts(view.index-1));
+ if(view.index+1<view.pages)add('Next players',()=>showContracts(view.index+1));
+ if(over)add('Suggested releases',()=>showTrimPlan());
+ add('Back to club',showHub);
+ startScan(items);
+ const words=[said,over?note.textContent:null].filter(Boolean).join(' ');if(words){scanStatus(words);speak(words);}
+}
+function showPlayer(id,page=0,confirm=null){
+ showScreen('s-contracts');
+ const p=ST.players.find(q=>q.id===id);if(!p){showContracts(page);return;}
+ const el=document.getElementById('s10-content'),act=document.getElementById('s10-actions');act.replaceChildren();
+ const block=leaveBlock(ST.players,p),cost=releaseCost(p,ST.division),fee=saleValue(p,ST.division),wage=weeklyWage(p,ST.division);
+ const status=p.injuryMatches>0?'Injured, out for '+p.injuryMatches+' matches':p.suspension>0?'Suspended for '+p.suspension+' matches':p.selected?'In the starting eleven':'Available';
+ el.innerHTML=`<div class="box player-detail">
+   <div class="pd-name">${esc(p.name)}</div><span class="prole role-${p.role}">${p.role}</span> <span class="pd-role">${ROLE_NAMES[p.role]}${isTemporary(p)?' · academy player':''}</span>
+   <div class="row"><span class="lbl">Skill</span><span class="val">${p.skill}/20</span></div>
+   <div class="row"><span class="lbl">Energy</span><span class="val">${p.energy}/20</span></div>
+   <div class="row"><span class="lbl">Status</span><span class="val">${status}</span></div>
+   <div class="row"><span class="lbl">Wage per match week</span><span class="val">${money(wage)}</span></div>
+   <div class="row"><span class="lbl">Sale fee</span><span class="val">${fee?money(fee):'No transfer value'}</span></div>
+   <div class="row"><span class="lbl">Cost to release</span><span class="val">${cost?money(cost):'Free'}</span></div>
+   <div class="row"><span class="lbl">Balance</span><span class="val ${ST.balance<0?'bad':'ok'}">${money(ST.balance)}</span></div>
+   ${block?`<p class="hi">${esc(block)}.</p>`:''}
+  </div>`;
+ const items=[],add=(text,fn)=>{const b=btn(text,fn);act.appendChild(b);items.push(b);return b;};
+ const details=contractLine(p)+'. '+status+'. '+(fee?'Sale fee '+money(fee):'No transfer value')+'. '+(cost?'Release costs '+money(cost):'Free to release')+'.'+(block?' '+block+'.':'');
+ if(confirm){
+  // Selling and releasing cannot be undone, so each takes a second, explicit choice.
+  const sell=confirm==='sell',question=sell?'Sell '+p.name+' for '+money(fee)+'?':'Release '+p.name+(cost?' and pay '+money(cost)+'?':' for free?');
+  el.insertAdjacentHTML('beforeend',`<p class="box confirm-q">${esc(question)} This cannot be undone.</p>`);
+  add(sell?'Yes, sell for '+money(fee):'Yes, release'+(cost?' for '+money(cost):''),()=>leaveClub(p,sell?'sell':'release',page));
+  add('No, keep him',()=>showPlayer(id,page));
+  startScan(items);speak(question+' This cannot be undone.');return;
+ }
+ if(!block&&fee)add('Sell for '+money(fee),()=>showPlayer(id,page,'sell'));
+ if(!block)add(cost?'Release (pay '+money(cost)+')':'Release (free)',()=>{if(cost>ST.balance&&cost>0){speak('The club cannot afford to pay up his contract. Sell him instead, or release someone cheaper.');return;}showPlayer(id,page,'release');});
+ add('Read player details',()=>speak(details));
+ add('Back to squad list',()=>showContracts(page));
+ startScan(items);speak(details);
+}
+function leaveClub(p,kind,page){
+ if(!ST.players.includes(p)||leaveBlock(ST.players,p))return showContracts(page);
+ const fee=saleValue(p,ST.division),cost=releaseCost(p,ST.division);
+ ST.players.splice(ST.players.indexOf(p),1);
+ ST.balance+=kind==='sell'?fee:-cost;
+ save();
+ const ex=squadExcess(ST.players),done=!(ex.players||ex.keepers);
+ showContracts(page,(kind==='sell'?p.name+' sold for '+money(fee)+'.':p.name+' released'+(cost?' for '+money(cost):'')+'.')+(done?' Squad registered.':''));
+}
+// The suggested trim lists exactly who would leave and the total cost before anything happens.
+function showTrimPlan(){
+ showScreen('s-contracts');
+ const plan=trimPlan(ST.players,ST.division),cost=plan.reduce((n,p)=>n+releaseCost(p,ST.division),0);
+ const el=document.getElementById('s10-content'),act=document.getElementById('s10-actions');act.replaceChildren();
+ const text='Suggested releases: '+plan.map(p=>p.name+' ('+(releaseCost(p,ST.division)?money(releaseCost(p,ST.division)):'free')+')').join(', ')+'. Total '+money(cost)+'.'+(cost>ST.balance?' This takes the club to '+money(ST.balance-cost)+', which brings a transfer embargo.':'');
+ el.innerHTML=`<div class="box board-warning"><p>${esc(text)}</p><p>Academy players and the least skilled go first. You can choose players yourself instead.</p></div>`;
+ const items=[],add=(t,fn)=>{const b=btn(t,fn);act.appendChild(b);items.push(b);};
+ add('Release these '+plan.length+' players',()=>{if(!plan.every(p=>ST.players.includes(p)))return showContracts();for(const p of plan){ST.balance-=releaseCost(p,ST.division);ST.players.splice(ST.players.indexOf(p),1);}save();const ex=squadExcess(ST.players);showContracts(0,plan.length+' players released for '+money(cost)+'.'+(ex.players||ex.keepers?'':' Squad registered.'));});
+ add('Choose players myself',()=>showContracts());
+ startScan(items);speak(text);
+}
 // S8: Transfers
-// Who makes room in a full squad: unselected first, then least fit and least skilled, keeping enough cover in every role.
+// Who makes room in a full squad for a new player of `role`: an unselected temporary academy player first,
+// then the least skilled unselected player, never the new arrival, keeping two keepers and a playable formation.
 function releaseCandidate(role){
- const count=r=>ST.players.filter(p=>p.role===r).length;
- return ST.players.filter(p=>p.role===role||count(p.role)>(p.role==='GK'?MIN_KEEPERS:XI_FORMATION[p.role])).sort((a,b)=>Number(a.selected)-Number(b.selected)||a.energy-b.energy||a.skill-b.skill)[0]||null;
+ const arrival={role,id:'arrival'},squad=[...ST.players,arrival];
+ return leaveOrder(squad,ST.division).filter(p=>p!==arrival).sort((a,b)=>Number(a.selected)-Number(b.selected))[0]||null;
 }
 function showTransfers() {
   showScreen('s-transfers');
   const contentEl = document.getElementById('s8-content');
   const actEl     = document.getElementById('s8-actions');
+  if(ST.balance<0){
+    const text=embargoText();contentEl.innerHTML=`<div class="box board-warning"><p>${text}</p></div>`;actEl.replaceChildren();
+    const sq=btn('Squad and contracts',()=>showContracts()),back=btn('Back to club',showHub);actEl.append(sq,back);startScan([sq,back]);speak(text);return;
+  }
 
   const taken=new Set(ST.players.map(p=>p.name.toLowerCase()));
   // Real players from the rest of the division; temporary academy players are never offered.
@@ -1542,8 +1671,8 @@ function showTransfers() {
   const rFull=ROLE_NAMES[role];
   const player={name,role,skill,energy,value,selected:false,injured:false,source:candidate.fromClub?candidate.source:'fictional reserve',...(candidate.dateOfBirth?{dateOfBirth:candidate.dateOfBirth}:{}),id:'transfer:'+ST.season+':'+ST.matchDay+':'+name};
 
-  const full=ST.players.length>=24,leaving=full?releaseCandidate(role):null;
-  const consequence=full?(leaving?'Squad full: signing releases '+leaving.name+', '+ROLE_NAMES[leaving.role].toLowerCase()+', skill '+leaving.skill+'.':'Squad full: no player can be released.'):'';
+  const full=ST.players.length>=MAX_SQUAD,leaving=full?releaseCandidate(role):null,payoff=leaving?releaseCost(leaving,ST.division):0,total=bid+payoff;
+  const consequence=full?(leaving?'Squad full: signing releases '+leaving.name+', '+ROLE_NAMES[leaving.role].toLowerCase()+', skill '+leaving.skill+(payoff?', paying up his contract for '+money(payoff):', free as an academy player')+'.':'Squad full: no player can be released.'):'';
   contentEl.innerHTML = `
     <div class="box" style="padding:18px">
       <div style="font-size:1.4rem;font-weight:700;margin-bottom:6px">${name}</div>
@@ -1554,25 +1683,25 @@ function showTransfers() {
         <div class="row"><span class="lbl">Energy</span> <span class="val">${energy}/20</span></div>
         <div class="row"><span class="lbl">Value</span>  <span class="val acc">${money(value)}</span></div>
         <div class="row"><span class="lbl">Bid</span>    <span class="val hi">${money(bid)}</span></div>
-        <div class="row"><span class="lbl">Balance</span><span class="val ${ST.balance>=bid?'ok':'bad'}">${money(ST.balance)}</span></div>
+        <div class="row"><span class="lbl">Balance</span><span class="val ${ST.balance>=total?'ok':'bad'}">${money(ST.balance)}</span></div>
       </div>
-      ${consequence?`<p class="hi">${consequence}</p>`:''}
+      ${consequence?`<p class="hi">${esc(consequence)}</p>`:''}
     </div>`;
 
   actEl.innerHTML = '';
 
   const bidBtn = btn(`Bid ${money(bid)}`, () => {
-    if (ST.balance < bid) { speak('Insufficient funds'); return; }
+    if (ST.balance < total) { speak('Insufficient funds: this deal costs '+money(total)+(payoff?' including '+money(payoff)+' to release '+leaving.name:'')); return; }
     if(role==='GK'&&ST.players.filter(p=>p.role==='GK').length>=MAX_KEEPERS){speak('Already have three goalkeepers');return;}
     if(full&&!leaving){speak(consequence);return;}
-    ST.balance -= bid;
+    ST.balance -= total;
     if(leaving)ST.players.splice(ST.players.indexOf(leaving),1);
     ST.players.push(player);
     save();
     showHub();
     speak(`${name} signed for ${money(bid)}.`+(leaving?` ${leaving.name} released.`:''));
   });
-  if (ST.balance < bid) bidBtn.classList.add('disabled');
+  if (ST.balance < total) bidBtn.classList.add('disabled');
 
   const passBtn = btn('Pass', () => showHub());
   const readBtn=btn('Read player details',()=>speak(`${name}, ${rFull}. Skill ${skill}, energy ${energy}, out of 20. Value ${money(value)}. Bid ${money(bid)}. Your balance ${money(ST.balance)}. ${consequence}`));
@@ -1585,24 +1714,27 @@ function showFinances() {
   showScreen('s-finances');
   const {wages,rent,income,net}=clubFinance(ST.players,ST.division);
   const projected=ST.balance+net*(seasonLength()-ST.matchDay);
+  const order=leagueOrder(ST.leagueTable),prize=prizeMoney(order.findIndex(t=>t.name===ST.teamName)+1,order.length,ST.division);
 
   document.getElementById('s9-content').innerHTML = `
     <div class="box">
       <div class="row"><span class="lbl">Balance</span>           <span class="val ${ST.balance<0?'bad':'ok'}">${money(ST.balance)}</span></div>
-      <div class="row"><span class="lbl">Weekly Wages</span>      <span class="val bad">-${money(wages)}</span></div>
-      <div class="row"><span class="lbl">Ground Rent</span>       <span class="val bad">-${money(rent)}</span></div>
+      <div class="row"><span class="lbl">Wages per match week</span><span class="val bad">-${money(wages)}</span></div>
+      <div class="row"><span class="lbl">Ground rent</span>       <span class="val bad">-${money(rent)}</span></div>
       <div class="row"><span class="lbl">Match-week income</span><span class="val ok">${money(income)}</span></div>
       <div class="row"><span class="lbl">Net per match week</span><span class="val ${net<0?'bad':'ok'}">${money(net)}</span></div>
-      <div class="row"><span class="lbl">Squad Size</span>        <span class="val">${ST.players.length} players</span></div>
-      <div class="row"><span class="lbl">Projected season balance</span><span class="val ${projected<0?'bad':'ok'}">${money(projected)}</span></div>
+      <div class="row"><span class="lbl">Squad size</span>        <span class="val">${ST.players.length} of ${MAX_SQUAD} players</span></div>
+      <div class="row"><span class="lbl">Projected balance before prize money</span><span class="val ${projected<0?'bad':'ok'}">${money(projected)}</span></div>
+      <div class="row"><span class="lbl">Prize money if the season ended now</span><span class="val ok">${money(prize)}</span></div>
     </div>
-    <div class="box" style="font-size:0.9rem;color:var(--dim);text-align:center">
-      Income, wages and rent are applied after every match. Figures are balanced estimates for this game.
+    ${ST.balance<0?`<div class="box board-warning"><p>${embargoText()}</p></div>`:''}
+    <div class="box fin-note">
+      Income, wages and rent are applied after every league match. Prize money is paid at the end of the season, plus a bonus for promotion. Figures are balanced estimates for this game.
     </div>`;
 
   const actEl = document.getElementById('s9-actions');
   actEl.innerHTML = '';
-  const read=btn('Read finances',()=>speak(`Balance ${money(ST.balance)}. Each match week: income ${money(income)}, wages ${money(wages)}, rent ${money(rent)}, net ${money(net)}. Projected season balance ${money(projected)}.`));
+  const read=btn('Read finances',()=>speak(`Balance ${money(ST.balance)}. Each match week: income ${money(income)}, wages ${money(wages)}, rent ${money(rent)}, net ${money(net)}. Projected balance before prize money ${money(projected)}. Prize money if the season ended now ${money(prize)}.`+(ST.balance<0?' '+embargoText():'')));
   const b = btn('Back to club', () => showHub());
   actEl.append(read,b);
   startScan([read,b]);
@@ -1624,28 +1756,31 @@ function showSeasonEnd() {
     cls = 'promoted';
     headline = `Promoted to Division ${ST.division - 1}!`;
     divDelta = -1;
-    speak(`Promoted to Division ${ST.division - 1}! Congratulations!`);
   } else if (zone==='relegation') {
     cls = 'relegated';
     headline = `Relegated to Division ${ST.division + 1}`;
     divDelta = 1;
-    speak(`Relegated to Division ${ST.division + 1}. Better luck next season.`);
   } else {
     headline = `Season ${ST.season} complete — finished ${ordinal(pos)}`;
-    speak(headline);
   }
 
+  const prize=prizeMoney(pos,total,ST.division),bonus=divDelta<0?promotionBonus(ST.division-1):0;
+  speak(headline+(/[.!]$/.test(headline)?' ':'. ')+'Prize money '+money(prize)+(bonus?', promotion bonus '+money(bonus):'')+'.');
   document.getElementById('ss-content').innerHTML = `
     <div class="season-card ${cls}">
       <h2>Season ${ST.season} Complete</h2>
       <div style="font-size:1.3rem;margin:10px 0">${headline}</div>
       <div style="color:var(--dim)">Final position: ${ordinal(pos)} of ${total}</div>
       ${myRow ? `<div style="margin-top:10px">P${myRow.p} W${myRow.w} D${myRow.d} L${myRow.l} — ${myRow.pts} pts</div>` : ''}
+      <div class="season-money">Prize money ${money(prize)}${bonus?` · Promotion bonus ${money(bonus)}`:''}</div>
     </div>`;
 
   const actEl = document.getElementById('ss-actions');
   actEl.innerHTML = '';
+  let started=false;
   const nb = btn(`Start season ${ST.season + 1}`, () => {
+    if(started)return;started=true;
+    ST.balance+=prize+bonus;
     ST.season++;
     ST.matchDay = 0;
     ST.leagueLegs=2;
