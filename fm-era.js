@@ -5067,7 +5067,7 @@ function recoverFitness(player,workload,congested=false){
 // for the managed club; do not run 45 full spatial matches per league round.
 function computerProfile(team,divisions=DIVS){
  const division=Number(Object.keys(divisions).find(d=>divisions[d].includes(team)))||4;
- const squad=makeSquad(team,division);
+ const squad=clubSquadFor(team,division);
  pickFormation(squad,'4-4-2');
  const average=role=>{const p=squad.filter(q=>q.selected&&q.role===role);return p.reduce((sum,q)=>sum+q.skill*(.5+q.energy/40),0)/Math.max(1,p.length);};
  return {attack:.65*average('A')+.35*average('M'),defence:.65*average('D')+.35*average('GK')};
@@ -5090,4 +5090,80 @@ function computerScore(xg,rng=Math.random){
 }
 function computerResult(home,away,divisions=DIVS,rng=Math.random){
  return computerScore(computerExpectedGoals(computerProfile(home,divisions),computerProfile(away,divisions)),rng);
+}
+
+// ── FM15 living league ──────────────────────────────────────────────────────
+// Every club keeps its own squad in the save, so transfers move players and squads change between seasons.
+// Compact rows: [id, name, role, dateOfBirth, skill, flags, secondaryRoles]; flags 'a' temporary academy, 'y' youth graduate.
+// Provisional game-balance rules, documented in docs/FM15-LIVING-LEAGUE.md.
+function packPlayer(p){return [p.id,p.name,p.role,p.dateOfBirth||'',p.skill,(p.temporary||p.source==='academy'?'a':'')+(p.source==='youth'?'y':''),(p.secondaryRoles||[]).join('')];}
+function unpackSquad(rows,division){
+ const players=rows.map(([id,name,role,dob,skill,flags,sec])=>({id,name,role,skill,energy:18,value:marketValue(role,skill,division),selected:false,injured:false,
+  source:flags.includes('a')?'academy':flags.includes('y')?'youth':'historical',...(flags.includes('a')?{temporary:true}:{}),...(dob?{dateOfBirth:dob}:{}),...(sec?{secondaryRoles:sec.split('')}:{})}));
+ autoPickXI(players);return players;
+}
+function newLeagueRegister(divisions,managed){const reg={};for(const [d,teams] of Object.entries(divisions))for(const t of teams)if(t!==managed)reg[t]=makeSquad(t,+d).map(packPlayer);return reg;}
+// The career points this at its register; research tools and tests fall back to the opening squads.
+let squadSource=null;
+function useSquadSource(fn){squadSource=fn||null;}
+function clubSquadFor(team,division){return squadSource?squadSource(team,division):makeSquad(team,division);}
+function divisionOf(divisions,team){return Number(Object.keys(divisions).find(d=>divisions[d].includes(team)))||null;}
+// Take a player out of a computer club, keeping its academy cover; returns the player or null.
+function registerTake(reg,divisions,team,id){
+ const rows=reg[team];if(!rows)return null;const i=rows.findIndex(r=>r[0]===id);if(i<0)return null;
+ const [row]=rows.splice(i,1),division=divisionOf(divisions,team)||4,players=unpackSquad(rows,division);
+ padAcademy(team,division,players);reg[team]=players.map(packPlayer);return row;
+}
+// A player you sell joins the club in your division with room and the fewest players in his position.
+function registerBuyer(reg,divisions,division,managed,role){
+ return divisions[division].filter(t=>t!==managed&&reg[t]&&reg[t].length<MAX_SQUAD).sort((a,b)=>reg[a].filter(r=>r[2]===role).length-reg[b].filter(r=>r[2]===role).length||reg[a].length-reg[b].length||(a<b?-1:1))[0]||null;
+}
+
+// Ages are taken on each season's registration cut-off, 25 August.
+function seasonCutoff(season){return (1989+season)+SQUAD_CUTOFF.slice(4);}
+function ageOn(dob,date){if(!dob)return null;let a=+date.slice(0,4)-+dob.slice(0,4);if(dob.slice(5)>date.slice(5))a--;return a;}
+const unit=t=>(squadHash(t)%10000)/10000;
+// Young players improve, peak years hold, and players decline from 30. Deterministic per player and season.
+function developedSkill(p,age,season){
+ const r=unit(p.id+'|dev|'+season);let d=0;
+ if(age<=20)d=r<.4?1:r<.55?2:0;else if(age<=23)d=r<.35?1:r>.92?-1:0;else if(age<=29)d=r<.1?1:r>.85?-1:0;else if(age<=32)d=r<.55?-1:r>.95?-2:0;else d=r<.5?-1:-2;
+ return Math.max(1,Math.min(20,p.skill+d));
+}
+// Retirement from 33, certain at 37. Temporary academy players never retire.
+function retires(p,age,season){if(p.temporary||p.source==='academy'||age===null||age<33)return false;if(age>=37)return true;return unit(p.id+'|retire|'+season)<[.15,.3,.5,.7][age-33];}
+// Youth graduates: aged 16 or 17 at the new cut-off, permanent members of the squad.
+function youthPlayer(team,division,role,players,season,n){
+ const base=academyPlayer(team,division,role,players,'y'+season+'-'+n),cut=seasonCutoff(season),h=squadHash(team+'|youth|'+season+'|'+n);
+ const born=new Date(Date.UTC(+cut.slice(0,4)-18,7,26)+(h%730)*86400000).toISOString().slice(0,10);
+ const skill=Math.max(2,ACADEMY_SKILL[division]+h%3);
+ return {...base,id:team+':youth:'+season+':'+n,dateOfBirth:born,age:ageOn(born,cut),skill,value:marketValue(role,skill,division),source:'youth',temporary:undefined};
+}
+// One club's summer: everyone ages a year, develops or declines, some retire, two youths join.
+// `season` is the season about to start. Returns who retired and who joined.
+function ageSquad(team,division,players,season){
+ const cut=seasonCutoff(season),retired=[],joined=[];
+ for(const p of [...players]){
+  const age=ageOn(p.dateOfBirth,cut);
+  if(retires(p,age,season)){players.splice(players.indexOf(p),1);retired.push(p);continue;}
+  if(age!==null){p.skill=developedSkill(p,age,season);p.age=age;}
+  p.value=marketValue(p.role,p.skill,division);
+ }
+ const need=['GK','D','M','A'].sort((a,b)=>players.filter(p=>p.role===a).length/SQUAD_TARGET[a]-players.filter(p=>p.role===b).length/SQUAD_TARGET[b]);
+ for(let n=0;n<2;n++){const y=youthPlayer(team,division,need[n],players,season,n+1);delete y.temporary;players.push(y);joined.push(y);}
+ return {retired,joined};
+}
+// Seeded random numbers, so a season-end preview and the applied season agree.
+function seededRng(seed){let a=squadHash(String(seed));return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+// A whole computer-only division season, for the divisions the manager is not in.
+function simulateDivision(teams,divisions,seed){
+ const rows=new Map(leagueRows(teams).map(r=>[r.name,r])),rng=seededRng(seed),profiles=new Map(teams.map(t=>[t,computerProfile(t,divisions)]));
+ for(const round of fixtures(teams,2))for(const [home,away] of round){const g=computerScore(computerExpectedGoals(profiles.get(home),profiles.get(away)),rng);updateLeagueRow(rows.get(home),g.home,g.away);updateLeagueRow(rows.get(away),g.away,g.home);}
+ return [...rows.values()];
+}
+// Two up and two down between every pair of divisions; each division's list is kept alphabetical.
+function promoteRelegate(divisions,order){
+ const next=Object.fromEntries(Object.entries(divisions).map(([d,t])=>[d,[...t]]));
+ for(const d of [1,2,3]){const down=order[d].slice(-2),up=order[d+1].slice(0,2);next[d]=next[d].filter(t=>!down.includes(t)).concat(up);next[d+1]=next[d+1].filter(t=>!up.includes(t)).concat(down);}
+ for(const d of Object.keys(next))next[d].sort((a,b)=>a<b?-1:a>b?1:0);
+ return next;
 }
