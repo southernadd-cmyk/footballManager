@@ -2,7 +2,7 @@
 // Deterministic diagnostic, not a claim of historical calibration.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const ctx=vm.createContext({SEED:process.argv[2]||20261216});
-for(const f of ['fm-data.js','fm-era.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx);
+for(const f of ['fm-data.js','fm-squads.js','fm-era.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx);
 const report=vm.runInContext(`(()=>{
  let seed=Number(SEED)>>>0;
  const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};

@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const {performance}=require('node:perf_hooks');
 const c=vm.createContext({});
-for(const f of ['fm-data.js','fm-era.js','fm-match.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c);
+for(const f of ['fm-data.js','fm-squads.js','fm-era.js','fm-match.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c);
 const baseline=vm.runInContext(`(seed,skill=12)=>{
  const team=(name,s)=>({name,players:['GK','D','D','D','D','M','M','M','M','A','A'].map((role,i)=>({id:name+i,name:name+i,role,skill:s,energy:20,selected:true}))});
  const ours=team('Home',skill),theirs=team('Away',12);

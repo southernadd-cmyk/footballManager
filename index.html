@@ -427,6 +427,7 @@ body.match-view #s5-ctrl{grid-template-columns:repeat(auto-fit,minmax(min(100%,1
 </div>
 
 <script src="fm-data.js"></script>
+<script src="fm-squads.js"></script>
 <script src="fm-era.js"></script>
 <script src="fm-match.js"></script>
 <script src="fm-spatial-playback.js"></script>
@@ -860,7 +861,6 @@ function showTeamSelect(division=null,page=0) {
     const clubs=DIVS[division],size=compactPageSize(6,4),offset=page*size;
     for(const team of clubs.slice(offset,offset+size)){
       const b=add(team,()=>{ST=freshState(team);save();showHub();});
-      b.dataset.speak=team+', Division '+division+(SQUAD_TEMPLATES[team]?'':', provisional academy squad');
     }
     if(page>0)add('Previous clubs',()=>showTeamSelect(division,page-1));
     if(offset+size<clubs.length)add('Next clubs',()=>showTeamSelect(division,page+1));
@@ -904,11 +904,11 @@ function showSquad(fromHub) {
         card.className = 'player-card' +
           (player.selected ? ' sel' : '') +
           (injured||suspended ? ' injured' : '') + ((injured||suspended) && !player.selected ? ' disabled' : '');
-        card.dataset.speak = `${player.name}, ${roleLabel[role]}, skill ${player.skill}, energy ${player.energy}` +
+        card.dataset.speak = `${player.name}${player.source==='academy'?', academy player':''}, ${roleLabel[role]}, skill ${player.skill}, energy ${player.energy}` +
           (player.selected ? ', selected' : '') + (injured ? ', injured'+(player.injuryMatches>0?', out for '+player.injuryMatches+' matches':'') : '') + (suspended?', suspended for '+player.suspension+' matches':'') + ', '+(player.yellowCards||0)+' yellow cards, '+(player.redCards||0)+' red cards' + (player.source==='fictional reserve'?', fictional academy reserve':'');
         card.innerHTML = `
           <span class="dot"></span>
-          <span class="pname">${player.name}${player.source==='fictional reserve'?' (reserve)':''}${suspended?' · Ban '+player.suspension:''}${player.injuryMatches>0?' · Inj '+player.injuryMatches:''}</span>
+          <span class="pname">${player.name}${player.source==='academy'?' (academy)':player.source==='fictional reserve'?' (reserve)':''}${suspended?' · Ban '+player.suspension:''}${player.injuryMatches>0?' · Inj '+player.injuryMatches:''}</span>
           <span class="prole role-${role}">${role}</span>
           <span class="pstats">
             <span>Skill <span class="sv">${player.skill}</span></span>
@@ -1410,13 +1410,14 @@ function showTransfers() {
   const actEl     = document.getElementById('s8-actions');
 
   const taken=new Set(ST.players.map(p=>p.name.toLowerCase()));
-  const candidates=ST.divisions[ST.division].filter(t=>t!==ST.teamName).flatMap(t=>(SQUAD_TEMPLATES[t]||[]).filter(p=>!taken.has(p.name.toLowerCase())).map(p=>({...p,fromClub:t})));
+  // Real players from the rest of the division; temporary academy players are never offered.
+  const candidates=ST.divisions[ST.division].filter(t=>t!==ST.teamName).flatMap(t=>makeSquad(t,ST.division).filter(p=>p.source==='historical'||p.source==='recovered'||p.source==='historical candidate').filter(p=>!taken.has(p.name.toLowerCase())).map(p=>({...p,fromClub:t})));
   const candidate=candidates.length?pick(candidates):{name:'Academy trialist '+rnd(100,999),role:pick(['GK','D','M','A']),skill:rnd(5,10),energy:18};
   const {name,role,skill,energy}=candidate;
   const value=candidate.value||marketValue(role,skill,ST.division);
   const bid=Math.round(value*(0.8+Math.random()*0.5)/100)*100;
   const rFull=ROLE_NAMES[role];
-  const player={name,role,skill,energy,value,selected:false,injured:false,source:candidate.fromClub?'recovered':'fictional reserve',id:'transfer:'+ST.season+':'+ST.matchDay+':'+name};
+  const player={name,role,skill,energy,value,selected:false,injured:false,source:candidate.fromClub?candidate.source:'fictional reserve',...(candidate.dateOfBirth?{dateOfBirth:candidate.dateOfBirth}:{}),id:'transfer:'+ST.season+':'+ST.matchDay+':'+name};
 
   const full=ST.players.length>=24,leaving=full?releaseCandidate(role):null;
   const consequence=full?(leaving?'Squad full: signing releases '+leaving.name+', '+ROLE_NAMES[leaving.role].toLowerCase()+', skill '+leaving.skill+'.':'Squad full: no player can be released.'):'';
