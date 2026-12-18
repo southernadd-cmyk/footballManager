@@ -27,6 +27,8 @@ jobs:
         with:
           node-version: '22'
       - run: node tools/build-spatial-worker.cjs
+      # Tag file addresses with content hashes so browsers fetch each release at once.
+      - run: node tools/stamp-assets.cjs .
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

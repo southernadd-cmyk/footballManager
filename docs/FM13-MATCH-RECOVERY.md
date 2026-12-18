@@ -64,6 +64,5 @@ The game follows the Switch hub's profile save contract v1 (`docs/PROTOCOL.md` i
 ## Not covered
 - Profile saves were checked with a stand-in hub page, not the real Switch hub, because the manifest's `hubs.switch` flag is still false and the game is not in that catalogue.
 - Clearing a hub slot is the hub's job (it removes keys under the profile prefix); the game adds nothing for that.
-- An old copy of `index.html` left in a browser cache would ignore `hubProfile` and use the shared save. The cache-busting point below applies here too.
-- The browser cached `spatial-worker.mjs` during local testing and served an older engine until it was forced to refetch. Released versions may need a cache-busting query on the worker and scripts, so players get the new engine after an update.
+- **Caching after an update:** the deploy now tags every script and the worker with a hash of its contents (`tools/stamp-assets.cjs`, run by `pages.yml`). A changed file therefore gets a new address and is fetched at once, while unchanged files stay cached. `index.html` itself is not tagged: GitHub Pages lets browsers keep it for up to 10 minutes. Until then the player gets the previous release as a consistent set, including its save handling.
 - The classic text match has no simulate option; it is already quick to play through.
