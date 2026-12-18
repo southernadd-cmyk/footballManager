@@ -362,5 +362,100 @@ replace(`        const direction = this.attackDirection(ballOwner.side);
 
 // Box deliveries are crosses/cutbacks, even when travelling to the far post.
 replace("if (lateralDistance > 30 && Math.abs(forwardValue) < 12 && pressure < 0.45)", "if (!targetZones.includes('box') && lateralDistance > 30 && Math.abs(forwardValue) < 12 && pressure < 0.45)");
+
+// FM13D: delivery quality, inferred flight, aerial contests and challenge pacing.
+replace(`        const quality = this.passQuality(owner, passDistance, pressure);
+        const inaccurate = this.random() > quality;
+        const route = this.passRoute(owner, targetPlayer);`,`        const route = this.passRoute(owner, targetPlayer);
+        const quality = this.eraDeliveryQuality(owner,passDistance,pressure,route);
+        const inaccurate = this.random() > quality;`);
+replace("    private passQuality(player: SimulatedPlayer",`    private eraDeliveryQuality(player: SimulatedPlayer,distance:number,pressure:number,route:string): number {
+        if (route!=='cross' && route!=='cutback') return this.passQuality(player,distance,pressure);
+        const delivery = route==='cross' ? player.attributes.crossing : (player.attributes.crossing+player.attributes.passing)/2;
+        return this.clamp(0.58+delivery/20*0.30+player.attributes.technique/20*0.15
+            +player.attributes.decisions/20*0.08-distance/170-pressure*0.17-player.injuryPerformancePenalty*0.16,0.35,0.94);
+    }
+
+    private passQuality(player: SimulatedPlayer`);
+replace("        const routeRisk = ['through_ball', 'cross', 'cutback', 'switch_of_play'].includes(route) ? 3 : 0;", "        const routeRisk = route==='cross' ? 1.5 : ['through_ball', 'switch_of_play'].includes(route) ? 3 : 0;");
+replace("    private detectPassOutcome(action: ActiveBallAction): RealTimeMatchEvent[] {",`    // The spatial engine is 2D; approximate height along the actual path.
+    // Do not allow ground interceptions or first touches at the apex.
+    private eraLofted(action: ActiveBallAction): boolean {
+        return action.route==='cross'||action.restartType==='corner'&&action.route!=='short_corner'
+            ||action.restartType==='goal_kick'&&action.route==='long_kick';
+    }
+    private eraFlightProgress(action: ActiveBallAction): number {
+        const origin=action.origin??action.from;
+        const dx=action.target.x-origin.x,dy=action.target.y-origin.y;
+        return this.clamp(((this.state.ball.x-origin.x)*dx+(this.state.ball.y-origin.y)*dy)/Math.max(1,dx*dx+dy*dy),0,1);
+    }
+    private eraFlightHeight(action: ActiveBallAction): number {
+        if(!this.eraLofted(action)) return 0;
+        const t=this.eraFlightProgress(action);
+        return 4*t*(1-t)*(action.route==='long_kick'?5.2:3.1);
+    }
+    private eraKeeperAttempts = new WeakSet<ActiveBallAction>();
+    private eraInterceptionAttempts = new WeakMap<ActiveBallAction,Set<string>>();
+
+    private detectPassOutcome(action: ActiveBallAction): RealTimeMatchEvent[] {`);
+replace("        const interferenceEvents = this.resolveOffsideInterference(action);", "        const height=this.eraFlightHeight(action);\n        const interferenceEvents = height<=2.5 ? this.resolveOffsideInterference(action) : [];");
+replace("        const aerialDuelEvent = this.detectAerialDuel(action);",`        if(this.eraLofted(action)&&height<=2.5&&this.eraFlightProgress(action)>0.65&&action.targetPlayer&&this.distance(action.targetPlayer,this.state.ball)<2.4){
+            const offside=this.resolveOffside(action.targetPlayer,action.offsideCandidateIds,action.from);
+            if(offside.length) return offside;
+        }
+        const aerialDuelEvent = this.detectAerialDuel(action);`);
+replace(`        const interceptor = this.playersAgainst(action.teamSide)
+            .filter((player) => this.distance(player, this.state.ball) < 1.8)`,`        let attempted=this.eraInterceptionAttempts.get(action);
+        if(!attempted){attempted=new Set<string>();this.eraInterceptionAttempts.set(action,attempted);}
+        const interceptor = this.playersAgainst(action.teamSide)
+            .filter((player) => height<=1.4 && player.onPitch&&!player.redCard&&player.injurySeverity!=='forced'
+                && (!this.eraLofted(action)||!attempted.has(player.id))&&this.distance(player, this.state.ball) < 1.8)`);
+replace("        if (interceptor && (action.inaccurate || this.random() < this.interceptionChance(interceptor, action))) {",`        if(interceptor) attempted.add(interceptor.id);
+        if (interceptor && (this.eraLofted(action) ? this.random() < this.clamp(this.interceptionChance(interceptor, action)*(action.inaccurate?1.45:1),0,0.92) : action.inaccurate || this.random()<this.interceptionChance(interceptor,action))) {`);
+replace("        if (action.targetPlayer && this.distance(action.targetPlayer, this.state.ball) < this.receiveZone(action)) {", "        if (height<=1.5 && action.targetPlayer && this.distance(action.targetPlayer, this.state.ball) < this.receiveZone(action)) {");
+replace("        if (!['corner', 'cross', 'cutback'].includes(action.restartType || action.route || '')) {", "        if (!this.eraLofted(action) || action.route==='long_kick' || this.eraKeeperAttempts.has(action) || this.eraFlightProgress(action)<0.6 || this.eraFlightHeight(action)>2.7) {");
+replace("this.distance(goalkeeper, this.state.ball) > 13", "this.distance(goalkeeper, this.state.ball) > 8.5");
+replace("        const claimChance = this.clamp(", "        this.eraKeeperAttempts.add(action);\n        const claimChance = this.clamp(");
+replace("        if (action.restartType !== 'goal_kick' || action.route !== 'long_kick' || !action.targetPlayer) {", "        if (!this.eraLofted(action) || !action.targetPlayer || this.eraFlightProgress(action)<0.65 || this.eraFlightHeight(action)>2.5) {");
+replace("        if (!opponent || this.distance(opponent, action.targetPlayer) > 5) {", "        if (!opponent || opponent.role===Position.GK || this.distance(opponent, action.targetPlayer) > 3.8 || this.distance(opponent,this.state.ball)>4) {");
+replace("            this.registerTouch(action.targetPlayer);\n\n            return this.createEvent('aerial_duel', action.targetPlayer, opponent, 'attacker_wins');",`            this.registerTouch(action.targetPlayer);
+            this.state.ball.x=action.targetPlayer.x;this.state.ball.y=action.targetPlayer.y;
+            this.recordSuccessfulPass(action.route||'open_play',action.targetPlayer);
+            this.eraLastPass={from:action.from.id,to:action.targetPlayer.id,possessionId:this.state.possession.id,time:this.state.time};
+
+            return this.createEvent('aerial_duel', action.targetPlayer, opponent, 'attacker_wins');`);
+replace("        this.registerTouch(opponent);\n\n        return this.createEvent('aerial_duel', opponent, action.targetPlayer, 'defender_wins');",`        this.registerTouch(opponent);
+        this.state.ball.x=opponent.x;this.state.ball.y=opponent.y;
+
+        return this.createEvent('aerial_duel', opponent, action.targetPlayer, 'defender_wins');`);
+// A failed tackle is a decision, not a fresh tackle every half-second.
+replace("        const defender = this.nearestOpponent(owner.side, owner);\n        const penaltyAreaChallenge",`        const defender = this.playersAgainst(owner.side).filter(p=>p.onPitch&&!p.redCard&&p.injurySeverity!=='forced'
+            && (p.role!==Position.GK||this.eraCanHandle(p,owner)))
+            .sort((a,b)=>this.distance(a,owner)-this.distance(b,owner))[0];
+        const penaltyAreaChallenge`);
+replace("        if (defender.actionCooldown > 0) {\n            return [];\n        }\n\n        const challengeEvent",`        if (defender.actionCooldown > 0) {
+            return [];
+        }
+        const d=this.attackDirection(owner.side);
+        const goalSide=(defender.x-owner.x)*d>=-0.25;
+        // A trailing defender can still challenge but is less effective and more prone to fouling.
+        const challengeEvent`);
+replace("0.04 + defender.attributes.tackling / 20 * 0.08 - owner.attributes.dribbling / 20 * 0.06 - defender.injuryPerformancePenalty * 0.04,\n            0.01,\n            0.12,",`0.07 + defender.attributes.tackling / 20 * 0.15 + defender.attributes.positioning/20*0.04
+                - owner.attributes.dribbling / 20 * 0.10 - defender.injuryPerformancePenalty * 0.08 - (goalSide?0:0.035),
+            0.025,
+            0.25,`);
+replace("            0.002\n            + defender.attributes.aggression / 20 * 0.008\n            + this.state.referee.strictness / 100 * 0.006\n            + defender.tackleTimingRisk * 0.005,\n            0.001,\n            0.012,",`            0.004
+            + defender.attributes.aggression / 20 * 0.018
+            + this.state.referee.strictness / 100 * 0.014
+            + defender.tackleTimingRisk * 0.012
+            + (goalSide?0:0.008),
+            0.002,
+            0.036,`);
+replace("        defender.actionCooldown = 0.55;", "        defender.actionCooldown = 1.8;");
+
+// Extra viable deliveries increase attacking time: demand a clearer shooting window.
+replace("            0.003,\n            distanceToGoal > 24 ? 0.004 : 0.045,\n        );", "            0.0015,\n            distanceToGoal > 24 ? 0.004 : 0.045,\n        ) * 0.48;");
+// With longer build-up, discourage immediately handing the ball straight back unless tightly pressed.
+replace("return Math.max(0,1-pressure*1.8)*6;", "return Math.max(0,1-pressure*1.35)*10;");
 fs.writeFileSync(file,source);
-console.log('Applied era rules, team shape and FM13C wide play and marking');
+console.log('Applied era rules, team shape and FM13D delivery and defensive decisions');
