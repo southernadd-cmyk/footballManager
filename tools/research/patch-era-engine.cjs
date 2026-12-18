@@ -36,5 +36,129 @@ replace("    private placePlayersForRestart(restart: RestartState, taker: Simula
 replace("pitch.goalWidth * 3.2 * (1.08 - quality)","pitch.goalWidth * 2.0 * (1.08 - quality)");
 replace("0.48 + goalkeeperQuality * 0.34 - action.quality * 0.28, 0.34, 0.82","0.32 + goalkeeperQuality * 0.32 - action.quality * 0.30, 0.18, 0.72");
 replace("if (inGoalFrame && this.random() > saveChance)","if (inGoalFrame && (!goalkeeper || this.random() > saveChance))");
+// FM13A: maintain a recognisable team shape, with assigned press/recovery duties.
+// These changes operate on simulation intents, not rendered player coordinates.
+replace('    private decidePlayerIntents(): void {', `    // One designated challenger per side. A two-metre preference for the
+    // existing challenger prevents rapid hand-offs between equally close players.
+    private eraChallenger: Record<TeamSide, string | null> = {home:null,away:null};
+
+    private eraAssignChallengers(): void {
+        const owner = this.state.ball.owner;
+        const ball = this.state.secondBall || this.state.ball;
+        const pass = this.state.activeBallAction?.type === 'pass' ? this.state.activeBallAction : null;
+        for (const side of ['home','away'] as TeamSide[]) {
+            if (owner?.side === side || (!owner && pass?.teamSide === side)) {
+                this.eraChallenger[side] = null;
+                continue;
+            }
+            const eligible = this.playersForSide(side).filter(p =>
+                p.onPitch && !p.redCard && p.injurySeverity !== 'forced'
+                && (p.role !== Position.GK || this.eraCanHandle(p,ball))
+                && (!owner || this.distance(p,owner) < this.pressDistance(p,owner))
+            ).sort((a,b)=>this.distance(a,ball)-this.distance(b,ball));
+            const nearest = eligible[0];
+            const previous = eligible.find(p=>p.id===this.eraChallenger[side]);
+            this.eraChallenger[side] = nearest
+                ? (previous && this.distance(previous,ball)<=this.distance(nearest,ball)+2 ? previous.id : nearest.id)
+                : null;
+        }
+    }
+
+    private decidePlayerIntents(): void {
+        this.eraAssignChallengers();`);
+replace('        const distanceToBall = this.distance(player, this.state.ball);\n        const closest = this.closestPlayerTo(player.side, this.state.ball);\n\n        if (closest === player || distanceToBall < 8) {',
+        '        if (this.eraChallenger[player.side] === player.id) {');
+replace(`        const distanceToBall = this.distance(player, secondBall);
+        const closestTeamPlayer = this.closestPlayerTo(player.side, secondBall);
+        const closestPlayer = this.closestPlayer(secondBall);
+        const anticipation = player.attributes.anticipation / 20;
+        const aggression = player.attributes.aggression / 20;
+        const canContest = distanceToBall < 14 + (anticipation + aggression) * 3;
+
+        if (closestTeamPlayer === player || (closestPlayer === player && canContest) || distanceToBall < 7) {`,
+        `        const anticipation = player.attributes.anticipation / 20;
+        if (this.eraChallenger[player.side] === player.id) {`);
+replace('        const pressDistance = this.pressDistance(player, ballOwner);\n\n        if (this.distance(player, ballOwner) < pressDistance) {',
+        '        if (this.eraChallenger[player.side] === player.id) {');
+replace('        if (defencePositions.includes(player.role) && this.distance(player, ballOwner) < 22) {',
+        '        if (defencePositions.includes(player.role) && this.distance(player, ballOwner) < 18) {');
+replace(`            x: ballOwner.x + direction * 4,
+            y: ballOwner.y,`,
+        `            x: player.target.x + this.clamp(ballOwner.x - player.target.x + direction * 4, -8, 8),
+            y: player.target.y + this.clamp((ballOwner.y - player.target.y) * 0.33, -6, 6),`);
+replace(`            x: (player.target.x + ballOwner.x) / 2,
+            y: (player.target.y + ballOwner.y) / 2,`,
+        `            x: player.target.x + this.clamp((ballOwner.x - player.target.x) * 0.24, -7, 7),
+            y: player.target.y + this.clamp((ballOwner.y - player.target.y) * 0.22, -6, 6),`);
+replace('const towardBall = this.distance(player, ball) < 24 ? 0.18 : 0.08;',
+        'const towardBall = hasBall ? 0.06 : 0.12;');
+replace('                player.target = this.clampPoint(target);',
+        `                // Keep wide lanes open and centre-backs behind the play.
+                if (player.role === Position.GK) {
+                    const depth = direction > 0 ? ball.x : pitch.length-ball.x;
+                    target.x = direction > 0 ? this.clamp(3+depth*0.07,3,9) : pitch.length-this.clamp(3+depth*0.07,3,9);
+                    target.y = pitch.width/2 + this.clamp((ball.y-pitch.width/2)*0.18,-4,4);
+                }
+                player.target = this.clampPoint(target);`);
+replace('        if (this.isWideDefender(player) && distanceToBall < 34 && player.x * direction <= ballOwner.x * direction) {',
+        `        if (player.role === Position.GK) return this.intent('hold_shape',{...player.target},{duration:2,urgency:0.35});
+        const sameFlank = (player.target.y<pitch.width/2)===(ballOwner.y<pitch.width/2);
+        const runner = this.playersForSide(player.side).filter(p=>p!==ballOwner&&p.onPitch&&!p.redCard&&p.injurySeverity!=='forced'&&midfieldPositions.includes(p.role))
+            .sort((a,b)=>this.distance(a.target,ballOwner)-this.distance(b.target,ballOwner))[0];
+        if (this.isWideDefender(player) && sameFlank && this.isWideCarrier(ballOwner) && distanceToBall < 26 && player.x * direction <= ballOwner.x * direction) {`);
+replace('if (midfieldPositions.includes(player.role) && this.isWideCarrier(ballOwner) && advancedBall && distanceToBall < 30)',
+        'if (player === runner && sameFlank && this.isWideCarrier(ballOwner) && advancedBall && distanceToBall < 24)');
+replace('if (midfieldPositions.includes(player.role) && advancedBall)',
+        'if (player === runner && advancedBall && distanceToBall < 24)');
+replace('if (attackPositions.includes(player.role) && distanceToBall > 12)',
+        'if (attackPositions.includes(player.role) && distanceToBall > 12 && (player.x-ballOwner.x)*direction < 23)');
+replace(`        const laneOffset = player.y < ballOwner.y ? -5 : 5;
+
+        return this.clampPoint({
+            x: player.target.x + direction * 5,
+            y: player.target.y + laneOffset,
+        });`,
+        `        const laneOffset = player.target.y < ballOwner.y ? -4 : 4;
+        const behind = defencePositions.includes(player.role) ? -3 : 3;
+        return this.clampPoint({
+            x: player.target.x + direction * behind,
+            y: player.target.y + laneOffset,
+        });`);
+replace(`        return this.clampPoint({
+            x: player.x + direction * 16,
+            y: player.y + (pitch.width / 2 - player.y) * 0.25,
+        });`,
+        `        const ball = this.state.ball;
+        const defenders = this.playersAgainst(player.side).map(p=>p.x*direction).sort((a,b)=>b-a);
+        const line = Math.max(ball.x*direction,defenders[1]??ball.x*direction);
+        const ahead = Math.min(player.target.x*direction+10,ball.x*direction+24,line-1);
+        return this.clampPoint({
+            x: ahead*direction,
+            y: player.target.y,
+        });`);
+// Gentle teammate separation on non-contesting movement only. No player is
+// teleported and opposing players may still challenge, intercept and tackle.
+replace(`            const intentTarget = player.currentIntent.target;
+            const speed = this.playerSpeed(player);`,
+        `            let intentTarget = player.currentIntent.target;
+            const protectedIntents: PlayerIntentType[] = ['press','recover','attack_second_ball','receive_pass','dribble','pass','shoot'];
+            if (player !== this.state.ball.owner && !protectedIntents.includes(player.currentIntent.type)) {
+                let dx=0,dy=0;
+                for (const mate of this.playersForSide(player.side)) {
+                    if (mate===player || !mate.onPitch || mate.redCard) continue;
+                    const x=player.x-mate.x,y=player.y-mate.y,d=Math.hypot(x,y);
+                    if (d>=3) continue;
+                    if (d<0.001) {dy += player.id < mate.id ? -3 : 3;continue;}
+                    dx += x/d*(3-d);dy += y/d*(3-d);
+                }
+                intentTarget=this.clampPoint({x:intentTarget.x+this.clamp(dx,-3,3),y:intentTarget.y+this.clamp(dy,-3,3)});
+            }
+            const speed = this.playerSpeed(player);`);
+// Allow the receiver to take a touch and give the rest of the team time to
+// move. Prefer progressive passes when not under pressure rather than
+// repeatedly playing short passes between the same nearby players.
+replace('const passChance = 0.12 + tempo * 0.22 + this.stylePassFrequencyBonus(tactics.style);','const passChance = this.clamp(0.035 + tempo * 0.085 + this.stylePassFrequencyBonus(tactics.style)*0.35 + this.pressureAround(player)*0.035,0.035,0.19);');
+replace('receiver.actionCooldown = roll < firstTouchChance * 0.82 ? 0.18 : 0.45;','receiver.actionCooldown = roll < firstTouchChance * 0.82 ? 0.75 : 1.1;');
+replace('const forwardWeight = pressure > 0.45 ? -0.12 : 0.08 + tempo * 0.12 + directness * 0.1;','const forwardWeight = pressure > 0.45 ? -0.08 : 0.18 + tempo * 0.16 + directness * 0.12;');
 fs.writeFileSync(file,source);
-console.log('Applied FM06A.4B kick-off and goal-line fixes');
+console.log('Applied era rules and FM13A team shape / possession tempo fixes');

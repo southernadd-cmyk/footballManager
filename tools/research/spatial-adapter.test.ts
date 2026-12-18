@@ -25,9 +25,10 @@ import vm from 'node:vm';
 const ctx=vm.createContext({});
 for(const file of ['fm-data.js','fm-era.js'])vm.runInContext(readFileSync('../'+file,'utf8'),ctx);
 const fixtures=vm.runInContext(`Object.keys(FORMATIONS).map(formation=>{
- const players=makeSquad('Liverpool',1);if(!pickFormation(players,formation))throw Error('Unavailable '+formation);
+ const homeName=formation==='4-2-4'?'Arsenal':'Liverpool';
+ const players=makeSquad(homeName,1);if(!pickFormation(players,formation))throw Error('Unavailable '+formation);
  const away=makeSquad('Everton',1);pickFormation(away,'4-4-2');
- return {home:{name:'Liverpool',formation,players,tactics:{style:'attacking',length:'short',height:'ground',marking:'man'}},away:{name:'Everton',formation:'4-4-2',players:away}};
+ return {home:{name:homeName,formation,players,tactics:{style:'attacking',length:'short',height:'ground',marking:'man'}},away:{name:'Everton',formation:'4-4-2',players:away}};
 })`,ctx);
 for(const f of fixtures){
  const h=mapSide(f.home,true);assert.equal(h.ordered.length,11);
