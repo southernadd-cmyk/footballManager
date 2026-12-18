@@ -13,9 +13,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/baseline.test.cjs tests/match-view.test.cjs
+      - run: node --test tests/baseline.test.cjs tests/match-view.test.cjs tests/roster-integration.test.cjs
 
       - run: node research/build-opening-squads.cjs --check
+      - run: node research/preview-roster-integration.cjs --check
       - run: node tools/roster-audit.cjs
       - run: node tools/engine-benchmark.cjs
       - run: node tools/season-benchmark.cjs
