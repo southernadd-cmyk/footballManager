@@ -323,7 +323,7 @@ test('classic theme: status bar on career screens, plain labels, accessible high
  assert.ok(html.includes("${me ? ' ★' : ''}"));
  assert.match(html,/\.btn\.scan-hi,\.player-card\.scan-hi\{outline:4px solid var\(--accent\)!important/,'thick scan outline');
  assert.match(html,/\.btn\{padding:10px 14px;margin:5px 0;min-height:44px\}/,'44px targets');
- assert.deepEqual(JSON.parse(g("JSON.stringify(CAREER_SCREENS)")),['s-squad','s-prematch','s-table','s-hub','s-transfers','s-finances']);
+ assert.deepEqual(JSON.parse(g("JSON.stringify(CAREER_SCREENS)")),['s-squad','s-prematch','s-table','s-hub','s-transfers','s-finances','s-contracts']);
  // The bar summarises the club; the hub office shows the next match and league position.
  assert.ok(html.includes('<div id="career-bar" hidden></div>'));
  assert.ok(html.includes("item('Balance',money(ST.balance),ST.balance<0?'bad':'')"));
@@ -359,4 +359,34 @@ test('choosing a squad player keeps the scan on that player and says what change
  assert.equal(g(`scanPrefs.speech=false;const item=n=>({n,classList:{contains:()=>false,remove(){},toggle(){}},dataset:{speak:n}});const a=item('A'),b=item('B'),c=item('C');
   let status='';document.getElementById=id=>id==='scan-status'?{set textContent(v){status=v;}}:null;
   startScan([a,b,c],b,'B selected. 9 of 11 picked');const kept=scanIdx+':'+status;startScan([a,b,c]);kept+'|'+scanIdx`),'1:B selected. 9 of 11 picked|-1');
+});
+
+test('FM14 money rules: release pays ten weeks, academy players leave free, sales fetch 85% of value, prize money falls to nothing',()=>{const g=game();
+ assert.deepEqual(JSON.parse(g(`const p={role:'M',skill:12,value:100000},a={role:'M',skill:5,source:'academy',temporary:true};
+  JSON.stringify([releaseCost(p,2),weeklyWage(p,2)*10,releaseCost(a,2),saleValue(p,2),saleValue(a,2),prizeMoney(1,24,1),prizeMoney(24,24,1),prizeMoney(12,24,4),promotionBonus(2)])`)),
+  [JSON.parse(g("weeklyWage({skill:12},2)*10")),JSON.parse(g("weeklyWage({skill:12},2)*10")),0,85000,0,500000,0,16000,100000]);
+});
+
+test('FM14 squad registration: every club can be trimmed to 24 players and 3 keepers, academy players first, never below a playable squad',()=>{const g=game();
+ assert.equal(g(`Object.values(DIVS).flat().every(t=>{ST=freshState(t);const plan=trimPlan(ST.players,ST.division),left=ST.players.filter(p=>!plan.includes(p)),ex=squadExcess(left);
+  const academyFirst=plan.every((p,i)=>!plan.slice(i+1).some(q=>isTemporary(q)&&!isTemporary(p)&&p.role!=='GK'));
+  return ex.players===0&&ex.keepers===0&&left.filter(p=>p.role==='GK').length>=MIN_KEEPERS&&Object.keys(FORMATIONS).some(f=>formationAvailable(left,f))&&academyFirst;})`),true);
+ // Man Utd start with 31 players and 5 keepers.
+ assert.equal(g("ST=freshState('Man Utd');const ex=squadExcess(ST.players);ex.players+':'+ex.keepers"),'7:2');
+ assert.equal(g("trimPlan(ST.players,ST.division).filter(p=>p.role==='GK').length>=2"),true);
+});
+
+test('FM14 a player may not leave if it breaks the squad, and signings never release the new arrival',()=>{const g=game();
+ assert.match(g("ST=freshState('Exeter');const gk=ST.players.filter(p=>p.role==='GK');while(gk.length>2)ST.players.splice(ST.players.indexOf(gk.pop()),1);leaveBlock(ST.players,gk[0])"),/two goalkeepers/);
+ assert.match(g("ST.players=ST.players.slice(0,16);leaveBlock(ST.players,ST.players.find(p=>p.role!=='GK'))"),/below 16/);
+ assert.equal(g("ST=freshState('Liverpool');const c=releaseCandidate('M');c&&c.id!=='arrival'&&!c.selected"),true);
+ // A temporary academy player goes before any professional.
+ assert.equal(g("ST=freshState('Hartlepool');const kid={...academyPlayer(ST.teamName,4,'D',ST.players,'test1'),selected:false};ST.players.push(kid);releaseCandidate('A')===kid"),true);
+});
+
+test('FM14 emergency cover returns to the academy once the regulars can play, and the season prize is paid once',()=>{const g=game();
+ assert.equal(g("ST=freshState('Exeter');ST.players.filter(p=>p.role==='GK').forEach(p=>p.suspension=2);const added=disciplinaryCover(ST.players,ST.teamName,ST.division);const stays=coverNoLongerNeeded(ST.players).length;ST.players.forEach(p=>{if(!p.disciplinaryCover)p.suspension=0;});added>0&&stays===0&&coverNoLongerNeeded(ST.players).length===added"),true);
+ assert.ok(html.includes("if(started)return;started=true;\n    ST.balance+=prize+bonus;"));
+ assert.ok(html.includes("if(ST.balance<0){\n    const text=embargoText();"),'overdrawn clubs cannot sign players');
+ assert.ok(html.includes("const b1 = over?btn('Register squad: release '"),'an oversized squad registers before playing');
 });
