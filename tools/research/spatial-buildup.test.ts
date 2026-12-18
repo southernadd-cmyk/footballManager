@@ -72,6 +72,6 @@ for(const seed of [42,43,44,45,46,47]){
 }
 console.log(JSON.stringify({passes,receives,interceptions,backward,forward,through,cross,shots,goals,returnPasses}));
 // Guard against regression to sterile passing; not real-world calibration.
-assert.ok(through>=1&&shots>=25&&passes>500&&passes<2500);
+assert.ok(through>=1&&cross>=5&&shots>=25&&passes>500&&passes<2500);
 assert.ok(interceptions/passes<0.12&&backward/passes<0.53&&returnPasses/passes<0.28);
 console.log('Build-up and progression regression passed');

@@ -257,5 +257,110 @@ replace(`return ownerProgress > 8
             && this.eraLaneRisk(owner,target)<0.6
             && this.distance(target,this.nearestOpponent(owner.side,target)??goal)>2.2;`);
 replace("return 12 + this.runnerSeparation(target) * 2;","return 10 + this.clamp(this.runnerSeparation(target),0,4)*1.5;");
+
+// FM13C: preserve flank lanes, support overlaps and attack crosses with distinct runners.
+replace("        const insideTarget = this.isWideCarrier(player) && this.hasOverlappingSupport(player);",`        const progress = direction > 0 ? player.x : pitch.length-player.x;
+        const wide = this.isWideCarrier(player);
+        const flankRunner = this.eraFlankRole(player.role) || this.isWideDefender(player);
+        const outsideY = player.y<pitch.width/2 ? 8 : pitch.width-8;
+        const insideTarget = wide && progress>65 && this.hasOverlappingSupport(player);
+        const carryWide = flankRunner && wide && !insideTarget && progress<98;`);
+replace("y: player.y + (pitch.width / 2 - player.y) * (insideTarget ? 0.55 : 0.2),",`y: carryWide ? player.y+(outsideY-player.y)*0.55 : player.y + (pitch.width / 2 - player.y) * (insideTarget ? 0.4 : 0.2),`);
+replace("&&midfieldPositions.includes(p.role))", "&&midfieldPositions.includes(p.role)&&!this.eraFlankRole(p.role))");
+replace("distanceToBall < 26 && player.x * direction <= ballOwner.x * direction", "distanceToBall < 28 && (player.x-ballOwner.x)*direction <= 9 && (ballOwner.x-pitch.length/2)*direction > -18 && (ballOwner.x-pitch.length/2)*direction < 39");
+replace("        if (player === runner && sameFlank",`        if (this.eraFlankRole(player.role)) {
+            return this.intent('drift_wide', this.driftWideTarget(player,ballOwner), {
+                duration:3, urgency:0.68, tacticalRisk:0.34,
+            });
+        }
+        if (this.eraCentralForward(player.role) && this.isWideCarrier(ballOwner) && (ballOwner.x-pitch.length/2)*direction>12) {
+            return this.intent('make_forward_run', this.eraCrossRunTarget(player,ballOwner), {
+                duration:3, urgency:0.8, tacticalRisk:0.5,
+            });
+        }
+
+        if (player === runner && sameFlank`);
+replace("this.driftWideTarget(player),", "this.driftWideTarget(player,ballOwner),");
+replace("            return { ...selected.slot.point };",`            const point={...selected.slot.point};
+            if (this.eraCentralForward(role)) point.y = pitch.width/2+(point.y-pitch.width/2)*0.52;
+            return point;`);
+replace("const outsideLane = player.y < pitch.width / 2 ? 5 : pitch.width - 5;", "const outsideLane = player.target.y < pitch.width / 2 ? 4 : pitch.width - 4;");
+replace("x: Math.max(player.target.x * direction, ballOwner.x * direction + 12) * direction,", "x: Math.min(this.eraOnsideLine(player.side,ballOwner)-1,Math.max(player.target.x*direction,ballOwner.x*direction+12))*direction,");
+replace(`    private driftWideTarget(player: SimulatedPlayer): Vector2 {
+        const wideY = player.y < pitch.width / 2 ? 8 : pitch.width - 8;
+
+        return this.clampPoint({
+            x: player.target.x,
+            y: wideY,
+        });
+    }`,`    private eraFlankRole(role: Position): boolean {
+        return [Position.LM,Position.RM,Position.LW,Position.RW].includes(role);
+    }
+
+    private eraCentralForward(role: Position): boolean {
+        return [Position.LF,Position.RF,Position.CF,Position.ST].includes(role);
+    }
+
+    private eraOnsideLine(side: TeamSide, ball: Vector2): number {
+        const d=this.attackDirection(side);
+        const defenders=this.playersAgainst(side).filter(p=>p.onPitch&&!p.redCard).map(p=>p.x*d).sort((a,b)=>b-a);
+        return Math.max(ball.x*d,defenders[1]??ball.x*d,pitch.length/2*d);
+    }
+
+    private eraCrossRunTarget(player: SimulatedPlayer,owner: SimulatedPlayer): Vector2 {
+        const d=this.attackDirection(player.side);
+        const goal=this.goalCenterAgainst(player.side);
+        const y=pitch.width/2+(player.target.y<pitch.width/2?-9:9);
+        return this.clampPoint({
+            x: Math.min(goal.x*d-10,owner.x*d+18,this.eraOnsideLine(player.side,owner)-1)*d,
+            y: Math.abs(player.target.y-pitch.width/2)<3 ? pitch.width/2 : y,
+        });
+    }
+
+    private driftWideTarget(player: SimulatedPlayer,owner: SimulatedPlayer): Vector2 {
+        const wideY = player.target.y < pitch.width / 2 ? 8 : pitch.width - 8;
+        const d=this.attackDirection(player.side);
+        const goal=this.goalCenterAgainst(player.side);
+        const x=Math.min(goal.x*d-7,this.eraOnsideLine(player.side,owner)-1,Math.max(player.target.x*d,owner.x*d+9));
+        return this.clampPoint({x:x*d,y:wideY});
+    }`);
+replace("                    + this.passRouteSelectionBonus(route, owner, player)",`                    + (this.eraFlankRole(player.role) && !this.isWideCarrier(owner) && this.isWideCarrier(player) && forwardValue > 1 && opponentDistance>3 ? 5 : 0)
+                    + this.passRouteSelectionBonus(route, owner, player)`);
+replace("            return isAhead && this.distance(teammate, player) < 18;", "            return isAhead && teammate.onPitch && !teammate.redCard && (teammate.target.y<pitch.width/2)===(player.y<pitch.width/2) && Math.abs(teammate.y-pitch.width/2)>Math.abs(player.y-pitch.width/2) && this.distance(teammate, player) < 18;");
+// Assign distinct runners to defenders, without creating additional ball chasers.
+replace("    private decidePlayerIntents(): void {",`    private eraMarkers = new Map<string,SimulatedPlayer>();
+    private eraAssignMarkers(owner: SimulatedPlayer|null): void {
+        this.eraMarkers.clear();
+        if (!owner) return;
+        const d=this.attackDirection(owner.side);
+        if ((owner.x-pitch.length/2)*d < -5) return;
+        const defenders=this.playersAgainst(owner.side).filter(p=>defencePositions.includes(p.role)&&p.onPitch&&!p.redCard&&p.injurySeverity!=='forced'&&p.id!==this.eraChallenger[p.side]);
+        const runners=this.playersForSide(owner.side).filter(p=>p!==owner&&p.role!==Position.GK&&p.onPitch&&!p.redCard&&p.injurySeverity!=='forced'&&(p.x-pitch.length/2)*d>0);
+        const pairs=defenders.flatMap(p=>runners.map(r=>({p,r,cost:this.distance(p.target,r)}))).filter(pair=>pair.cost<18).sort((a,b)=>a.cost-b.cost);
+        const used=new Set<string>();
+        for (const {p,r} of pairs) {
+            if (this.eraMarkers.has(p.id)||used.has(r.id)) continue;
+            this.eraMarkers.set(p.id,r);used.add(r.id);
+        }
+    }
+
+    private decidePlayerIntents(): void {`);
+replace("        this.eraAssignChallengers();\n        const ballOwner = this.state.ball.owner;", "        this.eraAssignChallengers();\n        const ballOwner = this.state.ball.owner;\n        this.eraAssignMarkers(ballOwner);");
+replace("defencePositions.includes(player.role) && this.distance(player, ballOwner) < 18", "this.eraMarkers.has(player.id)");
+replace(`        const direction = this.attackDirection(ballOwner.side);
+
+        return this.clampPoint({
+            x: player.target.x + this.clamp(ballOwner.x - player.target.x + direction * 4, -8, 8),
+            y: player.target.y + this.clamp((ballOwner.y - player.target.y) * 0.33, -6, 6),
+        });`,`        const direction = this.attackDirection(ballOwner.side);
+        const runner=this.eraMarkers.get(player.id);
+        if (!runner) return {...player.target};
+        return this.clampPoint({
+            x: player.target.x + this.clamp(runner.x - player.target.x + direction * 2, -9, 9),
+            y: player.target.y + this.clamp(runner.y - player.target.y, -7, 7),
+        });`);
+
+// Box deliveries are crosses/cutbacks, even when travelling to the far post.
+replace("if (lateralDistance > 30 && Math.abs(forwardValue) < 12 && pressure < 0.45)", "if (!targetZones.includes('box') && lateralDistance > 30 && Math.abs(forwardValue) < 12 && pressure < 0.45)");
 fs.writeFileSync(file,source);
-console.log('Applied era rules, team shape and FM13B possession intelligence');
+console.log('Applied era rules, team shape and FM13C wide play and marking');
