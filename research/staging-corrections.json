@@ -303,6 +303,35 @@
         "https://www.wrexhamafcarchive.co.uk/matchdetails.php?id=2567"
       ],
       "note": "Career sources identify right winger or midfielder; 18 August 1990 preseason lineup lists him at number seven. Retain wing-back cover as defensive secondary."
+    },
+    {
+      "club": "Coventry",
+      "name": "Keith Waugh",
+      "before": {
+        "confidence": "provisional"
+      },
+      "after": {
+        "confidence": "confirmed"
+      },
+      "sources": [
+        "https://cdn.hattersheritage.co.uk/archive/1990-91%2BSeason%2BDONE/Matches/M3953%2BCoventry%2BCity%2Bv%2BLuton%2BTown/Programme/Programme.pdf#page=11"
+      ],
+      "note": "Contemporary Coventry programme dates his signing to August 1989 and his Watford loan to December 1990; senior membership at cutoff confirmed. Do not invent a specific signing day."
+    },
+    {
+      "club": "QPR",
+      "name": "Jan Stejskal",
+      "before": {
+        "confidence": "unresolved"
+      },
+      "after": {
+        "confidence": "unresolved"
+      },
+      "sources": [
+        "https://cdn.hattersheritage.co.uk/archive/1991-92%2BSeason%2BDONE/Matches/M3971%2BLuton%2BTown%2Bv%2BQueens%2BPark%2BRangers/Programme/Programme.pdf#page=9",
+        "https://www.11v11.com/players/jan-stejskal-27125/"
+      ],
+      "note": "1991/92 programme describes agreement after the World Cup but delayed arrival in England until October; 11v11 dates the Sparta departure to October 1. Remains withheld for cutoff playing eligibility."
     }
   ]
 }
