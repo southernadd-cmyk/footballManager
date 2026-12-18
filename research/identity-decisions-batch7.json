@@ -1,0 +1,60 @@
+{
+  "cutoff": "1990-08-25",
+  "method": "External sources inspected; corroboration not exhaustive registration audit.",
+  "decisions": [
+    {
+      "name": "Matt Bryant",
+      "dateOfBirth": "1970-09-21",
+      "playingClub": "Walsall",
+      "parentClub": "Bristol City",
+      "otherCandidateClubs": [
+        "Bristol City"
+      ],
+      "note": "Soccerbase dates loan start 24 August 1990; end date differs from staged record, leave end unresolved.",
+      "sources": [
+        "https://www.soccerbase.com/players/player.sd?player_id=1086"
+      ]
+    },
+    {
+      "name": "Paul Eshelby",
+      "dateOfBirth": "1970-05-29",
+      "playingClub": "Exeter",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Scarborough"
+      ],
+      "note": "Exeter club archive dates arrival December 1989 and departure to Scarborough March 1991.",
+      "sources": [
+        "https://grecianarchive.exeter.ac.uk/items/show/1540"
+      ]
+    },
+    {
+      "name": "Darren Boughey",
+      "dateOfBirth": "1970-11-30",
+      "playingClub": "Stoke",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Exeter",
+        "Wigan"
+      ],
+      "note": "Exeter club archive dates Stoke professional contract July 1989, Wigan loan January 1991 and Exeter loan March 1991. Correct club absent from original conflict group.",
+      "sources": [
+        "https://grecianarchive.exeter.ac.uk/items/show/452"
+      ]
+    },
+    {
+      "name": "Kevin MacDonald",
+      "dateOfBirth": "1960-11-22",
+      "playingClub": "Coventry",
+      "parentClub": null,
+      "otherCandidateClubs": [
+        "Cardiff"
+      ],
+      "note": "Liverpool history archive dates Cardiff loan to 1991; broader year range elsewhere is less precise. Preferred assignment corroborated, exact loan start unverified.",
+      "sources": [
+        "https://www.lfchistory.net/players/365",
+        "https://www.liverpoolfc.com/kevin-macdonald"
+      ]
+    }
+  ]
+}
