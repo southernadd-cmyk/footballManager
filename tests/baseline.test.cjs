@@ -261,7 +261,7 @@ test('Deploy tags every script and the worker with a hash of its contents',()=>{
   fs.writeFileSync(path.join(dir,'index.html'),html.replace('src="fm-era.js"','src="https://cdn.test/fm-era.js"'));
   assert.throws(()=>stamp(dir),/Not a local script/);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
- assert.match(fs.readFileSync('.github/workflows/pages.yml','utf8'),/build-spatial-worker\.cjs\r?\n(?:.*\r?\n)*?\s+- run: node tools\/stamp-assets\.cjs \.\r?\n\s+- uses: actions\/configure-pages/,'deploy stamps after building the worker');
+ assert.match(fs.readFileSync('.github/workflows/pages.yml','utf8'),/build-spatial-worker\.cjs --test\r?\n(?:.*\r?\n)*?\s+- run: node tools\/stamp-assets\.cjs \.\r?\n\s+- uses: actions\/configure-pages/,'deploy stamps after building the worker');
  assert.ok(!/\?v=/.test(html),'committed page keeps plain addresses');
 });
 
@@ -329,4 +329,34 @@ test('classic theme: status bar on career screens, plain labels, accessible high
  assert.ok(html.includes("item('Balance',money(ST.balance),ST.balance<0?'bad':'')"));
  assert.ok(html.includes('aria-label="Next match"')&&html.includes('aria-label="Club status"'));
  assert.ok(html.includes('aria-label="Morale ${ST.morale} out of 20"'));
+});
+
+test('league zones follow division rules: no promotion from Division 1, no relegation from Division 4',()=>{const g=game();
+ assert.deepEqual(JSON.parse(g("JSON.stringify([1,2,3,4].map(d=>[0,1,2,21,22,23].map(i=>tableZone(i,24,d))))")),[
+  [null,null,null,null,'relegation','relegation'],
+  ['promotion','promotion',null,null,'relegation','relegation'],
+  ['promotion','promotion',null,null,'relegation','relegation'],
+  ['promotion','promotion',null,null,null,null]]);
+ // The table marks zones with an arrow and spoken text as well as colour; season end uses the same rule.
+ assert.ok(html.includes('<span class="sr">, ${zone} place</span>'));
+ assert.ok(html.includes("const zone=tableZone(pos-1,total,ST.division);"));
+});
+
+test('screens that reuse a layout show their own title and the original returns afterwards',()=>{const g=game();
+ assert.equal(g(`const h={dataset:{},innerHTML:'Pre-Match',set textContent(v){this.innerHTML=v;}};const screens={'s-prematch':{classList:{add(){},remove(){}},querySelector:()=>h}};
+  document.getElementById=id=>screens[id]||null;document.querySelectorAll=()=>[];window={scrollTo(){}};
+  const seen=[];showScreen('s-prematch','Cup Competitions');seen.push(h.innerHTML);showScreen('s-prematch');seen.push(h.innerHTML);seen.join('|')`),'Cup Competitions|Pre-Match');
+ assert.ok(html.includes("showScreen('s-prematch','Match Tactics')")&&html.includes("showScreen('s-squad','Formation')"));
+});
+
+test('classic commentary never has a player passing to himself',()=>{const g=game();
+ assert.equal(g(`const teams=Object.keys(OPENING_SQUADS);let self=0,passes=0;for(let i=0;i<120;i++){const a=makeSquad(teams[i%92],1).filter(p=>p.selected),b=makeSquad(teams[(i*7+3)%92],1).filter(p=>p.selected);
+  for(const half of [1,2])for(const e of matchHalf({ours:{name:'A',players:a},theirs:{name:'B',players:b},half,seed:i*31+half}).events)if(e.kind==='pass'||e.kind==='cross'){passes++;if(e.actorId===e.targetId)self++;}}
+  passes>500&&self===0`),true);
+});
+
+test('choosing a squad player keeps the scan on that player and says what changed',()=>{const g=game();
+ assert.equal(g(`scanPrefs.speech=false;const item=n=>({n,classList:{contains:()=>false,remove(){},toggle(){}},dataset:{speak:n}});const a=item('A'),b=item('B'),c=item('C');
+  let status='';document.getElementById=id=>id==='scan-status'?{set textContent(v){status=v;}}:null;
+  startScan([a,b,c],b,'B selected. 9 of 11 picked');const kept=scanIdx+':'+status;startScan([a,b,c]);kept+'|'+scanIdx`),'1:B selected. 9 of 11 picked|-1');
 });

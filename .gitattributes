@@ -1,0 +1,4 @@
+# Keep LF on every platform so the --check scripts, hashes and source-text tests match CI.
+* text=auto eol=lf
+# Raw research input, kept byte-for-byte (its integrity hash covers the CRLF endings).
+research/staging/squads_1990_91.csv -text
