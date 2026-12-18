@@ -140,7 +140,15 @@ function buildOpeningSquads(raw, corrections, conflicts, batches, reserves, supp
     assert(divisions.has(r.club)&&["GK","D","M","A"].includes(r.position),`Bad supplemental club or position ${r.name}`);
     assert(/^\d{4}-\d{2}-\d{2}$/.test(r.dateOfBirth)&&/^\d{4}(-\d{2})?$/.test(r.joinedPeriod)&&r.joinedPeriod<=cutoff.slice(0,7),`Bad supplemental dates ${r.name}`);
     assert(r.sources.length>0&&r.sources.every(s=>s.startsWith("https://"))&&r.note&&r.membershipBasis,`Missing supplemental evidence ${r.name}`);
-    assert(!rows.some(c=>norm(c.name)===norm(r.name))&&!candidates.some(c=>norm(c.name)===norm(r.name)),`Supplemental identity collision ${r.name}`);
+    const sameNameRows=rows.filter(c=>norm(c.name)===norm(r.name));
+    assert(!candidates.some(c=>norm(c.name)===norm(r.name)),`Supplemental identity collision ${r.name}`);
+    if(r.recoveredLaterClub){
+      // The historical club is evidenced independently. Never re-enable the later-club row.
+      assert(r.recoveredLaterClub!==r.club&&sameNameRows.length===1,`Later-club recovery collision ${r.name}`);
+      const old=sameNameRows[0];
+      assert(old.club===r.recoveredLaterClub&&old.dateOfBirth===r.dateOfBirth&&old.position===r.position&&old.openingDayMember===false&&old.dateJoined>cutoff&&used.has(old),`Later-club recovery precondition ${r.name}`);
+      assert(excluded.some(e=>e.name===old.name&&e.club===old.club&&e.reason==="not-opening-day"),`Later-club recovery lacks exclusion ${r.name}`);
+    }else assert(!sameNameRows.length,`Supplemental identity collision ${r.name}`);
     candidates.push({...r,division:divisions.get(r.club),dateJoined:null,dateDeparted:null,apps1990_91:null,goals1990_91:null,openingDayMember:true,inExistingDatabase:null,assignmentStatus:"research-supplement"});
   }
   const ids=new Set();
@@ -194,6 +202,11 @@ function main(){
   assert.equal(find("Keith Waugh","Coventry").confidence,"confirmed");
   assert.equal(find("Jan Stejskal","QPR").confidence,"unresolved");
   assert.equal(find("Kenny Veysey","Torquay").position,"GK");
+  assert.equal(find("Allen McKnight","West Ham").position,"GK");
+  assert.equal(find("Kevin Blackwell","Notts County").position,"GK");
+  assert.equal(find("Mel Rees","Watford").position,"GK");
+  assert.equal(find("Mel Rees","Watford").dateJoined,null);
+  assert.ok(!find("Mel Rees","West Brom"));
   assert.equal(find("John Schofield","Lincoln").position,"M");
   assert.equal(find("Neil Adams","Oldham").position,"M");
   assert.equal(result.counts.missingDobConflicts,0);

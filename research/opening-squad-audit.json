@@ -3,12 +3,12 @@
   "policy": "Research candidate squads only; unverified loan placements and ambiguous missing-DOB records held out, unique undated names flagged. No gameplay activation.",
   "counts": {
     "raw": 2582,
-    "candidates": 2059,
+    "candidates": 2062,
     "clubs": 92,
     "rawExcluded": 539,
     "newClubRows": 4,
     "reserveAdditions": 4,
-    "supplementalAdditions": 8,
+    "supplementalAdditions": 11,
     "resolvedMissingDob": 1,
     "decisions": 74,
     "unresolved": 9,
@@ -406,14 +406,14 @@
     {
       "club": "Notts County",
       "division": 2,
-      "players": 18,
+      "players": 19,
       "positions": {
-        "GK": 1,
+        "GK": 2,
         "D": 8,
         "M": 4,
         "A": 5
       },
-      "needsReview": true
+      "needsReview": false
     },
     {
       "club": "Oldham",
@@ -502,9 +502,9 @@
     {
       "club": "Watford",
       "division": 2,
-      "players": 22,
+      "players": 23,
       "positions": {
-        "GK": 2,
+        "GK": 3,
         "D": 7,
         "M": 9,
         "A": 4
@@ -526,9 +526,9 @@
     {
       "club": "West Ham",
       "division": 2,
-      "players": 21,
+      "players": 22,
       "positions": {
-        "GK": 2,
+        "GK": 3,
         "D": 6,
         "M": 9,
         "A": 4
@@ -1307,10 +1307,11 @@
     "goalkeeperFollowups": [
       {
         "club": "Notts County",
-        "note": "Aidan Davison departed October 1989; Steve Cherry was ever-present for three consecutive seasons. No reserve goalkeeper identified.",
+        "note": "Aidan Davison departed October 1989; Steve Cherry was ever-present for three consecutive seasons. No reserve goalkeeper identified. Subsequent research identified Kevin Blackwell; see additions below.",
         "sources": [
           "https://www.11v11.com/players/aidan-davison-64/",
-          "https://cdn.hattersheritage.co.uk/archive/1991-92%2BSeason%2BDONE/Matches/M4008%2BNotts%2BCounty%2Bv%2BLuton%2BTown/Programme/Programme.pdf#page=19"
+          "https://cdn.hattersheritage.co.uk/archive/1991-92%2BSeason%2BDONE/Matches/M4008%2BNotts%2BCounty%2Bv%2BLuton%2BTown/Programme/Programme.pdf#page=19",
+          "https://www.soccerbase.com/players/player.sd?player_id=720"
         ],
         "status": "unresolved"
       },
@@ -1380,9 +1381,11 @@
       },
       {
         "club": "Hartlepool",
-        "note": "Reserve team result archive lists fixtures but no player records for 1990/91.",
+        "note": "Reserve team result archive lists fixtures but no player records for 1990/91. Ian Bowling was a Lincoln loanee whose previous Hartlepool spell ended before cutoff; no restoration.",
         "sources": [
-          "https://www.inthemadcrowd.co.uk/ui/Season.aspx?oid=1990%2F91&t=6"
+          "https://www.inthemadcrowd.co.uk/ui/Season.aspx?oid=1990%2F91&t=6",
+          "https://www.soccerbase.com/players/player.sd?player_id=860",
+          "https://www.11v11.com/players/ian-bowling-6323/"
         ],
         "status": "unresolved"
       },
@@ -1570,6 +1573,57 @@
         ],
         "note": "Torquay signed him in November 1987 and archive dates permanent Oxford transfer to October 1990. April 1990 match corroborates Torquay. March 1991 Oxford programme mentions a prior spell at Oxford without dates: retain parent-club candidate but screen out until cutoff availability is substantiated.",
         "confidence": "strongly supported"
+      },
+      {
+        "name": "Allen McKnight",
+        "club": "West Ham",
+        "dateOfBirth": "1964-01-27",
+        "position": "GK",
+        "secondaryPositions": [],
+        "nationality": "Northern Ireland",
+        "joinedPeriod": "1988-07",
+        "membershipBasis": "senior reserve goalkeeper",
+        "sources": [
+          "https://grecianarchive.exeter.ac.uk/items/show/1374",
+          "https://www.11v11.com/players/allen-mcknight-23277/",
+          "https://www.westhamstats.info/westham.php?ham=455&united=Allen_McKnight&west=2"
+        ],
+        "note": "Senior signing in summer 1988, remained until 1991 after relegation to reserves; December 1990 Full Members Cup appearance corroborates retention. No league appearances in 1990/91.",
+        "confidence": "confirmed"
+      },
+      {
+        "name": "Kevin Blackwell",
+        "club": "Notts County",
+        "dateOfBirth": "1958-12-21",
+        "position": "GK",
+        "secondaryPositions": [],
+        "nationality": "England",
+        "joinedPeriod": "1989-11",
+        "membershipBasis": "senior reserve goalkeeper",
+        "sources": [
+          "https://www.soccerbase.com/players/player.sd?player_id=720",
+          "https://www.ozwhitelufc.net.au/managers_profiles/kblackwell.php",
+          "https://cdn.hattersheritage.co.uk/archive/1991-92%2BSeason%2BDONE/Matches/M3974%2BLuton%2BTown%2Bv%2BNotts%2BCounty/Programme/Programme.pdf#page=9"
+        ],
+        "note": "Soccerbase dates Notts County contract from November 1989 to January 1993; 1991/92 programme squad photo corroborates retention. No league appearances for Notts County.",
+        "confidence": "confirmed"
+      },
+      {
+        "name": "Mel Rees",
+        "club": "Watford",
+        "dateOfBirth": "1967-01-25",
+        "position": "GK",
+        "secondaryPositions": [],
+        "nationality": "Wales",
+        "joinedPeriod": "1987-07",
+        "membershipBasis": "senior goalkeeper",
+        "recoveredLaterClub": "West Brom",
+        "sources": [
+          "https://www.11v11.com/players/mel-rees-26004/",
+          "https://www.watfordfcarchive.co.uk/downloads/seasons/Seasons1990to2000.pdf#page=1"
+        ],
+        "note": "Watford archive lists Rees in goal in August 11 and August 15 friendlies. 11v11 records Watford until September 1 1990, then West Brom. The raw West Brom row remains excluded; do not carry its contract or season appearance fields forward.",
+        "confidence": "confirmed"
       }
     ]
   },

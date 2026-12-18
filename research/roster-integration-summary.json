@@ -6,15 +6,15 @@
     "clubs": 92,
     "livePlayers": 1904,
     "liveFictional": 276,
-    "researchPlayers": 2059,
-    "datedResearchIds": 2057,
+    "researchPlayers": 2062,
+    "datedResearchIds": 2060,
     "reviewFlagged": 42,
-    "withoutReviewFlags": 2017,
+    "withoutReviewFlags": 2020,
     "matchTypes": {
       "same-club-role": 481,
-      "not-in-live-roster": 1205,
+      "not-in-live-roster": 1207,
       "ambiguous-name": 208,
-      "different-club": 69,
+      "different-club": 70,
       "role-conflict": 96
     },
     "reviewFlags": {
@@ -25,14 +25,13 @@
     },
     "legacySlotTypes": {
       "same-club-name": 726,
-      "name-not-in-research": 578,
-      "other-club-name": 324,
+      "name-not-in-research": 577,
+      "other-club-name": 325,
       "fictional-reserve": 276
     },
     "ratingReviewCandidates": 479
   },
   "rawMissingBackup": [
-    "Notts County",
     "West Brom",
     "Cambridge",
     "Chester",
@@ -48,10 +47,7 @@
   "reviewScreenedMissingBackup": [
     "QPR",
     "Hull",
-    "Notts County",
-    "Watford",
     "West Brom",
-    "West Ham",
     "Cambridge",
     "Chester",
     "Exeter",
@@ -958,9 +954,9 @@
         "role-conflict": 2
       },
       "legacySlots": {
-        "other-club-name": 3,
+        "other-club-name": 4,
         "same-club-name": 10,
-        "name-not-in-research": 6,
+        "name-not-in-research": 5,
         "fictional-reserve": 1
       },
       "withReviewFlags": 3
@@ -1350,9 +1346,9 @@
       "livePlayers": 20,
       "liveFictional": 4,
       "research": {
-        "players": 18,
+        "players": 19,
         "roles": {
-          "GK": 1,
+          "GK": 2,
           "D": 8,
           "M": 4,
           "A": 5
@@ -1361,12 +1357,12 @@
           "3-5-2",
           "4-5-1"
         ],
-        "missingBackupKeeper": true
+        "missingBackupKeeper": false
       },
       "withoutReviewFlags": {
-        "players": 17,
+        "players": 18,
         "roles": {
-          "GK": 1,
+          "GK": 2,
           "D": 7,
           "M": 4,
           "A": 5
@@ -1375,13 +1371,14 @@
           "3-5-2",
           "4-5-1"
         ],
-        "missingBackupKeeper": true
+        "missingBackupKeeper": false
       },
       "matches": {
         "not-in-live-roster": 8,
         "same-club-role": 3,
         "ambiguous-name": 3,
-        "role-conflict": 4
+        "role-conflict": 4,
+        "different-club": 1
       },
       "legacySlots": {
         "same-club-name": 8,
@@ -1704,6 +1701,17 @@
       "livePlayers": 20,
       "liveFictional": 1,
       "research": {
+        "players": 23,
+        "roles": {
+          "GK": 3,
+          "D": 7,
+          "M": 9,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
         "players": 22,
         "roles": {
           "GK": 2,
@@ -1714,20 +1722,9 @@
         "unavailableFormations": [],
         "missingBackupKeeper": false
       },
-      "withoutReviewFlags": {
-        "players": 21,
-        "roles": {
-          "GK": 1,
-          "D": 7,
-          "M": 9,
-          "A": 4
-        },
-        "unavailableFormations": [],
-        "missingBackupKeeper": true
-      },
       "matches": {
         "same-club-role": 3,
-        "not-in-live-roster": 14,
+        "not-in-live-roster": 15,
         "role-conflict": 2,
         "ambiguous-name": 1,
         "different-club": 2
@@ -1787,6 +1784,17 @@
       "livePlayers": 20,
       "liveFictional": 20,
       "research": {
+        "players": 22,
+        "roles": {
+          "GK": 3,
+          "D": 6,
+          "M": 9,
+          "A": 4
+        },
+        "unavailableFormations": [],
+        "missingBackupKeeper": false
+      },
+      "withoutReviewFlags": {
         "players": 21,
         "roles": {
           "GK": 2,
@@ -1797,19 +1805,8 @@
         "unavailableFormations": [],
         "missingBackupKeeper": false
       },
-      "withoutReviewFlags": {
-        "players": 20,
-        "roles": {
-          "GK": 1,
-          "D": 6,
-          "M": 9,
-          "A": 4
-        },
-        "unavailableFormations": [],
-        "missingBackupKeeper": true
-      },
       "matches": {
-        "not-in-live-roster": 19,
+        "not-in-live-roster": 20,
         "different-club": 2
       },
       "legacySlots": {
