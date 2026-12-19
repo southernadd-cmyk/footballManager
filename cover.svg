@@ -23,7 +23,7 @@
   <text x="200" y="210" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="normal"
         fill="#e8f0ff" text-anchor="middle" letter-spacing="4">Football Manager</text>
 
-  <!-- Year -->
+  <!-- Year: FM1990 -->
   <text x="200" y="250" font-family="'Courier New', Courier, monospace" font-size="14"
-        fill="#ffb703" text-anchor="middle" letter-spacing="3">1982</text>
+        fill="#ffb703" text-anchor="middle" letter-spacing="3">1990</text>
 </svg>
