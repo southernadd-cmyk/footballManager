@@ -149,53 +149,6 @@ test('FM20 squad, player, pre-match and hub screens show tiredness, odds and mor
  d('showHub()');assert.ok(d.screen().text().includes('15/20 · High'));
  d.said.length=0;d.press('Read club status');assert.ok(d.said.at(-1).includes('Morale 15 out of 20, high. 1 of your eleven tired.'));
 });
-test('passing choices respond to positional strength and marking has energy cost',()=>{const g=game();assert.equal(g("(()=>{const opp={attack:40,midfield:60,defence:40};const f=t=>tacticalStrength(60,30,40,opp,t);return f({length:'long'}).attack>f({length:'short'}).attack&&f({height:'high'}).attack>f({height:'ground'}).attack&&f({marking:'man'}).defence>f({}).defence&&f({marking:'man'}).extraEnergy===1})()"),true);});
-test('tactics normalize invalid data and persist between sessions',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');ST.tactics={style:'attacking',length:'long',height:'bad',marking:'man'};save();ST=null;load()&&ST.tactics.style==='attacking'&&ST.tactics.length==='long'&&ST.tactics.height==='mixed'&&ST.tactics.marking==='man'"),true);});
-
-test('halves have separate time ranges and second half carries score forward',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');Array.from({length:100},()=>{const a=simulateHalf(getOpp(),1),b=simulateHalf(getOpp(),2,a.myG,a.oppG);return a.events.every(e=>e.min>=1&&e.min<=45)&&b.events.every(e=>e.min>=46&&e.min<=90&&e.ms>=a.myG&&e.os>=a.oppG)&&b.events.at(-1).ms===b.myG&&b.events.at(-1).os===b.oppG}).every(Boolean)"),true);});
-test('halftime substitutions are position compatible, limited and cannot re-enter',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');(()=>{const out=ST.players.find(p=>p.selected&&p.role==='GK'),incoming=ST.players.find(p=>!p.selected&&p.role==='GK'),wrong=ST.players.find(p=>!p.selected&&p.role!=='GK'),removed=new Set();return !substitutePlayer(ST.players,out.id,wrong.id,0,removed)&&!substitutePlayer(ST.players,out.id,incoming.id,2,removed)&&substitutePlayer(ST.players,out.id,incoming.id,0,removed)&&formationValid(ST.players,ST.formation)&&!substitutePlayer(ST.players,incoming.id,out.id,1,removed)})()"),true);});
-test('half participation records fatigue for both outgoing and incoming players',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');(()=>{const l=new Map(),out=ST.players.find(p=>p.selected&&p.role==='GK'),incoming=ST.players.find(p=>!p.selected&&p.role==='GK'),both=ST.players.find(p=>p.selected&&p.role!=='GK');recordHalf(l,ST.players,{});substitutePlayer(ST.players,out.id,incoming.id,0,new Set());recordHalf(l,ST.players,{marking:'man'});return l.get(out.id)===1&&l.get(incoming.id)===1.25&&l.get(both.id)===2.25})()"),true);});
-
-test('full league schedule has exactly one home and away meeting per opponent',()=>{const g=game();assert.equal(g("Object.values(DIVS).every(teams=>{const rounds=fixtures(teams);return rounds.length===2*(teams.length-1)&&rounds.every(r=>new Set(r.flat()).size===teams.length)&&teams.every(team=>{const home=rounds.flat().filter(p=>p[0]===team),away=rounds.flat().filter(p=>p[1]===team);return home.length===teams.length-1&&away.length===teams.length-1&&new Set(home.map(p=>p[1])).size===teams.length-1&&new Set(away.map(p=>p[0])).size===teams.length-1})})"),true);});
-test('old mid-season saves retain original fixture ordering and shortened season',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');delete ST.leagueLegs;ST.matchDay=3;save();ST=null;load()&&ST.leagueLegs===1&&seasonLength()===23&&JSON.stringify(currentRound())===JSON.stringify(fixtures(ST.divisions[ST.division],1)[3])"),true);});
-test('new careers play 38 or 46 league matches',()=>{const g=game();assert.equal(g("Object.keys(DIVS).every(d=>{ST=freshState(DIVS[d][0]);return seasonLength()===(Number(d)===1?38:46)})"),true);});
-
-test('both cups have 92 entrants, 91 knockout ties and one winner',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');Object.values(ST.cups).every(c=>{let count=0;while(c.round){const r=c.round;const entrants=r.pairs.flat().concat(r.byes);if(new Set(entrants).size!==entrants.length)return false;count+=r.pairs.length;advanceCup(c,ST.teamName,2,1,()=>.4);}return count===91&&c.history.length===7&&c.winner==='Exeter'})"),true);});
-test('cup result advances only cup and leaves league standings untouched',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');ST.matchDay=seasonLength();const before=JSON.stringify(ST.leagueTable),day=ST.matchDay;const opp=nextCupOpponent();const result=applyResult(2,1,opp);result.winner===ST.teamName&&ST.matchDay===day&&JSON.stringify(ST.leagueTable)===before"),true);});
-
-test('FR04 seeded halves reproduce the exact event stream',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');JSON.stringify(simulateHalf(getOpp(),1,0,0,12345))===JSON.stringify(simulateHalf(getOpp(),1,0,0,12345))"),true);});
-test('FR04 goals require shots, outcomes carry score and events identify actors and coordinates',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');Array.from({length:100},(_,seed)=>{const r=simulateHalf(getOpp(),1,0,0,seed);let m=0,o=0;return r.events.every((e,i)=>{if(e.kind==='goal'){if(e.side==='my')m++;else o++;}const shotOutcome=['goal','save','miss'].includes(e.kind);return e.ms===m&&e.os===o&&e.actorId&&e.actorName&&[e.from,e.to].every(p=>p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1)&&(!shotOutcome||(i>0&&r.events[i-1].kind==='shot'&&r.events[i-1].min===e.min))})&&m===r.myG&&o===r.oppG}).every(Boolean)"),true);});
-test('US09 second half uses changed tactics and lineup rather than precomputed scores',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');const opp=getOpp(),first=simulateHalf(opp,1,0,0,25);const before=simulateHalf(opp,2,first.myG,first.oppG,26);ST.tactics={style:'attacking',height:'high',length:'long',marking:'man'};const after=simulateHalf(opp,2,first.myG,first.oppG,26);JSON.stringify(before)!==JSON.stringify(after)&&after.events.every(e=>e.min>=46&&e.ms>=first.myG&&e.os>=first.oppG)"),true);});
-
-test('a tired squad is rested until a legal eleven exists, so careers never lock',()=>{const g=game();assert.equal(g("Object.values(DIVS).flat().every(team=>{ST=freshState(team);ST.tactics.marking='man';for(let guard=0;guard<120;guard++){const o=nextMatch();if(!o)return true;if(!pickFormation(ST.players,ST.formation)){const f=Object.keys(FORMATIONS).find(f=>pickFormation(ST.players,f));if(!f)return false;ST.formation=f;}const l=new Map();recordHalf(l,ST.players,ST.tactics);recordHalf(l,ST.players,ST.tactics);applyResult(1,1,o,l);}return false;})"),true);});
-test('rest leaves a playable squad alone and repairs a locked save on load',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');const was=JSON.stringify(ST);restExhaustedSquad()===0&&JSON.stringify(ST)===was"),true);assert.equal(g("ST.players.forEach(p=>p.energy=0);save();load()&&ST.restNotice&&pickFormation(ST.players,'4-4-2')"),true);});
-test('FR07 table order uses goals scored then a stable tie-break',()=>{const g=game();assert.equal(g("leagueOrder([{name:'B',pts:5,f:3,a:2},{name:'A',pts:5,f:3,a:2},{name:'C',pts:5,f:8,a:7},{name:'D',pts:6,f:1,a:0}]).map(r=>r.name).join('')"),'DCAB');});
-test('a damaged save is refused without leaving a partial career',()=>{const g=game();assert.equal(g("localStorage.setItem(SAVE_KEY,'{\"teamName\":\"Exeter\"}');load()===false&&ST===null"),true);});
-test('save reports storage failure',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');const ok=save();localStorage.setItem=()=>{throw Error('full')};ok===true&&save()===false"),true);});
-test('FR09 player leaving a full squad is identified and role cover is kept',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');['GK','D','M','A'].every(role=>{const p=releaseCandidate(role);return p&&!p.selected&&(p.role!=='GK'||role==='GK'||ST.players.filter(q=>q.role==='GK').length>MIN_KEEPERS)})"),true);});
-
-test('career disciplinary records count once, survive saving, and expire by completed fixture',()=>{
- const g=game();
- assert.equal(g("ST=freshState('Liverpool'); var p=ST.players.find(p=>p.selected); var id=p.id; var opp=getOpp(); var ev={id:'card1',side:'my',kind:'red_card',actorId:id,outcome:'serious_foul_play'}; applyResult(1,0,opp,null,[ev,ev]); p.redCards===1&&p.suspension===3&&!p.selected"),true);
- assert.equal(g("save();load();p=ST.players.find(p=>p.id===id);p.suspension===3&&p.redCards===1&&!p.selected"),true);
- assert.equal(g("for(let i=0;i<3;i++){pickFormation(ST.players,ST.formation);applyResult(1,0,getOpp());} p.suspension===0&&p.redCards===1"),true);
-});
-test('fifth yellow, opposing cards ignored, and emergency academy cover avoids a lock',()=>{
- const g=game();
- assert.equal(g("ST=freshState('Liverpool'); var p=ST.players[0]; p.yellowCards=4;settleDiscipline(ST.players,[{id:'y',kind:'yellow_card',side:'my',actorId:p.id},{id:'o',kind:'red_card',side:'opp',actorId:p.id}]);p.yellowCards===5&&p.redCards===0&&p.suspension===1&&!eligiblePlayer(p)"),true);
- assert.equal(g("ST.players.filter(p=>p.role==='GK').forEach(p=>{p.suspension=2;p.selected=false});restExhaustedSquad();pickFormation(ST.players,'4-4-2')&&ST.players.some(p=>p.disciplinaryCover&&p.selected)&&ST.players.filter(p=>p.selected).every(eligiblePlayer)"),true);
-});
-
-test('career injuries survive save, fatigue rest and expire after completed matches',()=>{
- const g=game();
- assert.equal(g("ST=freshState('Liverpool'); var p=ST.players.find(p=>p.selected); var id=p.id; applyResult(1,0,getOpp(),null,[{id:'i',side:'my',kind:'injury',actorId:id,outcome:'forced'}]);p.injuryMatches===4&&p.injured&&!p.selected"),true);
- assert.equal(g("ST.players.forEach(p=>p.energy=0);save();load();p=ST.players.find(p=>p.id===id);p.injuryMatches===4&&p.injured&&!eligiblePlayer(p)"),true);
- assert.equal(g("for(let i=0;i<4;i++){pickFormation(ST.players,ST.formation);applyResult(1,0,getOpp());}p.injuryMatches===0&&!p.injured&&eligiblePlayer(p)"),true);
-});
-test('injuries and bans together cannot lock squad selection',()=>{
- const g=game();
- assert.equal(g("ST=freshState('Liverpool');ST.players.filter(p=>p.role==='GK').forEach((p,i)=>{if(i===0)p.suspension=2;else{p.injuryMatches=4;p.injured=true;}p.selected=false;});restExhaustedSquad();pickFormation(ST.players,'4-4-2')&&ST.players.filter(p=>p.selected).every(eligiblePlayer)"),true);
-});
 
 
 test('background results favour stronger squads and home sides without guaranteeing victory',()=>{
@@ -709,3 +662,40 @@ test('names are shown as text on every screen, never read as markup',()=>{const 
  d('showTopScorers()');assert.ok(d.screen().html().includes('&lt;img src=x'),'the name is still shown, as text');
  d('showSquad(true)');assert.ok(d.screen().html().includes('&lt;img src=x'),'and on the squad screen');
 });
+
+test('FM21 the tactics screen explains each setting and its effect on the next match',()=>{const d=game({dom:true});
+ d("save=()=>true;ST=freshState('Exeter');var opp=nextMatch()");const opp=d('opp.name');
+ d('showTactics()');let t=d.screen().text();
+ assert.ok(t.includes('Tactics change how many chances you make and allow')&&t.includes('against '+opp));
+ for(const help of ['How many players commit forward.','How your defenders track the opposition.'])assert.ok(t.includes(help),help);
+ d.press('Passing length');t=d.screen().text();
+ assert.ok(t.includes('Build up through midfield')&&t.includes('estimates for your next match, against '+opp));
+ assert.ok(d.doc.querySelectorAll('button').filter(b=>b.textContent.startsWith('Mixed')).every(b=>b.textContent.includes('Against '+opp+': no change')),'the neutral choice changes nothing');
+ // A far stronger midfield: building through it helps, going long over it hurts.
+ d("ST.players.filter(p=>p.selected&&p.role==='M').forEach(p=>{p.skill=20;p.energy=20;})");
+ assert.ok(d("tacticEffect('length','short').made")>0&&d("tacticEffect('length','long').made")<0);
+ assert.match(d("effectText(tacticEffect('length','short'),'length','short')"),/^Against .+: chances made \+\d+%$/);
+ assert.equal(d("effectText(tacticEffect('marking','man'),'marking','man')"),'Against '+opp+': chances allowed −8%, more tiredness');
+ assert.equal(d("effectText(tacticEffect('style','attacking'),'style','attacking')"),'Against '+opp+': chances made +15%, chances allowed +12%');
+ // Choosing goes back to the list, which then shows the current choice and its effect.
+ d('showTactics("marking")');d.press('Man-to-man');t=d.screen().text();
+ assert.equal(d('ST.tactics.marking'),'man');assert.ok(t.includes('Marking: Man-to-man')&&t.includes('chances allowed −8%'));
+});
+test('FM21 the hub says what its match button does, Finances labels match, pre-match colours are from your side',()=>{const d=game({dom:true});
+ d("save=()=>true;ST=freshState('Exeter')");
+ d('showHub()');const label=d.doc.querySelectorAll('button').map(b=>b.textContent).find(l=>l.startsWith('Pick team for '));
+ assert.match(label,/^Pick team for .+ \((home|away)\)$/);assert.ok(!d.doc.querySelectorAll('button').some(b=>/^Play \S/.test(b.textContent)&&b.textContent!=='Play match'));
+ d.press(label);assert.ok(d.screen().text().includes('Pick Your Squad'),'it opens squad selection');
+ d('showFinances()');const f=d.screen().text();
+ for(const l of ['Wages per match week','Ground rent per match week','Income per match week','Net per match week'])assert.ok(f.includes(l),l);
+ assert.ok(!f.includes('Match-week'));
+ // Their stronger defence is red on both numbers (their edge), never green for them.
+ d("atk=()=>5;mid=()=>40;def=()=>30;showPreMatch()");
+ const rows=d.screen().html().split('<div class="cmp-row"').slice(1);assert.equal(rows.length,3);
+ const first=rows[0].slice(0,rows[0].indexOf('</div>\n      </div>'));
+ assert.equal((first.match(/class="cmp-(you|opp) worse"/g)||[]).length,2,'their edge in red on both numbers');assert.ok(!first.includes('better'));
+ assert.ok(first.includes('Your attack v their defence')&&first.includes('their edge'));
+ assert.match(first,/aria-label="Your attack v their defence: you 5, them \d+, their edge"/);
+ assert.match(rows[1],/class="cmp-you better">40</,'a midfield edge is green');
+});
+

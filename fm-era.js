@@ -140,11 +140,12 @@ function swapDivisionClub(divisions,team,from,to){
   divisions[to][divisions[to].length-1]=team;
 }
 
+// FM21: help says what each choice does in plain words; the tactics screen adds its effect on the next match.
 const TACTIC_OPTIONS={
- style:{label:'Playing style',choices:{balanced:['Balanced','No extra risk or protection'],attacking:['Attacking','More attacking threat, less defensive cover'],defensive:['Defensive','More defensive cover, less attacking threat']}},
- length:{label:'Passing length',choices:{mixed:['Mixed','Balanced distribution'],short:['Short','Uses midfield strength to build attacks; vulnerable against stronger midfields'],long:['Long','Bypasses midfield pressure; relies more on forwards']}},
- height:{label:'Passing height',choices:{mixed:['Mixed','Balanced delivery'],ground:['Ground','Rewards skilful midfielders; less effective with weak midfield play'],high:['High','Rewards a strong forward line; less effective with weak forwards']}},
- marking:{label:'Marking',choices:{zonal:['Zonal','Maintains defensive shape without extra fatigue'],man:['Man-to-man','More defensive pressure with extra energy cost']}}
+ style:{label:'Playing style',help:'How many players commit forward.',choices:{balanced:['Balanced','No extra risk or protection'],attacking:['Attacking','More players go forward: more chances for both sides'],defensive:['Defensive','More players stay back: fewer chances for both sides']}},
+ length:{label:'Passing length',help:'Build up through midfield, or play long balls to the forwards.',choices:{mixed:['Mixed','A bit of both: no adjustment'],short:['Short','Builds through midfield: helps if your midfield is stronger than theirs, hurts if weaker'],long:['Long','Plays over midfield: helps if their midfield is stronger, or your attack beats their defence']}},
+ height:{label:'Passing height',help:'Passes along the ground, or crosses and balls in the air.',choices:{mixed:['Mixed','A bit of both: no adjustment'],ground:['Ground','Along the floor: helps if your midfield is stronger than theirs'],high:['High','In the air: helps if your attack is stronger than their defence']}},
+ marking:{label:'Marking',help:'How your defenders track the opposition.',choices:{zonal:['Zonal','Defenders hold their areas: no extra tiredness'],man:['Man-to-man','Each defender follows a player: fewer chances against, more tiredness']}}
 };
 const DEFAULT_TACTICS={style:'balanced',length:'mixed',height:'mixed',marking:'zonal'};
 function normalizeTactics(input){const out={...DEFAULT_TACTICS};for(const k of Object.keys(out))if(typeof input?.[k]==='string'&&Object.hasOwn(TACTIC_OPTIONS[k].choices,input[k]))out[k]=input[k];return out;}
