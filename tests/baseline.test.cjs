@@ -11,7 +11,7 @@ function game(options=false){
  const {legacy=false,dom=false}=typeof options==='object'?options:{legacy:options};
  const storage=new Map(),said=[];
  const document=dom?fakeDocument(html):{addEventListener(){},getElementById(){return null}};
- const ctx=vm.createContext({URLSearchParams,URL,setTimeout:()=>1,clearTimeout(){},document,localStorage:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)??null},
+ const ctx=vm.createContext({URLSearchParams,URL,setTimeout:()=>1,clearTimeout(){},document,localStorage:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)??null,removeItem:k=>storage.delete(k)},
   ...(dom?{window:{scrollTo(){},addEventListener(){},innerHeight:800,innerWidth:1024}}:{})});
  vm.runInContext(fs.readFileSync('fm-data.js','utf8'),ctx);
  vm.runInContext(fs.readFileSync('fm-squads.js','utf8'),ctx);
@@ -266,7 +266,7 @@ test('US16 each hub player keeps a separate career and the shared save is untouc
  const a=hubGame(storage,'?hubProfile='+PLAYER_A);
  assert.equal(a("PROFILE.mode"),'profile');
  assert.equal(a("hasSave()"),false,'no fallback to the shared save');
- assert.equal(a("scanPrefs.interval"),1500,'shared scan preferences not read');
+ assert.equal(a("scanPrefs.interval"),2000,'shared scan preferences not read: the 2 s default stays');
  a("ST=freshState('Walsall');save();scanPrefs.interval=900;gameStore.setItem('fm-scan-prefs',JSON.stringify(scanPrefs))");
  const b=hubGame(storage,'?hubProfile='+PLAYER_B);
  assert.equal(b("hasSave()"),false,'another player sees no career');
@@ -468,7 +468,7 @@ test('FM14 emergency cover returns to the academy once the regulars can play, an
  const r=JSON.parse(d(`save=()=>true;ST=freshState('Exeter');ST.matchDay=seasonLength();for(const c of Object.values(ST.cups)){c.round=null;c.winner='Arsenal';}
   const order=leagueOrder(ST.leagueTable),pos=order.findIndex(t=>t.name===ST.teamName)+1,prize=prizeMoney(pos,order.length,3);showHub();JSON.stringify({screen:document.active().id,before:ST.balance,prize})`));
  assert.equal(r.screen,'s-season');
- const start=d.screen().button('Start season 2');start.click();start.click();
+ d.press('Start season 2');const start=d.screen().button('Yes, start season 2');start.click();start.click();
  assert.equal(d('ST.season'),2);assert.equal(d('ST.balance')-r.before,r.prize);
  // Overdrawn clubs cannot sign players; an oversized squad registers before playing.
  d("ST.balance=-1;showTransfers()");assert.match(d.screen().text(),/Transfer embargo/);assert.deepEqual(d.screen().buttons().map(b=>b.textContent),['Squad and contracts','Back to club']);
@@ -587,7 +587,7 @@ for(const [club,finish] of [['Exeter','played'],['Burnley','top'],['Liverpool','
  assert.equal(end.screen,'s-season','after the last fixture the hub hands over to the season review');
  assert.equal(end.league,end.season,'every league fixture was played');assert.ok(end.cupsDone,'no cup tie is left for the club');
  assert.match(d.screen().text(),/Season 1 Complete/);
- d.press('Start season 2');
+ d.press('Start season 2');d.press('Yes, start season 2');
  const r=JSON.parse(d(`const teams=Object.values(ST.divisions).flat(),fresh=ST.leagueTable.every(r=>!r.p&&!r.pts&&!r.f&&!r.a);
   JSON.stringify({screen:document.active().id,season:ST.season,matchDay:ST.matchDay,division:ST.division,sizes:[1,2,3,4].map(n=>ST.divisions[n].length),unique:new Set(teams).size,
    inDivision:ST.divisions[ST.division].includes(ST.teamName),rows:ST.leagueTable.length,tableTeams:ST.leagueTable.every(r=>ST.divisions[ST.division].includes(r.name)),fresh,
@@ -853,8 +853,8 @@ test('WCAG: one main landmark and page heading, and every screen has its own hea
  // The season review draws its heading inside the season card, which the fake DOM keeps as text.
  assert.deepEqual(missing,['s-season'],'screens without a heading');assert.match(html,/<div class="season-card[^`]*?<h2>/);
 });
-test('WCAG: contrast and text size are player choices on the main menu, saved and applied',()=>{
- const d=game({dom:true});d('showStart()');const root=d.doc.documentElement;
+test('WCAG: contrast and text size are player choices in Settings, saved and applied',()=>{
+ const d=game({dom:true});d('showStart()');d.press('Settings');const root=d.doc.documentElement;
  assert.ok(!root.classList.contains('hc')&&!root.classList.contains('large-text'));
  d.press('Contrast: Standard');assert.ok(root.classList.contains('hc'));assert.ok(d.screen().button('Contrast: High'));
  d.press('Text size: Standard');assert.ok(root.classList.contains('large-text'));assert.ok(d.screen().button('Text size: Large'));
@@ -889,4 +889,73 @@ test('squad selection: one page per position with every player in it, wrapping r
  d('showSquad(true)');assert.match(d.screen().text(),/Defenders — /);
  // The formations screen shares the list area and does not keep the position grid.
  d('showFormations()');assert.equal(d.doc.getElementById('s3-players').className,'');
+});
+
+// Benny's hub standard shape and switch input (docs/HUB-STANDARD-SHAPE.md).
+const labels=d=>d.screen().buttons().map(b=>b.textContent);
+test('hub shape: the main menu offers play, How to Play, Settings and Exit Game',()=>{
+ const d=game({dom:true});d('showStart()');assert.deepEqual(labels(d),['New game','How to Play','Settings','Exit Game']);
+ d("ST=freshState('Walsall');save();showStart()");assert.deepEqual(labels(d),['New game','Continue','How to Play','Settings','Exit Game']);
+ d.press('How to Play');assert.match(d.screen().text(),/Controls · page 1 of 2/);assert.match(d.said.at(-1),/^Controls\. With two switches/);
+ d.press('Next page: The game');assert.match(d.screen().text(),/The game · page 2 of 2/);d.press('Back');assert.equal(d.screen().id,'s-start');
+ d.press('Exit Game');assert.equal(d.screen().id,'s-bye','standalone Exit Game closes to a saved message');d.press('Back to main menu');assert.equal(d.screen().id,'s-start');
+});
+test('hub shape: Settings follow the standard order, label Auto Scan by switches, and keep the highlight on a change',()=>{
+ const d=game({dom:true});d("ST=freshState('Walsall');save();showSettings(showStart)");
+ const order=labels(d).map(l=>l.split(':')[0]);
+ assert.deepEqual(order,['Text to speech','Voice','Contrast','Text size','Auto scan','Scan speed','Reset progress','Back']);
+ assert.ok(d.screen().button('Auto scan: Off — Two Switches'));
+ d("scanIdx=scanItems.findIndex(b=>b.textContent.startsWith('Auto scan'));scanSelect()");
+ assert.equal(d("scanItems[scanIdx].textContent"),'Auto scan: On — One Switch','the changed setting stays highlighted');
+ assert.match(d.said.at(-1),/^Auto scan on\. One switch\./);
+ d.press('Scan speed: 2 seconds');assert.ok(d.screen().button('Scan speed: 3 seconds'));
+ assert.deepEqual([JSON.parse(d("gameStore.getItem('fm-scan-prefs')")).mode,JSON.parse(d("gameStore.getItem('fm-scan-prefs')")).interval],['auto',3000]);
+ d.press('Text to speech: On');assert.ok(d.screen().button('Text to speech: Off'));
+ d.press('Back');assert.equal(d.screen().id,'s-start');
+});
+test('hub shape: Reset Progress arms on the first choice and deletes only on a second',()=>{
+ const d=game({dom:true});d("ST=freshState('Walsall');save();showSettings(showStart)");
+ d.press('Reset progress');assert.ok(d.screen().button('Reset progress: choose again'));assert.equal(d('hasSave()'),true,'one choice deletes nothing');
+ assert.match(d.said.at(-1),/delete your saved career, and it cannot be undone/);
+ d.press('Contrast');assert.ok(d.screen().button('Reset progress'),'any other choice disarms');assert.equal(d.screen().buttons().some(b=>b.textContent.startsWith('Reset progress:')),false);
+ d.press('Reset progress');d.press('Reset progress: choose again');assert.equal(d('hasSave()'),false);assert.equal(d('ST'),null);
+ assert.ok(!d.screen().buttons().some(b=>b.textContent.startsWith('Reset')),'nothing left to reset');
+});
+test('hub shape: the match pause menu has Continue, Settings, I Need Help, Main menu and Exit Game, and leaving keeps the match',()=>{
+ const d=game({dom:true});d("ST=freshState('Walsall');showMatch(getOpp())");
+ d.press('Pause match');assert.deepEqual(labels(d).filter(l=>!/Repeat/.test(l)),['Continue match','Settings','I Need Help','Main menu','Exit Game']);
+ d("scanPrefs.speech=false");d.press('I Need Help');assert.equal(d.doc.getElementById('announcer').textContent,'I need help, please! I need help, please!','heard even with speech off');
+ assert.equal(d.screen().id,'s-match','help keeps the menu open');
+ d.press('Settings');assert.equal(d.screen().id,'s-settings');d.press('Back');assert.equal(d.screen().id,'s-match');assert.ok(d.screen().button('Continue match'));
+ d.press('Main menu');assert.equal(d.screen().id,'s-start');assert.equal(d('MATCH.kind'),'classic');assert.ok(d.screen().button('Continue'));
+});
+test('hub shape: one-way doors ask first, with the safe choice first',()=>{
+ const d=game({dom:true});d("ST=freshState('Walsall');ST.matchDay=seasonLength();showSeasonEnd()");
+ d.press('Start season 2');assert.deepEqual(labels(d),['Stay on the season review','Yes, start season 2']);assert.match(d.said.at(-1),/cannot be opened again/);
+ d.press('Stay on the season review');assert.ok(d.screen().button('Start season 2'));assert.equal(d('ST.season'),1);
+});
+test('switch input: choices act on release, the blank stop is inert, held Space goes back, and the brake freezes on press',()=>{
+ const d=game({dom:true});d("showStart();scanPrefs.filter=0");
+ const key=(code,type)=>d.doc.listeners[type].forEach(f=>f({code,preventDefault(){}}));
+ const tap=code=>{key(code,'keydown');key(code,'keyup');};
+ key('Space','keydown');assert.equal(d('scanIdx'),-1,'nothing moves until release');key('Space','keyup');assert.equal(d('scanItems[scanIdx].textContent'),'New game');
+ d('scanIdx=-1;hilite()');tap('Enter');assert.equal(d.screen().id,'s-start','Enter on the blank stop does nothing');
+ d('scanBack()');assert.equal(d('scanItems[scanIdx].textContent'),'Exit Game','backwards from the blank reaches the last choice');d('scanBack();scanBack();scanBack();scanBack()');assert.equal(d('scanIdx'),-1,'and the blank again');
+ tap('Space');tap('Space');tap('Space');key('Enter','keydown');assert.equal(d.screen().id,'s-start');key('Enter','keyup');assert.equal(d.screen().id,'s-settings','Enter chooses on release');
+ d("showStart();scanPrefs.mode='auto';scanPrefs.brake=true;scanIdx=1;hilite()");
+ key('Space','keydown');assert.equal(d('braked'),true,'frozen on press');assert.ok(d('scanItems[1].classList.contains("scan-paused")'),'dotted outline on the paused choice');
+ key('Space','keyup');assert.equal(d('braked'),true,'a short release stays paused');tap('Space');assert.equal(d('braked'),false,'a second tap resumes');
+ d('scanIdx=-1;hilite()');tap('Space');assert.equal(d('braked'),false,'Space on the blank stop does nothing');
+});
+test('switch input: new screens open parked with Auto Scan and parking on, Enter starts at the first choice, and Back returns to the item chosen',()=>{
+ const d=game({dom:true});d("ST=freshState('Walsall');showHub()");
+ d("scanIdx=scanItems.findIndex(b=>b.textContent==='League table');scanSelect()");assert.equal(d.screen().id,'s-table');
+ d("scanIdx=scanItems.findIndex(b=>/^Back/.test(b.textContent));scanSelect()");assert.equal(d.screen().id,'s-hub');assert.equal(d('scanItems[scanIdx].textContent'),'League table','Back lands on the choice that left');
+ d("scanPrefs.mode='auto';scanPrefs.parking='chosen';showTable()");assert.equal(d('parked'),true);assert.match(d.doc.getElementById('scan-status').textContent,/^Parked\. Press Enter to start scanning\./);
+ d('scanSelect()');assert.equal(d('parked'),false);assert.equal(d('scanIdx'),0,'Enter resumes at the first choice without choosing');assert.equal(d.screen().id,'s-table');
+});
+test('hub shape: the hub\'s display settings are the starting point inside the hub',()=>{
+ const d=game({dom:true});
+ assert.equal(d("window.parent={};localStorage.setItem('switch-hub-v1',JSON.stringify({highContrast:true,largeText:true,reducedMotion:true,highlight:'pink'}));applyDisplay();document.documentElement.className"),'hc large-text reduced-motion');
+ assert.equal(d("displayPrefs.contrast=false;applyDisplay();document.documentElement.classList.contains('hc')"),false,'a choice made in the game wins');
 });

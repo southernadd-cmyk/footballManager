@@ -576,6 +576,15 @@ body.match-view #s5-pitch:not([hidden]){border-radius:0;border:1px solid var(--l
 #s3-players.role-page{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-content:start;column-gap:0}
 #s3-players.role-page>.page-label{grid-column:1/-1}
 #s3-players.role-page>.player-card{border-right:1px solid #1d3a68}
+/* Benny's hub (docs/HUB-STANDARD-SHAPE.md): the Space brake marks the paused choice with a dotted outline. */
+.btn.scan-hi.scan-paused,.player-card.scan-hi.scan-paused{outline-style:dotted!important}
+html.reduced-motion *,html.reduced-motion *::before,html.reduced-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+.settings-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:6px;align-content:start}
+.settings-list .btn{margin:0}
+.howto p{margin:6px 0}
+#ss-actions>.confirm-q{grid-column:1/-1;margin:0;padding:6px 10px}
+/* Tablets: targets at least 64 px tall (Benny's hub visual rule). */
+@media(min-width:601px) and (max-width:1099px) and (min-height:900px){.btn,.player-card{min-height:64px}}
 /* WCAG 2.2 AA (docs/WCAG-2-2-AA.md). */
 #scan-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 h2[tabindex="-1"]:focus{outline:none}
@@ -594,7 +603,7 @@ h2[tabindex="-1"]:focus{outline:none}
 html.hc{--bg:#000;--surface:#000;--surface2:#000;--line:#fff;--strip:#000;--strip-text:#fff;--text:#fff;--dim:#e6e6e6;--accent:#ffe14d;--highlight:#ffe14d;--success:#7dff9e;--danger:#ff8a8a}
 html.hc body{background:#000}
 html.hc .btn,html.hc .player-card,html.hc .btn:hover{border:2px solid #fff;background:#000;color:#fff}
-html.hc .btn.scan-hi,html.hc .player-card.scan-hi{background:#ffe14d!important;color:#000!important;outline:4px solid #fff!important}
+html.hc .btn.scan-hi,html.hc .player-card.scan-hi{background:var(--accent)!important;color:#000!important;outline:4px solid #fff!important}
 html.hc .btn.scan-hi *,html.hc .player-card.scan-hi *{color:#000!important}
 html.hc .player-card.sel,html.hc .btn[aria-pressed="true"]{border:4px solid #7dff9e}
 html.hc .panel,html.hc .box,html.hc .hub-card,html.hc .season-card,html.hc #career-bar,html.hc .vs-team{border:1px solid #fff}
@@ -706,6 +715,27 @@ html.large-text,html.large-text body{font-size:20px}
     <div id="s9-actions" class="side-actions"></div>
   </div>
 
+  <!-- Settings (Benny's hub standard order) -->
+  <div id="s-settings" class="screen">
+    <h2>Settings</h2>
+    <p id="st-note" class="page-label"></p>
+    <div id="st-btns" class="settings-list"></div>
+  </div>
+
+  <!-- How to Play -->
+  <div id="s-howto" class="screen">
+    <h2>How to Play</h2>
+    <div id="ht-content" class="box howto"></div>
+    <div id="ht-btns" class="settings-list"></div>
+  </div>
+
+  <!-- Closed (standalone Exit Game) -->
+  <div id="s-bye" class="screen">
+    <h2>Game closed</h2>
+    <p class="box">Your progress is saved. You can close this tab now.</p>
+    <div id="bye-btns" class="settings-list"></div>
+  </div>
+
   <!-- Season End -->
   <div id="s-season" class="screen wide-layout">
     <div id="ss-content"></div>
@@ -752,7 +782,8 @@ function storeKey(key){
 }
 const gameStore={
  getItem(key){const k=storeKey(key);return PROFILE.mode==='invalid'?null:localStorage.getItem(k);},
- setItem(key,value){const k=storeKey(key);if(PROFILE.mode==='invalid')throw Error('Saving is off for this launch');localStorage.setItem(k,value);}
+ setItem(key,value){const k=storeKey(key);if(PROFILE.mode==='invalid')throw Error('Saving is off for this launch');localStorage.setItem(k,value);},
+ removeItem(key){const k=storeKey(key);if(PROFILE.mode==='invalid')return;localStorage.removeItem(k);}
 };
 
 // ───────────────────────────────────────────────────────────
@@ -762,34 +793,61 @@ const gameStore={
 let scanItems = [], scanIdx = -1, inMatch = false, onMatchKey = null;
 let scanTimer = null, parked = false, braked = false, loops = 0, speaking = false, speechToken = 0;
 const lastPress = {Space:-Infinity, Enter:-Infinity};
-const scanPrefs = {mode:'manual', interval:1500, brake:true, parking:'off', parkLoops:2, filter:150, speech:true, wait:true};
+const scanPrefs = {mode:'manual', interval:2000, brake:true, parking:'off', parkLoops:2, filter:150, speech:true, wait:true};
 try { Object.assign(scanPrefs, JSON.parse(gameStore.getItem('fm-scan-prefs') || '{}')); } catch (_) {}
 // Display modes (docs/WCAG-2-2-AA.md): high contrast follows the system's "more contrast" setting until
 // the player chooses; larger text is the player's choice.
-const displayPrefs={contrast:null,text:'standard'};
-try{const d=JSON.parse(gameStore.getItem('fm-display')||'{}');if([true,false,null].includes(d.contrast))displayPrefs.contrast=d.contrast;if(['standard','large'].includes(d.text))displayPrefs.text=d.text;}catch(_){}
-function highContrast(){return displayPrefs.contrast===null?typeof matchMedia==='function'&&matchMedia('(prefers-contrast: more)').matches:displayPrefs.contrast;}
+// Inside the switch hub, the hub's own display settings (high contrast, larger text, reduced motion and
+// highlight colour) are the starting point; a choice made in this game's Settings wins after that.
+const displayPrefs={contrast:null,text:null};
+try{const d=JSON.parse(gameStore.getItem('fm-display')||'{}');if([true,false,null].includes(d.contrast))displayPrefs.contrast=d.contrast;if(['standard','large',null].includes(d.text))displayPrefs.text=d.text;}catch(_){}
+const HIGHLIGHTS={yellow:'#ffd23f',cyan:'#3fe0ff',white:'#ffffff',pink:'#ff7ad9'};
+function hubDisplay(){
+ if(typeof window==='undefined'||!window.parent||window.parent===window)return {};
+ try{const d=window.parent.document.documentElement.dataset;if(d.contrast!==undefined)return {contrast:d.contrast==='high',large:d.largeText==='true',motion:d.motion==='reduced',highlight:d.highlight};}catch(_){}
+ try{const p=JSON.parse(localStorage.getItem('switch-hub-v1')||'null');if(p&&typeof p==='object')return {contrast:p.highContrast===true,large:p.largeText===true,motion:p.reducedMotion===true,highlight:p.highlight};}catch(_){}
+ return {};
+}
+const media=q=>typeof matchMedia==='function'&&matchMedia(q).matches;
+function highContrast(){if(displayPrefs.contrast!==null)return displayPrefs.contrast;const h=hubDisplay();return h.contrast!==undefined?h.contrast:media('(prefers-contrast: more)');}
+function textSize(){return displayPrefs.text!==null?displayPrefs.text:hubDisplay().large?'large':'standard';}
+function reducedMotion(){return !!hubDisplay().motion||media('(prefers-reduced-motion: reduce)');}
 function applyDisplay(){
  const root=typeof document!=='undefined'&&document.documentElement;if(!root||!root.classList)return;
- root.classList.toggle('hc',!!highContrast());root.classList.toggle('large-text',displayPrefs.text==='large');
+ root.classList.toggle('hc',!!highContrast());root.classList.toggle('large-text',textSize()==='large');root.classList.toggle('reduced-motion',reducedMotion());
+ const colour=HIGHLIGHTS[hubDisplay().highlight];
+ if(root.style&&typeof root.style.setProperty==='function'){if(colour){root.style.setProperty('--accent',colour);root.style.setProperty('--highlight',colour);}else{root.style.removeProperty('--accent');root.style.removeProperty('--highlight');}}
 }
 function saveDisplay(){try{gameStore.setItem('fm-display',JSON.stringify(displayPrefs));}catch(_){}applyDisplay();}
 applyDisplay();
-let speechTimer=null;
-function cancelSpeech(){speechToken++;if(speechTimer!==null)clearTimeout(speechTimer);speechTimer=null;speaking=false;if(typeof window!=='undefined'&&window.speechSynthesis)window.speechSynthesis.cancel();}
+let speechTimer=null,helpHold=false;
+function cancelSpeech(){helpHold=false;speechToken++;if(speechTimer!==null)clearTimeout(speechTimer);speechTimer=null;speaking=false;if(typeof window!=='undefined'&&window.speechSynthesis)window.speechSynthesis.cancel();}
 function stopTimer(){ if(scanTimer!==null) clearTimeout(scanTimer); scanTimer=null; }
 function schedule(){
   stopTimer();
-  if((typeof document!=='undefined'&&document.hidden)||scanPrefs.mode!=='auto'||parked||braked||!scanItems.length||(scanPrefs.wait&&speaking))return;
+  if((typeof document!=='undefined'&&document.hidden)||scanPrefs.mode!=='auto'||parked||braked||helpHold||!scanItems.length||(scanPrefs.wait&&speaking))return;
   scanTimer=setTimeout(()=>{scanAdvance();},Math.max(250,Number(scanPrefs.interval)||1500));
 }
 // `keep` re-highlights the item the user just chose after a screen redraws, so a
 // switch user carries on from there; `say` replaces its spoken label once.
+// Benny's hub (docs/HUB-STANDARD-SHAPE.md): a new screen opens at the blank stop, or parked when Auto Scan
+// and parking are on; a redraw of the same screen keeps the scan as it was; and a Back choice returns
+// to the item that was chosen on the screen it goes back to.
+let newMenu=false,restoreNext=false;
+const lastChoice={};
+function noteChoice(el){
+  if(!el||typeof el.textContent!=='string')return;
+  lastChoice[shownScreen]=el.textContent;restoreNext=/^(back|return)\b/i.test(el.textContent.trim());
+}
 function startScan(items,keep=null,say=null){
-  stopTimer(); scanItems.forEach(el=>el.classList.remove('scan-hi'));
+  stopTimer(); scanItems.forEach(el=>el.classList.remove('scan-hi','scan-paused'));
   scanItems=Array.from(items).filter(el=>!el.disabled&&!el.classList.contains('disabled'));
-  const kept=keep?scanItems.indexOf(keep):-1;
-  scanIdx=kept; loops=0; parked=false; braked=false;
+  let kept=keep?scanItems.indexOf(keep):-1;
+  const opened=newMenu;newMenu=false;
+  if(opened&&kept<0&&restoreNext){const label=lastChoice[shownScreen];kept=scanItems.findIndex(el=>el.textContent===label);}
+  if(opened)restoreNext=false;
+  parked=kept<0&&scanItems.length>0&&(opened?scanPrefs.mode==='auto'&&scanPrefs.parking!=='off':parked);
+  scanIdx=kept; loops=0; braked=false;
   keepFocus(scanItems);
   hilite(kept>=0?say:null);
 }
@@ -797,24 +855,39 @@ function scanStatus(text){
   const el=document.getElementById('scan-status'); if(el)el.textContent=text;
 }
 function hilite(say=null){
-  scanItems.forEach((el,i)=>el.classList.toggle('scan-hi',i===scanIdx));
+  scanItems.forEach((el,i)=>{el.classList.toggle('scan-hi',i===scanIdx);el.classList.toggle('scan-paused',i===scanIdx&&braked);});
   const el=scanItems[scanIdx];
   if(el){const label=el.dataset.speak||el.textContent.trim().replace(/\s+/g,' ');scanStatus(say||label);speak(say||label);}
-  else {scanStatus(parked?'Scanning parked — Enter to resume':scanPrefs.mode==='auto'?'Waiting for scan':'Space to scan');}
+  else {scanStatus(parked?'Parked. Press Enter to start scanning.':scanPrefs.mode==='auto'?'Waiting for scan':'Space to scan');}
   schedule();
 }
+// The blank stop (-1) sits between the last choice and the first in both directions. Passing it in Auto
+// Scan with parking on says "Park"; auto parking parks after the chosen number of full loops.
 function scanAdvance(){
   if(!scanItems.length||parked||braked)return;
   scanIdx++;
-  if(scanIdx>=scanItems.length){scanIdx=-1;loops++;if(scanPrefs.mode==='auto'&&scanPrefs.parking==='auto'&&loops>=scanPrefs.parkLoops)parked=true;}
+  if(scanIdx>=scanItems.length){
+    scanIdx=-1;loops++;
+    const auto=scanPrefs.mode==='auto';
+    if(auto&&scanPrefs.parking==='auto'&&loops>=scanPrefs.parkLoops){parked=true;speak('Parked');hilite();return;}
+    if(auto&&scanPrefs.parking!=='off')speak('Park');
+  }
   hilite();
 }
+// Held Space in two-switch mode steps backwards through the same loop.
+function scanBack(){
+  if(!scanItems.length||parked||braked)return;
+  scanIdx=scanIdx<0?scanItems.length-1:scanIdx-1;
+  hilite();
+}
+// Enter on the blank stop does nothing, except park it in Auto Scan with "park when chosen". Enter
+// while parked starts the scan at the first choice without selecting anything.
 function scanSelect(){
-  if(parked){parked=false;loops=0;scanIdx=-1;hilite();return;}
+  if(parked){parked=false;loops=0;scanIdx=0;hilite();return;}
   const el=scanItems[scanIdx];
-  if(!el||el.disabled||el.classList.contains('disabled'))return;
-  el.click();
-  if(scanPrefs.mode==='auto'&&scanPrefs.parking==='chosen'&&scanItems.length){parked=true;scanIdx=-1;hilite();}
+  if(!el){if(scanPrefs.mode==='auto'&&scanPrefs.parking==='chosen'&&scanItems.length){parked=true;speak('Parked');hilite();}return;}
+  if(el.disabled||el.classList.contains('disabled'))return;
+  noteChoice(el);el.click();
 }
 // Screen readers hear game messages through the live region whenever the game's own speech is off.
 function announce(txt){
@@ -832,17 +905,65 @@ function speak(txt){
   u.onend=finish;u.onerror=finish;
   try{speechSynthesis.speak(u);}catch(_){finish();}
 }
-document.addEventListener('keydown',e=>{
+// Switch input (Benny's hub §4). Choices act when the switch is released, so a press that started on
+// an earlier screen cannot choose on this one. Auto-repeat is ignored, and a press the input filter
+// rejects has its release ignored too. Two switches: a Space press steps forward; holding Space steps
+// backwards once per scan interval. Auto Scan with the Space brake: Space freezes the scan the moment
+// it goes down, marking the choice with a dotted outline; a second tap, or releasing a long hold,
+// resumes after a full interval. On the blank stop or while parked, Space does nothing.
+const HOLD_MS=800;
+let spaceDown=null,enterDown=false,reverseTimer=null;
+function clearKeys(){spaceDown=null;enterDown=false;if(reverseTimer!==null)clearTimeout(reverseTimer);reverseTimer=null;}
+function resumeScan(){braked=false;hilite();}
+function keyDown(e){
   if(!['Space','Enter'].includes(e.code)||e.altKey||e.ctrlKey||e.metaKey)return;
   e.preventDefault();
+  if(e.repeat)return;
   const now=Date.now();
-  if(e.repeat||now-lastPress[e.code]<scanPrefs.filter)return;
+  if(now-lastPress[e.code]<scanPrefs.filter){if(e.code==='Space')clearKeys();else enterDown=false;return;}
   lastPress[e.code]=now;
-  if(e.code==='Space'){
-    if(scanPrefs.mode==='auto'){if(scanPrefs.brake){braked=!braked;scanStatus(braked?'Scanning paused': 'Scanning resumed');schedule();}return;}
-    scanAdvance();
-  } else scanSelect();
-});
+  if(e.code==='Enter'){enterDown=true;return;}
+  if(scanPrefs.mode==='auto'){
+    if(!scanPrefs.brake){spaceDown=null;return;}
+    if(scanIdx<0||parked||!scanItems.length){spaceDown={at:now,consume:true};return;}
+    if(braked){spaceDown={at:now,resume:true};return;}
+    braked=true;stopTimer();spaceDown={at:now,resume:false};
+    scanItems[scanIdx]?.classList.add('scan-paused');
+    return;
+  }
+  spaceDown={at:now,reversed:false};
+  const every=Math.max(250,Number(scanPrefs.interval)||2000);
+  const step=()=>{if(!spaceDown)return;spaceDown.reversed=true;scanBack();reverseTimer=setTimeout(step,every);};
+  if(reverseTimer!==null)clearTimeout(reverseTimer);
+  reverseTimer=setTimeout(step,every);
+}
+function keyUp(e){
+  if(!['Space','Enter'].includes(e.code))return;
+  e.preventDefault();
+  if(e.code==='Enter'){if(enterDown){enterDown=false;scanSelect();}return;}
+  const down=spaceDown;spaceDown=null;
+  if(reverseTimer!==null){clearTimeout(reverseTimer);reverseTimer=null;}
+  if(!down)return;
+  if(scanPrefs.mode==='auto'){if(!down.consume&&(down.resume||Date.now()-down.at>=HOLD_MS))resumeScan();return;}
+  if(!down.reversed)scanAdvance();
+}
+// I Need Help (Benny's pause menu): calls for a helper twice, out loud even when Text to Speech is off,
+// and shows the words. Auto Scan stays on Help while it plays and moves on one interval after; a voice
+// that never reports its end releases the hold after 12 seconds. Manual stepping and the brake still work.
+const HELP_CALL='I need help, please! I need help, please!';
+function helpCall(){
+  announce(HELP_CALL);scanStatus(HELP_CALL);
+  if(typeof window==='undefined'||!window.speechSynthesis)return;
+  cancelSpeech();const token=++speechToken;speaking=true;helpHold=true;stopTimer();
+  const u=new SpeechSynthesisUtterance(HELP_CALL);
+  const voice=resolveVoice(speechSynthesis.getVoices());if(voice)u.voice=voice;u.rate=voicePrefs.rate;u.pitch=voicePrefs.pitch;u.volume=Math.max(voicePrefs.volume,0.8);
+  const finish=()=>{if(token!==speechToken)return;if(speechTimer!==null)clearTimeout(speechTimer);speechTimer=null;speaking=false;helpHold=false;schedule();};
+  speechTimer=setTimeout(finish,12000);u.onend=finish;u.onerror=finish;
+  try{speechSynthesis.speak(u);}catch(_){finish();}
+}
+document.addEventListener('keydown',keyDown);
+document.addEventListener('keyup',keyUp);
+if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('blur',clearKeys);
 
 // Tab users: the scan highlight follows keyboard focus, so Enter activates the button they are on.
 document.addEventListener('focusin',e=>{
@@ -898,6 +1019,7 @@ let shownScreen=null,focusLabel=null,freshScreen=false;
 if(typeof document!=='undefined'){
   const note=e=>{const b=e.target&&e.target.closest&&e.target.closest('button');focusLabel=b&&document.activeElement===b?b.textContent:null;};
   document.addEventListener('focusin',note);document.addEventListener('click',note,true);
+  document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(b&&scanItems.includes(b))noteChoice(b);},true);
 }
 // A redraw of the same screen (a new page of a list, a changed setting) that replaced the focused button
 // puts focus back on the button with the same label. Called from startScan, which every redraw uses.
@@ -908,7 +1030,7 @@ function keepFocus(items){
   if(again&&typeof again.focus==='function')again.focus({preventScroll:true});
 }
 function announceScreen(id,title,screen){
-  const key=id+'|'+(title||'');if(key===shownScreen)return;shownScreen=key;
+  const key=id+'|'+(title||'');if(key===shownScreen)return;shownScreen=key;newMenu=true;clearKeys();
   if(typeof window==='undefined'||typeof window.requestAnimationFrame!=='function')return;
   freshScreen=true;
   window.requestAnimationFrame(()=>{
@@ -1207,10 +1329,23 @@ function recordResult(myG, oppG, opp, ledger=null,discipline=[]) {
 
 // S1: Start
 
+// The match pause menu (Benny's hub): Continue, Settings, I Need Help, Main Menu, Exit Game. A career
+// match cannot be restarted or abandoned, so there is no Restart; Main Menu and Exit Game save the match
+// where it stands, and Continue on the main menu carries on from there.
+function pauseChoices({resume,reopen,leave}){
+ return [['Continue match',resume],['Settings',()=>showSettings(()=>{showScreen('s-match');reopen();})],['I Need Help',()=>helpCall()],
+  ['Main menu',()=>{leave();showStart();}],['Exit Game',()=>{leave();exitGame();}]];
+}
+
 const embedded=typeof window!=='undefined'&&window.parent&&window.parent!==window;
 let hostOrigin=null;
 if(embedded){try{hostOrigin=new URL(document.referrer).origin;}catch(_){}}
 const voicePrefs={voiceName:null,voiceIndex:0,rate:1,pitch:1,volume:1};
+if(typeof scanPrefs.voiceName==='string')voicePrefs.voiceName=scanPrefs.voiceName;
+if(Number.isInteger(scanPrefs.voiceIndex)&&scanPrefs.voiceIndex>=0)voicePrefs.voiceIndex=scanPrefs.voiceIndex;
+function saveScanPrefs(){try{gameStore.setItem('fm-scan-prefs',JSON.stringify(scanPrefs));}catch(_){}}
+// A change made in this game's Settings goes back to the hub, which shares it with every game.
+function tellHub(type,settings){if(embedded)window.parent.postMessage({type,settings},hostOrigin||'*');}
 function applyHubSettings(type,p){
  if(!p||typeof p!=='object'||Array.isArray(p))return;
  const before=JSON.stringify([scanPrefs,voicePrefs]);
@@ -1254,14 +1389,16 @@ function resolveVoice(voices){
 function exitGame(){
  if(ST)save();
  stopTimer();cancelSpeech();
- if(embedded)window.parent.postMessage({action:'focusBackButton'},hostOrigin||'*');
- else showStart();
+ if(embedded){window.parent.postMessage({action:'focusBackButton'},hostOrigin||'*');return;}
+ showScreen('s-bye');
+ const el=document.getElementById('bye-btns'),back=btn('Back to main menu',showStart);
+ el.replaceChildren(back);startScan([back]);speak('Game closed. Your progress is saved. You can close this tab now.');
 }
 if(embedded){
  window.addEventListener('message',receiveHubSettings);
  try{for(const kind of ['scan','voice'])applyHubSettings('narbe-'+kind+'-settings-changed',JSON.parse(localStorage.getItem('narbe-'+kind+'-settings')||'null'));}catch(_){}
  requestHubSettings();
- window.addEventListener('focus',requestHubSettings);
+ window.addEventListener('focus',()=>{requestHubSettings();applyDisplay();});
 }
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopTimer();cancelSpeech();}else{requestHubSettings();schedule();}});
@@ -1282,12 +1419,75 @@ function showStart() {
     items.push(co);
   }
 
-  const mode=btn('Switch mode: '+(scanPrefs.mode==='auto'?'One switch':'Two switches'),()=>{scanPrefs.mode=scanPrefs.mode==='auto'?'manual':'auto';try{gameStore.setItem('fm-scan-prefs',JSON.stringify(scanPrefs));}catch(_){}showStart();});
-  const contrast=btn('Contrast: '+(highContrast()?'High':'Standard'),()=>{displayPrefs.contrast=!highContrast();saveDisplay();contrast.textContent='Contrast: '+(highContrast()?'High':'Standard');hilite(highContrast()?'High contrast on':'Standard contrast');});
-  const text=btn('Text size: '+(displayPrefs.text==='large'?'Large':'Standard'),()=>{displayPrefs.text=displayPrefs.text==='large'?'standard':'large';saveDisplay();text.textContent='Text size: '+(displayPrefs.text==='large'?'Large':'Standard');hilite(displayPrefs.text==='large'?'Large text on':'Standard text size');});
-  el.append(contrast,text);items.push(contrast,text);
-  if(!embedded){el.appendChild(mode);items.push(mode);}else{const exit=btn('Return to hub',exitGame);el.appendChild(exit);items.push(exit);}
+  // Benny's hub main menu: play, How to Play, Settings, Exit Game.
+  for(const b of [btn('How to Play',()=>showHowTo()),btn('Settings',()=>showSettings(showStart)),btn('Exit Game',exitGame)]){el.appendChild(b);items.push(b);}
   startScan(items);
+}
+
+// Settings, in the order every game in Benny's hub uses: Text to Speech, Voice, this game's own options,
+// Auto Scan, Scan Speed, Reset Progress, Back. The game has no sound effects, so there is no Sound item.
+// Parking, the Space brake and Wait for Speech live only in the hub's settings.
+let settingsBack=showStart,resetArmed=false;
+function englishVoices(){
+ const all=typeof window!=='undefined'&&window.speechSynthesis?speechSynthesis.getVoices():[];
+ const en=all.filter(v=>/^en(?:[-_]|$)/i.test(v.lang));return en.length?en:all;
+}
+function showSettings(back=null,keep=null,say=null){
+ if(back){settingsBack=back;resetArmed=false;}
+ showScreen('s-settings');
+ document.getElementById('st-note').textContent=embedded?'Text to speech, voice, Auto Scan and scan speed are shared with the hub.':'';
+ const el=document.getElementById('st-btns');el.replaceChildren();
+ const items=[],keys=[];
+ const add=(key,label,fn)=>{const b=btn(label,fn);el.appendChild(b);items.push(b);keys.push(key);};
+ const again=(key,said)=>showSettings(null,key,said);
+ const disarm=fn=>()=>{resetArmed=false;fn();};
+ add('tts','Text to speech: '+(scanPrefs.speech?'On':'Off'),disarm(()=>{scanPrefs.speech=!scanPrefs.speech;if(!scanPrefs.speech)cancelSpeech();saveScanPrefs();tellHub('narbe-voice-settings-changed',{ttsEnabled:scanPrefs.speech});again('tts',scanPrefs.speech?'Text to speech on':'Text to speech off');}));
+ const voices=englishVoices(),current=resolveVoice(voices);
+ add('voice','Voice: '+(current?current.name:'system default'),disarm(()=>{
+  if(voices.length<2){again('voice','No other voices on this device');return;}
+  const i=(Math.max(0,voices.indexOf(current))+1)%voices.length;
+  voicePrefs.voiceName=voices[i].name;voicePrefs.voiceIndex=i;scanPrefs.voiceName=voices[i].name;scanPrefs.voiceIndex=i;saveScanPrefs();
+  tellHub('narbe-voice-settings-changed',{voiceName:voices[i].name,voiceIndex:i});again('voice','Voice: '+voices[i].name);
+ }));
+ add('contrast','Contrast: '+(highContrast()?'High':'Standard'),disarm(()=>{displayPrefs.contrast=!highContrast();saveDisplay();again('contrast',highContrast()?'High contrast on':'Standard contrast');}));
+ add('text','Text size: '+(textSize()==='large'?'Large':'Standard'),disarm(()=>{displayPrefs.text=textSize()==='large'?'standard':'large';saveDisplay();again('text',textSize()==='large'?'Large text on':'Standard text size');}));
+ add('auto','Auto scan: '+(scanPrefs.mode==='auto'?'On — One Switch':'Off — Two Switches'),disarm(()=>{
+  scanPrefs.mode=scanPrefs.mode==='auto'?'manual':'auto';braked=false;parked=false;saveScanPrefs();
+  tellHub('narbe-scan-settings-changed',{autoScan:scanPrefs.mode==='auto'});
+  again('auto',scanPrefs.mode==='auto'?'Auto scan on. One switch. The highlight moves by itself; Enter chooses.':'Auto scan off. Two switches. Space moves the highlight; Enter chooses.');
+ }));
+ const secs=Math.min(5,Math.max(1,Math.round((Number(scanPrefs.interval)||2000)/1000)));
+ add('speed','Scan speed: '+secs+(secs===1?' second':' seconds'),disarm(()=>{const next=secs%5+1;scanPrefs.interval=next*1000;saveScanPrefs();tellHub('narbe-scan-settings-changed',{scanInterval:scanPrefs.interval});again('speed','Scan speed '+next+(next===1?' second':' seconds'));}));
+ // Reset Progress is two-step: the first choice arms it and says what it will delete; only a second,
+ // deliberate choice deletes the career. Choosing anything else disarms it.
+ if(hasSave())add('reset',resetArmed?'Reset progress: choose again to delete your career':'Reset progress',()=>{
+  if(!resetArmed){resetArmed=true;again('reset','Reset progress will delete your saved career, and it cannot be undone. Choose Reset progress again to delete it, or choose anything else to keep it.');return;}
+  resetArmed=false;try{gameStore.removeItem(SAVE_KEY);}catch(_){}ST=null;MATCH=null;
+  again('back','Progress reset. Your saved career has been deleted.');
+ });
+ add('back','Back',disarm(()=>settingsBack()));
+ const i=keep?keys.indexOf(keep):-1;
+ startScan(items,i>=0?items[i]:null,say);
+ if(i<0&&say)speak(say);
+}
+
+// How to Play: two short pages, read aloud as they open.
+const HOW_TO=[
+ ['Controls',['With two switches, Space moves the highlight to the next choice and Enter chooses it. Holding Space moves backwards.','With one switch, turn on Auto Scan in Settings. The highlight moves by itself and Enter chooses. Space pauses and restarts the scan.','A blank stop comes between the last choice and the first, so nothing is chosen by accident.']],
+ ['The game',['You manage a Football League club in the 1990–91 season. Pick eleven players to fit your formation, set your tactics, then watch or simulate each match.','Win to climb the table and finish in the promotion places to go up. Buy, sell and renew players, and keep within your budget.','The club office is your home screen; every screen has a Back choice. The game saves as you play.']],
+];
+function showHowTo(page=0,turned=false){
+ showScreen('s-howto');
+ const [title,paras]=HOW_TO[page];
+ const box=document.getElementById('ht-content');
+ box.innerHTML=`<h3 class="panel-title">${esc(title)} · page ${page+1} of ${HOW_TO.length}</h3>`+paras.map(t=>`<p>${esc(t)}</p>`).join('');
+ const el=document.getElementById('ht-btns');el.replaceChildren();
+ const other=(page+1)%HOW_TO.length;
+ const turn=btn((other>page?'Next page: ':'Previous page: ')+HOW_TO[other][0],()=>showHowTo(other,true));
+ const read=btn('Read this page',()=>speak(title+'. '+paras.join(' ')));
+ const back=btn('Back',showStart);
+ el.append(turn,read,back);startScan([turn,read,back],turned?turn:null);
+ speak(title+'. '+paras.join(' '));
 }
 
 // Choosing a club writes over the only save, so ask first.
@@ -1597,10 +1797,11 @@ function showSpatialPreview(opp,career=false,resume=null){
  function fail(e){if(closed)return;view?.stop();paused=true;client?.close();status('Graphical match unavailable. '+e.message+'.'+(career?' Restart it as a classic text match.':' No result recorded.'));controls(career?[['Restart with classic text match',classicFallback]]:[['Return to pre-match',leave]]);}
  function schedule(){if(closed)return;if(paused)view.pause();else view.play();}
  function playControls(){
-  [playBtn]=controls([[paused?'Resume match':'Pause match',()=>{paused=!paused;playBtn.textContent=paused?'Resume match':'Pause match';scanStatus(playBtn.textContent);speak(paused?'Match paused':'Match resumed');schedule();}],
+  [playBtn]=controls([[paused?'Resume match':'Pause match',()=>{if(!paused)return pauseMenu();paused=false;playBtn.textContent='Pause match';scanStatus(playBtn.textContent);speak('Match resumed');schedule();}],
    ['Replay last chance',()=>replayChance()],['Repeat commentary',()=>speak(latest)],['Match options',()=>options(!paused)],['Request substitution',()=>{view.requestSubstitution();status('Substitution requested. Play continues until the next stoppage.');paused=false;playControls();schedule();}],...simulateChoice(),...exitChoice()]);
  }
  function replayChance(){speak(view.replay()||'No chance to replay yet');}
+ function pauseMenu(){paused=true;schedule();speak('Match paused');controls(pauseChoices({resume:()=>{paused=false;playControls();schedule();speak('Match resumed');},reopen:pauseMenu,leave:()=>{checkpoint();cleanup();}}));}
  // The match waits while options are open, so choosing is never timed.
  function options(resume,menu=null){
   paused=true;schedule();
@@ -1739,8 +1940,9 @@ function showMatch(opp,resume=null) {
  }
  function playback(){
   let pause;
-  [pause]=setControls([[paused?'Resume match':'Pause match',()=>{paused=!paused;clearTimeout(timer);pause.textContent=paused?'Resume match':'Pause match';speak(paused?'Match paused':'Match resumed');if(!paused)scheduleEvent(600);}],['Repeat latest highlight',()=>speak(latest)]]);
+  [pause]=setControls([[paused?'Resume match':'Pause match',()=>{if(!paused)return pauseMenu();paused=false;clearTimeout(timer);pause.textContent='Pause match';speak('Match resumed');scheduleEvent(600);}],['Repeat latest highlight',()=>speak(latest)]]);
  }
+ function pauseMenu(){paused=true;clearTimeout(timer);speak('Match paused');setControls(pauseChoices({resume:()=>{paused=false;playback();speak('Match resumed');scheduleEvent(600);},reopen:pauseMenu,leave:()=>{clearTimeout(timer);done=true;inMatch=false;checkpoint('play');}}));}
  function halftime(){
   paused=true;clearTimeout(timer);epEl.textContent='Half time';checkpoint('halftime');
   const off=myIncidents('red_card').map(e=>e.actorName),hurt=myIncidents('injury').map(e=>e.actorName).filter(n=>ST.players.some(p=>p.name===n&&p.selected));
@@ -2129,7 +2331,15 @@ function showTrimPlan(){
  const text='Suggested releases: '+plan.map(p=>p.name+' ('+(releaseCost(p,ST.division)?money(releaseCost(p,ST.division)):'free')+')').join(', ')+'. Total '+money(cost)+'.'+(cost>ST.balance?' This takes the club to '+money(ST.balance-cost)+', which brings a transfer embargo.':'');
  el.innerHTML=`<div class="box board-warning"><p>${esc(text)}</p><p>Academy players and the least skilled go first. You can choose players yourself instead.</p></div>`;
  const items=[],add=(t,fn)=>{const b=btn(t,fn);act.appendChild(b);items.push(b);};
- add('Release these '+plan.length+' players',()=>{if(!plan.every(p=>ST.players.includes(p)))return showContracts();for(const p of plan){ST.balance-=releaseCost(p,ST.division);ST.players.splice(ST.players.indexOf(p),1);}save();const ex=squadExcess(ST.players);showContracts(0,plan.length+' players released for '+money(cost)+'.'+(ex.players||ex.keepers?'':' Squad registered.'));});
+ // Releasing cannot be undone: ask first, keeping the players first in the scan.
+ add('Release these '+plan.length+' players',()=>{
+  const q='Release '+plan.length+' players for '+money(cost)+'? This cannot be undone.';
+  el.insertAdjacentHTML('beforeend',`<p class="box confirm-q">${esc(q)}</p>`);act.replaceChildren();items.length=0;
+  add('No, keep them',()=>showTrimPlan());
+  add('Yes, release '+plan.length+' players',release);
+  startScan(items);speak(q);
+ });
+ const release=()=>{if(!plan.every(p=>ST.players.includes(p)))return showContracts();for(const p of plan){ST.balance-=releaseCost(p,ST.division);ST.players.splice(ST.players.indexOf(p),1);}save();const ex=squadExcess(ST.players);showContracts(0,plan.length+' players released for '+money(cost)+'.'+(ex.players||ex.keepers?'':' Squad registered.'));};
  add('Choose players myself',()=>showContracts());
  startScan(items);speak(text);
 }
@@ -2358,11 +2568,18 @@ function showSeasonEnd() {
   const read=btn('Read season review',()=>speak(headline+'. '+honourText+' '+cupLines.join('. ')+'. '+scorerNews+' '+squadNews+' Champions: '+champions+'. '+movers+'.'+(past.length?' Club history: '+past.join('. ')+'.':'')));
   const table=btn('Final league table',()=>showTable());
   const tops=btn('Top scorers',showTopScorers);
+  // Starting the next season closes this review for good, so it asks first, with staying first.
   const nb = btn(`Start season ${ST.season + 1}`, () => {
-    if(started)return;started=true;
-    applySeasonEnd(plan,{prize,bonus,pos,row:myRow});
-    save();
-    showHub();
+    const q=`Start season ${ST.season+1}? The season review closes and cannot be opened again.`;
+    const note=document.createElement('p');note.className='box confirm-q';note.textContent=q;
+    const stay=btn('Stay on the season review',()=>{actEl.replaceChildren(...items);startScan(items,nb);});
+    const go=btn(`Yes, start season ${ST.season+1}`,()=>{
+      if(started)return;started=true;
+      applySeasonEnd(plan,{prize,bonus,pos,row:myRow});
+      save();
+      showHub();
+    });
+    actEl.replaceChildren(note,stay,go);startScan([stay,go]);speak(q);
   });
   const items=[nb,read,table,tops];
   // Compact or narrow screens: the league round-up and club history are a second page.
