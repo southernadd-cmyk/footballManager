@@ -845,3 +845,48 @@ test('no-scroll: the layout audit covers every screen the game can show',()=>{
  const missing=shown.filter(n=>!separate.includes(n)&&!audit.includes(n+'('));
  assert.deepEqual(missing,[],'screens missing from tools/layout-audit.js');
 });
+
+// WCAG 2.2 AA (docs/WCAG-2-2-AA.md).
+test('WCAG: one main landmark and page heading, and every screen has its own heading',()=>{
+ assert.equal((html.match(/role="main"/g)||[]).length,1);assert.equal((html.match(/<h1\b/g)||[]).length,1);
+ const d=game({dom:true});const missing=d.doc.querySelectorAll('.screen').filter(s=>!s.querySelector(':scope>h2')).map(s=>s.id);
+ // The season review draws its heading inside the season card, which the fake DOM keeps as text.
+ assert.deepEqual(missing,['s-season'],'screens without a heading');assert.match(html,/<div class="season-card[^`]*?<h2>/);
+});
+test('WCAG: contrast and text size are player choices on the main menu, saved and applied',()=>{
+ const d=game({dom:true});d('showStart()');const root=d.doc.documentElement;
+ assert.ok(!root.classList.contains('hc')&&!root.classList.contains('large-text'));
+ d.press('Contrast: Standard');assert.ok(root.classList.contains('hc'));assert.ok(d.screen().button('Contrast: High'));
+ d.press('Text size: Standard');assert.ok(root.classList.contains('large-text'));assert.ok(d.screen().button('Text size: Large'));
+ assert.deepEqual(JSON.parse(d("gameStore.getItem('fm-display')")),{contrast:true,text:'large'});
+ d.press('Contrast: High');assert.ok(!root.classList.contains('hc'));
+ d("window.innerHeight=800;window.innerWidth=1280;ST=freshState('Walsall');ST.matchDay=1;showPreMatch()");
+ assert.ok(d.doc.getElementById('s4-content').classList.contains('paged'),'large text splits pre-match into pages');
+});
+test('WCAG: selected and unavailable choices say so to assistive technology',()=>{
+ const d=game({dom:true});assert.equal(d("btn('Confirm squad',null,'disabled').getAttribute('aria-disabled')"),'true');assert.equal(d("btn('Back',null).getAttribute('aria-disabled')"),null);
+ d("ST=freshState('Walsall');showSquad(true)");const cards=d.screen().buttons().filter(b=>b.classList.contains('player-card'));
+ assert.ok(cards.length>0);for(const c of cards)assert.equal(c.getAttribute('aria-pressed'),c.classList.contains('sel')?'true':'false');
+ assert.ok(cards.some(c=>c.getAttribute('aria-pressed')==='true'));
+});
+test('WCAG: game messages reach screen readers when the game\'s own speech is off',()=>{
+ const d=game({dom:true});assert.equal(d("announce('Squad full.');document.getElementById('announcer').textContent"),'Squad full.');
+ assert.match(html,/function speak\(txt\)\{\s*if\(txt&&\(!scanPrefs\.speech[^\n]*\{announce\(txt\);scanStatus\(txt\);\}/);
+ assert.match(html,/id="announcer" class="sr" aria-live="polite"/);
+});
+test('squad selection: one page per position with every player in it, wrapping round, opening where players are needed',()=>{
+ const d=game({dom:true});d("ST=freshState('Walsall');showSquad(true)");
+ const cards=()=>d.screen().buttons().filter(b=>b.classList.contains('player-card'));
+ const count=r=>d(`ST.players.filter(p=>p.role==='${r}').length`);
+ assert.equal(cards().length,count('GK'),'every goalkeeper on the first page');assert.match(d.screen().text(),/Goalkeepers — \d+ of 1 picked · page 1 of 4/);
+ d.press('Next: Defenders');assert.equal(cards().length,count('D'));assert.ok(count('D')>3,'more than the old three a page');
+ d.press('Next: Midfielders');d.press('Next: Attackers');assert.equal(cards().length,count('A'));
+ d.press('Next: Goalkeepers');assert.match(d.screen().text(),/Goalkeepers — /);
+ d.press('Previous: Attackers');assert.match(d.screen().text(),/Attackers — /);
+ // Picking keeps the page and says what changed.
+ d.press('Next: Goalkeepers');d.press('Next: Defenders');const drop=cards().find(c=>c.classList.contains('sel'));drop.click();assert.match(d.screen().text(),/Defenders — \d+ of 4 picked/);
+ // A new visit opens on the position the formation is short of.
+ d('showSquad(true)');assert.match(d.screen().text(),/Defenders — /);
+ // The formations screen shares the list area and does not keep the position grid.
+ d('showFormations()');assert.equal(d.doc.getElementById('s3-players').className,'');
+});

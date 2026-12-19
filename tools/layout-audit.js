@@ -14,7 +14,16 @@
   ['suggested releases',()=>showTrimPlan()],['transfer offer',()=>showOffer(ensureMarket().list[0]?.id)],
   ['season end, 20 seasons',()=>withHistory(()=>showSeasonEnd())],
   ['season league, 20 seasons',()=>withHistory(()=>{showSeasonEnd();press('Around the league');})],
+  ['pick team, 12 defenders',()=>withBigSquad(()=>{showSquad(true);press('Next: Defenders');})],
+  ['pick team, 12 defenders, last part',()=>withBigSquad(()=>{showSquad(true);press('Next: Defenders');for(let i=0;i<6;i++)press('More defenders');})],
  ];
+ // A big squad: twelve defenders, as transfers can leave. The squad is put back straight away; the
+ // drawn screen still shows the extra players when it is measured.
+ function withBigSquad(open){
+  const saved=ST.players,d=saved.filter(p=>p.role==='D');
+  ST.players=saved.concat(Array.from({length:Math.max(0,12-d.length)},(_,i)=>({...d[i%d.length],id:'audit-'+i,name:'Audit Defender '+(i+1),selected:false})));
+  try{open();}finally{ST.players=saved;}
+ }
  // A long career: twenty past seasons in the club history, put back afterwards.
  function withHistory(open){
   const saved=ST.history;
@@ -27,17 +36,26 @@
   return {over:Math.max(0,se.scrollHeight-innerHeight),wide:Math.max(0,se.scrollWidth-innerWidth),
    off:buttons.filter(b=>b.getBoundingClientRect().bottom>innerHeight+0.5).length,buttons:buttons.length};
  }
- window.layoutAudit=function(){
+ // layoutAudit() checks the current display; layoutAudit({modes:true}) also checks high contrast and
+ // large text, putting the display back as it was afterwards.
+ window.layoutAuditScreens=screens;
+ window.layoutAudit=function(options={}){
   if(typeof gameStore!=='undefined')gameStore.setItem=()=>{};
   const speakWas=window.speak;window.speak=()=>{};
+  const root=document.documentElement,classWas=root.className;
+  const modes=options.modes?[['standard',''],['high contrast','hc'],['large text','large-text'],['both','hc large-text']]:[[null,null]];
   const failures=[];
   try{
-   for(const [name,open] of screens()){
-    try{open();}catch(e){failures.push(name+': error '+e.message);continue;}
-    const m=measure();
-    if(m.over||m.wide||m.off)failures.push(`${name}: ${m.over}px over, ${m.wide}px wide, ${m.off}/${m.buttons} buttons off screen`);
+   for(const [mode,cls] of modes){
+    if(cls!==null)root.className=classWas.replace(/\b(hc|large-text)\b/g,'').trim()+' '+cls;
+    for(const [name,open] of screens()){
+     const label=(mode?mode+' · ':'')+name;
+     try{open();}catch(e){failures.push(label+': error '+e.message);continue;}
+     const m=measure();
+     if(m.over||m.wide||m.off)failures.push(`${label}: ${m.over}px over, ${m.wide}px wide, ${m.off}/${m.buttons} buttons off screen`);
+    }
    }
-  }finally{window.speak=speakWas;}
+  }finally{window.speak=speakWas;root.className=classWas;}
   return {size:innerWidth+'x'+innerHeight,zoomText:getComputedStyle(document.documentElement).fontSize,failures};
  };
 })();
