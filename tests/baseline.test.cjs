@@ -699,3 +699,54 @@ test('FM21 the hub says what its match button does, Finances labels match, pre-m
  assert.match(rows[1],/class="cmp-you better">40</,'a midfield edge is green');
 });
 
+test('FM22 the cup draw lists every tie, yours first with its match week, then last round\'s results',()=>{const d=game({dom:true});
+ d("save=()=>true;ST=freshState('Exeter');const r0=ST.cups.fa.round;if(!r0.pairs.some(p=>p.includes('Exeter'))){r0.byes[r0.byes.indexOf('Exeter')]=r0.pairs[0][1];r0.pairs[0][1]='Exeter';}var c=ST.cups.fa,mine=c.round.pairs.find(p=>p.includes('Exeter'))");
+ d('showCups()');const label=d.doc.querySelectorAll('button').map(b=>b.textContent).find(t=>t.startsWith('FA Cup draw: '));
+ assert.equal(label,'FA Cup draw: '+d('c.round.label'));d.press(label);
+ const head=d.screen().text();
+ assert.ok(head.includes('Your tie: '+d('tieText(mine)'))&&head.includes('match week '+(d("cupDates(seasonLength(),'fa')[0]")+1)));
+ assert.ok(head.includes(d('c.round.pairs.length')+' ties'));
+ const html=d.screen().html();assert.ok(html.indexOf('class="me"')>-1&&html.indexOf('class="me"')<html.indexOf('<li class="">'),'your tie is listed first');
+ // Paging covers every tie exactly once.
+ const pages=[];let guard=0;do{pages.push(...[...d.screen().html().matchAll(/<li class="(?:me)?"><span class="sc-team">([^<]*)<\/span><span class="sc-num">v<\/span><span class="sc-team">([^<]*)</g)].map(m=>m[1]+' v '+m[2]));
+  if(!d.doc.querySelectorAll('button').some(b=>b.textContent==='Next ties'))break;d.press('Next ties');}while(pages.length<d('c.round.pairs.length')&&guard++<20);
+ assert.equal(new Set(pages).size,d('c.round.pairs.length'));
+ d.said.length=0;d.press('Read draw');assert.ok(d.said.at(-1).startsWith('FA Cup '+d('c.round.label')+' draw:'));
+ // After the tie, the next round's draw comes with last round's results.
+ d("advanceCup(c,'Exeter',2,0,()=>.3,ST.divisions);showCupDraw('fa')");
+ assert.ok(d.screen().text().includes(d('c.round.label')+' draw'));
+ d.press("Last round's results");const res=d.screen().text();
+ assert.ok(res.includes('results'));assert.match(d.screen().html(),/class="me"><span class="sc-team">[^<]*<\/span><span class="sc-num">(2–0|0–2)</);
+ d.press('Back to the draw');assert.ok(d.screen().text().includes('draw'));
+ // A bye is said on the draw and on last round's results.
+ d("ST=freshState('Exeter');c=ST.cups.league;const p=c.round.pairs.find(q=>q.includes('Exeter'));if(p){const i=c.round.byes.length?0:-1;if(i<0)c.round.byes.push(p[p.indexOf('Exeter')]);else{p[p.indexOf('Exeter')]=c.round.byes[0];c.round.byes[0]='Exeter';}}showCupDraw('league')");
+ assert.ok(d.screen().text().includes('You have a bye.'));
+ d("advanceCup(c,'Exeter',undefined,undefined,()=>.3,ST.divisions);showCupDraw('league',0,true)");assert.ok(d.screen().text().includes('You had a bye.'));
+});
+test('FM22 every match brings a news bulletin: result, table, cup draw and squad; shown on the hub and the News screen',()=>{const d=game({dom:true});
+ d(`save=()=>true;ST=freshState('Exeter');var opp=getOpp(),hurt=ST.players.find(p=>p.selected&&p.role==='D'),booked=ST.players.find(p=>p.selected&&p.role==='M');
+  applyResult(2,1,opp,null,[{id:'g1',kind:'goal',side:'my',actorId:booked.id,actorName:booked.name},{id:'g2',kind:'goal',side:'my',actorId:booked.id,actorName:booked.name},{id:'g3',kind:'goal',side:'opp',actorName:'Someone'},
+   {id:'i1',kind:'injury',side:'my',actorId:hurt.id,outcome:'forced'},{id:'r1',kind:'red_card',side:'my',actorId:booked.id}]);var n=ST.news.at(-1)`);
+ const items=JSON.parse(d('JSON.stringify(n.items)'));
+ assert.equal(d('n.title'),'Match 1');
+ assert.equal(items[0],'Exeter beat '+d('opp.name')+' 2–1 '+(d('opp.home')?'at home':'away')+'. Scorers: '+d('booked.name')+' 2.');
+ assert.match(items[1],/^(Up to|Down to|Still) \d+(st|nd|rd|th) in Division 3/);
+ assert.ok(items.includes(d('hurt.name')+' is injured: out for 4 matches.'));
+ assert.ok(items.includes(d('booked.name')+' is suspended for 1 match.'));
+ // The hub shows the bulletin without repeating the result panel's headline.
+ d('showHub()');const hub=d.screen().html();
+ assert.ok(hub.includes('News · Match 1')&&hub.includes(d('hurt.name')+' is injured')&&!hub.includes('<li>Exeter beat'));
+ d.press('News');assert.ok(d.screen().text().includes('Latest · 1 of 1')&&d.screen().text().includes('Exeter beat'));
+ d.said.length=0;d.press('Read news');assert.ok(d.said.at(-1).startsWith('Match 1. Exeter beat'));
+ // A cup tie reports progress and the next draw.
+ d(`const r0=ST.cups.fa.round;if(!r0.pairs.some(p=>p.includes('Exeter'))){r0.byes[r0.byes.indexOf('Exeter')]=r0.pairs[0][1];r0.pairs[0][1]='Exeter';}var cupOpp={name:ST.cups.fa.round.pairs.find(p=>p.includes('Exeter')).find(t=>t!=='Exeter'),competition:'fa',round:ST.cups.fa.round.label,home:ST.cups.fa.round.pairs.find(p=>p.includes('Exeter'))[0]==='Exeter',division:3};
+  cupOpp.fixture=[ST.season,'fa',cupOpp.round,cupOpp.name].join('|');applyResult(3,0,cupOpp,null,[])`);
+ const cupNews=JSON.parse(d('JSON.stringify(ST.news.at(-1))'));
+ assert.ok(cupNews.title.startsWith('FA Cup · '));
+ assert.ok(cupNews.items.some(i=>/^Through to the FA Cup .+\. (The draw: .+, match week \d+\.|A bye in the draw\.)$/.test(i)),cupNews.items.join(' | '));
+ d('showNews()');assert.ok(d.screen().text().includes('Latest · 1 of 2'));d.press('Earlier news');assert.ok(d.screen().text().includes('Match 1'));
+ // The season's news clears with the season, and old saves gain an empty list.
+ const g=game();assert.equal(g("ST=freshState('Exeter');delete ST.news;save();ST=null;load();JSON.stringify(ST.news)"),'[]');
+ assert.equal(d("ST.news.length>0&&(applySeasonEnd(planSeasonEnd(),{prize:0,bonus:0,pos:1,row:leagueOrder(ST.leagueTable)[0]}),ST.news.length)"),0);
+});
+
