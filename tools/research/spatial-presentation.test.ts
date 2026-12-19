@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {SpatialSession} from './spatial-adapter';
 const stub=()=>{const g:any=new Proxy({} as any,{get:(o,k)=>k in o?o[k]:k==='measureText'?(t:string)=>({width:t.length*8}):()=>{},set:(o,k,v)=>{o[k]=v;return true;}});return {getContext:()=>g};};
 const ctx=vm.createContext({document:{createElement:stub}});
-for(const f of ['fm-data.js','fm-era.js','fm-spatial-playback.js','fm-match-timeline.js','fm-match-renderer.js','fm-match-presentation.js'])vm.runInContext(readFileSync('../'+f,'utf8'),ctx);
+for(const f of ['fm-data.js','fm-era.js','fm-commentary.js','fm-spatial-playback.js','fm-match-timeline.js','fm-match-renderer.js','fm-match-presentation.js'])vm.runInContext(readFileSync('../'+f,'utf8'),ctx);
 const get=(code:string)=>vm.runInContext(code,ctx);
 const fixture=get(`({home:{name:'Liverpool',formation:'4-4-2',players:makeSquad('Liverpool',1)},away:{name:'Everton',formation:'4-4-2',players:makeSquad('Everton',1)}})`);
 for(const [ownSide,speed] of [['home','standard'],['away','quick'],['home','relaxed'],['home','fast']]){
