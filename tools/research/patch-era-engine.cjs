@@ -29,7 +29,7 @@ replace("return this.createEvent('goalkeeper_claim', goalkeeper, action.from, 's
 replace("    private isPenaltyFoul(defendingSide: TeamSide, position: Vector2): boolean {\n        const ownGoal = this.goalCenterAgainst(this.oppositeSide(defendingSide));\n        const depth = 14 + (100 - this.state.referee.penaltyThreshold) / 100 * 4;\n        const inPenaltyDepth = ownGoal.x === 0\n            ? position.x <= depth\n            : position.x >= pitch.length - depth;\n        const inPenaltyWidth = Math.abs(position.y - pitch.width / 2) <= 20.16;\n\n        return inPenaltyDepth && inPenaltyWidth;\n    }","    private isPenaltyFoul(defendingSide: TeamSide, position: Vector2): boolean {\n        return this.ballIsInPenaltyArea(defendingSide, position);\n    }");
 replace("    private ballIsInPenaltyArea(defendingSide: TeamSide, position: Vector2): boolean {\n        const ownGoal = this.goalCenterAgainst(this.oppositeSide(defendingSide));\n        const inPenaltyDepth = ownGoal.x === 0\n            ? position.x <= 18\n            : position.x >= pitch.length - 18;\n        const inPenaltyWidth = Math.abs(position.y - pitch.width / 2) <= 22;\n\n        return inPenaltyDepth && inPenaltyWidth;\n    }","    private ballIsInPenaltyArea(defendingSide: TeamSide, position: Vector2): boolean {\n        const depth = this.attackDirection(defendingSide) > 0 ? position.x : pitch.length - position.x;\n        return depth >= 0 && depth <= 16.5 && Math.abs(position.y - pitch.width / 2) <= 20.16;\n    }");
 replace("        const position = this.clampPoint({\n            x: this.state.ball.x,\n            y: this.state.ball.y,\n        });\n\n        if (this.isPenaltyFoul(defender.side, position))","        const position = this.clampPoint({x:fouledPlayer.x,y:fouledPlayer.y});\n\n        if (this.isPenaltyFoul(defender.side, position))");
-replace("        const repeatedFoulRisk = defender.foulsCommitted >= 3 ? 0.18 : defender.foulsCommitted >= 2 ? 0.08 : 0;","        if (defender.redCard || !defender.onPitch) return [];\n        // Model a small proportion of late challenges as serious foul play.\n        // Denial of a clear goalscoring opportunity is a separate contextual decision.\n        const direction = this.attackDirection(fouledPlayer.side);\n        const goal = this.goalCenterAgainst(fouledPlayer.side);\n        const goalDistance = this.distance(fouledPlayer, goal);\n        const covering = this.playersForSide(defender.side).some(p =>\n            p !== defender && p.role !== Position.GK &&\n            (p.x - fouledPlayer.x) * direction > 0 &&\n            this.distance(p, fouledPlayer) < 12);\n        const denial = goalDistance < 17 && Math.abs(fouledPlayer.y-goal.y)<9 &&\n            this.attackDirection(fouledPlayer.side)*(fouledPlayer.x-defender.x)>0 &&\n            !covering;\n        const seriousChance = this.clamp(0.003 + defender.aggressionRisk * 0.009 + defender.tackleTimingRisk * 0.008, 0.003, 0.025);\n        const severityRoll = this.random();\n        if (denial || severityRoll < seriousChance) {\n            this.applyRedCard(defender);\n            return [this.createEvent('red_card', defender, fouledPlayer, denial ? 'denial_of_goalscoring_opportunity' : 'serious_foul_play')];\n        }\n        const repeatedFoulRisk = defender.foulsCommitted >= 3 ? 0.18 : defender.foulsCommitted >= 2 ? 0.08 : 0;");
+replace("        const repeatedFoulRisk = defender.foulsCommitted >= 3 ? 0.18 : defender.foulsCommitted >= 2 ? 0.08 : 0;","        if (defender.redCard || !defender.onPitch) return [];\n        // Model a small proportion of late challenges as serious foul play.\n        // Denial of a clear goalscoring opportunity is a separate contextual decision.\n        const direction = this.attackDirection(fouledPlayer.side);\n        const goal = this.goalCenterAgainst(fouledPlayer.side);\n        const goalDistance = this.distance(fouledPlayer, goal);\n        const covering = this.playersForSide(defender.side).some(p =>\n            p !== defender && p.role !== Position.GK &&\n            (p.x - fouledPlayer.x) * direction > 0 &&\n            this.distance(p, fouledPlayer) < 12);\n        const denial = goalDistance < 17 && Math.abs(fouledPlayer.y-goal.y)<9 &&\n            this.attackDirection(fouledPlayer.side)*(fouledPlayer.x-defender.x)>0 &&\n            !covering;\n        const seriousChance = this.clamp(0.003 + defender.aggressionRisk * 0.009 + defender.tackleTimingRisk * 0.008, 0.003, 0.025);\n        const severityRoll = this.random();\n        // FM26: a referee judged a clear goalscoring chance; not every such foul was a sending-off.\n        if ((denial && this.random() < ERA_DISCIPLINE.denial) || severityRoll < seriousChance) {\n            this.applyRedCard(defender);\n            return [this.createEvent('red_card', defender, fouledPlayer, denial ? 'denial_of_goalscoring_opportunity' : 'serious_foul_play')];\n        }\n        const repeatedFoulRisk = defender.foulsCommitted >= 3 ? 0.18 : defender.foulsCommitted >= 2 ? 0.08 : 0;");
 replace("    private placePlayersForRestart(restart: RestartState, taker: SimulatedPlayer): void {\n        this.updateTacticalTargetPositions();\n\n        this.state.players.forEach((player) => {\n            if (player === taker) {\n                player.x = restart.position.x;\n                player.y = restart.position.y;\n                player.currentIntent = this.intent('hold_shape', { ...restart.position }, {\n                    duration: 1.5,\n                    urgency: 0.4,\n                    tacticalRisk: 0.05,\n                });\n\n                return;\n            }\n\n            const distanceToRestart = this.distance(player, restart.position);\n\n            if (distanceToRestart < 6) {\n                const direction = player.side === restart.teamSide ? -1 : 1;\n                player.x = this.clamp(player.x + direction * 4, 0, pitch.length);\n            }\n\n            player.currentIntent = this.intent('hold_shape', { ...player.target }, {\n                duration: 2,\n                urgency: 0.35,\n                tacticalRisk: 0.08,\n            });\n        });\n    }","    private placePlayersForRestart(restart: RestartState, taker: SimulatedPlayer): void {\n        this.updateTacticalTargetPositions();\n        const ball = restart.position;\n        const direction = this.attackDirection(restart.teamSide);\n        const goal = this.goalCenterAgainst(restart.teamSide);\n        const opponents = this.playersAgainst(restart.teamSide);\n        const keeper = opponents.find(p => p.role === Position.GK);\n        const place = (p: SimulatedPlayer, target: Vector2) => {\n            const point = this.clampPoint(target);\n            p.x = point.x; p.y = point.y; p.target = {...point};\n            p.currentIntent = this.intent('hold_shape', point, {duration:2,urgency:0.35,tacticalRisk:0.08});\n        };\n        place(taker,ball);\n        if (restart.phase === 'penalty') {\n            if (keeper) place(keeper,{x:goal.x,y:goal.y});\n            const others = this.state.players.filter(p=>p!==taker&&p!==keeper);\n            others.forEach((p,i)=>{\n                // Behind the spot, outside the box and the 9.15m arc.\n                const depth = 21 + Math.floor(i/10)*1.4;\n                place(p,{x:goal.x-direction*depth,y:goal.y+(i%10-4.5)*3});\n            });\n            return;\n        }\n        const clearance = restart.phase==='free_kick'||restart.phase==='corner'||restart.phase==='goal_kick' ? 9.15 : 0;\n        const distanceToGoal = this.distance(ball,goal);\n        const wall = restart.phase==='free_kick' && restart.freeKickKind!=='indirect' && distanceToGoal>=10 && distanceToGoal<=32\n            ? opponents.filter(p=>p!==keeper).slice().sort((a,b)=>this.distance(a,ball)-this.distance(b,ball)).slice(0,4) : [];\n        const ux = distanceToGoal ? (goal.x-ball.x)/distanceToGoal : direction;\n        const uy = distanceToGoal ? (goal.y-ball.y)/distanceToGoal : 0;\n        wall.forEach((p,i)=>{\n            const across=(i-(wall.length-1)/2)*0.9;\n            place(p,{x:ball.x+ux*9.2-uy*across,y:ball.y+uy*9.2+ux*across});\n        });\n        for(const p of this.state.players){\n            if(p===taker||wall.includes(p))continue;\n            let point={x:p.x,y:p.y};\n            if(p.side!==restart.teamSide && clearance && this.distance(point,ball)<clearance){\n                // Try a range of directions, avoiding clipping back inside the required radius.\n                for(let i=0;i<32;i++){\n                    const angle=i*Math.PI/16;\n                    const candidate=this.clampPoint({x:ball.x+Math.cos(angle)*9.2,y:ball.y+Math.sin(angle)*9.2});\n                    if(this.distance(candidate,ball)>=clearance){point=candidate;break;}\n                }\n            }\n            if(restart.phase==='goal_kick'&&p.side!==restart.teamSide&&this.ballIsInPenaltyArea(restart.teamSide,point)){\n                point.x=direction>0?16.6:pitch.length-16.6;\n            }\n            place(p,point);\n        }\n    }");
 
 // Keep trajectory, block and score resolution intact; tune only accuracy and save odds.
@@ -285,7 +285,7 @@ replace("            return { ...selected.slot.point };",`            const poin
             if (this.eraCentralForward(role)) point.y = pitch.width/2+(point.y-pitch.width/2)*0.52;
             return point;`);
 replace("const outsideLane = player.y < pitch.width / 2 ? 5 : pitch.width - 5;", "const outsideLane = player.target.y < pitch.width / 2 ? 4 : pitch.width - 4;");
-replace("x: Math.max(player.target.x * direction, ballOwner.x * direction + 12) * direction,", "x: Math.min(this.eraOnsideLine(player.side,ballOwner)-1,Math.max(player.target.x*direction,ballOwner.x*direction+12))*direction,");
+replace("x: Math.max(player.target.x * direction, ballOwner.x * direction + 12) * direction,", "x: Math.min(this.eraOnsideLine(player.side,ballOwner)-this.eraRunMargin(player),Math.max(player.target.x*direction,ballOwner.x*direction+12))*direction,");
 replace(`    private driftWideTarget(player: SimulatedPlayer): Vector2 {
         const wideY = player.y < pitch.width / 2 ? 8 : pitch.width - 8;
 
@@ -301,6 +301,15 @@ replace(`    private driftWideTarget(player: SimulatedPlayer): Vector2 {
         return [Position.LF,Position.RF,Position.CF,Position.ST].includes(role);
     }
 
+    // FM26: how far onside a runner aims to stay. Now and then a runner mistimes it and drifts beyond
+    // the line for a few seconds, which is when offsides come from; the spell is fixed by the clock and
+    // the player, so a seed replays exactly.
+    private eraRunMargin(player: SimulatedPlayer): number {
+        let h=0;for(const c of player.id)h=(h*31+c.charCodeAt(0))>>>0;
+        const phase=(this.state.time/ERA_OFFSIDE.spell+(h%997)/997)%1;
+        return phase<ERA_OFFSIDE.overrun?-ERA_OFFSIDE.beyond:1;
+    }
+
     private eraOnsideLine(side: TeamSide, ball: Vector2): number {
         const d=this.attackDirection(side);
         const defenders=this.playersAgainst(side).filter(p=>p.onPitch&&!p.redCard).map(p=>p.x*d).sort((a,b)=>b-a);
@@ -312,7 +321,7 @@ replace(`    private driftWideTarget(player: SimulatedPlayer): Vector2 {
         const goal=this.goalCenterAgainst(player.side);
         const y=pitch.width/2+(player.target.y<pitch.width/2?-9:9);
         return this.clampPoint({
-            x: Math.min(goal.x*d-10,owner.x*d+18,this.eraOnsideLine(player.side,owner)-1)*d,
+            x: Math.min(goal.x*d-10,owner.x*d+18,this.eraOnsideLine(player.side,owner)-this.eraRunMargin(player))*d,
             y: Math.abs(player.target.y-pitch.width/2)<3 ? pitch.width/2 : y,
         });
     }
@@ -321,7 +330,7 @@ replace(`    private driftWideTarget(player: SimulatedPlayer): Vector2 {
         const wideY = player.target.y < pitch.width / 2 ? 8 : pitch.width - 8;
         const d=this.attackDirection(player.side);
         const goal=this.goalCenterAgainst(player.side);
-        const x=Math.min(goal.x*d-7,this.eraOnsideLine(player.side,owner)-1,Math.max(player.target.x*d,owner.x*d+9));
+        const x=Math.min(goal.x*d-7,this.eraOnsideLine(player.side,owner)-this.eraRunMargin(player),Math.max(player.target.x*d,owner.x*d+9));
         return this.clampPoint({x:x*d,y:wideY});
     }`);
 replace("                    + this.passRouteSelectionBonus(route, owner, player)",`                    + (this.eraFlankRole(player.role) && !this.isWideCarrier(owner) && this.isWideCarrier(player) && forwardValue > 1 && opponentDistance>3 ? 5 : 0)
@@ -683,5 +692,30 @@ replace("        if (player.role === Position.GK) return this.intent('hold_shape
         }
         const sameFlank`);
 replace("        const passChance = this.clamp(0.035 + tempo * 0.085", "        const counter = this.eraInTransition(player.side,true) && tactics.tempo >= 60 ? 0.06 : 0;\n        const passChance = this.clamp(counter + 0.035 + tempo * 0.085");
+// FM26 era realism: 1990-91 discipline and offside (docs/FM26-ENGINE-REALISM.md).
+// Referees gave fewer cautions for the number of fouls, and a booked player was both more careful and
+// less likely to be booked again, so second yellows (most of the sendings-off) become rare.
+replace(`        const foulChance = penaltyAreaChallenge
+            ? baseFoulChance * 0.03
+            : baseFoulChance;`,`        // FM26: more fouls overall; a booked player goes in less recklessly.
+        const eraFoulChance = baseFoulChance * ERA_DISCIPLINE.foul * (defender.yellowCards > 0 ? ERA_DISCIPLINE.bookedFoul : 1);
+        const foulChance = penaltyAreaChallenge
+            ? eraFoulChance * 0.03 * ERA_DISCIPLINE.inBox
+            : eraFoulChance;`);
+replace("        if (this.random() >= bookingChance) {","        // FM26: fewer cautions per foul, and a second caution for the same player is rarer still.\n        if (this.random() >= bookingChance * ERA_DISCIPLINE.booking * (defender.yellowCards > 0 ? ERA_DISCIPLINE.secondBooking : 1)) {");
+replace("        const seriousChance = this.clamp(0.003 + defender.aggressionRisk * 0.009 + defender.tackleTimingRisk * 0.008, 0.003, 0.025);","        const seriousChance = this.clamp(0.003 + defender.aggressionRisk * 0.009 + defender.tackleTimingRisk * 0.008, 0.003, 0.025) * ERA_DISCIPLINE.serious;");
+// Offside: a passer sometimes misjudges a runner beyond the line, more often with poor decisions and vision.
+replace("selectionRoll < offsideSelectionErrorChance","selectionRoll < this.eraOffsideMisjudge(owner)");
+replace("    private selectPassTarget(owner: SimulatedPlayer): SimulatedPlayer | null {",`    // FM26: chance that a passer plays the ball to a team-mate standing offside.
+    private eraOffsideMisjudge(owner: SimulatedPlayer): number {
+        const read = (owner.attributes.decisions + owner.attributes.vision) / 40;
+        return ERA_OFFSIDE.misjudge + (1 - read) * ERA_OFFSIDE.poorRead;
+    }
+
+    private selectPassTarget(owner: SimulatedPlayer): SimulatedPlayer | null {`);
+replace("const offsideSelectionErrorChance = 0.006;",`const offsideSelectionErrorChance = 0.006;
+// FM26 era realism tuning, measured against 1990s English league figures.
+const ERA_DISCIPLINE = { foul: 1.55, bookedFoul: 0.6, booking: 0.5, secondBooking: 0.3, serious: 0.35, denial: 0.25, inBox: 0.6 };
+const ERA_OFFSIDE = { misjudge: 0.4, poorRead: 0.3, spell: 40, overrun: 0.45, beyond: 2 };`);
 fs.writeFileSync(file,source);
 console.log('Applied era rules, team shape, FM13E keeper positioning and FM13F team tactics and transitions');

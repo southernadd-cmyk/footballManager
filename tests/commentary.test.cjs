@@ -23,6 +23,7 @@ test('set pieces are said once and engine words never reach the listener',()=>{
  assert.equal(foul.text,'Foul by Ratcliffe on Rush. Free kick to Liverpool.');
  assert.equal(say('free_kick',{outcome:'foul'}).priority,0,'the free kick award is said with its foul');
  assert.equal(say('injury',{actor:'h9',outcome:'knock'}).text,'Rush takes a knock but carries on.');
+ for(let t=0;t<6;t++)assert.match(say('offside',{actor:'h9',time:t}).text,/^(Rush is caught offside\.|The flag goes up: Rush is offside\.|Rush strays offside, and it's a free kick to Everton\.)$/);
  assert.equal(say('injury',{actor:'h9',outcome:'forced'}).text,'Rush is hurt and cannot carry on.');
  for(const kind of ['dribble','second_ball','recovery','challenge','throw_in','goal_kick'])assert.equal(say(kind,{actor:'h9'}).priority,0,kind+' stays off the commentary');
 });
