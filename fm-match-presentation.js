@@ -17,14 +17,19 @@ function saveMatchPrefs(storage,prefs){try{storage.setItem('fm-match-view',JSON.
 
 // Speaks key moments only. Goals interrupt; anything else waits its turn and is dropped when stale,
 // and in one-switch mode the scan must move at least once between lines so it can never be starved.
+// A quiet line (from the commentary graph) is spoken only when nothing else is waiting or being said,
+// at least QUIET_GAP after the last spoken line, and is dropped if it cannot start within QUIET_WAIT.
+const QUIET_GAP=8000,QUIET_WAIT=1500;
 function commentaryVoice({speak,isSpeaking,scanMark=()=>null}){
- let waiting=null,lastMark={};
- const say=(text,now)=>{waiting=null;lastMark={mark:scanMark()};speak(text,now);};
+ let waiting=null,lastMark={},spokeAt=-Infinity;
+ const say=(text,now)=>{waiting=null;lastMark={mark:scanMark()};spokeAt=now;speak(text,now);};
  return {
-  offer(text,priority,now){if(priority>=6)say(text,now);else if(!waiting||priority>=waiting.priority||now-waiting.at>2000)waiting={text,priority,at:now};},
+  offer(text,priority,now,quiet=false){
+   if(quiet){if(!waiting&&!isSpeaking()&&now-spokeAt>=QUIET_GAP)waiting={text,priority:0,at:now,quiet:true};return;}
+   if(priority>=6)say(text,now);else if(!waiting||priority>=waiting.priority||now-waiting.at>2000)waiting={text,priority,at:now};},
   tick(now){
    if(!waiting)return;
-   if(now-waiting.at>4000){waiting=null;return;}
+   if(now-waiting.at>(waiting.quiet?QUIET_WAIT:4000)){waiting=null;return;}
    const mark=scanMark();
    if(!isSpeaking()&&(mark===null||mark!==lastMark.mark))say(waiting.text,now);
   },
@@ -36,6 +41,8 @@ function commentaryLine(e,teams,ownSide){
  const name=e.side==='my'?teams[ownSide]:e.side==='opp'?teams[ownSide==='home'?'away':'home']:'';
  const score=ownSide==='home'?[e.ms,e.os]:[e.os,e.ms];
  const label=e.minuteLabel||String(e.min),when=label+(label==='1'?' minute. ':' minutes. ');
+ // A commentary graph line carries its own sense of time, so it has no minute.
+ if(e.quiet)return e.text;
  // FM24: lines from the commentary writer already name the teams and the score.
  if(Number.isInteger(e.priority))return when+e.text;
  if(e.kind==='goal')return when+'GOAL for '+name+'! '+e.text.replace(/^GOAL! /,'')+' '+teams.home+' '+score[0]+', '+teams.away+' '+score[1]+'.';
@@ -78,14 +85,16 @@ function matchPresentation(host){
  }
  function cross({frame,commentary},now){
   let best=null;
-  for(const e of commentary){host.onScore(e);act(e,now);const p=Number.isInteger(e.priority)?e.priority:KEY_EVENTS[e.kind]||0;if(p&&(!best||p>best.p))best={e,p};}
+  for(const e of commentary){if(!e.quiet)host.onScore(e);act(e,now);const p=Number.isInteger(e.priority)?e.priority:KEY_EVENTS[e.kind]||0;if(p&&(!best||p>best.p))best={e,p};}
   stillAt=-Infinity;
   if(!best)return;
   // A shot and its outcome in the same moment are said together, so the shooter is never lost.
   const lead=['save','miss','blocked_shot'].includes(best.e.kind)&&Number.isInteger(best.e.priority)&&commentary.find(e=>e.kind==='shot'&&e.sequence<best.e.sequence);
   const text=commentaryLine(lead?{...best.e,text:lead.text+' '+(best.e.short||best.e.text)}:best.e,host.teams,host.ownSide);
   if(CHANCE_EVENTS.includes(best.e.kind))chance=text;
-  lines=[text,...lines].slice(0,5);lineAt=now;show(true);voice.offer(text,best.p,now);
+  // A quiet line is not spoken when a chance is moments away, so it never delays the chance's own words.
+  lines=[text,...lines].slice(0,5);lineAt=now;show(true);
+  if(!best.e.quiet)voice.offer(text,best.p,now);else if(!timeline.chanceNear(0,6))voice.offer(text,best.p,now,true);
   // Dwell on the moment before the engine's restart frame moves everyone.
   if(best.e.kind==='goal')hold={until:now+2600,limit:now+7000,banner:'GOAL! '+host.teams[frame.events.find(e=>e.kind==='goal').side]};
   else if(ballExit(frame))hold={until:now+700,limit:now+700,banner:''};
@@ -148,7 +157,7 @@ function matchPresentation(host){
   refresh,stop,pictures:()=>pictures,
   // Stops playback for good and hands back every event the engine has produced but the screen has not
   // shown, plus where the engine stopped, so the caller can simulate the rest without losing or repeating one.
-  async finish(){playing=false;replay=null;hold=null;if(request!==null)caf(request);request=null;voice.clear();if(busy)await filling;const rest=timeline.rest();stop();return {commentary:rest,gate};},
+  async finish(){playing=false;replay=null;hold=null;if(request!==null)caf(request);request=null;voice.clear();if(busy)await filling;const rest=timeline.rest().filter(e=>!e.quiet);stop();return {commentary:rest,gate};},
   // Returns the words for the last chance, so a replay never depends on seeing it.
   replay(){const c=timeline.clip();if(!c)return '';if(host.prefs.view==='text')return chance;replay={...c,t:c.frames[0].time};stillAt=-Infinity;loop();return 'Replay. '+chance;}
  };

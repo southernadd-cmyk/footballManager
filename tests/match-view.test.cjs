@@ -138,7 +138,8 @@ test('Simulate to full time: finish hands back every unshown event once, even wi
   const done=p.finish();release?.();const rest=await done;
   assert.equal(fn,null,'playback stopped');
   // The caller simulates the rest straight from the engine through the same bridge.
-  const later=[...first,...second].flatMap(f=>bridge.consume(f).map(e=>e.kind));
+  // Commentary graph lines (kind 'aside') are words, not events.
+  const later=[...first,...second].flatMap(f=>bridge.consume(f).filter(e=>!e.quiet).map(e=>e.kind));
   assert.deepEqual([...shown,...rest.commentary.map(e=>e.kind),...later],['shot','goal','kickoff','half_time','miss','full_time'],'watched '+watch+' ms');
   assert.ok(['running','halftime'].includes(rest.gate));
   assert.deepEqual(plain(bridge.score()),{myG:1,oppG:0});
@@ -151,7 +152,7 @@ test('a scored penalty, stamped with the new score before its goal, counts once 
  const was={home:1,away:1},now={home:2,away:1};
  const bridge=g('(f)=>spatialPlayback("home",f,true)')(frame(3490,.8,{score:was}));
  const pen=ev('penalty',3495,'home','h1',now),goal=ev('goal',3495,'home','h1',now);pen.outcome='goal';goal.outcome='penalty_goal';
- const out=plain(bridge.consume(frame(3495,.5,{events:[pen,goal,ev('kickoff',3495,'away','a0',now)],score:now,phase:'kickoff'})));
+ const out=plain(bridge.consume(frame(3495,.5,{events:[pen,goal,ev('kickoff',3495,'away','a0',now)],score:now,phase:'kickoff'}))).filter(e=>!e.quiet);
  assert.deepEqual(out.map(e=>e.kind),['penalty','goal','kickoff']);
  assert.deepEqual([out[0].ms,out[0].os],[1,1],'the penalty is shown at the score before it');
  assert.deepEqual([out[1].ms,out[1].os],[2,1],'the goal counts it');assert.equal(out[1].type,'goal');
