@@ -399,6 +399,7 @@ tr.me td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
 .page-label{text-transform:uppercase;letter-spacing:.06em;font-size:.78rem;color:var(--dim)}
 /* FM17 results, fixtures and scorers: ruled lists in the table style, with a W/D/L letter as well as colour. */
 .dim{color:var(--dim)}
+.news-list{margin:4px 0;padding-left:18px}.news-list li{margin:3px 0}
 .tactic-help{margin:0 0 8px}
 .odds-note{margin:2px 0 6px;font-size:.85rem}
 .res-mark{display:inline-block;min-width:1.6em;text-align:center;font-weight:800;color:#0b1b36;margin-right:6px}
@@ -755,7 +756,7 @@ function freshState(teamName) {
   const divisions=JSON.parse(JSON.stringify(DIVS));
   return {teamName,division,divisions,season:1,matchDay:0,leagueLegs:2,formation:'4-4-2',tactics:normalizeTactics(),balance:STARTING_BALANCE[division],morale:10,
     cups:newCups(divisions),players:makeSquad(teamName,division),leagueTable:leagueRows(divisions[division]),currentOpponent:null,
-    clubs:newLeagueRegister(divisions,teamName),history:[],results:[],scorers:{},form:{},roundScores:null};
+    clubs:newLeagueRegister(divisions,teamName),history:[],results:[],scorers:{},form:{},roundScores:null,news:[]};
 }
 // FM15: computer clubs' squads come from the save's register, so they keep transfers and change between seasons.
 function clubSquad(team,division){return ST?.clubs?.[team]?unpackSquad(ST.clubs[team],division):makeSquad(team,division);}
@@ -768,7 +769,7 @@ function ensureRegister(){
  for(const team of Object.keys(ST.clubs))for(const row of ST.clubs[team].filter(r=>mine.has(r[1].toLowerCase())))registerTake(ST.clubs,ST.divisions,team,row[0]);
 }
 // FM17: saves from before the information screens start with empty records.
-function ensureInfo(){ST.results=ST.results||[];ST.scorers=ST.scorers||{};ST.form=ST.form||{};if(ST.roundScores===undefined)ST.roundScores=null;}
+function ensureInfo(){ST.results=ST.results||[];ST.scorers=ST.scorers||{};ST.form=ST.form||{};if(ST.roundScores===undefined)ST.roundScores=null;ST.news=ST.news||[];}
 function seasonLength(){return (ST.divisions[ST.division].length-1)*(ST.leagueLegs===1?1:2);}
 function currentRound(){return fixtures(ST.divisions[ST.division],ST.leagueLegs===1?1:2)[ST.matchDay]||[];}
 
@@ -929,8 +930,10 @@ function applyResult(myG,oppG,opp,ledger=null,discipline=[]){
  if(ST.lastResult?.key===key){MATCH=null;save();return ST.lastResult.result;}
  ensureInfo();
  const matchDay=ST.matchDay,played=new Set(ledger?[...ledger.keys()]:ST.players.filter(p=>p.selected).map(p=>p.id));
+ const before=newsSnapshot();
  const result=recordResult(myG,oppG,opp,ledger,discipline)||null;
  noteResult(myG,oppG,opp,result,discipline,played,matchDay);
+ ST.news.push({season:ST.season,title:(opp.competition?CUP_NAMES[opp.competition]+' · ':'')+ST.results.at(-1).round,items:matchNews(myG,oppG,opp,result,before)});
  ST.lastResult={key,result};MATCH=null;save();return result;
 }
 // FM17: the result, its scorers and appearances, for the hub, fixtures list and season review.
@@ -942,6 +945,33 @@ function noteResult(myG,oppG,opp,cup,events,played,matchDay){
  for(const p of ST.players){if(played.has(p.id))p.apps=(p.apps||0)+1;}
  for(const name of mine){const p=ST.players.find(q=>q.name===name);if(p)p.goals=(p.goals||0)+1;}
  if(!opp.competition){addGoals(ST.scorers,ST.teamName,mine);addGoals(ST.scorers,opp.name,theirs);}
+}
+// FM22: a short bulletin after every match: the result, the table, the division, the cup draw and the squad.
+function newsSnapshot(){const order=leagueOrder(ST.leagueTable);return {pos:order.findIndex(t=>t.name===ST.teamName)+1,players:new Map(ST.players.map(p=>[p.id,{inj:p.injuryMatches||0,ban:p.suspension||0}]))};}
+function ordinalPos(n){return n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');}
+function matchNews(myG,oppG,opp,cup,before){
+ const r=ST.results.at(-1),items=[],me=ST.teamName,venue=opp.home?'at home':'away';
+ const scorers=r.scorers.length?' Scorers: '+scorerText(r.scorers)+'.':'';
+ const pens=cup?.penalties?(cup.winner===me?', winning on penalties':', losing on penalties'):'';
+ items.push((myG>oppG?me+' beat '+opp.name+' '+myG+'–'+oppG+' '+venue:myG<oppG?me+' lose '+myG+'–'+oppG+' '+venue+' to '+opp.name:me+' draw '+myG+'–'+oppG+' '+venue+' with '+opp.name)+pens+'.'+scorers);
+ if(!opp.competition){
+  const order=leagueOrder(ST.leagueTable),pos=order.findIndex(t=>t.name===me)+1,top=order[0];
+  items.push((pos<before.pos?'Up to ':pos>before.pos?'Down to ':'Still ')+ordinalPos(pos)+' in Division '+ST.division+(pos!==before.pos?', from '+ordinalPos(before.pos):'')+'. '+(top.name===me?me+' are top.':'Top: '+top.name+', '+top.pts+' points.'));
+  const others=(ST.roundScores?.scores||[]).filter(([h,a])=>h!==me&&a!==me).sort((x,y)=>Math.abs(y[2]-y[3])-Math.abs(x[2]-x[3])||(y[2]+y[3])-(x[2]+x[3]));
+  if(others.length&&Math.abs(others[0][2]-others[0][3])>=3){const [h,a,hg,ag]=others[0];items.push('Around the division: '+h+' '+hg+'–'+ag+' '+a+'.');}
+ }else{
+  const key=opp.competition,c=ST.cups[key];
+  if(c.winner===me)items.push(me+' win the '+CUP_NAMES[key]+'!');
+  else if(cup&&cup.winner!==me)items.push('Out of the '+CUP_NAMES[key]+'.');
+  else if(c.round){const mine=c.round.pairs.find(p=>p.includes(me)),week=cupDates(seasonLength(),key)[c.history.length];
+   items.push('Through to the '+CUP_NAMES[key]+' '+c.round.label+'. '+(mine?'The draw: '+tieText(mine)+', match week '+(week+1)+'.':'A bye in the draw.'));}
+ }
+ for(const p of ST.players){const was=before.players.get(p.id);if(!was)continue;
+  if((p.injuryMatches||0)>was.inj)items.push(p.name+' is injured: out for '+p.injuryMatches+' match'+(p.injuryMatches===1?'':'es')+'.');
+  if((p.suspension||0)>was.ban)items.push(p.name+' is suspended for '+p.suspension+' match'+(p.suspension===1?'':'es')+'.');}
+ const tired=ST.players.filter(p=>p.selected&&isTired(p)).length;
+ if(tired)items.push(tired+' of your eleven '+(tired===1?'is':'are')+' tired. A week out restores energy.');
+ return items;
 }
 function resultLine(r){
  const venue=r.home?'home':'away',score=r.home?ST.teamName+' '+r.f+'–'+r.a+' '+r.opp:r.opp+' '+r.a+'–'+r.f+' '+ST.teamName;
@@ -1621,6 +1651,7 @@ function showHub() {
         ${last?`<p class="last-result"><span class="res-mark res-${outcome(last)}">${outcome(last)}</span> ${esc(resultLine(last))}</p>`:'<p class="dim">No matches played yet this season.</p>'}
         <div class="row"><span class="lbl">League form</span><span class="val">${ST.form[ST.teamName]||'–'}</span></div>
       </section>
+      ${ST.news?.length?`<section class="panel" aria-label="Latest news"><h3 class="panel-title">News · ${esc(ST.news.at(-1).title)}</h3><ul class="news-list">${ST.news.at(-1).items.slice(1).map(n=>`<li>${esc(n)}</li>`).join('')||'<li class="dim">No other news.</li>'}</ul></section>`:''}
     </div>`;
 
   // Board and registration notices sit above the office panels.
@@ -1649,8 +1680,9 @@ function showHub() {
   const cups=btn('Cup competitions',showCups);
   const contracts=btn('Squad and contracts',()=>showContracts());
   const results=btn('Fixtures and results',()=>showFixtures());
+  const news=btn('News',()=>showNews());
   const status=btn('Read club status',()=>speak(clubStatusText(next,notices)));
-  const hubItems=[b1,status,b2,results,contracts,b3,b4,cups,b5,b6];
+  const hubItems=[b1,status,news,b2,results,contracts,b3,b4,cups,b5,b6];
   hubItems.forEach(b => btns.appendChild(b));
   startScan(hubItems);
   // Say board notices once per match day, not on every visit to the club.
@@ -1690,6 +1722,26 @@ function showFixtures(page=null){
  add('Top scorers',showTopScorers);
  add('Back to club',showHub);startScan(items);
 }
+// FM22: this season's news, newest first, one match per page.
+function newsText(n){return n.title+'. '+n.items.join(' ');}
+function showNews(page=0){
+ showScreen('s-prematch','News');ensureInfo();
+ const el=document.getElementById('s4-content');el.replaceChildren();
+ const list=ST.news.slice().reverse(),view=pageSlice(list,page,1),n=view.items[0];
+ if(!n){const p=document.createElement('p');p.className='box';p.textContent='No news yet this season. Each match brings a short bulletin.';el.appendChild(p);}
+ else{
+  const label=document.createElement('p');label.className='page-label';label.textContent=(view.index===0?'Latest':'Earlier')+' · '+(view.index+1)+' of '+view.pages;el.appendChild(label);
+  const box=document.createElement('section');box.className='panel';
+  box.innerHTML=`<h3 class="panel-title">${esc(n.title)}</h3><ul class="news-list">${n.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`;el.appendChild(box);
+ }
+ const act=document.createElement('div');act.className='prematch-controls';el.appendChild(act);
+ const items=[],add=(t,fn)=>{const b=btn(t,fn);act.appendChild(b);items.push(b);};
+ if(n)add('Read news',()=>speak(newsText(n)));
+ if(view.index<view.pages-1)add('Earlier news',()=>showNews(view.index+1));
+ if(view.index>0)add('Later news',()=>showNews(view.index-1));
+ add('Back to club',showHub);
+ startScan(items);
+}
 function showLatestScores(){
  showScreen('s-prematch','Latest Scores');
  const el=document.getElementById('s4-content'),r=ST.roundScores;
@@ -1710,6 +1762,42 @@ function showTopScorers(){
  const items=[btn('Read top scorers',()=>speak(said)),btn('Back to fixtures',()=>showFixtures()),btn('Back to club',showHub)];
  act.append(...items);startScan(items);
 }
+// FM22: the cup draw. Every tie of the current round, yours first with its match week, then last
+// round's results. The next round is drawn as soon as a round is complete.
+function tieText([home,away]){return home+' v '+away;}
+function cupResultText(r){return r.home+' '+r.h+'–'+r.a+' '+r.away+(r.penalties?' ('+r.winner+' won on penalties)':'');}
+function cupDrawText(key){
+ const c=ST.cups[key],round=c.round;
+ if(!round)return CUP_NAMES[key]+(c.winner?': won by '+c.winner+'.':': complete.');
+ const week=cupDates(seasonLength(),key)[c.history.length],mine=round.pairs.find(p=>p.includes(ST.teamName));
+ const you=mine?' Your tie: '+tieText(mine)+', '+(mine[0]===ST.teamName?'at home':'away')+', match week '+(week+1)+'.':round.byes.includes(ST.teamName)?' You have a bye.':' You are out of this cup.';
+ return CUP_NAMES[key]+' '+round.label+' draw: '+round.pairs.length+' tie'+(round.pairs.length===1?'':'s')+(round.byes.length?', '+round.byes.length+' bye'+(round.byes.length===1?'':'s'):'')+'.'+you;
+}
+function showCupDraw(key,page=0,past=false){
+ const c=ST.cups[key],last=c.history.at(-1),showPast=past||!c.round;
+ showScreen('s-prematch',CUP_NAMES[key]+(showPast?' Results':' Draw'));
+ const el=document.getElementById('s4-content');el.replaceChildren();
+ const head=document.createElement('p');head.className='box';
+ const rows=showPast?(last?last.results:[]):c.round.pairs;
+ // Your tie or result first, then the rest in draw order.
+ const isMine=r=>(showPast?[r.home,r.away]:r).includes(ST.teamName),ordered=rows.filter(isMine).concat(rows.filter(r=>!isMine(r)));
+ head.textContent=showPast?(last?CUP_NAMES[key]+' '+last.label+' results.'+(last.byes.includes(ST.teamName)?' You had a bye.':''):'No ties played yet.'):cupDrawText(key);
+ el.appendChild(head);
+ const size=compactPageSize(12,6),view=pageSlice(ordered,page,size);
+ const label=document.createElement('p');label.className='page-label';label.textContent=(showPast?(last?last.label:''):c.round.label)+' · ties '+(view.items.length?(view.index*size+1)+'–'+(view.index*size+view.items.length):'0')+' of '+ordered.length;
+ if(ordered.length)el.appendChild(label);
+ const list=document.createElement('ul');list.className='score-list';
+ list.innerHTML=view.items.map(r=>{const [h,a]=showPast?[r.home,r.away]:r;return `<li class="${isMine(r)?'me':''}"><span class="sc-team">${esc(h)}</span><span class="sc-num">${showPast?r.h+'–'+r.a:'v'}</span><span class="sc-team">${esc(a)}${showPast&&r.penalties?' <span class="dim">('+esc(r.winner)+' on pens)</span>':''}</span></li>`;}).join('');
+ el.appendChild(list);
+ if(!showPast&&c.round.byes.length){const b=document.createElement('p');b.className='dim';b.textContent='Byes: '+c.round.byes.join(', ')+'.';el.appendChild(b);}
+ const act=document.createElement('div');act.className='prematch-controls';el.appendChild(act);
+ const items=[],add=(t,fn)=>{const b=btn(t,fn);act.appendChild(b);items.push(b);};
+ if(view.pages>1){add('Next ties',()=>showCupDraw(key,(view.index+1)%view.pages,past));}
+ add('Read '+(showPast?'results':'draw'),()=>speak(head.textContent+' '+view.items.map(r=>showPast?cupResultText(r):tieText(r)).join('. ')+'.'));
+ if(c.round&&last)add(past?'Back to the draw':'Last round\'s results',()=>showCupDraw(key,0,!past));
+ add('Back to cups',showCups);
+ startScan(items);
+}
 function cupStatus(key){
  const c=ST.cups[key],loss=c.history.find(h=>h.results.some(r=>(r.home===ST.teamName||r.away===ST.teamName)&&r.winner!==ST.teamName));
  if(c.winner===ST.teamName)return 'Winners';
@@ -1726,6 +1814,7 @@ function showCups(){
   const last=c.history.flatMap(h=>h.results).filter(r=>r.home===ST.teamName||r.away===ST.teamName).at(-1);
   p.textContent=CUP_NAMES[key]+': '+cupStatus(key)+(last?' · Last result: '+last.home+' '+last.h+'–'+last.a+' '+last.away+(last.penalties?' ('+last.winner+' won on penalties)':''):'')+(c.winner?' · Winner: '+c.winner:'');
   el.appendChild(p);const b=btn('Read '+CUP_NAMES[key],()=>speak(p.textContent));el.appendChild(b);items.push(b);
+  if(c.round||c.history.length){const d=btn(CUP_NAMES[key]+(c.round?' draw: '+c.round.label:' results'),()=>showCupDraw(key));el.appendChild(d);items.push(d);}
  }
  const back=btn('Back to club',showHub);el.appendChild(back);items.push(back);startScan(items);
 }
@@ -1975,7 +2064,7 @@ function applySeasonEnd(plan,{prize,bonus,pos,row}){
  // A fresh start: bans, cards and injuries clear, everyone is fit, and morale settles back towards 10.
  ST.players=plan.squad;
  ST.players.forEach(p=>{p.energy=20;p.injuryMatches=0;p.injured=false;p.suspension=0;p.yellowCards=0;p.redCards=0;p.apps=0;p.goals=0;});
- ST.results=[];ST.scorers={};ST.form={};ST.roundScores=null;
+ ST.results=[];ST.scorers={};ST.form={};ST.roundScores=null;ST.news=[];
  ST.morale=Math.round((ST.morale+10)/2);
  if(!formationValid(ST.players,ST.formation)&&!pickFormation(ST.players,ST.formation))autoPickXI(ST.players);
  for(const team of Object.keys(ST.clubs)){
