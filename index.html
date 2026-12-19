@@ -1510,7 +1510,7 @@ function showMatch(opp,resume=null) {
  function nextEv(){
   if(done||paused)return;clearTimeout(timer);
   if(idx>=events.length){if(half===1)halftime();else finish();return;}
-  const ev=events[idx++];curMyS=ev.ms;curOppS=ev.os;latest=ev.min+" minutes. "+ev.text;
+  const ev=events[idx++];curMyS=ev.ms;curOppS=ev.os;latest=minuteText(ev.min)+ev.text;
   const div=document.createElement('div');div.className='ev'+(ev.type==='goal'?' goal':ev.type==='opp-goal'?' opp-goal':'');div.textContent=latest;eventsEl.replaceChildren(div);
   drawScore();epEl.textContent=(half===1?'First half':'Second half')+' · '+ev.min+' minutes';checkpoint('play');speak(latest);scheduleEvent();
  }
@@ -1521,7 +1521,7 @@ function showMatch(opp,resume=null) {
  function halftime(){
   paused=true;clearTimeout(timer);epEl.textContent='Half time';checkpoint('halftime');
   const off=myIncidents('red_card').map(e=>e.actorName),hurt=myIncidents('injury').map(e=>e.actorName).filter(n=>ST.players.some(p=>p.name===n&&p.selected));
-  status('Half time. '+ST.teamName+' '+curMyS+' – '+curOppS+' '+opp.name+'.'+(off.length?' Sent off: '+off.join(', ')+'.':'')+(hurt.length?' Injured and unable to continue: '+hurt.join(', ')+'. Bring on a substitute.':'')+' Substitutions remaining: '+(SUB_LIMIT-used)+'.');
+  status('Half time. '+ST.teamName+' '+curMyS+' – '+curOppS+' '+opp.name+'. '+classicSummary(half===1?events:prior,{my:ST.teamName,opp:opp.name})+(off.length?' Sent off: '+off.join(', ')+'.':'')+(hurt.length?' Injured and unable to continue: '+hurt.join(', ')+'. Bring on a substitute.':'')+' Substitutions remaining: '+(SUB_LIMIT-used)+'.');
   // Announce the score once on reaching half time, not each time the user returns from tactics or substitutions.
   if(!halfAnnounced){halfAnnounced=true;speak(eventsEl.textContent);}
   setControls([['Start second half',secondHalf],['Change tactics',()=>halfTactics()],['Substitutions ('+(SUB_LIMIT-used)+' remaining)',()=>chooseOut()],['Read half time score',()=>speak(eventsEl.textContent)]]);
@@ -1558,13 +1558,13 @@ function showMatch(opp,resume=null) {
  }
  function finish(){
   if(done)return;done=true;inMatch=false;clearTimeout(timer);checkpoint('fulltime');
-  const res='Full time! '+ST.teamName+' '+curMyS+' – '+curOppS+' '+opp.name;
+  const res='Full time! '+ST.teamName+' '+curMyS+' – '+curOppS+' '+opp.name+'. '+classicSummary(prior.concat(events),{my:ST.teamName,opp:opp.name});
   status(res);speak(res);epEl.textContent='Full time';
   let applied=false;setControls([['Continue',()=>{if(applied)return;applied=true;const result=applyResult(curMyS,curOppS,opp,ledger,prior.concat(events));if(opp.competition){const text=CUP_NAMES[opp.competition]+' '+opp.round+'. '+result.winner+' wins'+(result.penalties?' on penalties':'')+'. '+(result.winner===ST.teamName?'You progress.':'You are eliminated.');status(text);speak(text);setControls([['Return to club',showHub],['Read cup result',()=>speak(text)]]);}else showHub();}],['Read final score',()=>speak(res)]]);
  }
  if(resume){
   drawScore();
-  if(idx>0)latest=events[idx-1].min+' minutes. '+events[idx-1].text;
+  if(idx>0)latest=minuteText(events[idx-1].min)+events[idx-1].text;
   if(resume.phase==='fulltime'){finish();return;}
   if(resume.phase==='halftime'){halftime();status('Match restored at half time. '+eventsEl.textContent);speak(eventsEl.textContent);return;}
   paused=true;epEl.textContent=half===1?'First half':'Second half';

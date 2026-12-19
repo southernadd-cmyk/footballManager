@@ -72,6 +72,78 @@ function matchHalf({ours,theirs,half=1,startMy=0,startOpp=0,seed=1,tactics={},ho
   if(kind==='goal'){if(side==='my')ms++;else os++;}
   events.push({id:half+':'+(++seq),min,sequence:seq,kind,type:kind==='goal'?(side==='my'?'goal':'opp-goal'):'n',side,actorId:p.id,actorName:p.name,targetId:target?.id??null,targetName:target?.name??null,from,to,outcome,text,ms,os});
  }
+
+ // FM25 commentary: the kind of chance, its build-up and its words, from a stream of its own.
+ const say=matchRng((seed^0x5bd1e995)>>>0),vary=a=>a[Math.floor(say()*a.length)],team=s=>sides[s].name;
+ const goalsBy=new Map();for(const e of prior)if(e.kind==='goal')goalsBy.set(e.actorId,(goalsBy.get(e.actorId)||0)+1);
+ const best=(s,roles,not)=>{const l=sides[s].players.filter(x=>roles.includes(x.role)&&x!==not);return l.length?l.reduce((a,b)=>q(b)>q(a)?b:a):actor(s,roles,not);};
+ const someone=(s,roles,not)=>{const l=sides[s].players.filter(x=>roles.includes(x.role)&&x!==not);return l.length?vary(l):actor(s,roles,not);};
+ // How often each kind of chance comes, shaped by the attacking side's passing.
+ function chanceKind(side,end){
+  const tt=side==='my'?t:normalizeTactics(sides.opp.tactics||{});
+  const w={open:34,cross:16,corner:13,free_kick:6,long_shot:12,through:9,penalty:end==='goal'?8:2};
+  if(tt.height==='high'){w.cross*=1.8;w.corner*=1.2;}else if(tt.height==='ground'){w.open*=1.3;w.cross*=.6;}
+  if(tt.length==='long'){w.through*=2;w.long_shot*=1.2;}else if(tt.length==='short'){w.open*=1.3;w.through*=.7;}
+  let r=say()*Object.values(w).reduce((a,b)=>a+b,0);for(const [k,v] of Object.entries(w)){r-=v;if(r<0)return k;}return 'open';
+ }
+ function openPlay(min,side,chain){
+  const [first,...rest]=chain;let from=first;
+  emit(min,'possession',side,first.p,null,first.at,first.at,'control',vary([first.p.name+' brings the ball forward for '+team(side)+'.',team(side)+' build from the back through '+first.p.name+'.',first.p.name+' wins the ball for '+team(side)+'.']));
+  const style=side==='my'&&t.height==='high'?'cross':side==='my'&&t.length==='long'?'long':'pass';
+  for(const step of rest){
+   emit(min,style==='cross'?'cross':'pass',side,from.p,step.p,from.at,step.at,'complete',style==='cross'?from.p.name+' crosses for '+step.p.name+'.':style==='long'?from.p.name+' hits a long ball towards '+step.p.name+'.':vary([from.p.name+' passes to '+step.p.name+'.',from.p.name+' finds '+step.p.name+'.',from.p.name+' plays it into '+step.p.name+'.']));
+   from=step;
+  }
+ }
+ // Builds up to the shot and says it; returns who shoots, from where, and how.
+ function chance(min,side,chain,keeper,end){
+  const def=other(side),kind=chanceKind(side,end),last=chain.at(-1);
+  const box=(x,y)=>point(side,x,clamp(y,.02,.98)),wing=say()<.5?.08:.92,flank=wing<.5?'left':'right';
+  let shooter=last.p,at=last.at,way='shot',text,assist=null;
+  if(kind==='open'||kind==='through'&&chain.length<2){
+   openPlay(min,side,chain);
+   if(say()<.3){way='one_on_one';at=box(.88,.4+say()*.2);text=vary([shooter.name+' is clean through on goal!',shooter.name+' gets in behind and only the keeper to beat!']);}
+   else{at=box(.8+say()*.08,.3+say()*.4);text=vary([shooter.name+' shoots from the edge of the box!',shooter.name+' turns and shoots!',shooter.name+' tries a low shot!']);}
+   if(chain.length>1)assist=chain.at(-2).p;
+  }else if(kind==='through'){
+   const passer=chain[0].p;emit(min,'pass',side,passer,shooter,chain[0].at,box(.82,.5),'complete',vary([passer.name+' plays a long ball over the top for '+shooter.name+'.',passer.name+' sends '+shooter.name+' clear with a pass over the top.']));
+   way='one_on_one';at=box(.88,.42+say()*.16);assist=passer;text=vary([shooter.name+' is through on goal for '+team(side)+'!',shooter.name+' races clear, one on one with '+keeper.name+'!']);
+  }else if(kind==='cross'){
+   const crosser=someone(side,['M','D'],shooter);emit(min,'possession',side,crosser,null,box(.75,wing),box(.75,wing),'control',crosser.name+' gets down the '+flank+' for '+team(side)+'.');
+   emit(min,'cross',side,crosser,shooter,box(.9,wing),box(.92,.5),'complete',vary([crosser.name+' whips in a cross.',crosser.name+' curls a cross into the box.',crosser.name+' crosses from the '+flank+'.']));
+   way='header';at=box(.92,.42+say()*.16);assist=crosser;text=vary([shooter.name+' rises to head it towards goal!',shooter.name+' meets it with a header!']);
+  }else if(kind==='corner'){
+   const taker=best(side,['M','A']);shooter=say()<.4?someone(side,['D']):someone(side,['A'],taker);
+   emit(min,'corner',side,taker,null,box(1,wing<.5?0:1),box(.94,.5),'corner',vary(['Corner to '+team(side)+'. '+taker.name+' swings it in.',team(side)+' win a corner, and '+taker.name+' takes it.']));
+   way='header';at=box(.93,.4+say()*.2);assist=taker;text=vary([shooter.name+' gets above his marker and heads at goal!',shooter.name+' climbs highest to meet the corner!']);
+  }else if(kind==='free_kick'){
+   const fouler=someone(def,['D','M']),victim=last.p,spot=box(.76+say()*.06,.3+say()*.4);shooter=best(side,['M','A']);
+   emit(min,'foul',def,fouler,victim,spot,spot,'foul',vary(['Foul by '+fouler.name+' on '+victim.name+', twenty-five yards out. Free kick to '+team(side)+'.',fouler.name+' brings down '+victim.name+' on the edge of the area. Free kick to '+team(side)+'.']));
+   way='free_kick';at=spot;text=vary([shooter.name+' steps up and curls the free kick over the wall!',shooter.name+' strikes the free kick!']);
+  }else if(kind==='long_shot'){
+   shooter=someone(side,['M'],null);at=box(.7+say()*.05,.3+say()*.4);way='long_shot';
+   text=vary([shooter.name+' tries his luck from thirty yards!',shooter.name+' lets fly from long range!']);
+  }else{
+   const fouler=someone(def,['D']),victim=last.p,spot=box(.885,.5);shooter=best(side,['A','M']);
+   emit(min,'penalty',def,fouler,victim,box(.9,.4+say()*.2),spot,'penalty_foul',vary([fouler.name+' brings down '+victim.name+' in the box. Penalty to '+team(side)+'!',victim.name+' goes down under '+fouler.name+'\'s challenge. The referee points to the spot! Penalty to '+team(side)+'!']));
+   way='penalty';at=spot;text=shooter.name+' steps up to take the penalty.';
+  }
+  return {shooter,at,way,text,assist,kind};
+ }
+ function finishChance(min,side,{shooter:p,at,way,text,assist},keeper,outcome){
+  const def=other(side),goal=point(side,.99,.4+say()*.2),wide=point(side,1,say()<.5?.12:.88);
+  emit(min,'shot',side,p,keeper,at,outcome==='miss'?wide:goal,way,text);
+  if(outcome==='goal'){
+   const was=side==='my'?ms-os:os-ms;emit(min,'goal',side,p,keeper,at,goal,'scored','');const e=events.at(-1);
+   const n=(goalsBy.get(p.id)||0)+1;goalsBy.set(p.id,n);
+   const mine=side==='my'?ms:os,theirs=side==='my'?os:ms;
+   const how={header:vary(['He heads it in!','A powerful header, and it\'s in!']),free_kick:'Straight into the top corner!',long_shot:vary(['What a strike!','It flies into the net!']),one_on_one:vary(['He rounds '+keeper.name+' and scores.','He slots it past '+keeper.name+'.']),penalty:'He sends '+keeper.name+' the wrong way.',shot:vary(['It\'s in the bottom corner.','He beats '+keeper.name+'.','It goes in off the post!'])}[way];
+   const situation=mine===theirs?'That\'s the equaliser.':mine-theirs===1&&was===0?(min>=85?'A late goal, and '+team(side)+' are in front!':team(side)+' take the lead.'):mine>theirs?team(side)+' extend their lead.':'A goal back for '+team(side)+'.';
+   const extra=n===3?' A hat-trick for '+p.name+'!':n===2?' His second of the match.':'';
+   e.text='GOAL! '+p.name+' scores for '+team(side)+'! '+how+(assist&&way!=='penalty'?' Made by '+assist.name+'.':'')+' '+situation+extra+' '+team('my')+' '+ms+', '+team('opp')+' '+os+'.';
+  }else if(outcome==='save')emit(min,'save',def,keeper,p,goal,goal,'saved',{header:vary([keeper.name+' tips the header over the bar.','Saved! '+keeper.name+' keeps out the header.']),free_kick:vary([keeper.name+' pushes it round the post.',keeper.name+' gets across to save.']),long_shot:keeper.name+' gets down to save.',one_on_one:vary(['Great save! '+keeper.name+' comes out to block.',keeper.name+' stands tall and saves!']),penalty:keeper.name+' dives to save the penalty!',shot:vary(['Saved by '+keeper.name+'.',keeper.name+' holds on.',keeper.name+' makes the save.'])}[way]);
+  else emit(min,'miss',side,p,null,at,wide,'wide',{header:vary(['The header goes just over.','He heads it wide.']),free_kick:'It clears the bar.',long_shot:vary(['It flies over the bar.','Well wide.']),one_on_one:vary([p.name+' drags it wide!','He shoots straight past the post!']),penalty:p.name+' puts the penalty wide!',shot:vary(['Wide of the post.','Just over the bar.','Off target.'])}[way]);
+ }
  // Draw what happens this half: goals and other chances from expected goals, then turnovers to fill the story.
  const plan=[];
  const minute=()=>(half===2?46:1)+Math.floor(rng()*45);
@@ -92,36 +164,40 @@ function matchHalf({ours,theirs,half=1,startMy=0,startOpp=0,seed=1,tactics={},ho
    // Referees rarely book the same player twice: most cautions go to someone not yet booked.
    const unbooked=sides[side].players.filter(x=>!booked.has(x.id)&&x.role!=='GK');
    const p=end==='yellow'&&unbooked.length&&rng()<.92?pick(unbooked):end==='injury'?actor(side,['D','M','A']):actor(side,['D','M']),at=point(def,.4+rng()*.3,.15+rng()*.7);
-   if(end==='injury'){const forced=rng()<.4;emit(min,'injury',side,p,null,at,at,forced?'forced':'minor',p.name+(forced?' is injured and cannot carry on.':' takes a knock but plays on.'));if(forced)sides[side].players=sides[side].players.filter(x=>x!==p);continue;}
-   if(end==='yellow'&&!booked.has(p.id)){booked.add(p.id);emit(min,'yellow_card',side,p,null,at,at,'caution',p.name+' is booked for '+sides[side].name+'.');continue;}
+   if(end==='injury'){const forced=rng()<.4;emit(min,'injury',side,p,null,at,at,forced?'forced':'minor',p.name+' of '+team(side)+(forced?' is injured and cannot carry on.':' takes a knock but plays on.'));if(forced)sides[side].players=sides[side].players.filter(x=>x!==p);continue;}
+   if(end==='yellow'&&!booked.has(p.id)){booked.add(p.id);emit(min,'yellow_card',side,p,null,at,at,'caution',vary([p.name+' of '+team(side)+' is booked.','The referee books '+p.name+' of '+team(side)+'.',p.name+' goes into the book for '+team(side)+' after a late tackle.']));continue;}
    // A second booking, or a serious foul, is a sending-off.
    const second=end==='yellow';
-   emit(min,'red_card',side,p,null,at,at,second?'second_yellow':'serious_foul_play',p.name+(second?' is shown a second yellow card and sent off!':' is sent off for a serious foul!'));
+   emit(min,'red_card',side,p,null,at,at,second?'second_yellow':'serious_foul_play',p.name+' of '+team(side)+(second?' is shown a second yellow card and sent off!':' is sent off for a serious foul!')+' '+team(side)+' are down to '+(sides[side].players.length-1)+' men.');
    sides[side].players=sides[side].players.filter(x=>x!==p);continue;
   }
+  // The same draws as before for the players and the move, so a seed keeps its goals, cards and actors;
+  // the kind of chance and its words come from the separate commentary stream.
   let p=actor(side,['D','M']),at=point(side,.34,.2+rng()*.6);
-  emit(min,'possession',side,p,null,at,at,'control',p.name+' controls the ball for '+sides[side].name+'.');
-  const passes=1+Math.floor(rng()*2);
+  const chain=[{p,at}],passes=1+Math.floor(rng()*2);let lost=null;
   for(let i=0;i<passes;i++){
    const last=i===passes-1,target=point(side,.49+i*.20,.18+rng()*.64);
-   if(end==='turnover'&&last){
-    const defender=actor(def,['D','M']),kind=rng()<.55?'interception':'tackle';
-    emit(min,kind,def,defender,p,at,target,'turnover',defender.name+(kind==='tackle'?' tackles ':' intercepts a pass from ')+p.name+'.');break;
-   }
-   const receiver=actor(side,last?['A']:['M','A'],p);
-   const passType=side==='my'&&t.height==='high'?'cross':side==='my'&&t.length==='long'?'long pass':'pass';
-   emit(min,passType==='cross'?'cross':'pass',side,p,receiver,at,target,'complete',p.name+' '+(passType==='cross'?'crosses':passType==='long pass'?'plays a long pass':'passes')+' to '+receiver.name+'.');
-   p=receiver;at=target;
+   if(end==='turnover'&&last){const defender=actor(def,['D','M']);lost={defender,target,kind:rng()<.55?'interception':'tackle'};break;}
+   const receiver=actor(side,last?['A']:['M','A'],p);chain.push({p:receiver,at:target});p=receiver;at=target;
   }
-  if(end==='turnover')continue;
+  if(end==='turnover'){
+   openPlay(min,side,chain);const {defender,target,kind}=lost,from=chain.at(-1);
+   emit(min,kind,def,defender,from.p,from.at,target,'turnover',kind==='tackle'?vary([defender.name+' puts in a firm tackle on '+from.p.name+'.',defender.name+' tackles '+from.p.name+', and '+team(def)+' have it back.']):vary([defender.name+' reads it and intercepts.',defender.name+' cuts out the pass for '+team(def)+'.']));
+   continue;
+  }
   const keeper=role(def,'GK')[0]||actor(def,['D']);
+  const story=chance(min,side,chain,keeper,end);
   // A better keeper saves more of the chances that are not goals; the rest go wide.
-  const outcome=end==='goal'?'goal':rng()<clamp(.5+(q(keeper)-q(p))*.02,.3,.75)?'save':'miss';
-  const goal=point(side,.99,.5),wide=point(side,1,.12);
-  emit(min,'shot',side,p,keeper,at,outcome==='miss'?wide:goal,'attempt',p.name+' shoots for '+sides[side].name+'!');
-  if(outcome==='goal')emit(min,'goal',side,p,keeper,at,goal,'scored','GOAL! '+p.name+' scores for '+sides[side].name+'!');
-  else if(outcome==='save')emit(min,'save',def,keeper,p,goal,goal,'saved',keeper.name+' saves the shot from '+p.name+'.');
-  else emit(min,'miss',side,p,null,at,wide,'wide',p.name+' shoots wide.');
+  const outcome=end==='goal'?'goal':rng()<clamp(.5+(q(keeper)-q(story.shooter))*.02,.3,.75)?'save':'miss';
+  finishChance(min,side,story,keeper,outcome);
  }
  return {events,myG:ms,oppG:os,seed:seed>>>0};
+}
+// FM25: a whole minute is "1 minute", every other "N minutes".
+function minuteText(m){return m+(m===1?' minute. ':' minutes. ');}
+// Shots and shots on target from a text match's events, your side first (the page names sendings-off itself).
+function classicSummary(events,names){
+ const c=s=>({shots:events.filter(e=>e.side===s&&e.kind==='shot').length,on:events.filter(e=>(e.kind==='goal'&&e.side===s)||(e.kind==='save'&&e.side!==s&&e.side)).length});
+ const my=c('my'),opp=c('opp');
+ return 'Shots: '+names.my+' '+my.shots+' ('+my.on+' on target), '+names.opp+' '+opp.shots+' ('+opp.on+' on target).';
 }
