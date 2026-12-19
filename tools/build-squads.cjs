@@ -15,7 +15,7 @@ const ROOT=path.join(__dirname,'..'),OUT=path.join(ROOT,'fm-squads.js');
 const key=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function archive(){
  const ctx=vm.createContext({});
- for(const f of ['fm-data.js','fm-era.js'])vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8'),ctx);
+ for(const f of ['fm-data.js','fm-era.js','research/legacy-squads.js'])vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8'),ctx);
  return JSON.parse(vm.runInContext('JSON.stringify({templates:SQUAD_TEMPLATES,divisions:DIVS})',ctx));
 }
 // Age at the research cut-off moves an estimate: apprentices and veterans lower, prime years higher.

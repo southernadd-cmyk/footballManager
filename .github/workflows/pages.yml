@@ -28,12 +28,14 @@ jobs:
           node-version: '22'
       # Test the shipped match engine before publishing it.
       - run: node tools/build-spatial-worker.cjs --test
-      # Tag file addresses with content hashes so browsers fetch each release at once.
-      - run: node tools/stamp-assets.cjs .
+      # Publish only the files the game needs, then tag their addresses with content hashes so
+      # browsers fetch each release at once.
+      - run: node tools/build-site.cjs _site
+      - run: node tools/stamp-assets.cjs _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Wait for artifact visibility
         env:

@@ -2,7 +2,7 @@
 // Audits the legacy candidate lists (pre-1990/91 import). New careers use fm-squads.js; see tools/build-squads.cjs.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const ctx=vm.createContext({});
-for(const f of ['fm-data.js','fm-era.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx);
+for(const f of ['fm-data.js','fm-era.js','research/legacy-squads.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx);
 const report=vm.runInContext(`(()=>{
  const candidates={...HISTORICAL_STARTERS,...FIRST_DIVISION_CANDIDATES,...SECOND_DIVISION_CANDIDATES,...THIRD_DIVISION_CANDIDATES,...FOURTH_DIVISION_CANDIDATES};
  const norm=s=>s.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]/g,'');

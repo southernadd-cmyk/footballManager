@@ -59,22 +59,14 @@ jobs:
           if [ "${{ matrix.engine }}" = bleckert ]; then entry=RealTimeEngine.ts; else entry=src/engine.ts; fi
           node_modules/.bin/esbuild "$entry" --bundle --platform=browser --format=esm --outfile="../${{ matrix.engine }}-browser.mjs"
           wc -c "../${{ matrix.engine }}-browser.mjs"
-      - name: Spatial adapter tests and worker bundle
+      # The spatial tests run in FM regression (tools/build-spatial-worker.cjs --test); this keeps the
+      # research outputs: the performance log and a worker bundle built from the pinned candidate.
+      - name: Spatial performance and worker bundle
         if: matrix.engine == 'bleckert'
         working-directory: candidate
         run: |
           node ../tools/research/patch-era-engine.cjs .
           cp ../tools/research/spatial-*.ts .
-          node_modules/.bin/tsx spatial-adapter.test.ts
-          node_modules/.bin/tsx spatial-shape.test.ts
-          node_modules/.bin/tsx spatial-buildup.test.ts
-          node_modules/.bin/tsx spatial-wing.test.ts
-          node_modules/.bin/tsx spatial-delivery.test.ts
-          node_modules/.bin/tsx spatial-finishing.test.ts
-          node_modules/.bin/tsx spatial-tactics.test.ts
-          node_modules/.bin/tsx spatial-recovery.test.ts
-          node_modules/.bin/tsx spatial-playback.test.ts
-          node_modules/.bin/tsx spatial-presentation.test.ts
           set -o pipefail
           node --expose-gc --import tsx spatial-performance.ts | tee ../spatial-performance-results.log
           node_modules/.bin/esbuild spatial-worker.ts --bundle --platform=browser --format=esm --outfile=../spatial-worker.mjs
