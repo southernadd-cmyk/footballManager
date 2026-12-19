@@ -14,7 +14,7 @@ The graphical match ("Play match") is now told in text commentary, and the pitch
 ## How it plays
 
 - **Build-up:** the engine runs ahead of the screen, so the game can see a highlight coming. The pitch appears about 8 seconds of match time before the moment and stays for about 4 seconds after it. A goal stays on screen through its celebration.
-- **Pace:** a highlight plays at chance speed (the slow speed the full view already uses near chances), so the build-up can be followed. The commentary between highlights plays at the chosen match speed.
+- **Pace:** a highlight plays at live speed, one match second per real second, from its first picture to its last. It is never sped up, whatever the match speed. The commentary between highlights plays at the chosen match speed. All keeps its old pace: the match speed, slowing near chances.
 - **No flicker:** once shown, the pitch stays at least one second, and it stays while another highlight is due within 20 seconds of match time. A shot followed by a corner is one stretch of pictures, not two.
 - **Replay last chance** shows the pitch for the replay at every level, then goes back to words.
 - **Changes apply at once:** from Settings, which is reachable from the pause menu, or from Match options.

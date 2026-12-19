@@ -31,7 +31,7 @@ function player(g,{view='whole',speed='standard',highlights='all',speaking=()=>f
   requestFrame:f=>{fn=f;return 1;},cancelFrame:()=>{fn=null;},
   step:async()=>{asked.push(half);return half===0?{frames:first.splice(0,10),gate:first.length?'running':'halftime'}:{frames:second.splice(0,10),gate:second.length?'running':'ended'};},
   convert:f=>bridge.consume(f),voice:{speak:t=>said.push(t),isSpeaking:speaking,scanMark:mark},
-  onScore:e=>scores.push([e.kind,e.ms,e.os]),onClock:(t,period,state)=>shown.push([state.time,p.pictures()]),onPictures:x=>flips.push(x),onText:l=>texts.push(l[0]),onBoundary:x=>gates.push(x),onError:e=>{throw e;}});
+  onScore:e=>scores.push([e.kind,e.ms,e.os]),onClock:(t,period,state)=>shown.push([state.time,p.pictures(),now]),onPictures:x=>flips.push(x),onText:l=>texts.push(l[0]),onBoundary:x=>gates.push(x),onError:e=>{throw e;}});
  p.start(frame(0,.5),[]);p.resize(800,400,1);
  const run=async(ms)=>{for(const end=now+ms;now<end&&fn;){now+=50;const f=fn;fn=null;f(now);await null;await null;await null;}};
  return {p,run,said,scores,texts,gates,asked,prefs,shown,flips,next:()=>{half=1;},idle:()=>fn===null};
@@ -197,7 +197,7 @@ test('match highlights: the pitch shows only around the chosen moments, and ever
 });
 test('match highlights: words only never shows the pitch, and a replay shows it while paused',async()=>{
  const w=player(load(),{view:'text',highlights:'all'});w.p.play();await w.run(30000);assert.ok(w.shown.every(([,x])=>!x));
- const h=player(load(),{highlights:'goals'});h.p.play();await h.run(16000);h.p.pause();await h.run(3000);
+ const h=player(load(),{highlights:'goals'});h.p.play();await h.run(30000);h.p.pause();await h.run(3000);
  assert.equal(h.p.pictures(),false,'back to words after the goal');
  h.p.replay();await h.run(100);assert.equal(h.p.pictures(),true,'the replay is shown');await h.run(20000);assert.equal(h.p.pictures(),false);
  h.prefs.highlights='all';h.p.refresh();assert.equal(h.p.pictures(),true,'a change of setting applies at once');
@@ -209,4 +209,15 @@ test('match highlights: a highlight due soon keeps the pitch showing, so close m
  assert.equal(t.highlightNear('most',4,8),false,'nothing within the usual window');
  assert.equal(t.highlightNear('most',4,20),true,'the corner is due while the pitch is still showing');
  assert.equal(t.highlightNear('key',4,20),false,'a corner is not a key moment');
+});
+test('match highlights: the pictures play at live speed, one match second per real second, and the words keep the match speed',async()=>{
+ for(const speed of ['standard','quick']){
+  const h=player(load(),{highlights:'goals',speed});h.p.play();await h.run(120000);
+  // Match seconds per real second between clock readings, for the stretches with and without pictures.
+  const rates=on=>h.shown.slice(1).map((b,i)=>[h.shown[i],b]).filter(([a,b])=>a[1]===on&&b[1]===on&&b[2]>a[2]&&b[0]<19).map(([a,b])=>(b[0]-a[0])/((b[2]-a[2])/1000));
+  const pics=rates(true),words=rates(false);
+  assert.ok(pics.length>=3,'the goal build-up is shown');
+  for(const r of pics)assert.ok(r>.9&&r<1.1,speed+': pictures at '+r.toFixed(2)+'x');
+  assert.ok(Math.max(...words)>3,speed+': words between highlights stay fast');
+ }
 });
