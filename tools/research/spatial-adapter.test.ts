@@ -137,6 +137,29 @@ console.log('Manager halftime substitutions: both sides, two-change cap, no reen
   }
   assert.ok(boundary);
  }
+ // Era finishing: a clear chance at the edge of the box is taken more readily than carrying on into
+ // the keeper, a team-mate better placed makes a long effort less likely, and a closing keeper
+ // hurries the shot from close in.
+ {
+  const session=new SpatialSession(42,12,12,120,fixtures[0]);session.start();
+  const engine=(session as any).engine;
+  const striker=engine.state.players.find((p:any)=>p.side==='home'&&p.role!=='GK');
+  const goal=engine.goalCenterAgainst('home'),dir=goal.x>52.5?-1:1;
+  const keeper=engine.goalkeeperFor('away');
+  for(const p of engine.state.players)if(p!==striker&&p!==keeper){p.x=52.5;p.y=p.side==='home'?2:66;}
+  const at=(d:number)=>{striker.x=goal.x+dir*d;striker.y=goal.y;return engine.eraShootingIntent(striker,d);};
+  keeper.x=goal.x;keeper.y=goal.y;
+  const edge=at(15),close=at(5);
+  assert.ok(edge>close*2,`edge ${edge} should beat close ${close}`);
+  keeper.x=goal.x+dir*4;
+  assert.ok(at(5)>close,'a closing keeper hurries the shot');
+  keeper.x=goal.x;
+  const alone=at(20);
+  const mate=engine.state.players.find((p:any)=>p.side==='home'&&p!==striker&&p.role!=='GK');
+  mate.x=goal.x+dir*9;mate.y=goal.y+4;
+  assert.ok(at(20)<alone,'a better-placed team-mate makes the long shot less likely');
+  console.log('Era finishing decisions passed');
+ }
  // Positional offside: level with the second-last opponent or ball is onside.
  // Verify the actual pinned engine method, with directions reversed at half time.
  for(const period of [1,2]){
