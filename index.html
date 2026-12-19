@@ -572,15 +572,64 @@ tr.zone-promotion .zone-mark{color:var(--success)}tr.zone-relegation .zone-mark{
 .ep{text-transform:uppercase;letter-spacing:.05em;font-size:.8rem}
 .ev{border-radius:0;background:var(--surface)}
 body.match-view #s5-pitch:not([hidden]){border-radius:0;border:1px solid var(--line)}
+/* Squad selection: a page per position, in as many columns as the width allows. */
+#s3-players.role-page{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-content:start;column-gap:0}
+#s3-players.role-page>.page-label{grid-column:1/-1}
+#s3-players.role-page>.player-card{border-right:1px solid #1d3a68}
+/* WCAG 2.2 AA (docs/WCAG-2-2-AA.md). */
+#scan-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h2[tabindex="-1"]:focus{outline:none}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Windows High Contrast and other forced colours: keep every boundary, the scan highlight and states. */
+@media (forced-colors: active){
+ .btn,.player-card,.panel,.box,.hub-card,.season-card,#career-bar{border:2px solid CanvasText}
+ .btn.scan-hi,.player-card.scan-hi{outline:4px solid Highlight!important;outline-offset:2px}
+ .player-card.sel,.btn[aria-pressed="true"]{border:4px double Highlight}
+ .btn.disabled,.player-card.disabled{color:GrayText;border-color:GrayText}
+ .dot{border-color:CanvasText}.sel .dot{background:Highlight}
+ .mor-fill{background:Highlight!important;forced-color-adjust:none}
+ .cmp-edge,.panel-title{forced-color-adjust:auto}
+}
+/* High contrast mode: black, white and yellow, with a border on every control. */
+html.hc{--bg:#000;--surface:#000;--surface2:#000;--line:#fff;--strip:#000;--strip-text:#fff;--text:#fff;--dim:#e6e6e6;--accent:#ffe14d;--highlight:#ffe14d;--success:#7dff9e;--danger:#ff8a8a}
+html.hc body{background:#000}
+html.hc .btn,html.hc .player-card,html.hc .btn:hover{border:2px solid #fff;background:#000;color:#fff}
+html.hc .btn.scan-hi,html.hc .player-card.scan-hi{background:#ffe14d!important;color:#000!important;outline:4px solid #fff!important}
+html.hc .btn.scan-hi *,html.hc .player-card.scan-hi *{color:#000!important}
+html.hc .player-card.sel,html.hc .btn[aria-pressed="true"]{border:4px solid #7dff9e}
+html.hc .panel,html.hc .box,html.hc .hub-card,html.hc .season-card,html.hc #career-bar,html.hc .vs-team{border:1px solid #fff}
+html.hc .panel-title,html.hc .hub-team{border-bottom-color:#ffe14d}
+html.hc #career-bar .cb-club{background:#ffe14d;color:#000}
+html.hc .score-list li.me{background:#000!important;outline:2px solid #ffe14d;outline-offset:-2px}
+html.hc .prole{background:#000!important;border:1px solid currentColor}
+/* Larger text: 20 px instead of 17, with long screens split into pages. Windows under 650 px tall have no
+   room for it and keep the standard sizes; phones keep it and may scroll, as the hub allows there. */
+html.large-text,html.large-text body{font-size:20px}
+@media(min-width:601px) and (max-height:649px){html.large-text,html.large-text body{font-size:17px}}
+@media(min-width:601px) and (max-width:1099px) and (max-height:540px){html.large-text,html.large-text body{font-size:15px}}
+/* Large text on laptop-height windows: the buttons move beside the content, as on short windows. */
+@media(min-width:1000px) and (min-height:650px) and (max-height:799px){
+ html.large-text #app{width:min(100%,1180px);max-width:none}
+ html.large-text .screen.active:has(>.side-actions){display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,38%);column-gap:10px;align-items:start}
+ html.large-text .screen.active:has(>.side-actions)>*{grid-column:1}
+ html.large-text .screen.active>.side-actions{grid-column:2;grid-row:1/span 12;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;align-content:start;margin-top:0}
+ html.large-text .side-actions .btn{margin:0}
+ html.large-text .prematch-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(250px,30%)}
+ html.large-text .prematch-grid>.vs-row,html.large-text .prematch-grid>.panel{grid-column:1/3}
+ html.large-text .prematch-grid>.prematch-controls{grid-column:3;grid-row:1/span 6;grid-template-columns:1fr;align-content:start}
+}
 </style>
 </head>
 <body>
-<div id="app">
+<div id="app" role="main">
+  <h1 class="sr">Football Manager</h1>
   <div id="scan-status" role="status" aria-live="off" style="min-height:1.5em;text-align:center;color:var(--highlight)"></div>
+  <div id="announcer" class="sr" aria-live="polite" aria-atomic="true"></div>
   <div id="career-bar" hidden></div>
 
   <!-- S1 Start -->
   <div id="s-start" class="screen">
+    <h2 class="sr">Main menu</h2>
     <div class="logo">
       <span class="logo-t">Football Manager</span>
       <span class="logo-s">1990–91 Edition</span>
@@ -631,6 +680,7 @@ body.match-view #s5-pitch:not([hidden]){border-radius:0;border:1px solid var(--l
 
   <!-- S7 Hub -->
   <div id="s-hub" class="screen">
+    <h2 class="sr">Club office</h2>
     <div id="s7-header"></div>
     <div id="s7-btns" class="side-actions"></div>
   </div>
@@ -687,7 +737,7 @@ const SAVE_KEY = 'football-manager-1990-save';
 // Standalone and other-host launches keep the original keys. A malformed hub launch saves
 // nothing, so it cannot overwrite anyone's career. Logical separation only, not security.
 const GAME_ID='football-manager';
-const STORE_RECORDS={[SAVE_KEY]:'career','fm-scan-prefs':'scan-prefs','fm-match-view':'match-view'};
+const STORE_RECORDS={[SAVE_KEY]:'career','fm-scan-prefs':'scan-prefs','fm-match-view':'match-view','fm-display':'display'};
 function storageProfile(search,win){
  const id=new URLSearchParams(search).get('hubProfile');
  if(id===null)return {mode:'standalone'};
@@ -714,6 +764,17 @@ let scanTimer = null, parked = false, braked = false, loops = 0, speaking = fals
 const lastPress = {Space:-Infinity, Enter:-Infinity};
 const scanPrefs = {mode:'manual', interval:1500, brake:true, parking:'off', parkLoops:2, filter:150, speech:true, wait:true};
 try { Object.assign(scanPrefs, JSON.parse(gameStore.getItem('fm-scan-prefs') || '{}')); } catch (_) {}
+// Display modes (docs/WCAG-2-2-AA.md): high contrast follows the system's "more contrast" setting until
+// the player chooses; larger text is the player's choice.
+const displayPrefs={contrast:null,text:'standard'};
+try{const d=JSON.parse(gameStore.getItem('fm-display')||'{}');if([true,false,null].includes(d.contrast))displayPrefs.contrast=d.contrast;if(['standard','large'].includes(d.text))displayPrefs.text=d.text;}catch(_){}
+function highContrast(){return displayPrefs.contrast===null?typeof matchMedia==='function'&&matchMedia('(prefers-contrast: more)').matches:displayPrefs.contrast;}
+function applyDisplay(){
+ const root=typeof document!=='undefined'&&document.documentElement;if(!root||!root.classList)return;
+ root.classList.toggle('hc',!!highContrast());root.classList.toggle('large-text',displayPrefs.text==='large');
+}
+function saveDisplay(){try{gameStore.setItem('fm-display',JSON.stringify(displayPrefs));}catch(_){}applyDisplay();}
+applyDisplay();
 let speechTimer=null;
 function cancelSpeech(){speechToken++;if(speechTimer!==null)clearTimeout(speechTimer);speechTimer=null;speaking=false;if(typeof window!=='undefined'&&window.speechSynthesis)window.speechSynthesis.cancel();}
 function stopTimer(){ if(scanTimer!==null) clearTimeout(scanTimer); scanTimer=null; }
@@ -729,6 +790,7 @@ function startScan(items,keep=null,say=null){
   scanItems=Array.from(items).filter(el=>!el.disabled&&!el.classList.contains('disabled'));
   const kept=keep?scanItems.indexOf(keep):-1;
   scanIdx=kept; loops=0; parked=false; braked=false;
+  keepFocus(scanItems);
   hilite(kept>=0?say:null);
 }
 function scanStatus(text){
@@ -754,7 +816,13 @@ function scanSelect(){
   el.click();
   if(scanPrefs.mode==='auto'&&scanPrefs.parking==='chosen'&&scanItems.length){parked=true;scanIdx=-1;hilite();}
 }
+// Screen readers hear game messages through the live region whenever the game's own speech is off.
+function announce(txt){
+  const a=typeof document!=='undefined'&&document.getElementById('announcer');if(!a)return;
+  a.textContent='';a.textContent=txt;
+}
 function speak(txt){
+  if(txt&&(!scanPrefs.speech||typeof window==='undefined'||!window.speechSynthesis)){announce(txt);scanStatus(txt);}
   if(!txt||!scanPrefs.speech||!window.speechSynthesis)return;
   cancelSpeech();const token=++speechToken; speaking=true;
   const u=new SpeechSynthesisUtterance(txt);
@@ -811,6 +879,7 @@ function btn(label, onClick, extra) {
   const b = document.createElement('button');
   b.className = 'btn' + (extra ? ' ' + extra : '');
   b.textContent = label;
+  if (extra && extra.split(' ').includes('disabled')) b.setAttribute('aria-disabled','true');
   if (onClick) b.addEventListener('click', onClick);
   return b;
 }
@@ -823,11 +892,41 @@ function careerBar(id){
   const item=(l,v,cls='')=>`<span class="cb-item"><span class="cb-l">${l}</span><span class="cb-v ${cls}">${v}</span></span>`;
   bar.innerHTML=`<span class="cb-club">${esc(ST.teamName)}</span>`+item('Division',ST.division)+item('Season',ST.season+' · Match '+Math.min(ST.matchDay+1,seasonLength())+' of '+seasonLength())+item('Balance',money(ST.balance),ST.balance<0?'bad':'');
 }
+// A new screen (or a renamed one) gets its own page title, and keyboard and screen-reader focus moves
+// to its heading once it has been drawn. Redrawing the same screen leaves focus where it is.
+let shownScreen=null,focusLabel=null,freshScreen=false;
+if(typeof document!=='undefined'){
+  const note=e=>{const b=e.target&&e.target.closest&&e.target.closest('button');focusLabel=b&&document.activeElement===b?b.textContent:null;};
+  document.addEventListener('focusin',note);document.addEventListener('click',note,true);
+}
+// A redraw of the same screen (a new page of a list, a changed setting) that replaced the focused button
+// puts focus back on the button with the same label. Called from startScan, which every redraw uses.
+function keepFocus(items){
+  if(freshScreen||!focusLabel||typeof document==='undefined')return;
+  if(document.activeElement&&document.activeElement!==document.body)return;
+  const again=items.find(el=>el.textContent===focusLabel);
+  if(again&&typeof again.focus==='function')again.focus({preventScroll:true});
+}
+function announceScreen(id,title,screen){
+  const key=id+'|'+(title||'');if(key===shownScreen)return;shownScreen=key;
+  if(typeof window==='undefined'||typeof window.requestAnimationFrame!=='function')return;
+  freshScreen=true;
+  window.requestAnimationFrame(()=>{
+   freshScreen=false;
+   if(!screen.classList.contains('active'))return;
+   const h=screen.querySelector('h2');if(!h)return;
+   const name=h.textContent.trim().replace(/\s+/g,' ');
+   document.title=name?name+' — Football Manager':'Football Manager';
+   if(!h.hasAttribute('tabindex'))h.setAttribute('tabindex','-1');
+   if(!document.activeElement||document.activeElement===document.body||!screen.contains(document.activeElement)||document.activeElement.tagName!=='BUTTON')h.focus({preventScroll:true});
+  });
+}
 // `title` names screens that reuse another screen's layout (Tactics, Cups, Formation).
 function showScreen(id, title=null) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const screen=document.getElementById(id);screen.classList.add('active');
   const shared=document.getElementById('s4-content');if(shared)shared.className='';
+  announceScreen(id,title,screen);
   const h=screen.querySelector(':scope>h2');
   if(h&&title){if(h.dataset.title===undefined)h.dataset.title=h.innerHTML;h.textContent=title;h.dataset.renamed='1';}
   else if(h&&h.dataset.renamed){h.innerHTML=h.dataset.title;delete h.dataset.renamed;}
@@ -1184,6 +1283,9 @@ function showStart() {
   }
 
   const mode=btn('Switch mode: '+(scanPrefs.mode==='auto'?'One switch':'Two switches'),()=>{scanPrefs.mode=scanPrefs.mode==='auto'?'manual':'auto';try{gameStore.setItem('fm-scan-prefs',JSON.stringify(scanPrefs));}catch(_){}showStart();});
+  const contrast=btn('Contrast: '+(highContrast()?'High':'Standard'),()=>{displayPrefs.contrast=!highContrast();saveDisplay();contrast.textContent='Contrast: '+(highContrast()?'High':'Standard');hilite(highContrast()?'High contrast on':'Standard contrast');});
+  const text=btn('Text size: '+(displayPrefs.text==='large'?'Large':'Standard'),()=>{displayPrefs.text=displayPrefs.text==='large'?'standard':'large';saveDisplay();text.textContent='Text size: '+(displayPrefs.text==='large'?'Large':'Standard');hilite(displayPrefs.text==='large'?'Large text on':'Standard text size');});
+  el.append(contrast,text);items.push(contrast,text);
   if(!embedded){el.appendChild(mode);items.push(mode);}else{const exit=btn('Return to hub',exitGame);el.appendChild(exit);items.push(exit);}
   startScan(items);
 }
@@ -1221,10 +1323,17 @@ function showTeamSelect(division=null,page=0) {
 
 // S3: Squad Picker
 function pageSlice(items,page,size){const pages=Math.max(1,Math.ceil(items.length/size));const index=Math.max(0,Math.min(page,pages-1));return {items:items.slice(index*size,(index+1)*size),index,pages};}
-function compactView(){return typeof window!=='undefined'&&(window.innerHeight<650||window.innerWidth<=600);}
+function largeText(){return typeof document!=='undefined'&&!!document.documentElement&&!!document.documentElement.classList&&document.documentElement.classList.contains('large-text');}
+function compactView(){return typeof window!=='undefined'&&(window.innerHeight<650||window.innerWidth<=600||largeText());}
 function compactPageSize(normal,small){return typeof window!=='undefined'&&(window.innerHeight<650||window.innerWidth<=600)?small:normal;}
+// One page per position (goalkeepers, defenders, midfielders, forwards), opening on the first position
+// the formation still needs. A position that does not fit the window splits into parts, measured after
+// drawing, so no window size or text size scrolls.
 function showSquad(fromHub) {
-  let page=0;
+  const roles=['GK','D','M','A'].filter(r=>ST.players.some(p=>p.role===r));
+  const need=formationCounts(ST.formation);
+  let page=Math.max(0,roles.findIndex(r=>ST.players.filter(p=>p.selected&&p.role===r).length<(need[r]||0))),part=0;
+  const fit={};
   showScreen('s-squad');
 
   function selCount() { return ST.players.filter(p => p.selected).length; }
@@ -1247,16 +1356,25 @@ function showSquad(fromHub) {
     const roleLabel = { GK:'Goalkeepers', D: 'Defenders', M: 'Midfielders', A: 'Attackers' };
     const allCards = [];let keepCard=null;
 
-    const ordered=['GK','D','M','A'].flatMap(role=>ST.players.filter(p=>p.role===role));
-    const view=pageSlice(ordered,page,compactPageSize(5,3));page=view.index;
-    const label=document.createElement('p');label.className='page-label';label.textContent='Players — page '+(page+1)+' of '+view.pages;playersEl.appendChild(label);
-    view.items.forEach(player=>{const role=player.role;
+    page=Math.max(0,Math.min(page,roles.length-1));
+    const pageRole=roles[page],inRole=ST.players.filter(p=>p.role===pageRole);
+    const size=fit[pageRole]||inRole.length||1,parts=Math.max(1,Math.ceil(inRole.length/size));
+    if(chosen&&chosen.role===pageRole)part=Math.floor(inRole.indexOf(chosen)/size);
+    part=Math.max(0,Math.min(part,parts-1));
+    const picked=inRole.filter(p=>p.selected).length;
+    playersEl.className='role-page';
+    const label=document.createElement('p');label.className='page-label';
+    label.textContent=`${roleLabel[pageRole]} — ${picked} of ${need[pageRole]||0} picked`+(parts>1?` · part ${part+1} of ${parts}`:'')+` · page ${page+1} of ${roles.length}`;
+    playersEl.appendChild(label);
+    inRole.slice(part*size,(part+1)*size).forEach(player=>{const role=player.role;
         const injured = player.energy <= 0 || player.injured || player.injuryMatches>0;
         const suspended=player.suspension>0;
         const card = document.createElement('button');
         card.className = 'player-card' +
           (player.selected ? ' sel' : '') +
           (injured||suspended ? ' injured' : '') + ((injured||suspended) && !player.selected ? ' disabled' : '');
+        card.setAttribute('aria-pressed',player.selected?'true':'false');
+        if(card.classList.contains('disabled'))card.setAttribute('aria-disabled','true');
         card.dataset.speak = `${player.name}${player.source==='academy'?', academy player':''}, ${roleLabel[role]}, skill ${player.skill}, energy ${player.energy}${isTired(player)?', tired':''}` +
           (player.selected ? ', selected' : '') + (injured ? ', injured'+(player.injuryMatches>0?', out for '+player.injuryMatches+' matches':'') : '') + (suspended?', suspended for '+player.suspension+' matches':'') + ', '+(player.yellowCards||0)+' yellow cards, '+(player.redCards||0)+' red cards' + (player.source==='fictional reserve'?', fictional academy reserve':'');
         card.innerHTML = `
@@ -1292,8 +1410,12 @@ function showSquad(fromHub) {
     const backBtn = btn('Back to club', () => showHub());
 
     const nav=(label,action)=>{const b=btn(label,action);actionsEl.appendChild(b);allCards.push(b);};
-    if(page>0)nav('Previous players',()=>{page--;render();});
-    if(page+1<view.pages)nav('Next players',()=>{page++;render();});
+    // Next and previous wrap round the positions, so a switch user reaches any position in two presses.
+    const go=(p,q)=>{page=p;part=q;render();};
+    if(part+1<parts)nav('More '+roleLabel[pageRole].toLowerCase(),()=>go(page,part+1));
+    else if(roles.length>1)nav('Next: '+roleLabel[roles[(page+1)%roles.length]],()=>go((page+1)%roles.length,0));
+    if(part>0)nav('Earlier '+roleLabel[pageRole].toLowerCase(),()=>go(page,part-1));
+    else if(roles.length>2)nav('Previous: '+roleLabel[roles[(page+roles.length-1)%roles.length]],()=>go((page+roles.length-1)%roles.length,0));
     nav('Change formation',()=>showFormations());
     const autoBtn=btn('Auto pick starting eleven',()=>{if(!pickFormation(ST.players,ST.formation)){speak('Not enough fit players for this formation. Choose another formation.');return;}render();});
     actionsEl.appendChild(autoBtn);
@@ -1304,6 +1426,9 @@ function showSquad(fromHub) {
     allCards.push(confirmBtn);
     allCards.push(backBtn);
     const say=chosen&&`${chosen.name} ${chosen.selected?'selected':'removed'}. ${selCount()} of 11 picked`+(validSquad()?'. Squad ready to confirm':'');
+    // Too tall for the window: show fewer of this position per part and draw again.
+    const root=typeof document!=='undefined'&&document.documentElement;
+    if(root&&typeof root.scrollHeight==='number'&&typeof window!=='undefined'&&root.scrollHeight>window.innerHeight&&size>1){fit[pageRole]=size-1;render(chosen);return;}
     startScan(allCards,keepCard,say);
   }
 
@@ -1314,7 +1439,7 @@ function showSquad(fromHub) {
 function showFormations(){
  showScreen('s-squad','Formation');
  const status=document.getElementById('s3-status'),body=document.getElementById('s3-players'),actions=document.getElementById('s3-actions');
- status.textContent='Choose formation · current '+ST.formation;body.replaceChildren();actions.replaceChildren();
+ status.textContent='Choose formation · current '+ST.formation;body.className='';body.replaceChildren();actions.replaceChildren();
  const labels={'4-4-2':'Balanced','4-3-3':'Attacking','5-3-2':'Extra defender','3-5-2':'Extra midfielder','4-5-1':'Midfield control','4-2-4':'Four forwards'};
  const items=[];
  const names=Object.keys(FORMATIONS);body.style.display='';
@@ -2212,7 +2337,7 @@ function showSeasonEnd() {
   const scorerNews=(top?'Division top scorer: '+top.name+' ('+top.team+'), '+top.goals+' league goals. ':'')+(ours?'Your top scorer: '+ours.name+', '+ours.goals+' goals in all competitions.':'');
   const past=(ST.history||[]).map(h=>'Season '+h.season+': '+ordinal(h.position)+' in Division '+h.division+(h.honours?.length?' — '+h.honours.join(', '):'')),honourText=honours.length?'Honours this season: '+honours.join(', ')+'.':'No honours this season.';
   // The club history panel shows the latest seasons that fit; the spoken review has them all.
-  const shown=typeof window!=='undefined'&&window.innerHeight<540?6:8;
+  const shown=typeof window!=='undefined'&&(window.innerHeight<540||largeText())?6:8;
   speak(headline+(/[.!]$/.test(headline)?' ':'. ')+'Prize money '+money(prize)+(bonus?', promotion bonus '+money(bonus):'')+'. '+squadNews);
   document.getElementById('ss-content').className='';
   document.getElementById('ss-content').innerHTML = `
