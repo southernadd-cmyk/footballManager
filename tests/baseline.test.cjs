@@ -795,3 +795,53 @@ test('FM22 every match brings a news bulletin: result, table, cup draw and squad
  assert.equal(d("ST.news.length>0&&(applySeasonEnd(planSeasonEnd(),{prize:0,bonus:0,pos:1,row:leagueOrder(ST.leagueTable)[0]}),ST.news.length)"),0);
 });
 
+
+// No-scroll layout (docs/NO-SCROLL-LAYOUT.md): on compact screens (a phone, or under 650 px tall) the
+// long screens become two pages behind one button instead of scrolling. Wide screens show everything.
+test('no-scroll: compact pre-match and season review page with one button, wide screens show all',()=>{
+ const d=game({dom:true});
+ const size=(w,h)=>d(`window.innerWidth=${w};window.innerHeight=${h}`);
+ d("ST=freshState('Exeter');");
+ size(1280,720);d('showPreMatch()');
+ assert.ok(!d.screen().buttons().some(b=>b.textContent==='Opposition report'),'wide pre-match has no page button');
+ assert.equal(d.doc.getElementById('s4-content').className,'prematch-grid wide-layout');
+ size(390,844);d('showPreMatch()');
+ const grid=d.doc.getElementById('s4-content');
+ assert.ok(grid.classList.contains('paged')&&!grid.classList.contains('show-b'),'opens on the overview page');
+ const labels=d.screen().buttons().map(b=>b.textContent);
+ assert.equal(labels.indexOf('Opposition report'),labels.indexOf('Back to club')-1,'page button sits before Back');
+ d.press('Opposition report');
+ assert.ok(grid.classList.contains('show-b'));assert.match(d.said.at(-1),/ report\. League position: /);
+ d.press('Match overview');
+ assert.ok(!grid.classList.contains('show-b'));assert.match(d.said.at(-1),/^Match overview: /);
+ // Another screen sharing the content area starts clean.
+ d('showCups()');assert.equal(grid.className,'');
+ // Season review: under 900 px wide or compact, the league round-up and history are the second page.
+ size(1280,720);d('showSeasonEnd()');
+ assert.ok(!d.screen().buttons().some(b=>b.textContent==='Around the league'));
+ assert.equal(d.doc.getElementById('ss-content').className,'');
+ size(768,1024);d('showSeasonEnd()');
+ const content=d.doc.getElementById('ss-content');
+ assert.ok(content.classList.contains('paged'));
+ d.press('Around the league');assert.ok(content.classList.contains('show-b'));assert.match(d.said.at(-1),/^Around the league\. Champions: /);
+ d.press('Your season');assert.ok(!content.classList.contains('show-b'));
+ size(1280,720);d('showSeasonEnd()');assert.equal(content.className,'','a fresh render on a wide screen is not paged');
+});
+test('no-scroll: the club history shows the latest seasons that fit and the review reads them all',()=>{
+ const d=game({dom:true});
+ d("ST=freshState('Exeter');ST.history=Array.from({length:12},(_,i)=>({season:i+1,division:4,position:i+1,points:50,honours:[]}));window.innerWidth=1280;window.innerHeight=720;showSeasonEnd()");
+ const html=d.doc.getElementById('ss-content').innerHTML;
+ assert.equal((html.match(/<li>/g)||[]).length,8);assert.match(html,/Season 12: /);assert.doesNotMatch(html,/Season 4: /);
+ assert.match(html,/Latest 8 of 12 seasons\. Read season review lists them all\./);
+ d.press('Read season review');assert.match(d.said.at(-1),/Season 1: 1st in Division 4.*Season 12: /);
+ d("window.innerHeight=480;showSeasonEnd()");
+ assert.equal((d.doc.getElementById('ss-content').innerHTML.match(/<li>/g)||[]).length,6);
+});
+test('no-scroll: the layout audit covers every screen the game can show',()=>{
+ const audit=fs.readFileSync('tools/layout-audit.js','utf8');
+ const shown=[...new Set([...html.matchAll(/function (show[A-Z]\w*)\s*\(/g)].map(m=>m[1]))];
+ // Match screens fill the viewport by design and are checked separately (docs/NO-SCROLL-LAYOUT.md).
+ const separate=['showScreen','showMatch','showSpatialPreview'];
+ const missing=shown.filter(n=>!separate.includes(n)&&!audit.includes(n+'('));
+ assert.deepEqual(missing,[],'screens missing from tools/layout-audit.js');
+});

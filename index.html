@@ -368,6 +368,7 @@ h3{color:var(--accent);text-transform:uppercase;font-size:.9rem;letter-spacing:.
 #career-bar .cb-l{color:var(--dim);text-transform:uppercase;font-size:.75rem;letter-spacing:.06em}
 #career-bar .cb-v{font-weight:700}
 #career-bar .cb-v.bad{color:var(--danger)}
+@media(max-width:600px){#career-bar{flex-wrap:nowrap;font-size:.8rem}#career-bar .cb-club,#career-bar .cb-item{padding:4px 6px;letter-spacing:0;gap:.25em}#career-bar .cb-club{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}#career-bar .cb-l{letter-spacing:0;font-size:.68rem}}
 /* Buttons: square office keys. */
 .btn{background:linear-gradient(#1d3e72,#163260);border:1px solid var(--line);border-top-color:#4a73b4;border-radius:2px;font-size:1rem;font-weight:600;color:var(--text)}
 .btn:hover{background:linear-gradient(#24497f,#1b3a6d)}
@@ -444,7 +445,7 @@ tr.me td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
 .fixture{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:14px 10px 6px;font-size:1.2rem;font-weight:800;text-align:center}
 .fx-v{color:var(--accent);font-size:.9rem;text-transform:uppercase}
 .fx-meta{text-align:center;color:var(--dim);font-size:.85rem;padding:0 10px 12px;text-transform:uppercase;letter-spacing:.05em}
-@media(max-width:600px){.office{grid-template-columns:1fr}}
+@media(max-width:600px){.office{grid-template-columns:1fr}.office .panel .row{padding:3px 10px}}
 /* Keyboard focus stays visible (dashed, so it differs from the solid scan highlight). */
 .btn:focus-visible,.player-card:focus-visible,button:focus-visible{outline:3px dashed var(--accent);outline-offset:2px}
 /* Board notices, squad and contracts. */
@@ -462,6 +463,95 @@ tr.me td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
 .fin-note{font-size:.9rem;color:var(--dim);text-align:center}
 .ss-headline{font-size:1.3rem;margin:10px 0}
 .ss-panel{margin-top:8px}.ss-panel p{margin:6px 10px}
+/* No-scroll layouts (docs/NO-SCROLL-LAYOUT.md): on wide screens the information-heavy screens use the
+   spare width, panels side by side, so every control stays on screen without scrolling. */
+@media(min-width:900px){
+ #app:has(.wide-layout.active),#app:has(.screen.active .wide-layout){width:min(100%,1180px);max-width:none}
+ .prematch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
+ .prematch-grid>.vs-row,.prematch-grid>.prematch-controls{grid-column:1/-1}
+ .prematch-grid>.box,.prematch-grid>.panel{margin:0}
+ .score-list.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;border:none;background:none}
+ .score-list.two-col li{border:1px solid var(--line);border-top:none;background:var(--surface)}
+ .score-list.two-col li:nth-child(-n+2){border-top:1px solid var(--line)}
+ #s-season.active #ss-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+ #ss-content>.season-card{grid-column:1/-1;margin-bottom:0}
+ #ss-content>.ss-panel{margin-top:0}
+ #ss-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+ #ss-actions .btn{margin:0}
+ .player-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+ .player-detail>.pd-name,.player-detail>p{grid-column:1/-1}
+ .player-detail>.prole,.player-detail>.pd-role{display:inline}
+}
+.history-list.cols{columns:2;column-gap:0}
+@media(min-width:601px) and (max-width:899px){
+ .prematch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+ .prematch-grid>.vs-row,.prematch-grid>.panel,.prematch-grid>.prematch-controls{grid-column:1/-1}
+ .prematch-grid>.box,.prematch-grid>.panel{margin:0}
+}
+/* Wide but short windows (the switch hub's fixed viewport goes down to 420 px tall): the buttons move
+   into a column beside the content instead of below it. */
+@media(min-width:700px) and (max-height:649px){
+ #app{width:min(100%,1180px);max-width:none}
+ #ss-actions{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-top:0}
+ .screen.active:has(>.side-actions){display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,42%);column-gap:10px;align-items:start}
+ .screen.active:has(>.side-actions)>*{grid-column:1}
+ .screen.active>.side-actions,.screen.active>.side-actions:empty{grid-column:2;grid-row:1/span 12;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;align-content:start}
+ .score-list.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;border:none;background:none}
+ .score-list.two-col li{border:1px solid var(--line);border-top:none;background:var(--surface)}
+ .score-list.two-col li:nth-child(-n+2){border-top:1px solid var(--line)}
+ .vs-row{margin-bottom:6px}.vs-team{padding:6px 8px}
+ .side-actions .btn{margin:0}
+ .prematch-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(250px,34%);gap:8px;align-items:start}
+ .prematch-grid>*{grid-column:auto}
+ .prematch-grid>.vs-row,.prematch-grid>.panel{grid-column:1/3}
+ .prematch-grid>.box,.prematch-grid>.panel{margin:0}
+ .prematch-grid>.prematch-controls{grid-column:3;grid-row:1/span 6;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-content:start}
+}
+@media(min-width:1000px) and (max-height:649px){
+ #s9-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}#s9-content>.box{margin:0}
+}
+/* 700-999 px wide and short: the side column would squeeze these screens, so their buttons sit below
+   in a compact grid instead. */
+@media(min-width:700px) and (max-width:999px) and (max-height:649px){
+ #s-transfers.active,#s-finances.active{grid-template-columns:minmax(0,1fr)}
+ #s-transfers.active>.side-actions,#s-finances.active>.side-actions{grid-column:1;grid-row:auto;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:4px}
+ .prematch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .prematch-grid>.prematch-controls{grid-column:1/-1;grid-row:auto;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .prematch-grid>.prematch-controls .btn{font-size:.85rem;padding:3px 6px;line-height:1.2}
+ #s9-content>.box:not(.fin-note){column-count:2;column-gap:16px}#s9-content .row{break-inside:avoid}
+ #s-season.active{grid-template-columns:minmax(0,1fr)}
+ #s-season.active>#ss-actions{grid-column:1;grid-row:auto;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:4px}
+ #s-season.active #ss-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:start}
+ #ss-content>.season-card{grid-column:1/-1;margin-bottom:0}#ss-content>.ss-panel{margin-top:0}
+}
+/* Very short windows (down to the 420 px hub minimum): tighter spacing, never smaller targets than 34 px. */
+@media(min-width:700px) and (max-height:540px){
+ #app{padding-top:2px;padding-bottom:2px}
+ h2{font-size:1.05rem;margin:2px 0 4px;padding-bottom:3px}
+ #career-bar{margin-bottom:4px}
+ .row,.panel .row{padding-top:2px;padding-bottom:2px}
+ .box,.hub-card{padding:6px 8px;margin-bottom:4px}
+ .btn,.player-card{min-height:34px;padding:4px 9px}
+ .side-actions,.prematch-controls{gap:4px}
+ .player-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+ .player-detail>.pd-name,.player-detail>p{grid-column:1/-1}
+ .player-detail>.prole,.player-detail>.pd-role{display:inline}
+ .vs-row{grid-template-columns:1fr auto 1fr}.vs-team{padding:3px 8px}.vs-div{display:inline;margin-right:.6em}
+ .prematch-grid .cmp-row{padding:1px 0;grid-template-columns:3em minmax(0,1fr) 3em}.prematch-grid .cmp-edge{display:inline;margin-left:.5em}.odds-note{margin:2px 0}
+ .page-label{margin:0}
+ .season-card{padding:6px 10px!important}.season-card h2{margin:0 0 2px;padding:0}
+ .prematch-grid{gap:4px}
+ #s4-content:has(>.tactic-help){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6px}#s4-content:has(>.tactic-help)>:not(.btn){grid-column:1/-1}#s4-content:has(>.tactic-help)>.btn{margin:2px 0}
+ .prematch-grid.show-b>.pm-report{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}.pm-report>.panel-title{grid-column:1/-1}
+ .table-wrap td,.table-wrap th{padding-top:2px!important;padding-bottom:2px!important}
+}
+/* Small and short windows (under 1100 px wide and 540 px tall): slightly smaller text, so the fixed
+   viewport still holds every screen. Targets stay at least 34 px. */
+@media(min-width:601px) and (max-width:1099px) and (max-height:540px){html,body{font-size:15px}}
+/* Compact screens split a long screen into two pages behind one button rather than scroll. */
+.prematch-grid.paged:not(.show-b)>.pm-report,.prematch-grid.paged.show-b>.box,
+#ss-content.paged:not(.show-b)>.ss-b,#ss-content.paged.show-b>:not(.ss-b){display:none!important}
+@media(max-width:600px){#ss-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#ss-actions .btn{margin:0}}
 /* League zones: a left rule, an arrow and a hidden spoken label, never colour alone. */
 tr.zone-promotion td:first-child{box-shadow:inset 4px 0 0 var(--success)}
 tr.zone-relegation td:first-child{box-shadow:inset 4px 0 0 var(--danger)}
@@ -513,7 +603,7 @@ body.match-view #s5-pitch:not([hidden]){border-radius:0;border:1px solid var(--l
     <h2>Pick Your Squad</h2>
     <div id="s3-status" class="squad-bar"></div>
     <div id="s3-players"></div>
-    <div id="s3-actions"></div>
+    <div id="s3-actions" class="side-actions"></div>
   </div>
 
   <!-- S4 Pre-Match -->
@@ -536,40 +626,40 @@ body.match-view #s5-pitch:not([hidden]){border-radius:0;border:1px solid var(--l
   <div id="s-table" class="screen">
     <h2>League Table — Division <span id="s6-div"></span></h2>
     <div class="table-wrap" id="s6-table"></div>
-    <div id="s6-actions"></div>
+    <div id="s6-actions" class="side-actions"></div>
   </div>
 
   <!-- S7 Hub -->
   <div id="s-hub" class="screen">
     <div id="s7-header"></div>
-    <div id="s7-btns"></div>
+    <div id="s7-btns" class="side-actions"></div>
   </div>
 
   <!-- S8 Transfers -->
   <div id="s-transfers" class="screen">
     <h2>Transfer Market</h2>
     <div id="s8-content"></div>
-    <div id="s8-actions"></div>
+    <div id="s8-actions" class="side-actions"></div>
   </div>
 
   <!-- S10 Squad and contracts -->
   <div id="s-contracts" class="screen">
     <h2>Squad and Contracts</h2>
     <div id="s10-content"></div>
-    <div id="s10-actions"></div>
+    <div id="s10-actions" class="side-actions"></div>
   </div>
 
   <!-- S9 Finances -->
   <div id="s-finances" class="screen">
     <h2>Club Finances</h2>
     <div id="s9-content"></div>
-    <div id="s9-actions"></div>
+    <div id="s9-actions" class="side-actions"></div>
   </div>
 
   <!-- Season End -->
-  <div id="s-season" class="screen">
+  <div id="s-season" class="screen wide-layout">
     <div id="ss-content"></div>
-    <div id="ss-actions"></div>
+    <div id="ss-actions" class="side-actions"></div>
   </div>
 
 </div>
@@ -737,6 +827,7 @@ function careerBar(id){
 function showScreen(id, title=null) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const screen=document.getElementById(id);screen.classList.add('active');
+  const shared=document.getElementById('s4-content');if(shared)shared.className='';
   const h=screen.querySelector(':scope>h2');
   if(h&&title){if(h.dataset.title===undefined)h.dataset.title=h.innerHTML;h.textContent=title;h.dataset.renamed='1';}
   else if(h&&h.dataset.renamed){h.innerHTML=h.dataset.title;delete h.dataset.renamed;}
@@ -1130,6 +1221,7 @@ function showTeamSelect(division=null,page=0) {
 
 // S3: Squad Picker
 function pageSlice(items,page,size){const pages=Math.max(1,Math.ceil(items.length/size));const index=Math.max(0,Math.min(page,pages-1));return {items:items.slice(index*size,(index+1)*size),index,pages};}
+function compactView(){return typeof window!=='undefined'&&(window.innerHeight<650||window.innerWidth<=600);}
 function compactPageSize(normal,small){return typeof window!=='undefined'&&(window.innerHeight<650||window.innerWidth<=600)?small:normal;}
 function showSquad(fromHub) {
   let page=0;
@@ -1279,7 +1371,7 @@ function showPreMatch() {
   showScreen('s-prematch');
   const opp = nextMatch();
   if(!opp){showSeasonEnd();return;}
-  const el = document.getElementById('s4-content');
+  const el = document.getElementById('s4-content');el.className='prematch-grid wide-layout';
 
   const myA = atk(), myM = mid(), myD = def(), theirSetup = opponentSetup(opp), scout=opponentInfo(opp), odds=matchOdds(ST.players,theirSetup.players);
 
@@ -1315,7 +1407,7 @@ function showPreMatch() {
       ${tiredXI().length?`<p class="dim odds-note">${esc(tiredXI().map(p=>p.name+' ('+p.energy+')').join(', '))}. A week out of the team restores energy.</p>`:''}
       <div class="row"><span class="lbl">Competition</span><span class="val">${opp.competition?CUP_NAMES[opp.competition]+' · '+opp.round:'League · match '+(ST.matchDay+1)+' of '+seasonLength()}</span></div>
     </div>
-    <section class="panel" aria-label="Opposition report"><h3 class="panel-title">${esc(opp.name)} report</h3>
+    <section class="panel pm-report" aria-label="Opposition report"><h3 class="panel-title">${esc(opp.name)} report</h3>
       ${scout.rows.map(([l,v])=>`<div class="row"><span class="lbl">${l}</span><span class="val">${esc(v)}</span></div>`).join('')}
     </section>`;
 
@@ -1333,6 +1425,12 @@ function showPreMatch() {
   }
   const readBtn=btn('Read match preview',()=>speak(`${ST.teamName}, ${opp.home?'home':'away'} to ${opp.name}. ${opp.competition?CUP_NAMES[opp.competition]+', '+opp.round:'League match '+(ST.matchDay+1)+' of '+seasonLength()}. Your attack ${myA} against their defence ${opp.defence}. Midfield ${myM} against ${opp.midfield}. Your defence ${myD} against their attack ${opp.attack}. Morale ${ST.morale} out of 20, ${moraleLevel(ST.morale).toLowerCase()}. ${ODDS_LABEL[odds]}. ${ODDS_NOTE[odds]} Tired in your eleven: ${tiredText()}. ${opp.name} are expected to play ${setupSummary(theirSetup).replaceAll(' · ',', ')}. ${scout.said}`));
   controls.insertBefore(readBtn,backBtn);choices.splice(-1,0,readBtn);
+  // Compact screens: the opposition report is a second page, so nothing has to scroll.
+  if(compactView()){
+   el.classList.add('paged');
+   const flip=btn('Opposition report',()=>{const onReport=el.classList.toggle('show-b');flip.textContent=onReport?'Match overview':'Opposition report';const said=onReport?opp.name+' report. '+scout.rows.map(([l,v])=>l+': '+v).join('. '):'Match overview: '+ODDS_LABEL[odds]+'.';if(scanItems[scanIdx]===flip)hilite(said);else speak(said);});
+   controls.insertBefore(flip,backBtn);choices.splice(-1,0,flip);
+  }
   startScan(choices);
 }
 
@@ -1779,7 +1877,7 @@ function cupDrawText(key){
 function showCupDraw(key,page=0,past=false){
  const c=ST.cups[key],last=c.history.at(-1),showPast=past||!c.round;
  showScreen('s-prematch',CUP_NAMES[key]+(showPast?' Results':' Draw'));
- const el=document.getElementById('s4-content');el.replaceChildren();
+ const el=document.getElementById('s4-content');el.replaceChildren();el.className='wide-layout';
  const head=document.createElement('p');head.className='box';
  const rows=showPast?(last?last.results:[]):c.round.pairs;
  // Your tie or result first, then the rest in draw order.
@@ -1789,7 +1887,7 @@ function showCupDraw(key,page=0,past=false){
  const size=compactPageSize(12,6),view=pageSlice(ordered,page,size);
  const label=document.createElement('p');label.className='page-label';label.textContent=(showPast?(last?last.label:''):c.round.label)+' · ties '+(view.items.length?(view.index*size+1)+'–'+(view.index*size+view.items.length):'0')+' of '+ordered.length;
  if(ordered.length)el.appendChild(label);
- const list=document.createElement('ul');list.className='score-list';
+ const list=document.createElement('ul');list.className='score-list two-col';
  list.innerHTML=view.items.map(r=>{const [h,a]=showPast?[r.home,r.away]:r;return `<li class="${isMine(r)?'me':''}"><span class="sc-team">${esc(h)}</span><span class="sc-num">${showPast?r.h+'–'+r.a:'v'}</span><span class="sc-team">${esc(a)}${showPast&&r.penalties?' <span class="dim">('+esc(r.winner)+' on pens)</span>':''}</span></li>`;}).join('');
  el.appendChild(list);
  if(!showPast&&c.round.byes.length){const b=document.createElement('p');b.className='dim';b.textContent='Byes: '+c.round.byes.join(', ')+'.';el.appendChild(b);}
@@ -2113,7 +2211,10 @@ function showSeasonEnd() {
   const top=topScorers(ST.scorers,1)[0],ours=ST.players.filter(p=>p.goals).sort((a,b)=>b.goals-a.goals)[0];
   const scorerNews=(top?'Division top scorer: '+top.name+' ('+top.team+'), '+top.goals+' league goals. ':'')+(ours?'Your top scorer: '+ours.name+', '+ours.goals+' goals in all competitions.':'');
   const past=(ST.history||[]).map(h=>'Season '+h.season+': '+ordinal(h.position)+' in Division '+h.division+(h.honours?.length?' — '+h.honours.join(', '):'')),honourText=honours.length?'Honours this season: '+honours.join(', ')+'.':'No honours this season.';
+  // The club history panel shows the latest seasons that fit; the spoken review has them all.
+  const shown=typeof window!=='undefined'&&window.innerHeight<540?6:8;
   speak(headline+(/[.!]$/.test(headline)?' ':'. ')+'Prize money '+money(prize)+(bonus?', promotion bonus '+money(bonus):'')+'. '+squadNews);
+  document.getElementById('ss-content').className='';
   document.getElementById('ss-content').innerHTML = `
     <div class="season-card ${cls}">
       <h2>Season ${ST.season} Complete</h2>
@@ -2123,8 +2224,8 @@ function showSeasonEnd() {
     </div>
     <section class="panel ss-panel" aria-label="Your squad"><h3 class="panel-title">Your squad next season</h3><p>${esc(squadNews)}</p></section>
     <section class="panel ss-panel" aria-label="Honours"><h3 class="panel-title">Honours and cups</h3><p>${esc(honourText)}</p>${cupLines.map(l=>`<p>${esc(l)}</p>`).join('')}${scorerNews?`<p>${esc(scorerNews)}</p>`:''}</section>
-    <section class="panel ss-panel" aria-label="Around the league"><h3 class="panel-title">Around the league</h3><p>Champions — ${esc(champions)}</p><p>${esc(movers)}</p></section>
-    ${past.length?`<section class="panel ss-panel" aria-label="Club history"><h3 class="panel-title">Club history</h3><ul class="history-list">${past.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></section>`:''}`;
+    <section class="panel ss-panel ss-b" aria-label="Around the league"><h3 class="panel-title">Around the league</h3><p>Champions — ${esc(champions)}</p><p>${esc(movers)}</p></section>
+    ${past.length?`<section class="panel ss-panel ss-b" aria-label="Club history"><h3 class="panel-title">Club history</h3><ul class="history-list${past.length>4?' cols':''}">${past.slice(-shown).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${past.length>shown?`<p class="dim">Latest ${shown} of ${past.length} seasons. Read season review lists them all.</p>`:''}</section>`:''}`;
 
   const actEl = document.getElementById('ss-actions');
   actEl.innerHTML = '';
@@ -2138,8 +2239,15 @@ function showSeasonEnd() {
     save();
     showHub();
   });
-  actEl.append(nb,read,table,tops);
-  startScan([nb,read,table,tops]);
+  const items=[nb,read,table,tops];
+  // Compact or narrow screens: the league round-up and club history are a second page.
+  if(compactView()||(typeof window!=='undefined'&&window.innerWidth<900)){
+   const content=document.getElementById('ss-content');content.classList.add('paged');
+   const flip=btn('Around the league',()=>{const second=content.classList.toggle('show-b');flip.textContent=second?'Your season':'Around the league';const said=second?'Around the league. Champions: '+champions+'. '+movers+'.':headline;if(scanItems[scanIdx]===flip)hilite(said);else speak(said);});
+   items.splice(2,0,flip);
+  }
+  actEl.append(...items);
+  startScan(items);
 }
 
 // ───────────────────────────────────────────────────────────
