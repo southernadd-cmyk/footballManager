@@ -108,7 +108,7 @@ Status as of 19 December 2026. "Done" means merged and live; balance figures thr
 | FM06B/C | Graphical highlights and animation | FR05; US08 | done: graphical match renderer and playback |
 | FM07A/B | Context-aware commentary and stadium audio | US02,08; NFR03,06 | partly: spoken commentary; no stadium audio |
 | FM08A/B | Transfers and finances | FR09–10; US12,14 | done: selling, releasing, prize money and embargo (FM14-SQUAD-MONEY.md); weekly shortlist and negotiation (FM18-TRANSFER-MARKET.md); no sponsors |
-| FM09 | Training, fitness, injuries and development | FR11; US13 | partly: fitness, injuries, ageing and development (FM15-LIVING-LEAGUE.md); no training |
+| FM09 | Training, fitness, injuries and development | FR11; US13 | partly: fitness that rewards rotation, and morale (FM20-FATIGUE-MORALE.md); injuries, ageing and development (FM15-LIVING-LEAGUE.md); no training |
 | FM10 | Difficulty and relaxed mode | US19 | planned |
 | FM11 | Career records and promotion/relegation | FR12; US15,20 | done: every division moves (FM15); results, scorers, honours and club history (FM17-MANAGERS-INFORMATION.md) |
 | FM12 | Historical squad validation/editor | FR01; US21 | done: 1990/91 squads in new careers (research/FM12Q-SQUAD-IMPORT.md); editor optional |

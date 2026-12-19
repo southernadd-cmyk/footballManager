@@ -105,9 +105,11 @@ function makeSquad(team,division){
   autoPickXI(players);
   return players;
 }
+function matchValue(p){return p.skill*(.5+p.energy/40);}
 function autoPickXI(players){
   players.forEach(p=>p.selected=false);
-  const fit=players.filter(eligiblePlayer).sort((a,b)=>(b.skill*b.energy-a.skill*a.energy)||b.skill-a.skill);
+  // Ranked by what each player brings to a match today (skill scaled by energy, as the match engines do).
+  const fit=players.filter(eligiblePlayer).sort((a,b)=>(matchValue(b)-matchValue(a))||b.skill-a.skill);
   for(const [role,count] of Object.entries(XI_FORMATION))fit.filter(p=>p.role===role).slice(0,count).forEach(p=>p.selected=true);
   for(const p of fit)if(players.filter(q=>q.selected).length<11&&!p.selected&&p.role!=='GK')p.selected=true;
   return validXI(players);
@@ -256,17 +258,39 @@ function cupDates(length,key){const start=key==='league'?1:6;return Array.from({
   players.forEach(p=>{if(p.injured)p.selected=false;});
  }
 
-// Match-week recovery approximation: ordinary league weeks allow more rest than
-// additional midweek cup fixtures. Energy remains on the existing integer 0–20 scale.
+// FM20 fitness (energy 0–20). Workload is 1 per half played, 1.25 with man-to-man marking, so a
+// full match costs 5 energy (about 6 marking man-to-man). A league week then recovers 2 plus a quarter
+// of what is missing; a congested cup week 1 plus a tenth; a player who did not play gets 2 more.
+// So an ever-present settles at 15 in league weeks, lower around cup ties, and 11 marking man-to-man;
+// a week's rest brings him back to 19 or 20: rotation pays. Provisional game-balance figures,
+// docs/FM20-FATIGUE-MORALE.md.
+const TIRED_ENERGY=13;
+// Computer clubs rotate sensibly, so the eleven you face carries the energy of a rotated squad.
+const OPPONENT_ENERGY=15;
 function recoverFitness(player,workload,congested=false){
  const start=Math.max(0,Math.min(20,Number.isFinite(player.energy)?player.energy:0));
  const load=Math.max(0,Number.isFinite(workload)?workload:0);
- const cost=Math.ceil(load*2);
- const recovery=congested?2:4;
- // Rested players recover faster; a low-energy player benefits from reduced workload.
- const bonus=load===0?2:0;
- return Math.min(20,Math.max(0,start-cost)+recovery+bonus);
+ const after=Math.max(0,start-load*2.5),gap=20-after;
+ const recovery=congested?1+gap*.1:2+gap*.25,bonus=load===0?2:0;
+ return Math.min(20,Math.max(0,Math.round(after+recovery+bonus)));
 }
+function isTired(p){return Number.isFinite(p.energy)&&p.energy<=TIRED_ENERGY;}
+
+// FM20 morale (1–20). A result counts for more against the odds, judged on the two elevens'
+// skill and energy. Rises shrink near 20 and falls near 1, and morale drifts 15% of the way back
+// to 10 after every match, so even an unbeaten run levels off near 16 and a losing one near 5.
+// Provisional game-balance figures.
+const MORALE_SWING={W:{favourites:2,even:3,underdogs:4},D:{favourites:-1,even:0,underdogs:1},L:{favourites:-3,even:-2,underdogs:-1}};
+function teamRating(players){const xi=players.filter(p=>p.selected);return xi.reduce((s,p)=>s+p.skill*(.5+(Number.isFinite(p.energy)?p.energy:18)/40),0)/Math.max(1,xi.length);}
+function matchOdds(ours,theirs){const r=teamRating(ours)/Math.max(.1,teamRating(theirs));return r>=1.1?'favourites':r<=1/1.1?'underdogs':'even';}
+function moraleAfter(morale,result,odds){
+ const m=Math.max(1,Math.min(20,Number.isFinite(morale)?morale:10)),swing=MORALE_SWING[result][odds];
+ const room=swing>0?Math.min(1,(20-m)/8):Math.min(1,(m-1)/8);
+ return Math.max(1,Math.min(20,Math.round(m+swing*room+(10-m)*.15)));
+}
+function moraleLevel(m){return m>=14?'High':m>=7?'Steady':'Low';}
+const ODDS_LABEL={favourites:'Favourites',even:'Evenly matched',underdogs:'Underdogs'};
+const ODDS_NOTE={favourites:'A win lifts morale a little; a defeat hurts.',even:'A win lifts morale; a defeat lowers it.',underdogs:'A win lifts morale a lot; a defeat costs little.'};
 
 // Lightweight background result simulation. Keep the career's actual match engine
 // for the managed club; do not run 45 full spatial matches per league round.
