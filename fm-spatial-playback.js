@@ -24,13 +24,15 @@ function spatialPlayback(ownSide,initial,resumed=false,teams={home:'Home',away:'
    const display=e.clockTime??e.time,limit=(half===1||e.kind==='half_time')?45:90;
    const minuteLabel=display>limit*60?limit+'+'+Math.ceil((display-limit*60)/60):String(Math.ceil(display/60));
    const side=e.side===ownSide?'my':e.side?'opp':null;
-   const {text,priority,short}=writer.describe(e,id=>names.get(id),id=>sides.get(id));
+   const {text,priority,short,aside}=writer.describe(e,id=>names.get(id),id=>sides.get(id));
    out.push({id:'spatial:'+ ++seq,min,minuteLabel,sequence:seq,kind:e.kind,type:e.kind==='goal'?(side==='my'?'goal':'opp-goal'):'n',side,outcome:e.outcome,actorId:e.actorId,targetId:e.targetId,text,priority,short,ms,os,position:e.position});
+   // A commentary graph line (fm-commentary.js): shown, and spoken only in a quiet spell.
+   if(aside)out.push({id:'spatial:'+ ++seq,min,minuteLabel,sequence:seq,kind:'aside',type:'n',side,text:aside.text,priority:aside.priority,quiet:true,ms,os});
   }
   const [my,opp]=score(f.score);if(my!==ms||opp!==os)throw Error('Frame score mismatch');
   return out;
  }
- if(resumed){remember(initial);writer.restore(initial.score);[ms,os]=score(initial.score);half=initial.period===1?1:2;clock=Math.min(90,Math.ceil(initial.time/60));}
+ if(resumed){remember(initial);writer.restore(initial.score,initial.clockTime??initial.time,initial.period===1?1:2,initial.time);[ms,os]=score(initial.score);half=initial.period===1?1:2;clock=Math.min(90,Math.ceil(initial.time/60));}
  return {initial:resumed?[]:convert(initial),consume:convert,score:()=>({myG:ms,oppG:os}),half:()=>half,// A restored match has not seen its earlier events, so it gives no statistics.
   summary:()=>resumed?'':writer.summary()};
 }
