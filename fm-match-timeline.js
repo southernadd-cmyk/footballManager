@@ -6,6 +6,29 @@ const BALL_CUT_SPEED=55;   // m/s. Faster than any kick in the engine.
 const KEY_EVENTS={goal:6,red_card:5,penalty:5,save:4,miss:4,blocked_shot:4,shot:3,yellow_card:3,injury:3,substitution:3,offside:2,corner:2,foul:2,free_kick:1};
 const CHANCE_EVENTS=['shot','goal','save','miss','blocked_shot','penalty'];
 const OUT_OF_PLAY=['goal','miss'];
+// Match highlights: which moments the live match shows on the pitch. Rank 0 is a goal, 1 a key moment,
+// 2 most moments, 3 everything else. A level shows every frame ranked at or below its own index.
+// See docs/MATCH-HIGHLIGHTS.md.
+const HIGHLIGHT_ORDER=['goals','key','most','all'];
+const DANGER_METRES=27; // about 30 yards from the goal line's centre
+function dangerous(e,frame){
+ if(!e.position||!e.side)return false;
+ // A foul is by the defending side; a free kick is taken by the attacking side.
+ const defending=e.kind==='foul'?e.side:e.side==='home'?'away':'home';
+ const keeper=frame.players?.find(p=>p.role==='GK'&&p.side===defending);
+ const goal=keeper?(keeper.x<.5?0:1):(e.position.x<.5?0:1);
+ return Math.hypot((e.position.x-goal)*PITCH_M.length,(e.position.y-.5)*PITCH_M.width)<=DANGER_METRES;
+}
+function highlightRank(frame){
+ let rank=3;
+ for(const e of frame.events||[]){
+  const r=e.kind==='goal'?0
+   :['save','penalty','red_card'].includes(e.kind)?1
+   :['shot','miss','blocked_shot'].includes(e.kind)||(e.kind==='corner'&&e.outcome!=='goal_line')||(['foul','free_kick'].includes(e.kind)&&dangerous(e,frame))?2:3;
+  rank=Math.min(rank,r);
+ }
+ return rank;
+}
 
 function gapMetres(a,b){return Math.hypot((b.x-a.x)*PITCH_M.length,(b.y-a.y)*PITCH_M.width);}
 // Where the ball really finished when a frame already shows the following restart.
@@ -51,6 +74,11 @@ function matchTimeline({keep=20}={}){
  function chanceNear(back=1.5,forward=6){
   return frames.some(f=>f.time>=t-back&&f.time<=t+forward&&f.events.some(e=>CHANCE_EVENTS.includes(e.kind)));
  }
+ // A highlight within the window: eight seconds of build-up before it and a moment after it.
+ function highlightNear(level,back=4,forward=8){
+  const most=HIGHLIGHT_ORDER.indexOf(level);if(most<0||t===null)return false;
+  return frames.some(f=>f.time>=t-back&&f.time<=t+forward&&f.events.length&&highlightRank(f)<=most);
+ }
  function saveClip(){if(clipStart===null)return;
   const part=frames.filter(f=>f.time>=clipStart&&f.time<=clipEnd),exit=part.findLast(ballExit);
   // End on the goal or miss itself, not on the restart that follows it.
@@ -71,7 +99,7 @@ function matchTimeline({keep=20}={}){
   if(drop){frames.splice(0,drop);cursor-=drop;}
   return crossed;
  }
- return {push,advance,ahead,drained,chanceNear,time:()=>t,size:()=>frames.length,
+ return {push,advance,ahead,drained,chanceNear,highlightNear,time:()=>t,size:()=>frames.length,
   sample:(before=false)=>sampleFrames(frames,t,before),clip:()=>clip,
   // Commentary of frames fetched but not yet played, in order. Used when the rest of a match is simulated.
   rest:()=>frames.slice(cursor).flatMap(f=>items.get(f)||[])};

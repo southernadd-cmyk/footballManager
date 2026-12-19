@@ -23,18 +23,18 @@ function script(){
  for(let t=41;t<=80;t++)b.push(t===60?frame(t,.5,{events:[ev('miss',t,'home','h1',one,{x:-.02,y:.6})],score:one,period:2,phase:'goal_kick'}):t===80?frame(t,.5,{events:[ev('full_time',t,'home',null,one)],score:one,period:'ended',phase:'full_time'}):frame(t,.5,{score:one,period:2}));
  return [a,b];
 }
-function player(g,{view='whole',speed='standard',speaking=()=>false,mark=()=>null}={}){
+function player(g,{view='whole',speed='standard',highlights='all',speaking=()=>false,mark=()=>null}={}){
  const [first,second]=script(),said=[],scores=[],texts=[],gates=[],asked=[];let half=0,now=0,fn=null;
  const make=g('(h)=>matchPresentation(h)'),bridge=g('(f)=>spatialPlayback("home",f,false,{home:"Liverpool",away:"Everton"})')(frame(0,.5));
- const prefs={view,speed};
+ const prefs={view,speed,highlights},shown=[],flips=[];
  const p=make({canvas:stubCanvas(),teams:{home:'Liverpool',away:'Everton'},ownSide:'home',prefs,
   requestFrame:f=>{fn=f;return 1;},cancelFrame:()=>{fn=null;},
   step:async()=>{asked.push(half);return half===0?{frames:first.splice(0,10),gate:first.length?'running':'halftime'}:{frames:second.splice(0,10),gate:second.length?'running':'ended'};},
   convert:f=>bridge.consume(f),voice:{speak:t=>said.push(t),isSpeaking:speaking,scanMark:mark},
-  onScore:e=>scores.push([e.kind,e.ms,e.os]),onClock(){},onText:l=>texts.push(l[0]),onBoundary:x=>gates.push(x),onError:e=>{throw e;}});
+  onScore:e=>scores.push([e.kind,e.ms,e.os]),onClock:(t,period,state)=>shown.push([state.time,p.pictures()]),onPictures:x=>flips.push(x),onText:l=>texts.push(l[0]),onBoundary:x=>gates.push(x),onError:e=>{throw e;}});
  p.start(frame(0,.5),[]);p.resize(800,400,1);
  const run=async(ms)=>{for(const end=now+ms;now<end&&fn;){now+=50;const f=fn;fn=null;f(now);await null;await null;await null;}};
- return {p,run,said,scores,texts,gates,asked,prefs,next:()=>{half=1;},idle:()=>fn===null};
+ return {p,run,said,scores,texts,gates,asked,prefs,shown,flips,next:()=>{half=1;},idle:()=>fn===null};
 }
 
 test('FR05 interpolation follows engine frames and cuts instead of sliding on restarts',()=>{
@@ -81,12 +81,13 @@ test('NFR06 commentary waits for speech, drops stale lines, lets goals interrupt
  v.offer('late',3,600);v.tick(6000);mark='0:3';v.tick(6100);assert.equal(said.length,2);
  busy=true;v.offer('goal',6,7000);assert.equal(said.at(-1),'goal');
 });
-test('US19 preferences validate, persist and default to still pictures for reduced motion',()=>{
+test('US19 preferences validate, persist and default to still pictures for reduced motion, with key-moment highlights',()=>{
  const g=load(),store={v:null,getItem(){return this.v;},setItem(_,v){this.v=v;}};
- assert.deepEqual(plain(g('(s,r)=>loadMatchPrefs(s,r)')(store,true)),{speed:'standard',view:'still'});
- g('(s,p)=>saveMatchPrefs(s,p)')(store,{speed:'fast',view:'text'});
- assert.deepEqual(plain(g('(s,r)=>loadMatchPrefs(s,r)')(store,true)),{speed:'fast',view:'text'});
- store.v='{"speed":"constructor","view":9}';assert.deepEqual(plain(g('(s)=>loadMatchPrefs(s)')(store)),{speed:'standard',view:'whole'});
+ assert.deepEqual(plain(g('(s,r)=>loadMatchPrefs(s,r)')(store,true)),{speed:'standard',view:'still',highlights:'key'});
+ g('(s,p)=>saveMatchPrefs(s,p)')(store,{speed:'fast',view:'text',highlights:'goals'});
+ assert.deepEqual(plain(g('(s,r)=>loadMatchPrefs(s,r)')(store,true)),{speed:'fast',view:'text',highlights:'goals'});
+ store.v='{"speed":"constructor","view":9,"highlights":"toString"}';assert.deepEqual(plain(g('(s)=>loadMatchPrefs(s)')(store)),{speed:'standard',view:'whole',highlights:'key'});
+ store.v='{"speed":"fast","view":"whole"}';assert.equal(g('(s)=>loadMatchPrefs(s)')(store).highlights,'key','an older saved view gets the new default');
 });
 test('match clock shows stoppage time',()=>{
  const c=load()('matchClock');assert.equal(c(65,1),'1:05');assert.equal(c(2700,1),'45:00');assert.equal(c(2701,1),'45+1');assert.equal(c(2700,2),'45:00');assert.equal(c(2780,2),'46:20');assert.equal(c(5480,2),'90+2');
@@ -164,3 +165,48 @@ test('a scored penalty, stamped with the new score before its goal, counts once 
  assert.throws(()=>bridge.consume(frame(3700,.5,{events:[ev('shot',3700,'home','h1',{home:3,away:1})],score:{home:3,away:1}})),/Score changed without goal/);
 });
 
+
+test('match highlights: moments are ranked goals, key, most, all',()=>{
+ const g=load(),rank=g('(f)=>highlightRank(f)');
+ const at=(kind,o={})=>({kind,side:'home',position:{x:.5,y:.5},outcome:null,...o});
+ const f=(...events)=>frame(1,.5,{events});
+ assert.equal(rank(f(at('goal'))),0);
+ for(const k of ['save','penalty','red_card'])assert.equal(rank(f(at(k))),1,k);
+ for(const k of ['shot','miss','blocked_shot'])assert.equal(rank(f(at(k))),2,k);
+ assert.equal(rank(f(at('corner',{outcome:'near_post'}))),2,'a corner delivery');
+ assert.equal(rank(f(at('corner',{outcome:'goal_line'}))),3,'winning the corner is not shown');
+ // Home's keeper is at x .05: a foul by home near its own goal is dangerous, one in midfield is not.
+ assert.equal(rank(f(at('foul',{position:{x:.15,y:.5}}))),2);assert.equal(rank(f(at('foul',{position:{x:.6,y:.5}}))),3);
+ assert.equal(rank(f(at('free_kick',{side:'away',position:{x:.2,y:.4}}))),2,'away free kick near the home goal');
+ assert.equal(rank(f(at('free_kick',{side:'away',position:{x:.8,y:.4}}))),3);
+ for(const k of ['yellow_card','offside','pass','injury','substitution'])assert.equal(rank(f(at(k))),3,k);
+ assert.equal(rank(f(at('shot'),at('goal'))),0,'the best moment in a frame counts');
+});
+test('match highlights: the pitch shows only around the chosen moments, and every level plays the same match',async()=>{
+ const runs={};
+ for(const highlights of ['goals','key','most','all']){
+  const h=player(load(),{highlights});h.p.play();await h.run(120000);h.next();h.p.play();await h.run(120000);
+  assert.deepEqual(h.gates,['halftime','ended']);assert.deepEqual(h.scores.map(s=>s[0]),['shot','goal','kickoff','half_time','miss','full_time'],highlights);
+  const on=t=>h.shown.filter(([time])=>Math.abs(time-t)<.5).some(([,x])=>x);
+  runs[highlights]={goal:on(19.5),quiet:on(35),miss:on(59),end:h.shown.at(-1)[1],flips:h.flips.length};
+ }
+ assert.deepEqual(runs.all,{goal:true,quiet:true,miss:true,end:true,flips:0},'all is the full engine view');
+ for(const l of ['goals','key'])assert.deepEqual({...runs[l],flips:undefined},{goal:true,quiet:false,miss:false,end:false,flips:undefined},l);
+ assert.deepEqual({...runs.most,flips:undefined},{goal:true,quiet:false,miss:true,end:false,flips:undefined},'most adds the miss');
+ assert.ok(runs.goals.flips>=2&&runs.most.flips>runs.goals.flips);
+});
+test('match highlights: words only never shows the pitch, and a replay shows it while paused',async()=>{
+ const w=player(load(),{view:'text',highlights:'all'});w.p.play();await w.run(30000);assert.ok(w.shown.every(([,x])=>!x));
+ const h=player(load(),{highlights:'goals'});h.p.play();await h.run(16000);h.p.pause();await h.run(3000);
+ assert.equal(h.p.pictures(),false,'back to words after the goal');
+ h.p.replay();await h.run(100);assert.equal(h.p.pictures(),true,'the replay is shown');await h.run(20000);assert.equal(h.p.pictures(),false);
+ h.prefs.highlights='all';h.p.refresh();assert.equal(h.p.pictures(),true,'a change of setting applies at once');
+});
+test('match highlights: a highlight due soon keeps the pitch showing, so close moments run together',()=>{
+ const g=load(),t=g('matchTimeline()');
+ for(let s=0;s<=40;s++)t.push(frame(s,.5,{events:s===10?[ev('shot',s,'home','h1',{home:0,away:0})]:s===25?[{...ev('corner',s,'home','h1',{home:0,away:0}),outcome:'near_post'}]:[]}),[]);
+ t.advance(15);t.advance(5);assert.equal(t.time(),15);
+ assert.equal(t.highlightNear('most',4,8),false,'nothing within the usual window');
+ assert.equal(t.highlightNear('most',4,20),true,'the corner is due while the pitch is still showing');
+ assert.equal(t.highlightNear('key',4,20),false,'a corner is not a key moment');
+});

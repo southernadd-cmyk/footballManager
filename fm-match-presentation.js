@@ -2,11 +2,14 @@
 // FR05 / NFR06: plays the whole engine stream through the renderer. Owns pacing, replay, views and commentary timing only.
 const MATCH_SPEEDS={relaxed:['Relaxed',4],standard:['Standard',8],fast:['Fast',16],quick:['Very fast',32]};
 const MATCH_VIEWS={whole:['Whole pitch','see every player'],follow:['Follow the ball','closer view'],still:['Still pictures','no smooth movement'],text:['Words only','no pitch picture']};
+// When the live match shows the pitch: only around these moments, or the whole match (docs/MATCH-HIGHLIGHTS.md).
+const MATCH_HIGHLIGHTS={goals:['Goals','pictures for goals only'],key:['Key moments','goals, saves, penalties and red cards'],most:['Most moments','adds every shot, corners and free kicks near goal'],all:['All','pictures for the whole match']};
 const CHANCE_SPEED=2.5,REPLAY_SPEED=2,BUFFER_SECONDS=64,STEP_TICKS=128;
 
 function loadMatchPrefs(storage,reducedMotion=false){
- const prefs={speed:'standard',view:reducedMotion?'still':'whole'};
- try{const saved=JSON.parse(storage.getItem('fm-match-view')||'{}');if(Object.hasOwn(MATCH_SPEEDS,saved.speed))prefs.speed=saved.speed;if(Object.hasOwn(MATCH_VIEWS,saved.view))prefs.view=saved.view;}catch(_){}
+ // Text commentary with pictures for key moments is the default; All is the full engine view.
+ const prefs={speed:'standard',view:reducedMotion?'still':'whole',highlights:'key'};
+ try{const saved=JSON.parse(storage.getItem('fm-match-view')||'{}');if(Object.hasOwn(MATCH_SPEEDS,saved.speed))prefs.speed=saved.speed;if(Object.hasOwn(MATCH_VIEWS,saved.view))prefs.view=saved.view;if(Object.hasOwn(MATCH_HIGHLIGHTS,saved.highlights))prefs.highlights=saved.highlights;}catch(_){}
  return prefs;
 }
 function saveMatchPrefs(storage,prefs){try{storage.setItem('fm-match-view',JSON.stringify(prefs));}catch(_){}}
@@ -39,7 +42,8 @@ function commentaryLine(e,teams,ownSide){
 }
 
 /* host: {canvas, teams:{home,away}, ownSide, prefs, step(count)→Promise<batch>, convert(frame)→commentary[],
-          voice:{speak,isSpeaking,scanMark}, onScore(event), onClock(text, period, state), onText(lines), onBoundary(gate), onError(error)} */
+          voice:{speak,isSpeaking,scanMark}, onScore(event), onClock(text, period, state), onText(lines), onBoundary(gate), onError(error),
+          onPictures(showing): the pitch appears or goes back to words, for highlights} */
 function matchPresentation(host){
  const timeline=matchTimeline(),renderer=matchRenderer(host.canvas,{ownSide:host.ownSide}),voice=commentaryVoice(host.voice);
  const raf=host.requestFrame||(fn=>requestAnimationFrame(fn)),caf=host.cancelFrame||(id=>cancelAnimationFrame(id));
@@ -47,6 +51,15 @@ function matchPresentation(host){
  let substitutionPending=false;
  let request=null,last=null,playing=false,stopped=false,busy=false,filling=null,gate='running',pace=MATCH_SPEEDS[host.prefs.speed][1];
  let hold=null,replay=null,lines=[],chance='',boundary=false,clockText='',stillAt=-Infinity,ballAt=-Infinity,lineAt=-Infinity,ballLine='';
+ // Highlights: the pitch shows around the chosen moments and replays; otherwise the match is told in words.
+ // Once showing, the pitch stays while another highlight is due within 20 seconds, so close moments run together.
+ const level=()=>Object.hasOwn(MATCH_HIGHLIGHTS,host.prefs.highlights)?host.prefs.highlights:'all';
+ const wanted=()=>host.prefs.view!=='text'&&(level()==='all'||!!replay||!!hold?.banner||timeline.highlightNear(level(),4,pictures?20:8));
+ let pictures=false,shownAt=-Infinity;pictures=wanted();
+ // Shown at least a second, so the screen never flickers between two moments close together.
+ // A refresh (a change of setting, or a paused screen) applies at once.
+ function settle(now,force=false){const want=wanted();if(want===pictures||(!want&&!force&&now-shownAt<1000))return;pictures=want;shownAt=force?-Infinity:now;stillAt=-Infinity;host.onPictures?.(pictures);}
+ const viewNow=()=>pictures?host.prefs.view:'text';
  // Quiet spells show who is on the ball, so the commentary area never goes stale.
  const show=fresh=>host.onText(lines,ballLine,fresh);
 
@@ -77,7 +90,8 @@ function matchPresentation(host){
   else if(ballExit(frame))hold={until:now+700,limit:now+700,banner:''};
  }
  function advance(seconds,now){
-  const target=timeline.chanceNear()?Math.min(CHANCE_SPEED,MATCH_SPEEDS[host.prefs.speed][1]):MATCH_SPEEDS[host.prefs.speed][1];
+  // A highlight plays at chance speed from its build-up, so it can be followed on the pitch.
+  const target=timeline.chanceNear()||(pictures&&level()!=='all')?Math.min(CHANCE_SPEED,MATCH_SPEEDS[host.prefs.speed][1]):MATCH_SPEEDS[host.prefs.speed][1];
   pace+=(target-pace)*(1-Math.exp(-seconds/.25));
   let left=seconds*pace;
   while(left>0&&!hold){
@@ -87,7 +101,7 @@ function matchPresentation(host){
   }
  }
  function describeBall(state,now){
-  if(now-ballAt<2000||(host.prefs.view!=='text'&&now-lineAt<5000))return;
+  if(now-ballAt<2000||(viewNow()!=='text'&&now-lineAt<5000))return;
   const p=state.players.find(p=>p.id===state.ball.ownerId),keeper=p&&state.players.find(q=>q.side===p.side&&q.role==='GK');
   if(!p)return;
   ballAt=now;
@@ -99,7 +113,7 @@ function matchPresentation(host){
   const state=replay?sampleFrames(replay.frames,replay.t,true):timeline.sample(!!hold);
   if(!state)return;
   if(!replay){const text=matchClock(state.clockTime??state.time,state.period);if(text!==clockText){clockText=text;host.onClock(text,state.period,state);}describeBall(state,now);}
-  const view=host.prefs.view;
+  const view=viewNow();
   if(view==='text')return;
   const still=view==='still';
   if(still&&now-stillAt<1000)return;
@@ -113,13 +127,13 @@ function matchPresentation(host){
   if(replay){replay.t+=seconds*REPLAY_SPEED;if(replay.t>=replay.until){replay=null;stillAt=-Infinity;}}
   else if(hold){if(playing&&now>=hold.until&&(now>=hold.limit||!host.voice.isSpeaking())){hold=null;stillAt=-Infinity;actions.clear();}}
   else if(playing)advance(seconds,now);
-  voice.tick(now);fill();paint(now);
+  voice.tick(now);fill();settle(now);paint(now);
   if(playing&&!hold&&!replay&&!busy&&gate!=='running'&&timeline.drained()){playing=false;boundary=true;voice.clear();host.onBoundary(gate);}
   if(playing||replay)loop();else last=null;
  }
  function loop(){if(request===null&&!stopped)request=raf(tick);}
  // A paused screen still has to be redrawn after a resize or a change of view.
- function refresh(){stillAt=-Infinity;if(!stopped)paint(last??0);}
+ function refresh(){stillAt=-Infinity;if(!stopped){settle(0,true);paint(last??0);}}
  function stop(){stopped=true;playing=false;if(request!==null)caf(request);request=null;voice.clear();}
  return {
   start(first,commentary){timeline.push(first,commentary);fill();},
@@ -128,7 +142,7 @@ function matchPresentation(host){
   requestSubstitution(){if(gate==='running')substitutionPending=true;},
   pause(){playing=false;replay=null;voice.clear();},
   resize(w,h,ratio){renderer.resize(w,h,ratio);refresh();},
-  refresh,stop,
+  refresh,stop,pictures:()=>pictures,
   // Stops playback for good and hands back every event the engine has produced but the screen has not
   // shown, plus where the engine stopped, so the caller can simulate the rest without losing or repeating one.
   async finish(){playing=false;replay=null;hold=null;if(request!==null)caf(request);request=null;voice.clear();if(busy)await filling;const rest=timeline.rest();stop();return {commentary:rest,gate};},
