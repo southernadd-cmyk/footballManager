@@ -717,5 +717,35 @@ replace("const offsideSelectionErrorChance = 0.006;",`const offsideSelectionErro
 // FM26 era realism tuning, measured against 1990s English league figures.
 const ERA_DISCIPLINE = { foul: 1.55, bookedFoul: 0.6, booking: 0.5, secondBooking: 0.3, serious: 0.35, denial: 0.25, inBox: 0.6 };
 const ERA_OFFSIDE = { misjudge: 0.4, poorRead: 0.3, spell: 40, overrun: 0.45, beyond: 2 };`);
+// FM27 era finishing: shoot when the chance is there instead of carrying the ball onto the keeper
+// (docs/FM27-FINISHING.md). Chance per 0.25 s tick by distance band, shaped by the player, the angle,
+// a closing goalkeeper or defender, and a better-placed team-mate.
+replace("        const shootingRange = midfieldPositions.includes(player.role) ? 25 : 21;","        const shootingRange = midfieldPositions.includes(player.role) ? ERA_FINISHING.rangeMidfield : ERA_FINISHING.range;");
+replace("this.shootingIntentChance(player, distanceToGoal)","this.eraShootingIntent(player, distanceToGoal)");
+replace("    private shootingIntentChance(player: SimulatedPlayer, distanceToGoal: number): number {",`    private eraShootingIntent(player: SimulatedPlayer, d: number): number {
+        const a = player.attributes, f = ERA_FINISHING;
+        const goal = this.goalCenterAgainst(player.side);
+        const band = d < 8 ? f.close : d < 12 ? f.near : d < 18 ? f.edge : d < 24 ? f.outside : f.long * (0.4 + a.longShots / 20);
+        const skill = 0.7 + (a.finishing + a.composure + a.decisions) / 60 * 0.6;
+        const angle = this.clamp(Math.abs(player.y - goal.y) / (pitch.width / 2), 0, 1);
+        const keeper = this.goalkeeperFor(this.oppositeSide(player.side));
+        const keeperGap = keeper ? this.distance(player, keeper) : 99;
+        // Shoot before the keeper or a defender arrives, rather than running into them.
+        const closing = d < 18 && keeperGap < f.keeperGap ? f.keeperUrgency * (1 - keeperGap / f.keeperGap) : 0;
+        const pressure = d < 22 ? this.pressureAround(player) * f.pressureUrgency : 0;
+        const d2 = this.distance;
+        const better = d > 12 && this.playersForSide(player.side).some(p => p !== player && p.onPitch && !p.redCard
+            && d2.call(this, p, goal) < d - 6 && d2.call(this, p, player) < 22
+            && this.playersAgainst(player.side).every(o => d2.call(this, o, p) > 3));
+        const mentality = this.tactics(player.side).mentality === 'attacking' ? 1.15 : this.tactics(player.side).mentality === 'defensive' ? 0.85 : 1;
+        return this.clamp((band * skill * (1 - angle * f.anglePenalty) * (better ? f.betterPlaced : 1) + closing + pressure) * mentality, 0, 0.6);
+    }
+
+    private shootingIntentChance(player: SimulatedPlayer, distanceToGoal: number): number {`);
+replace("const offsideSelectionErrorChance = 0.006;",`const offsideSelectionErrorChance = 0.006;
+// FM27 era finishing tuning: shot chance per 0.25 s tick by distance band. Weighted towards the
+// edge of the box and range, so attackers shoot before they reach the keeper (docs/FM27-FINISHING.md).
+const ERA_FINISHING = { close: 0.001, near: 0.003, edge: 0.007, outside: 0.008, long: 0.004, range: 26, rangeMidfield: 30,
+    keeperGap: 8, keeperUrgency: 0.0005, pressureUrgency: 0.001, anglePenalty: 0.7, betterPlaced: 0.5 };`);
 fs.writeFileSync(file,source);
 console.log('Applied era rules, team shape, FM13E keeper positioning and FM13F team tactics and transitions');
