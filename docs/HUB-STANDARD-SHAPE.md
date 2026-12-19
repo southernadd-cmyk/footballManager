@@ -107,7 +107,7 @@ On tablets (601–1099 px wide, at least 900 px tall), buttons are at least 64 p
 | Destructive actions confirmed; exits return to the hub | Done |
 | Status and layout readable at tablet, narrow and short sizes | Done (see the audits) |
 | Record the surfaces tested and device limits | This page |
-| A person with the intended switch setup tests the complete play path | **Not done: left to the maintainer.** The hub flags in `hub.config.json` stay `false` until then. |
+| A person with the intended switch setup tests the complete play path | **Not done yet.** The maintainer chose to list the game in the switch hub (`hubs.switch: true`) before this test. `hubs.benny` stays `false`. |
 
 **Other limits:**
 - **Help speaker:** I Need Help speaks in the game's voice. Benny's communication speaker (Speaker Mode) belongs to his hub's own page and isn't reachable from this game.
