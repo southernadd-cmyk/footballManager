@@ -4,7 +4,8 @@ const MATCH_SPEEDS={relaxed:['Relaxed',4],standard:['Standard',8],fast:['Fast',1
 const MATCH_VIEWS={whole:['Whole pitch','see every player'],follow:['Follow the ball','closer view'],still:['Still pictures','no smooth movement'],text:['Words only','no pitch picture']};
 // When the live match shows the pitch: only around these moments, or the whole match (docs/MATCH-HIGHLIGHTS.md).
 const MATCH_HIGHLIGHTS={goals:['Goals','pictures for goals only'],key:['Key moments','goals, saves, penalties and red cards'],most:['Most moments','adds every shot, corners and free kicks near goal'],all:['All','pictures for the whole match']};
-const CHANCE_SPEED=2.5,REPLAY_SPEED=2,BUFFER_SECONDS=64,STEP_TICKS=128;
+// A highlight's pictures play at the engine's live speed: one match second per real second.
+const HIGHLIGHT_SPEED=1,CHANCE_SPEED=2.5,REPLAY_SPEED=2,BUFFER_SECONDS=64,STEP_TICKS=128;
 
 function loadMatchPrefs(storage,reducedMotion=false){
  // Text commentary with pictures for key moments is the default; All is the full engine view.
@@ -90,9 +91,11 @@ function matchPresentation(host){
   else if(ballExit(frame))hold={until:now+700,limit:now+700,banner:''};
  }
  function advance(seconds,now){
-  // A highlight plays at chance speed from its build-up, so it can be followed on the pitch.
-  const target=timeline.chanceNear()||(pictures&&level()!=='all')?Math.min(CHANCE_SPEED,MATCH_SPEEDS[host.prefs.speed][1]):MATCH_SPEEDS[host.prefs.speed][1];
-  pace+=(target-pace)*(1-Math.exp(-seconds/.25));
+  // A highlight plays at live speed from its first picture, never sped up; the words between
+  // highlights keep the chosen match speed, and All keeps slowing down only near chances.
+  if(pictures&&level()!=='all')pace=HIGHLIGHT_SPEED;
+  else{const target=timeline.chanceNear()?Math.min(CHANCE_SPEED,MATCH_SPEEDS[host.prefs.speed][1]):MATCH_SPEEDS[host.prefs.speed][1];
+   pace+=(target-pace)*(1-Math.exp(-seconds/.25));}
   let left=seconds*pace;
   while(left>0&&!hold){
    const from=timeline.time(),crossed=timeline.advance(left);left-=timeline.time()-from;
