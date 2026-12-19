@@ -8,8 +8,12 @@ function spatialPlayback(ownSide,initial,resumed=false){
  function remember(f){for(const p of f.players)names.set(p.id,p.name);}
  function convert(f){
   remember(f);const out=[];
-  for(const e of f.events){
-   const [my,opp]=score(e.score);
+  for(let i=0;i<f.events.length;i++){
+   const e=f.events[i];let [my,opp]=score(e.score);
+   // The engine stamps a scored penalty with the new score before the goal event that follows it,
+   // so the penalty is shown at the score before the goal and the goal itself counts it.
+   const ahead=my!==ms||opp!==os;
+   if(e.kind!=='goal'&&ahead&&((e.kind==='penalty'&&e.outcome==='goal')||f.events.slice(i+1).some(g=>g.kind==='goal'&&score(g.score).join()===[my,opp].join()))){my=ms;opp=os;}
    if(![my,opp].every(Number.isSafeInteger)||my<ms||opp<os)throw Error('Invalid score progression');
    if(e.kind==='goal'){if(my+opp!==ms+os+1|| (e.side===ownSide?my!==ms+1:opp!==os+1))throw Error('Goal score mismatch');}
    else if(my!==ms||opp!==os)throw Error('Score changed without goal');
