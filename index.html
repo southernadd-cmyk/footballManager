@@ -578,6 +578,7 @@ body.match-view #s5-pitch:not([hidden]){border-radius:0;border:1px solid var(--l
 <script src="fm-squads.js"></script>
 <script src="fm-era.js"></script>
 <script src="fm-match.js"></script>
+<script src="fm-commentary.js"></script>
 <script src="fm-spatial-playback.js"></script>
 <script src="fm-match-timeline.js"></script>
 <script src="fm-match-renderer.js"></script>
@@ -1388,12 +1389,14 @@ function showSpatialPreview(opp,career=false,resume=null){
   }
   controls([['Back to match',()=>{paused=!resume;playControls();schedule();}],...Object.entries(groups).map(([key,[label,set]])=>[label+': '+set[prefs[key]][0],()=>options(resume,key)])]);
  }
+ // FM24: shots, shots on target, corners and possession so far, from the commentary writer.
+ function matchSummary(){const t=bridge?.summary?.();return t?t+' ':'';}
  function boundary(){
   paused=true;checkpoint();
-  if(gate==='ended'){ep.textContent='Full time';status('Full time. '+ST.teamName+' '+scores.myG+' – '+scores.oppG+' '+opp.name+(career?'. Continue to record result.':'. No career result recorded.'));client.close();controls([[career?'Continue and record result':'Return to pre-match',career?commit:leave],['Replay last chance',replayChance],['Read final score',()=>speak(scoreEl.textContent)]]);return;}
+  if(gate==='ended'){ep.textContent='Full time';status('Full time. '+ST.teamName+' '+scores.myG+' – '+scores.oppG+' '+opp.name+'. '+matchSummary()+(career?'Continue to record result.':'No career result recorded.'));client.close();controls([[career?'Continue and record result':'Return to pre-match',career?commit:leave],['Replay last chance',replayChance],['Read final score',()=>speak(scoreEl.textContent)]]);return;}
   if(gate==='substitution'){status('Play stopped. Replace seriously injured players or resume with fewer players.');controls([['Resume match (withdraw unreplaced injured players)',async()=>{if(busy)return;busy=true;try{const opts=await send('substitutions',{side:ownSide});await send('resume',{mentality,side:ownSide});displayTick=workerTick;if(closed)return;if(career)for(const p of opts.forced){const player=squad.find(q=>q.id===p.id);if(player)player.selected=false;removed.add(p.id);}gate='running';checkpoint();paused=false;playControls();schedule();}catch(e){fail(e);}finally{busy=false;}}],['Substitutions',()=>subMenu()],['Read score',()=>speak(scoreEl.textContent)]]);return;}
   ep.textContent='Half time';
-  status('Half time. Choose mentality, substitutions or continue.');
+  status('Half time. '+ST.teamName+' '+scores.myG+' – '+scores.oppG+' '+opp.name+'. '+matchSummary()+'Choose mentality, substitutions or continue.');
   controls([['Start second half',async()=>{if(busy)return;busy=true;try{const opts=await send('substitutions',{side:ownSide});await send('resume',{mentality,side:ownSide});displayTick=workerTick;if(closed)return;if(career){for(const p of opts.forced){const player=squad.find(q=>q.id===p.id);if(player)player.selected=false;removed.add(p.id);}tactics.style=mentality;recordHalf(ledger,squad,tactics);}gate='running';checkpoint();paused=false;playControls();schedule();}catch(e){fail(e);}finally{busy=false;}}],['Mentality: '+mentality,()=>{mentality=mentality==='balanced'?'attacking':mentality==='attacking'?'defensive':'balanced';boundary();}],['Substitutions',()=>subMenu()],['Read half time score',()=>speak(scoreEl.textContent)],...simulateChoice(),...exitChoice()]);
  }
  async function subMenu(outId=null,page=0){
@@ -1460,7 +1463,7 @@ function showSpatialPreview(opp,career=false,resume=null){
   // Goals go with the cards so the result records its scorers; names come from the kick-off squads.
   if(career&&e.kind==='goal'&&!discipline.some(d=>d.id===e.id)){const who=kickoff&&[...kickoff.home.players,...kickoff.away.players].find(p=>p.id===e.actorId);discipline.push({...e,actorName:e.actorName||who?.name});}if(e.ms!==scores.myG||e.os!==scores.oppG){scores={myG:e.ms,oppG:e.os};draw();}}
  function present(first,resumed=false){
-  bridge=spatialPlayback(ownSide,first,resumed);
+  bridge=spatialPlayback(ownSide,first,resumed,teams);
   view=matchPresentation({canvas,teams,ownSide,prefs,step:count=>send('step',{count}),requestSubstitution:()=>send('requestSubstitution'),convert:f=>bridge.consume(f),
    voice:{speak:t=>{speak(t);if(scanPrefs.wait&&speaking)stopTimer();},isSpeaking:()=>speaking,scanMark:()=>scanPrefs.mode==='auto'&&!parked&&!braked?loops+':'+scanIdx:null},
    onScore:noteEvent,

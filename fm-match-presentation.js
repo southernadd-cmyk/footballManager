@@ -31,7 +31,9 @@ function commentaryVoice({speak,isSpeaking,scanMark=()=>null}){
 function commentaryLine(e,teams,ownSide){
  const name=e.side==='my'?teams[ownSide]:e.side==='opp'?teams[ownSide==='home'?'away':'home']:'';
  const score=ownSide==='home'?[e.ms,e.os]:[e.os,e.ms];
- const when=e.minuteLabel?e.minuteLabel+' minutes. ':e.min+(e.min===1?' minute. ':' minutes. ');
+ const label=e.minuteLabel||String(e.min),when=label+(label==='1'?' minute. ':' minutes. ');
+ // FM24: lines from the commentary writer already name the teams and the score.
+ if(Number.isInteger(e.priority))return when+e.text;
  if(e.kind==='goal')return when+'GOAL for '+name+'! '+e.text.replace(/^GOAL! /,'')+' '+teams.home+' '+score[0]+', '+teams.away+' '+score[1]+'.';
  return when+(name?name+': ':'')+e.text;
 }
@@ -62,10 +64,12 @@ function matchPresentation(host){
  }
  function cross({frame,commentary},now){
   let best=null;
-  for(const e of commentary){host.onScore(e);act(e,now);const p=KEY_EVENTS[e.kind]||0;if(p&&(!best||p>best.p))best={e,p};}
+  for(const e of commentary){host.onScore(e);act(e,now);const p=Number.isInteger(e.priority)?e.priority:KEY_EVENTS[e.kind]||0;if(p&&(!best||p>best.p))best={e,p};}
   stillAt=-Infinity;
   if(!best)return;
-  const text=commentaryLine(best.e,host.teams,host.ownSide);
+  // A shot and its outcome in the same moment are said together, so the shooter is never lost.
+  const lead=['save','miss','blocked_shot'].includes(best.e.kind)&&Number.isInteger(best.e.priority)&&commentary.find(e=>e.kind==='shot'&&e.sequence<best.e.sequence);
+  const text=commentaryLine(lead?{...best.e,text:lead.text+' '+(best.e.short||best.e.text)}:best.e,host.teams,host.ownSide);
   if(CHANCE_EVENTS.includes(best.e.kind))chance=text;
   lines=[text,...lines].slice(0,5);lineAt=now;show(true);voice.offer(text,best.p,now);
   // Dwell on the moment before the engine's restart frame moves everyone.

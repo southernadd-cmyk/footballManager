@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const stubCanvas=()=>{const g=new Proxy({},{get:(o,k)=>k in o?o[k]:k==='measureText'?t=>({width:t.length*8}):()=>{},set:(o,k,v)=>{o[k]=v;return true;}});return {getContext:()=>g};};
 function load(){
  const ctx=vm.createContext({document:{createElement:stubCanvas}});
- for(const f of ['fm-spatial-playback.js','fm-match-timeline.js','fm-match-renderer.js','fm-match-presentation.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx);
+ for(const f of ['fm-commentary.js','fm-spatial-playback.js','fm-match-timeline.js','fm-match-renderer.js','fm-match-presentation.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx);
  return code=>vm.runInContext(code,ctx);
 }
 const plain=x=>JSON.parse(JSON.stringify(x));
@@ -25,7 +25,7 @@ function script(){
 }
 function player(g,{view='whole',speed='standard',speaking=()=>false,mark=()=>null}={}){
  const [first,second]=script(),said=[],scores=[],texts=[],gates=[],asked=[];let half=0,now=0,fn=null;
- const make=g('(h)=>matchPresentation(h)'),bridge=g('(f)=>spatialPlayback("home",f)')(frame(0,.5));
+ const make=g('(h)=>matchPresentation(h)'),bridge=g('(f)=>spatialPlayback("home",f,false,{home:"Liverpool",away:"Everton"})')(frame(0,.5));
  const prefs={view,speed};
  const p=make({canvas:stubCanvas(),teams:{home:'Liverpool',away:'Everton'},ownSide:'home',prefs,
   requestFrame:f=>{fn=f;return 1;},cancelFrame:()=>{fn=null;},
@@ -62,13 +62,13 @@ test('US08 full presentation stops untimed at half time and full time, with scor
   h.next();h.p.play();await h.run(120000);assert.deepEqual(h.gates,['halftime','ended']);
   assert.deepEqual(h.scores.filter(s=>s[0]==='goal'),[['goal',1,0]]);
   assert.deepEqual(h.scores.map(s=>s[0]),['shot','goal','kickoff','half_time','miss','full_time']);
-  assert.ok(h.texts.some(t=>t?.includes('GOAL for Liverpool! Rush scores. Liverpool 1, Everton 0.')),view);
+  assert.ok(h.texts.some(t=>t?.includes('GOAL! Rush scores. Liverpool lead. Liverpool 1, Everton 0.')),view);
  }
 });
 test('US08 pause freezes play and the last chance can be replayed without repeating events',async()=>{
  const h=player(load());h.p.play();await h.run(16000);
  const count=h.scores.length;assert.ok(count>=3);h.p.pause();await h.run(5000);assert.equal(h.scores.length,count);assert.ok(h.idle());
- assert.match(h.p.replay(),/^Replay\. .*GOAL for Liverpool/);assert.ok(!h.idle());await h.run(20000);
+ assert.match(h.p.replay(),/^Replay\. .*GOAL! Rush scores/);assert.ok(!h.idle());await h.run(20000);
  assert.ok(h.idle(),'returns to the paused match');assert.equal(h.scores.length,count);
 });
 test('NFR06 commentary waits for speech, drops stale lines, lets goals interrupt and never starves the scan',()=>{
@@ -125,7 +125,7 @@ test('FM13 playback resumes from a restored frame without recounting its events'
 test('Simulate to full time: finish hands back every unshown event once, even with a step in flight',async()=>{
  for(const watch of [0,1000,6000]){
   const g=load(),[first,second]=script(),shown=[];let fn=null,now=0,release=null;
-  const bridge=g('(f)=>spatialPlayback("home",f)')(frame(0,.5));
+  const bridge=g('(f)=>spatialPlayback("home",f,false,{home:"Liverpool",away:"Everton"})')(frame(0,.5));
   const p=g('(h)=>matchPresentation(h)')({canvas:stubCanvas(),teams:{home:'Liverpool',away:'Everton'},ownSide:'home',prefs:{view:'whole',speed:'standard'},
    requestFrame:f=>{fn=f;return 1;},cancelFrame:()=>{fn=null;},
    // The second batch is held back, so finish() is called while the engine is still answering.
