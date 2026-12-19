@@ -55,7 +55,8 @@ function commentaryLine(e,teams,ownSide){
 function matchPresentation(host){
  const timeline=matchTimeline(),renderer=matchRenderer(host.canvas,{ownSide:host.ownSide}),voice=commentaryVoice(host.voice);
  const raf=host.requestFrame||(fn=>requestAnimationFrame(fn)),caf=host.cancelFrame||(id=>cancelAnimationFrame(id));
- const actions=new Map();
+ const actions=new Map(),cards=new Map();
+ let flight=null,celebrating=null;
  let substitutionPending=false;
  let request=null,last=null,playing=false,stopped=false,busy=false,filling=null,gate='running',pace=MATCH_SPEEDS[host.prefs.speed][1];
  let hold=null,replay=null,lines=[],chance='',boundary=false,clockText='',stillAt=-Infinity,ballAt=-Infinity,lineAt=-Infinity,ballLine='';
@@ -79,9 +80,22 @@ function matchPresentation(host){
   catch(e){if(!stopped){stop();host.onError(e);}}
   finally{busy=false;done();}
  }
+ // Event → short pose for the players involved. Presentation only: never changes what happened.
+ const POSE_FOR={pass:['kick',260],shot:['kick',320],penalty:['kick',360],free_kick:['kick',320],corner:['kick',320],goal_kick:['kick',320],
+  kickoff:['kick',220],throw_in:['throw',520],save:['dive',900],goal:['cheer',6000],challenge:['tackle',620],foul:['tackle',620],aerial_duel:['header',520]};
+ const TARGET_POSE={foul:['fall',1600],aerial_duel:['header',460]};
+ // Lofted deliveries rise; ground passes stay low. Heights in metres at the top of the arc.
+ const LOFT=/cross|long|switch|clear|lob|chip/;
  function act(e,now){
-  const pose={pass:['kick',260],shot:['kick',320],save:['dive',900],goal:['cheer',6000]}[e.kind];
+  const pose=POSE_FOR[e.kind],hit=TARGET_POSE[e.kind];
   if(pose&&e.actorId)actions.set(e.actorId,{pose:pose[0],until:now+pose[1]});
+  if(hit&&e.targetId)actions.set(e.targetId,{pose:hit[0],until:now+hit[1]});
+  if((e.kind==='yellow_card'||e.kind==='red_card')&&e.actorId)cards.set(e.actorId,{card:e.kind==='red_card'?'red':'yellow',until:now+3500});
+  if(e.kind==='goal')celebrating=e.side==='my'?host.ownSide:e.side==='opp'?(host.ownSide==='home'?'away':'home'):null;
+  if(!e.position)return;
+  const restart=['corner','goal_kick','free_kick'].includes(e.kind),route=String(e.outcome||'');
+  if(e.kind==='pass'||restart)flight={from:e.position,targetId:e.targetId||null,toward:null,height:restart&&route!=='short_build_up'?6:LOFT.test(route)?4.5:.35};
+  else if(e.kind==='shot'||e.kind==='penalty')flight={from:e.position,targetId:null,toward:{x:e.position.x<.5?0:1,y:.5},height:LOFT.test(route)?2.2:.9};
  }
  function cross({frame,commentary},now){
   let best=null;
@@ -121,9 +135,11 @@ function matchPresentation(host){
   ballLine='On the ball: '+p.name+', '+host.teams[p.side]+', '+(forward<.34?'defending':forward<.67?'in midfield':'attacking')+'.';show(false);
  }
  function paint(now){
-  for(const [id,a] of actions)if(now>=a.until)actions.delete(id);
+  for(const map of [actions,cards])for(const [id,a] of map)if(now>=a.until)map.delete(id);
   const state=replay?sampleFrames(replay.frames,replay.t,true):timeline.sample(!!hold);
   if(!state)return;
+  // A flight ends when someone controls the ball.
+  if(!replay&&state.ball.ownerId)flight=null;
   if(!replay){const text=matchClock(state.clockTime??state.time,state.period);if(text!==clockText){clockText=text;host.onClock(text,state.period,state);}describeBall(state,now);}
   const view=viewNow();
   if(view==='text')return;
@@ -131,13 +147,14 @@ function matchPresentation(host){
   if(still&&now-stillAt<1000)return;
   stillAt=now;
   const poses=new Map(replay?[]:[...actions].map(([id,a])=>[id,a.pose]));
-  renderer.draw(state,{now,still,zoom:view==='follow'?1.8:1,actions:poses,banner:!replay&&hold?.banner||'',tag:replay?'REPLAY':''});
+  renderer.draw(state,{now,still,zoom:view==='follow'?1.8:1,actions:poses,banner:!replay&&hold?.banner||'',tag:replay?'REPLAY':'',
+   cards:new Map(replay?[]:[...cards].map(([id,c])=>[id,c.card])),flight:replay?null:flight,celebrating:!replay&&hold?.banner?celebrating:null});
  }
  function tick(now){
   request=null;if(stopped)return;
   const seconds=last===null?0:Math.min(.25,Math.max(0,(now-last)/1000));last=now;
   if(replay){replay.t+=seconds*REPLAY_SPEED;if(replay.t>=replay.until){replay=null;stillAt=-Infinity;}}
-  else if(hold){if(playing&&now>=hold.until&&(now>=hold.limit||!host.voice.isSpeaking())){hold=null;stillAt=-Infinity;actions.clear();}}
+  else if(hold){if(playing&&now>=hold.until&&(now>=hold.limit||!host.voice.isSpeaking())){hold=null;stillAt=-Infinity;actions.clear();celebrating=null;}}
   else if(playing)advance(seconds,now);
   voice.tick(now);fill();settle(now);paint(now);
   if(playing&&!hold&&!replay&&!busy&&gate!=='running'&&timeline.drained()){playing=false;boundary=true;voice.clear();host.onBoundary(gate);}

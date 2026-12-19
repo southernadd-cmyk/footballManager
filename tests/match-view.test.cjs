@@ -222,3 +222,20 @@ test('match highlights: the pictures play at live speed, one match second per re
   assert.ok(Math.max(...words)>3,speed+': words between highlights stay fast');
  }
 });
+
+test('every pose sprite is a full 10x15 grid of known colour codes',()=>{
+ const poses=load()('POSES');
+ for(const name of ['stand','run0','run1','run2','kick','cheer','header','throw','dejected']){
+  assert.ok(poses[name],name);assert.equal(poses[name].length,15,name);
+  for(const row of poses[name]){assert.equal(row.length,10,name+' '+row);assert.match(row,/^[.HSABPKO]+$/,name);}
+ }
+});
+test('renderer draws every event pose, cards, a lofted ball and a celebration without throwing',()=>{
+ const g=load(),r=g('(c,h)=>matchRenderer(c,h)')(stubCanvas(),{});r.resize(990,480,1);
+ const players=[['h1','home','GK',.05],['h2','home','DF',.4],['a1','away','GK',.95],['a2','away','FW',.45]].map(([id,side,role,x])=>({id,side,role,name:id,x,y:.5,vx:3,vy:0}));
+ const state=(ownerId,bx)=>({ball:{x:bx,y:.5,vx:20,vy:0,ownerId},players});
+ const flight={from:{x:.3,y:.5},targetId:'a2',toward:null,height:4.5};
+ for(const pose of ['kick','throw','dive','tackle','fall','header','cheer','dejected'])
+  for(const still of [false,true])r.draw(state(pose==='throw'?'h2':null,.42),{now:100,still,actions:new Map([['h2',pose]]),cards:new Map([['a2','yellow']]),flight,celebrating:'home',banner:'GOAL! Home'});
+ for(let now=0;now<1000;now+=50)r.draw(state(null,.3+now/10000),{now,flight});
+});
