@@ -399,6 +399,7 @@ tr.me td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
 .page-label{text-transform:uppercase;letter-spacing:.06em;font-size:.78rem;color:var(--dim)}
 /* FM17 results, fixtures and scorers: ruled lists in the table style, with a W/D/L letter as well as colour. */
 .dim{color:var(--dim)}
+.tactic-help{margin:0 0 8px}
 .odds-note{margin:2px 0 6px;font-size:.85rem}
 .res-mark{display:inline-block;min-width:1.6em;text-align:center;font-weight:800;color:#0b1b36;margin-right:6px}
 .res-W{background:var(--success)}.res-D{background:var(--accent)}.res-L{background:var(--danger);color:#fff}
@@ -472,6 +473,9 @@ tr.zone-promotion .zone-mark{color:var(--success)}tr.zone-relegation .zone-mark{
 .vs-mid{color:var(--accent)}
 .cmp-row{border-bottom:1px solid #1d3a68}
 .cmp-lbl{text-transform:uppercase;letter-spacing:.05em;font-size:.75rem}
+.cmp-row{grid-template-columns:1fr 160px 1fr}
+.cmp-edge{display:block;text-transform:none;letter-spacing:0;font-size:.72rem;font-weight:700}
+.cmp-edge.level{color:var(--dim)}
 /* Match screen. */
 .match-score{background:var(--strip);border:1px solid var(--line);border-bottom:3px solid var(--accent);padding:4px 10px;color:#fff}
 .ep{text-transform:uppercase;letter-spacing:.05em;font-size:.8rem}
@@ -1197,21 +1201,44 @@ function showFormations(){
  body.appendChild(b);items.push(b);}
  const back=btn('Back without changing',()=>showSquad(true));actions.appendChild(back);items.push(back);startScan(items);
 }
+// FM21: what a tactic choice does to the chances you make and allow in the next match, from the text
+// match model, with your current eleven against the set-up they are expected to play. Other settings
+// stay as they are; the comparison is with that setting's neutral choice.
+function tacticEffect(key,value,opp=nextMatch()){
+ if(!opp)return null;
+ const setup=opponentSetup(opp),ours=ST.players.filter(p=>p.selected),theirs=setup.players.filter(p=>p.selected);
+ const shape=v=>classicShape(ours,{...normalizeTactics(ST.tactics),[key]:v},theirs,setup.tactics);
+ const base=shape(DEFAULT_TACTICS[key]),now=shape(value);
+ return {made:Math.round((now.own/base.own-1)*100),allowed:Math.round((now.allow/base.allow-1)*100),opp:opp.name};
+}
+function effectText(e,key,value){
+ if(!e)return '';
+ const pc=n=>(n>0?'+':n<0?'−':'')+Math.abs(n)+'%',parts=[];
+ if(e.made)parts.push('chances made '+pc(e.made));
+ if(e.allowed)parts.push('chances allowed '+pc(e.allowed));
+ if(key==='marking'&&value==='man')parts.push('more tiredness');
+ return 'Against '+e.opp+': '+(parts.length?parts.join(', '):'no change');
+}
 function showTactics(key=null){
  showScreen('s-prematch','Match Tactics');
  const el=document.getElementById('s4-content');el.replaceChildren();
  ST.tactics=normalizeTactics(ST.tactics);
  const heading=document.createElement('h3');heading.textContent=key?TACTIC_OPTIONS[key].label:'Choose how your team plays';el.appendChild(heading);
+ const opp=nextMatch(),intro=document.createElement('p');intro.className='dim tactic-help';
+ intro.textContent=key?TACTIC_OPTIONS[key].help+(opp?' Figures are estimates for your next match, against '+opp.name+', with your current eleven.':'')
+  :'Tactics change how many chances you make and allow. Each setting shows its effect on your next match'+(opp?', against '+opp.name:'')+'.';
+ el.appendChild(intro);
  const items=[];
  const add=(label,action)=>{const b=btn(label,action);el.appendChild(b);items.push(b);return b;};
  if(key){
   for(const [value,[label,detail]] of Object.entries(TACTIC_OPTIONS[key].choices)){
-   const chosen=ST.tactics[key]===value;
-   const b=add(label+(chosen?' (current)':'')+' — '+detail,()=>{ST.tactics[key]=value;save();showTactics();});b.setAttribute('aria-pressed',String(chosen));
+   const chosen=ST.tactics[key]===value,effect=effectText(tacticEffect(key,value,opp),key,value);
+   const b=add(label+(chosen?' (current)':'')+' — '+detail+(effect?'. '+effect:''),()=>{ST.tactics[key]=value;save();showTactics();});b.setAttribute('aria-pressed',String(chosen));
   }
   add('Back to tactics',()=>showTactics());
  }else{
-  for(const [k,group] of Object.entries(TACTIC_OPTIONS))add(group.label+': '+group.choices[ST.tactics[k]][0],()=>showTactics(k));
+  for(const [k,group] of Object.entries(TACTIC_OPTIONS)){const v=ST.tactics[k],e=effectText(tacticEffect(k,v,opp),k,v);
+   add(group.label+': '+group.choices[v][0]+' — '+group.help+(e&&v!==DEFAULT_TACTICS[k]?' '+e:''),()=>showTactics(k));}
   add('Reset to balanced defaults',()=>{ST.tactics=normalizeTactics();save();showTactics();});
   add('Back to match preview',showPreMatch);
  }
@@ -1240,21 +1267,14 @@ function showPreMatch() {
     </div>
     <div class="box">
       <div style="text-align:center;color:var(--dim);font-size:0.85rem;margin-bottom:10px">FORMATION ${ST.formation} · ${opp.home?'HOME':'AWAY'} · ${opp.competition?CUP_NAMES[opp.competition]+' '+opp.round:'League'}</div>
-      <div class="cmp-row">
-        <div class="cmp-you ${myA >= opp.defence ? 'better' : 'worse'}">${myA}</div>
-        <div class="cmp-lbl">Attack vs Def</div>
-        <div class="cmp-opp ${opp.defence >= myA ? 'better' : 'worse'}">${opp.defence}</div>
-      </div>
-      <div class="cmp-row">
-        <div class="cmp-you ${myM >= opp.midfield ? 'better' : 'worse'}">${myM}</div>
-        <div class="cmp-lbl">Midfield</div>
-        <div class="cmp-opp ${opp.midfield >= myM ? 'better' : 'worse'}">${opp.midfield}</div>
-      </div>
-      <div class="cmp-row">
-        <div class="cmp-you ${myD >= opp.attack ? 'better' : 'worse'}">${myD}</div>
-        <div class="cmp-lbl">Def vs Attack</div>
-        <div class="cmp-opp ${opp.attack >= myD ? 'better' : 'worse'}">${opp.attack}</div>
-      </div>
+      ${[['Your attack v their defence',myA,opp.defence],['Midfield',myM,opp.midfield],['Your defence v their attack',myD,opp.attack]].map(([label,ours,theirs])=>{
+        // Coloured for you: green where you have the edge, red where they do, plain when level.
+        const edge=ours>theirs?'better':ours<theirs?'worse':'level',word={better:'your edge',worse:'their edge',level:'level'}[edge];
+        return `<div class="cmp-row" aria-label="${label}: you ${ours}, them ${theirs}, ${word}">
+        <div class="cmp-you ${edge}">${ours}</div>
+        <div class="cmp-lbl">${label}<span class="cmp-edge ${edge}">${word}</span></div>
+        <div class="cmp-opp ${edge}">${theirs}</div>
+      </div>`;}).join('')}
     </div>
     <div class="box">
       <div class="row"><span class="lbl">Morale</span><span class="val ${moraleClass(ST.morale)}">${ST.morale}/20 · ${moraleLevel(ST.morale)}</span></div>
@@ -1614,7 +1634,7 @@ function showHub() {
   // Over the registration limit, the next match waits until the squad is trimmed.
   const need=Math.max(ex.players,ex.keepers);
   const b1 = over?btn('Register squad: release '+need+' player'+(need>1?'s':''),()=>showContracts())
-    :btn((next.competition?CUP_NAMES[next.competition]+': ':'Play ')+next.name+' ('+(next.home?'home':'away')+')', () => showSquad(true));
+    :btn('Pick team for '+(next.competition?CUP_NAMES[next.competition]+' v ':'')+next.name+' ('+(next.home?'home':'away')+')', () => showSquad(true));
   const b2 = btn('League table',           () => showTable());
   const b3 = btn('Transfer market',             () => showTransfers());
   const b4 = btn('Finances',                    () => showFinances());
@@ -1907,8 +1927,8 @@ function showFinances() {
     <div class="box">
       <div class="row"><span class="lbl">Balance</span>           <span class="val ${ST.balance<0?'bad':'ok'}">${money(ST.balance)}</span></div>
       <div class="row"><span class="lbl">Wages per match week</span><span class="val bad">-${money(wages)}</span></div>
-      <div class="row"><span class="lbl">Ground rent</span>       <span class="val bad">-${money(rent)}</span></div>
-      <div class="row"><span class="lbl">Match-week income</span><span class="val ok">${money(income)}</span></div>
+      <div class="row"><span class="lbl">Ground rent per match week</span>       <span class="val bad">-${money(rent)}</span></div>
+      <div class="row"><span class="lbl">Income per match week</span><span class="val ok">${money(income)}</span></div>
       <div class="row"><span class="lbl">Net per match week</span><span class="val ${net<0?'bad':'ok'}">${money(net)}</span></div>
       <div class="row"><span class="lbl">Squad size</span>        <span class="val">${ST.players.length} of ${MAX_SQUAD} players</span></div>
       <div class="row"><span class="lbl">Projected balance before prize money</span><span class="val ${projected<0?'bad':'ok'}">${money(projected)}</span></div>
