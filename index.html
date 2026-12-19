@@ -724,7 +724,7 @@ function careerBar(id){
   const bar=document.getElementById('career-bar');if(!bar)return;
   bar.hidden=!(ST&&CAREER_SCREENS.includes(id));if(bar.hidden)return;
   const item=(l,v,cls='')=>`<span class="cb-item"><span class="cb-l">${l}</span><span class="cb-v ${cls}">${v}</span></span>`;
-  bar.innerHTML=`<span class="cb-club">${ST.teamName}</span>`+item('Division',ST.division)+item('Season',ST.season+' · Match '+Math.min(ST.matchDay+1,seasonLength())+' of '+seasonLength())+item('Balance',money(ST.balance),ST.balance<0?'bad':'');
+  bar.innerHTML=`<span class="cb-club">${esc(ST.teamName)}</span>`+item('Division',ST.division)+item('Season',ST.season+' · Match '+Math.min(ST.matchDay+1,seasonLength())+' of '+seasonLength())+item('Balance',money(ST.balance),ST.balance<0?'bad':'');
 }
 // `title` names screens that reuse another screen's layout (Tactics, Cups, Formation).
 function showScreen(id, title=null) {
@@ -1129,7 +1129,7 @@ function showSquad(fromHub) {
           (player.selected ? ', selected' : '') + (injured ? ', injured'+(player.injuryMatches>0?', out for '+player.injuryMatches+' matches':'') : '') + (suspended?', suspended for '+player.suspension+' matches':'') + ', '+(player.yellowCards||0)+' yellow cards, '+(player.redCards||0)+' red cards' + (player.source==='fictional reserve'?', fictional academy reserve':'');
         card.innerHTML = `
           <span class="dot"></span>
-          <span class="pname">${player.name}${player.source==='academy'?' (academy)':player.source==='fictional reserve'?' (reserve)':''}${suspended?' · Ban '+player.suspension:''}${player.injuryMatches>0?' · Inj '+player.injuryMatches:''}</span>
+          <span class="pname">${esc(player.name)}${player.source==='academy'?' (academy)':player.source==='fictional reserve'?' (reserve)':''}${suspended?' · Ban '+player.suspension:''}${player.injuryMatches>0?' · Inj '+player.injuryMatches:''}</span>
           <span class="prole role-${role}">${role}</span>
           <span class="pstats">
             <span>Skill <span class="sv">${player.skill}</span></span>
@@ -1223,14 +1223,14 @@ function showPreMatch() {
   el.innerHTML = `
     <div class="vs-row">
       <div class="vs-team">
-        <div class="vs-tn">${ST.teamName}</div>
+        <div class="vs-tn">${esc(ST.teamName)}</div>
         <div class="vs-div">Division ${ST.division}</div>
       </div>
       <div class="vs-mid">VS</div>
       <div class="vs-team">
-        <div class="vs-tn">${opp.name}</div>
+        <div class="vs-tn">${esc(opp.name)}</div>
         <div class="vs-div">Division ${opp.division||ST.division}</div>
-        <div class="vs-div">${setupSummary(theirSetup)}</div>
+        <div class="vs-div">${esc(setupSummary(theirSetup))}</div>
       </div>
     </div>
     <div class="box">
@@ -1441,7 +1441,7 @@ function showMatch(opp,resume=null) {
  function checkpoint(phase){MATCH={kind:'classic',key:fixtureKey(opp),opp,phase,half,events,prior,idx,myG:curMyS,oppG:curOppS,used,removed:[...removed],ledger:[...ledger]};save();}
  // Your players sent off or forced off injured so far; a sent-off player cannot be replaced.
  const myIncidents=kind=>prior.concat(half===1?events:[]).filter(e=>e.side==='my'&&e.kind===kind&&(kind!=='injury'||e.outcome==='forced'));
- function drawScore(){scoreEl.innerHTML=`<div class="scoreboard"><div class="score-teams"><span>${ST.teamName}</span><span>${opp.name}</span></div><div class="score-num">${curMyS} – ${curOppS}</div></div>`;}
+ function drawScore(){scoreEl.innerHTML=`<div class="scoreboard"><div class="score-teams"><span>${esc(ST.teamName)}</span><span>${esc(opp.name)}</span></div><div class="score-num">${curMyS} – ${curOppS}</div></div>`;}
  function setControls(choices){ctrlEl.replaceChildren();const items=choices.map(([label,fn])=>btn(label,fn));items.forEach(b=>ctrlEl.appendChild(b));startScan(items);return items;}
  function status(text){eventsEl.textContent=text;}
  function scheduleEvent(delay=1500){clearTimeout(timer);if(!paused&&!done)timer=setTimeout(nextEv,delay);}
@@ -1535,7 +1535,7 @@ function showTable(page=null) {
     const zone=tableZone(i,sorted.length,ST.division);
     html += `<tr class="${me ? 'me' : ''}${zone?' zone-'+zone:''}">
       <td>${i+1}${zone?`<span class="zone-mark" aria-hidden="true">${zone==='promotion'?'▲':'▼'}</span><span class="sr">, ${zone} place</span>`:''}</td>
-      <td>${t.name}${me ? ' ★' : ''}</td>
+      <td>${esc(t.name)}${me ? ' ★' : ''}</td>
       <td>${t.p}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td>
       <td>${t.f}</td><td>${t.a}</td>
       <td>${gd > 0 ? '+' : ''}${gd}</td>
@@ -1576,7 +1576,7 @@ function showHub() {
     <div class="office">
       <section class="panel" aria-label="Next match">
         <h3 class="panel-title">Next match</h3>
-        <div class="fixture"><span class="fx-team">${next.home?ST.teamName:next.name}</span><span class="fx-v">v</span><span class="fx-team">${next.home?next.name:ST.teamName}</span></div>
+        <div class="fixture"><span class="fx-team">${esc(next.home?ST.teamName:next.name)}</span><span class="fx-v">v</span><span class="fx-team">${esc(next.home?next.name:ST.teamName)}</span></div>
         <div class="fx-meta">${fixture} · ${next.home?'Home':'Away'}</div>
       </section>
       <section class="panel" aria-label="Club status">
@@ -1905,7 +1905,7 @@ function showFinances() {
       <div class="row"><span class="lbl">Projected balance before prize money</span><span class="val ${projected<0?'bad':'ok'}">${money(projected)}</span></div>
       <div class="row"><span class="lbl">Prize money if the season ended now</span><span class="val ok">${money(prize)}</span></div>
     </div>
-    ${ST.balance<0?`<div class="box board-warning"><p>${embargoText()}</p></div>`:''}
+    ${ST.balance<0?`<div class="box board-warning"><p>${esc(embargoText())}</p></div>`:''}
     <div class="box fin-note">
       Income, wages and rent are applied after every league match. Prize money is paid at the end of the season, plus a bonus for promotion. Figures are balanced estimates for this game.
     </div>`;
@@ -1996,7 +1996,7 @@ function showSeasonEnd() {
   document.getElementById('ss-content').innerHTML = `
     <div class="season-card ${cls}">
       <h2>Season ${ST.season} Complete</h2>
-      <div class="ss-headline">${headline}</div>
+      <div class="ss-headline">${esc(headline)}</div>
       ${myRow ? `<div>Final position ${ordinal(pos)} of ${total} · P${myRow.p} W${myRow.w} D${myRow.d} L${myRow.l} · ${myRow.pts} pts</div>` : ''}
       <div class="season-money">Prize money ${money(prize)}${bonus?` · Promotion bonus ${money(bonus)}`:''}</div>
     </div>

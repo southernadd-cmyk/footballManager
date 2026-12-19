@@ -93,28 +93,40 @@ Match state machine: PREVIEW → FIRST_HALF → HALFTIME → SECOND_HALF → FUL
 Use shared Narbe messages per hub protocol; profile opt-in only after verified implementation. Manifest hub flags currently both false; `profileSaves: 1` is declared. Reference: https://github.com/southernadd-cmyk/switch/blob/main/accessibility.md and docs/PROTOCOL.md in that repo; Benny shared scan/voice manager in https://github.com/NARBEHOUSE/Benny-s-Accessibility-Hub-2.0.
 
 ## 8. Roadmap and traceability
-| Stage | Deliverable | Requirements / stories | Baseline status |
+Status as of 19 December 2026. "Done" means merged and live; balance figures throughout are provisional.
+
+| Stage | Deliverable | Requirements / stories | Status |
 |---|---|---|---|
-| FM00–03 | Recovery, scan, bridge, paginated UI | US01–05,18; NFR01–05 | merged; live acceptance outstanding |
-| FM04A–D | GK depth, formations, tactics, halftime | FR01–03,06; US06–09 | merged; balance/real UI checks outstanding |
-| FM05A–B | Full league and cups | FR07–08; US10–11 | merged simplified formats |
-| FM06A | Event-driven simulation, deterministic event model | FR04; US08–09 | merged; balance provisional |
-| FM06A.1 | External engine source audit and licence review | FR04; NFR09–10 | initial review merged |
-| FM06A.2 | Adapt versus extend decision; browser prototype and comparison | FR04; NFR06–10 | headless trials passed; conditional spatial candidate selected |
-| FM06A.3 | Spatial simulation adapter spike, formation shape, individual positioning, movement, possession and player decisions | FR04, FR03; US07–09 | next; retain baseline fallback |
-| FM06A.4 | Rules, fouls, cards, offside, set pieces and goalkeeper outcomes | FR04; US08–09 | planned |
-| FM06A.5 | Statistical calibration, tactical sensitivity, performance and replay validation | FR04; NFR06,09 | planned |
-| FM06B/C | Original graphical highlights, animation for event types | FR05; US08 | planned |
-| FM07A/B | Context-aware commentary and stadium audio | US02,08; NFR03,06 | planned |
-| FM08A/B | Transfers and financial ledger/sponsors | FR09–10; US12,14 | planned |
-| FM09 | Training, fitness, injuries and development | FR11; US13 | planned |
+| FM00–03 | Recovery, scan, bridge, paginated UI | US01–05,18; NFR01–05 | done; live acceptance with switch users outstanding |
+| FM04A–D | GK depth, formations, tactics, halftime | FR01–03,06; US06–09 | done; formation and style trade-offs measured (FM16-MATCH-BALANCE.md) |
+| FM05A–B | Full league and cups | FR07–08; US10–11 | done; simplified formats |
+| FM06A | Event-driven classic match, deterministic event model | FR04; US08–09 | done; rebuilt on expected goals with cards and injuries (FM16-MATCH-BALANCE.md) |
+| FM06A.1–.2 | External engine audit, licence review, adapt-versus-extend decision | FR04; NFR06–10 | done |
+| FM06A.3 | Spatial match: formation shape, positioning, movement, possession, decisions | FR04, FR03; US07–09 | done: the graphical match is the default (FM13A–FM13F docs) |
+| FM06A.4 | Rules, fouls, cards, set pieces, goalkeeper outcomes | FR04; US08–09 | partly: cards, injuries and keepers in both matches (FM13E, FM16); no set-piece routines |
+| FM06A.5 | Calibration, tactical sensitivity, performance, replay validation | FR04; NFR06,09 | partly: engine, season and classic benchmarks run in CI; replay validated (FM13) |
+| FM06B/C | Graphical highlights and animation | FR05; US08 | done: graphical match renderer and playback |
+| FM07A/B | Context-aware commentary and stadium audio | US02,08; NFR03,06 | partly: spoken commentary; no stadium audio |
+| FM08A/B | Transfers and finances | FR09–10; US12,14 | done: selling, releasing, prize money and embargo (FM14-SQUAD-MONEY.md); weekly shortlist and negotiation (FM18-TRANSFER-MARKET.md); no sponsors |
+| FM09 | Training, fitness, injuries and development | FR11; US13 | partly: fitness, injuries, ageing and development (FM15-LIVING-LEAGUE.md); no training |
 | FM10 | Difficulty and relaxed mode | US19 | planned |
-| FM11 | Career records and promotion/relegation refinements | FR12; US15,20 | planned |
-| FM12 | Historical squad validation/editor | FR01; US21 | 1990/91 squads in new careers (FM12Q-SQUAD-IMPORT.md); editor optional |
-| FM13 | Versioned saves and match recovery/profile isolation | FR13; US16–17 | done: versioned saves, match recovery, single-apply results and hub profile saves (FM13-MATCH-RECOVERY.md) |
-| FM14 | Tutorial and comprehensive speech/access audit | US01–04,18; NFR01–05 | planned |
-| FM15 | Hub integration, optional achievements | FR14; US20 | planned |
-| FM16 | Visual polish and release acceptance | all must requirements | planned |
+| FM11 | Career records and promotion/relegation | FR12; US15,20 | done: every division moves (FM15); results, scorers, honours and club history (FM17-MANAGERS-INFORMATION.md) |
+| FM12 | Historical squad validation/editor | FR01; US21 | done: 1990/91 squads in new careers (research/FM12Q-SQUAD-IMPORT.md); editor optional |
+| FM13 | Versioned saves and match recovery/profile isolation | FR13; US16–17 | done (FM13-MATCH-RECOVERY.md) |
+| FM14 | Tutorial and comprehensive speech/access audit | US01–04,18; NFR01–05 | partly: access fixes from the December 2026 audit; no tutorial |
+| FM15 | Hub integration, optional achievements | FR14; US20 | partly: hub launch and profile saves; no achievements |
+| FM16 | Visual polish and release acceptance | all must requirements | partly: classic early-90s look; release acceptance outstanding |
+
+**December 2026 audit.** `AUDIT-2026-12-18.md` found 4 critical and 16 important issues and set a seven-step plan, now complete. Its write-ups reuse stage-like numbers but are not the stages above:
+1. Foundations: CI, line endings, access fixes.
+2. Squad and money (`FM14-SQUAD-MONEY.md`).
+3. Living league (`FM15-LIVING-LEAGUE.md`).
+4. Match balance (`FM16-MATCH-BALANCE.md`).
+5. Manager's information (`FM17-MANAGERS-INFORMATION.md`).
+6. Transfer market (`FM18-TRANSFER-MARKET.md`).
+7. Tidy-up (`FM19-TIDY-UP.md`).
+
+Research logs for the 1990/91 squads are in `docs/research/`.
 
 ## 9. Test strategy and definition of done
 Unit: deterministic RNG, event invariants, formation, fatigue, fixtures, standings, cup draws, finances, migrations. Integration: complete match with tactical/sub changes, multi-season career, both host preference bridges, profile saves, reload and idempotent results. Browser: all screens and both switch modes, 1024×768 through 1920×1080 plus tablet/mobile and zoom, speech disabled/unavailable, reduced motion, visibility, parking, pointer and conventional keyboard. Physical switches: document device/mapping, browser/OS, release, scenarios, actual result and open issues. Usability: voluntary representative players, observe independent navigation and comprehension, revise personas; no claims of clinical benefit.

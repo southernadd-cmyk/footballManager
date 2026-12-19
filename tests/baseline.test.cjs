@@ -4,15 +4,28 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const html=fs.readFileSync('index.html','utf8');
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-function game(){
- const storage=new Map();
- const ctx=vm.createContext({URLSearchParams,URL,setTimeout:()=>1,clearTimeout(){},document:{addEventListener(){},getElementById(){return null}},localStorage:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)??null}});
+// The game's own files only. game(true) adds the research-only squad archive; game({dom:true}) renders
+// screens into a fake DOM (tests/fake-dom.cjs): g.doc is the document and g.said what the game spoke.
+const {fakeDocument}=require('./fake-dom.cjs');
+function game(options=false){
+ const {legacy=false,dom=false}=typeof options==='object'?options:{legacy:options};
+ const storage=new Map(),said=[];
+ const document=dom?fakeDocument(html):{addEventListener(){},getElementById(){return null}};
+ const ctx=vm.createContext({URLSearchParams,URL,setTimeout:()=>1,clearTimeout(){},document,localStorage:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)??null},
+  ...(dom?{window:{scrollTo(){},addEventListener(){},innerHeight:800,innerWidth:1024}}:{})});
  vm.runInContext(fs.readFileSync('fm-data.js','utf8'),ctx);
  vm.runInContext(fs.readFileSync('fm-squads.js','utf8'),ctx);
  vm.runInContext(fs.readFileSync('fm-era.js','utf8'),ctx);
  vm.runInContext(fs.readFileSync('fm-match.js','utf8'),ctx);
+ if(legacy)vm.runInContext(fs.readFileSync('research/legacy-squads.js','utf8'),ctx);
  vm.runInContext(script.replace(/showStart\(\);\s*$/,''),ctx);
- return code=>vm.runInContext(code,ctx);
+ if(dom){ctx.__said=said;vm.runInContext('speak=t=>{__said.push(t);}',ctx);}
+ const g=code=>vm.runInContext(code,ctx);
+ g.doc=document;g.said=said;
+ // The screen on view, and pressing one of its buttons by label.
+ g.screen=()=>document.active();
+ g.press=label=>{g.screen().button(label).click();return g.screen();};
+ return g;
 }
 test('four divisions and 92 unique clubs',()=>{const g=game();assert.equal(g('Object.keys(DIVS).length'),4);assert.equal(g('new Set(Object.values(DIVS).flat()).size'),92);});
 test('new career and save round trip',()=>{const g=game();assert.ok(g("ST=freshState(DIVS[4][0]); ST.players.length")>=20);assert.equal(g('ST.division'),4);assert.equal(g('selPlayers().length'),11);assert.equal(g('save(); ST=null; load()'),true);assert.equal(g('ST.matchDay'),0);});
@@ -23,7 +36,7 @@ test('hub flags remain disabled during development',()=>{const m=JSON.parse(fs.r
 test('manual scan begins neutral, wraps through neutral and selects only highlighted items',()=>{const g=game();assert.equal(g("scanPrefs.speech=false; let clicks=0; const el={classList:{contains:()=>false,remove(){},toggle(){}},dataset:{speak:'Test'},click(){clicks++}}; startScan([el]); scanSelect(); clicks===0 && scanIdx===-1"),true);assert.equal(g("scanAdvance(); scanSelect(); clicks===1 && scanIdx===0"),true);assert.equal(g("scanAdvance(); scanIdx===-1"),true);});
 test('auto parking and resume do not activate choices',()=>{const g=game();assert.equal(g("scanPrefs.mode='auto';scanPrefs.parking='auto';scanPrefs.parkLoops=1;scanPrefs.speech=false;scanItems=[{classList:{toggle(){}},dataset:{speak:'Test'}}];scanIdx=0;scanAdvance();parked && scanIdx===-1"),true);});
 
-test('recovered archive contains all 1700 source records, including excluded Colchester',()=>{const g=game();assert.equal(g('Object.keys(SQUAD_TEMPLATES).length'),85);assert.equal(g('Object.values(SQUAD_TEMPLATES).flat().length'),1700);assert.equal(g('SQUAD_TEMPLATES.Arsenal[0].name'),'David Seaman');assert.equal(g("Object.values(DIVS).flat().filter(t=>!SQUAD_TEMPLATES[t]).length"),8);});
+test('recovered archive contains all 1700 source records, including excluded Colchester',()=>{const g=game(true);assert.equal(g('Object.keys(SQUAD_TEMPLATES).length'),85);assert.equal(g('Object.values(SQUAD_TEMPLATES).flat().length'),1700);assert.equal(g('SQUAD_TEMPLATES.Arsenal[0].name'),'David Seaman');assert.equal(g("Object.values(DIVS).flat().filter(t=>!SQUAD_TEMPLATES[t]).length"),8);});
 test('every club starts with a unique playable squad and legal XI, numeric values and budget',()=>{const g=game();assert.equal(g("Object.values(DIVS).flat().every(t=>{ST=freshState(t);return ST.players.length>=Math.max(20,OPENING_SQUADS[t].length) && new Set(ST.players.map(p=>p.name.toLowerCase())).size===ST.players.length && validXI(ST.players) && ST.balance===STARTING_BALANCE[ST.division] && ST.players.every(p=>Number.isFinite(p.value)&&p.value>0)})"),true);});
 test('matchweeks have paired fixtures, home and away opponents and balanced league totals',()=>{const g=game();assert.equal(g("ST=freshState('Exeter');const opponents=new Set(); for(let i=0;i<seasonLength();i++){autoPickXI(ST.players);const opp=getOpp();opponents.add(opp.name+':'+opp.home);applyResult(1,1,opp);} opponents.size===seasonLength() && ST.leagueTable.every(t=>t.p===seasonLength()) && ST.leagueTable.reduce((a,t)=>a+t.f-t.a,0)===0 && ST.leagueTable.find(t=>t.name===ST.teamName).pts===seasonLength()"),true);});
 test('all division wage ranges and budgets match the recovered data and income is applied',()=>{const g=game();assert.equal(g("Object.keys(DIVS).every(d=>{ST=freshState(DIVS[d][0]);return ST.players.every(p=>weeklyWage(p,d)>=WAGES_PER_WEEK[d].min && weeklyWage(p,d)<=WAGES_PER_WEEK[d].max) && Number.isFinite(clubFinance(ST.players,d).net)})"),true);assert.equal(g("ST=freshState('Aldershot');const before=ST.balance,net=clubFinance(ST.players,ST.division).net;applyResult(0,0,getOpp());ST.balance===before+net"),true);});
@@ -103,13 +116,13 @@ test('background results favour stronger squads and home sides without guarantee
  assert.equal(g("Object.values(DIVS).flat().every(t=>{const p=computerProfile(t);return Number.isFinite(p.attack)&&Number.isFinite(p.defence)&&p.attack>0&&p.defence>0})"),true);
 });
 
-test('historical batch contains real named candidates without generated starting reserves',()=>{const g=game();assert.equal(g("Object.keys(HISTORICAL_STARTERS).every(t=>{const p=legacySquad(t,1);return formationAvailable(p,'4-4-2')&&p.every(q=>q.source==='historical candidate'&&q.historicalSource)&&new Set(p.map(q=>q.name)).size===p.length})"),true);});
+test('historical batch contains real named candidates without generated starting reserves',()=>{const g=game(true);assert.equal(g("Object.keys(HISTORICAL_STARTERS).every(t=>{const p=legacySquad(t,1);return formationAvailable(p,'4-4-2')&&p.every(q=>q.source==='historical candidate'&&q.historicalSource)&&new Set(p.map(q=>q.name)).size===p.length})"),true);});
 
-test('documented later transfers are excluded from destination opening-day candidates without deleting season evidence',()=>{const g=game();assert.equal(g("OPENING_DAY_TRANSFERS.every(t=>{const all={...HISTORICAL_STARTERS,...FIRST_DIVISION_CANDIDATES,...SECOND_DIVISION_CANDIDATES,...THIRD_DIVISION_CANDIDATES,...FOURTH_DIVISION_CANDIDATES};return Object.values(all[t.to].players).flat().includes(t.name)&&!Object.values(openingDayCandidate(t.to,all[t.to]).players).flat().includes(t.name)&&Object.values(openingDayCandidate(t.from,all[t.from]).players).flat().includes(t.name)&&t.source&&t.date})"),true);});
+test('documented later transfers are excluded from destination opening-day candidates without deleting season evidence',()=>{const g=game(true);assert.equal(g("OPENING_DAY_TRANSFERS.every(t=>{const all={...HISTORICAL_STARTERS,...FIRST_DIVISION_CANDIDATES,...SECOND_DIVISION_CANDIDATES,...THIRD_DIVISION_CANDIDATES,...FOURTH_DIVISION_CANDIDATES};return Object.values(all[t.to].players).flat().includes(t.name)&&!Object.values(openingDayCandidate(t.to,all[t.to]).players).flat().includes(t.name)&&Object.values(openingDayCandidate(t.from,all[t.from]).players).flat().includes(t.name)&&t.source&&t.date})"),true);});
 
-test('club-history later arrivals are excluded while raw candidate evidence is preserved',()=>{const g=game();assert.equal(g("OPENING_DAY_LATE_ARRIVALS.every(t=>{const all={...HISTORICAL_STARTERS,...FIRST_DIVISION_CANDIDATES,...SECOND_DIVISION_CANDIDATES,...THIRD_DIVISION_CANDIDATES,...FOURTH_DIVISION_CANDIDATES};return Object.values(all[t.team].players).flat().includes(t.name)&&!Object.values(openingDayCandidate(t.team,all[t.team]).players).flat().includes(t.name)&&t.source&&t.date})"),true);});
+test('club-history later arrivals are excluded while raw candidate evidence is preserved',()=>{const g=game(true);assert.equal(g("OPENING_DAY_LATE_ARRIVALS.every(t=>{const all={...HISTORICAL_STARTERS,...FIRST_DIVISION_CANDIDATES,...SECOND_DIVISION_CANDIDATES,...THIRD_DIVISION_CANDIDATES,...FOURTH_DIVISION_CANDIDATES};return Object.values(all[t.team].players).flat().includes(t.name)&&!Object.values(openingDayCandidate(t.team,all[t.team]).players).flat().includes(t.name)&&t.source&&t.date})"),true);});
 
-test('opening-day evidence retains known players and adds missing Kernaghan',()=>{const g=game();assert.equal(g("Object.values(openingDayCandidate('Middlesbrough',SECOND_DIVISION_CANDIDATES.Middlesbrough).players).flat().includes('Alan Kernaghan')"),true);assert.equal(g("legacySquad('Chelsea',1).find(p=>p.name==='Dave Beasant').openingDaySource===OPENING_DAY_EVIDENCE.Chelsea.source"),true);});
+test('opening-day evidence retains known players and adds missing Kernaghan',()=>{const g=game(true);assert.equal(g("Object.values(openingDayCandidate('Middlesbrough',SECOND_DIVISION_CANDIDATES.Middlesbrough).players).flat().includes('Alan Kernaghan')"),true);assert.equal(g("legacySquad('Chelsea',1).find(p=>p.name==='Dave Beasant').openingDaySource===OPENING_DAY_EVIDENCE.Chelsea.source"),true);});
 
 test('graphical match clock names the competition and round instead of a generic label',()=>{assert.ok(!html.includes('League or cup match'));assert.match(html,/const mode=!career\?'Research preview':opp\.competition\?CUP_NAMES\[opp\.competition\]\+' · '\+opp\.round:'Division '\+ST\.division\+' · League match '/);});
 
@@ -126,7 +139,7 @@ test('FM13F set-up reacts to the fixture and keeps club profiles',()=>{const g=g
 test('FM13F graphical match and pre-match screen use the opponent set-up',()=>{
  assert.ok(!html.includes("theirs={name:opp.name,formation:'4-4-2'"));
  assert.match(html,/theirs=\{name:opp\.name,formation:setup\.formation,players:setup\.players,tactics:setup\.tactics\}/);
- assert.match(html,/setupSummary\(theirSetup\)/);
+ {const d=game({dom:true});d("ST=freshState('Burnley');showPreMatch()");assert.ok(d.screen().text().includes(d("setupSummary(opponentSetup(getOpp()))")),'pre-match shows the set-up they will play');}
  const g=game();g("ST=freshState('Burnley')");
  assert.equal(g(`(()=>{const opp={name:'Walsall',home:true},a=opponentSetup(opp),b=opponentSetup(opp);return formationValid(a.players,a.formation)&&setupSummary(a)===setupSummary(b)})()`),true);
 });
@@ -261,8 +274,23 @@ test('Deploy tags every script and the worker with a hash of its contents',()=>{
   fs.writeFileSync(path.join(dir,'index.html'),html.replace('src="fm-era.js"','src="https://cdn.test/fm-era.js"'));
   assert.throws(()=>stamp(dir),/Not a local script/);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
- assert.match(fs.readFileSync('.github/workflows/pages.yml','utf8'),/build-spatial-worker\.cjs --test\r?\n(?:.*\r?\n)*?\s+- run: node tools\/stamp-assets\.cjs \.\r?\n\s+- uses: actions\/configure-pages/,'deploy stamps after building the worker');
+ assert.match(fs.readFileSync('.github/workflows/pages.yml','utf8'),/build-spatial-worker\.cjs --test\r?\n(?:.*\r?\n)*?\s+- run: node tools\/build-site\.cjs _site\r?\n\s+- run: node tools\/stamp-assets\.cjs _site\r?\n\s+- uses: actions\/configure-pages[\s\S]*?path: _site/,'deploy builds the worker, copies the site, then stamps it');
  assert.ok(!/\?v=/.test(html),'committed page keeps plain addresses');
+});
+
+test('the published site holds only what the game loads',()=>{
+ const os=require('node:os'),path=require('node:path'),{siteFiles,buildSite}=require('../tools/build-site.cjs');
+ const files=siteFiles();
+ assert.deepEqual(files.filter(f=>f.endsWith('.js')||f.endsWith('.mjs')).sort(),['fm-data.js','fm-era.js','fm-match-presentation.js','fm-match-renderer.js','fm-match-timeline.js','fm-match.js','fm-spatial-playback.js','fm-squads.js','spatial-worker.mjs']);
+ for(const f of ['index.html','favicon.svg','hub.config.json','cover.svg','spatial-worker-LICENSE.txt'])assert.ok(files.includes(f),f);
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'fm-site-root-')),out=path.join(root,'_site');
+ try{
+  for(const f of files)fs.writeFileSync(path.join(root,f),f==='index.html'?html:'x');
+  fs.mkdirSync(path.join(root,'research'));fs.writeFileSync(path.join(root,'research','legacy-squads.js'),'x');
+  buildSite(out,root);
+  assert.deepEqual(fs.readdirSync(out).sort(),[...files].sort(),'research, tools, tests and docs stay out');
+  fs.rmSync(path.join(root,'cover.svg'));assert.throws(()=>buildSite(out,root),/Missing site file: cover.svg/);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 
 // 1990/91 squad import: reviewed real players unchanged, temporary academy players only as cover.
@@ -306,12 +334,13 @@ test('adding real players to the data automatically drops the academy players th
  assert.equal(g("makeSquad('Hull',2).some(p=>p.name==='Test Keeper')"),true);
  g("OPENING_SQUADS.Hull.pop()");
 });
-test('existing saves keep their squads, and the transfer market offers real players only',()=>{const g=game();
+test('existing saves keep their squads, and the transfer market offers real players only',()=>{const g=game(true);
  g("ST=freshState('Hull');ST.players=legacySquad('Hull',2);save();ST=null;load()");
  assert.equal(g("ST.players.some(p=>p.source==='academy')"),false,'a saved squad is not rebuilt on load');
  assert.equal(g("save=()=>true;ST=freshState('Hull');ensureMarket().list.every(e=>{const squad=clubSquad(e.team,e.division),p=squad.find(q=>q.id===e.id);return p&&!isTemporary(p)&&!leaveBlock(squad,p);})"),true,'academy players are never offered, nor players their club cannot spare');
- assert.ok(html.includes("player.source==='academy'?' (academy)'"),'academy shown on the squad screen');
- assert.ok(html.includes("player.source==='academy'?', academy player':''"),'and read out');
+ {const d=game({dom:true});d("ST=freshState('Exeter');ST.players.filter(p=>p.role==='GK').slice(1).forEach(p=>ST.players.splice(ST.players.indexOf(p),1));ST.players.push(academyPlayer('Exeter',3,'GK',ST.players,'test'));showSquad(true)");
+  const card=d.screen().querySelectorAll('.player-card').find(c=>c.dataset.speak.includes('academy player'));
+  assert.ok(card,'academy player read out on the squad screen');assert.match(card.text(),/\(academy\)/,'and shown');}
  assert.match(html,/<script src="fm-data\.js"><\/script>\n<script src="fm-squads\.js"><\/script>\n<script src="fm-era\.js"><\/script>/);
  // Emergency cover for bans and injuries is also a labelled academy player.
  assert.equal(g("(()=>{const p=makeSquad('Hull',2);p.filter(q=>q.role==='GK').forEach(q=>q.injuryMatches=3);disciplinaryCover(p,'Hull',2);const c=p.find(q=>q.disciplinaryCover);return c.source+' '+c.temporary+' '+c.role})()"),'academy true GK');
@@ -320,15 +349,17 @@ test('existing saves keep their squads, and the transfer market offers real play
 test('classic theme: status bar on career screens, plain labels, accessible highlights kept',()=>{const g=game();
  // No emoji in any label; the league table keeps a non-colour marker for your club.
  assert.ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(html.replace("${me ? ' ★' : ''}",'')),'no emoji in the interface');
- assert.ok(html.includes("${me ? ' ★' : ''}"));
  assert.match(html,/\.btn\.scan-hi,\.player-card\.scan-hi\{outline:4px solid var\(--accent\)!important/,'thick scan outline');
  assert.match(html,/\.btn\{padding:10px 14px;margin:5px 0;min-height:44px\}/,'44px targets');
  assert.deepEqual(JSON.parse(g("JSON.stringify(CAREER_SCREENS)")),['s-squad','s-prematch','s-table','s-hub','s-transfers','s-finances','s-contracts']);
- // The bar summarises the club; the hub office shows the next match and league position.
- assert.ok(html.includes('<div id="career-bar" hidden></div>'));
- assert.ok(html.includes("item('Balance',money(ST.balance),ST.balance<0?'bad':'')"));
- assert.ok(html.includes('aria-label="Next match"')&&html.includes('aria-label="Club status"'));
- assert.ok(html.includes('aria-label="Morale ${ST.morale} out of 20"'));
+ // The bar summarises the club on career screens only; the hub office shows the next match and league position.
+ const d=game({dom:true}),bar=d.doc.getElementById('career-bar');
+ assert.equal(bar.hidden,true,'hidden until a career starts');
+ d("ST=freshState('Exeter');ST.balance=-1000;showHub()");
+ assert.equal(bar.hidden,false);assert.equal(bar.text(),'Exeter Division 3 Season 1 · Match 1 of 46 Balance -£1k');assert.ok(bar.html().includes('cb-v bad'),'an overdraft is marked');
+ const office=d.doc.getElementById('s7-header').html();
+ for(const label of ['aria-label="Next match"','aria-label="Club status"','aria-label="Morale 10 out of 20"'])assert.ok(office.includes(label),label);
+ d("showTeamSelect()");assert.equal(bar.hidden,true,'not on the club choice screen');
 });
 
 test('league zones follow division rules: no promotion from Division 1, no relegation from Division 4',()=>{const g=game();
@@ -338,17 +369,19 @@ test('league zones follow division rules: no promotion from Division 1, no releg
   ['promotion','promotion',null,null,'relegation','relegation'],
   ['promotion','promotion',null,null,null,null]]);
  // The table marks zones with an arrow and spoken text as well as colour; season end uses the same rule.
- assert.ok(html.includes('<span class="sr">, ${zone} place</span>'));
+ {const d=game({dom:true});d("ST=freshState('Burnley');showTable(0)");const rows=d.doc.getElementById('s6-table').html();
+  assert.match(rows,/<td>1<span class="zone-mark" aria-hidden="true">▲<\/span><span class="sr">, promotion place<\/span><\/td>/,'a marker and spoken text, not only colour');
+  d("showTable(2)");assert.ok(!d.doc.getElementById('s6-table').html().includes('relegation place'),'no relegation from Division 4');
+  d("showTable()");assert.match(d.doc.getElementById('s6-table').html(),/<tr class="me[^"]*">[\s\S]*?Burnley ★/,'your club is starred');}
  // Season end moves exactly the clubs the zones mark.
  assert.equal(g(`const order={1:DIVS[1],2:DIVS[2],3:DIVS[3],4:DIVS[4]},next=promoteRelegate(DIVS,order);
   [1,2,3,4].every(d=>order[d].every((t,i)=>{const z=tableZone(i,order[d].length,d),now=divisionOf(next,t);return now===(z==='promotion'?d-1:z==='relegation'?d+1:d);}))`),true);
 });
 
-test('screens that reuse a layout show their own title and the original returns afterwards',()=>{const g=game();
- assert.equal(g(`const h={dataset:{},innerHTML:'Pre-Match',set textContent(v){this.innerHTML=v;}};const screens={'s-prematch':{classList:{add(){},remove(){}},querySelector:()=>h}};
-  document.getElementById=id=>screens[id]||null;document.querySelectorAll=()=>[];window={scrollTo(){}};
-  const seen=[];showScreen('s-prematch','Cup Competitions');seen.push(h.innerHTML);showScreen('s-prematch');seen.push(h.innerHTML);seen.join('|')`),'Cup Competitions|Pre-Match');
- assert.ok(html.includes("showScreen('s-prematch','Match Tactics')")&&html.includes("showScreen('s-squad','Formation')"));
+test('screens that reuse a layout show their own title and the original returns afterwards',()=>{const g=game({dom:true});
+ g("ST=freshState('Exeter')");const title=()=>g.screen().querySelector(':scope>h2').text();
+ const seen=[];for(const show of ['showCups()','showPreMatch()','showTactics()','showFormations()','showSquad(true)','showFixtures()','showTransfers()'])seen.push((g(show),title()));
+ assert.deepEqual(seen,['Cup Competitions','Pre-Match','Match Tactics','Formation','Pick Your Squad','Fixtures and Results','Transfer Market']);
 });
 
 test('classic commentary never has a player passing to himself',()=>{const g=game();
@@ -388,9 +421,17 @@ test('FM14 a player may not leave if it breaks the squad, and signings never rel
 
 test('FM14 emergency cover returns to the academy once the regulars can play, and the season prize is paid once',()=>{const g=game();
  assert.equal(g("ST=freshState('Exeter');ST.players.filter(p=>p.role==='GK').forEach(p=>p.suspension=2);const added=disciplinaryCover(ST.players,ST.teamName,ST.division);const stays=coverNoLongerNeeded(ST.players).length;ST.players.forEach(p=>{if(!p.disciplinaryCover)p.suspension=0;});added>0&&stays===0&&coverNoLongerNeeded(ST.players).length===added"),true);
- assert.ok(html.includes("if(started)return;started=true;\n    applySeasonEnd(plan,")&&html.includes(" ST.balance+=prize+bonus;\n ST.season++;"));
- assert.ok(html.includes("if(ST.balance<0){embargoScreen(contentEl,actEl);return;}"),'overdrawn clubs cannot sign players');
- assert.ok(html.includes("const b1 = over?btn('Register squad: release '"),'an oversized squad registers before playing');
+ const d=game({dom:true});
+ // Pressing Start season twice pays the prize once.
+ const r=JSON.parse(d(`save=()=>true;ST=freshState('Exeter');ST.matchDay=seasonLength();for(const c of Object.values(ST.cups)){c.round=null;c.winner='Arsenal';}
+  const order=leagueOrder(ST.leagueTable),pos=order.findIndex(t=>t.name===ST.teamName)+1,prize=prizeMoney(pos,order.length,3);showHub();JSON.stringify({screen:document.active().id,before:ST.balance,prize})`));
+ assert.equal(r.screen,'s-season');
+ const start=d.screen().button('Start season 2');start.click();start.click();
+ assert.equal(d('ST.season'),2);assert.equal(d('ST.balance')-r.before,r.prize);
+ // Overdrawn clubs cannot sign players; an oversized squad registers before playing.
+ d("ST.balance=-1;showTransfers()");assert.match(d.screen().text(),/Transfer embargo/);assert.deepEqual(d.screen().buttons().map(b=>b.textContent),['Squad and contracts','Back to club']);
+ d("ST.balance=100000;while(ST.players.length<25)ST.players.push(academyPlayer('Exeter',3,'M',ST.players,'x'+ST.players.length));showHub()");
+ assert.equal(d.screen().buttons()[0].textContent,'Register squad: release 1 player');
 });
 
 test('FM15 computer clubs keep their own squads: a player taken from a club is gone from its line-ups and results',()=>{const g=game();
@@ -399,8 +440,11 @@ test('FM15 computer clubs keep their own squads: a player taken from a club is g
   row[1]===star.name&&!clubSquad('Coventry',1).some(p=>p.name===star.name)&&clubSquad('Coventry',1).length>=20&&validXI(clubSquad('Coventry',1))`),true);
  // A player you sell joins a club in your division that has room.
  assert.equal(g("const buyer=registerBuyer(ST.clubs,ST.divisions,3,'Exeter','A');ST.divisions[3].includes(buyer)&&buyer!=='Exeter'&&ST.clubs[buyer].length<MAX_SQUAD"),true);
- assert.ok(html.includes("const row=registerTake(ST.clubs,ST.divisions,e.team,e.id)"),'signing removes the player from his old club');
- assert.ok(html.includes("if(buyer)ST.clubs[buyer].push(packPlayer("),'a sold player joins his new club');
+ // A player you sell from the contracts screen turns up in his new club's squad.
+ const d=game({dom:true});
+ assert.equal(d(`save=()=>true;ST=freshState('Exeter');const p=ST.players.find(q=>!isTemporary(q)&&!leaveBlock(ST.players,q)&&saleValue(q,3));leaveClub(p,'sell',0);
+  !ST.players.includes(p)&&Object.entries(ST.clubs).filter(([t,rows])=>rows.some(r=>r[1]===p.name)).map(([t])=>divisionOf(ST.divisions,t)).join()`),'3');
+ assert.match(d.said.at(-1),/ sold to .+ for £/);
 });
 
 test('FM15 saves from before the living league gain a register without the players already signed',()=>{const g=game();
@@ -450,13 +494,29 @@ test('FM16 classic match has cards and injuries, and a sent-off player misses th
   let y=0,red=null,inj=0;for(let s=0;s<400&&(!red||!inj);s++){const h=matchHalf({ours:side('A'),theirs:side('B'),seed:s});y+=h.events.filter(e=>e.kind==='yellow_card').length;inj+=h.events.filter(e=>e.kind==='injury').length;red=red||h.events.find(e=>e.kind==='red_card')&&h;}
   const off=red.events.find(e=>e.kind==='red_card'),next=matchHalf({ours:side('A'),theirs:side('B'),seed:99,half:2,prior:red.events});
   y>3&&inj>0&&!next.events.some(e=>e.actorId===off.actorId)`),true);
- // Cards and injuries from both halves reach the squad after a classic match.
- assert.ok(html.includes("applyResult(curMyS,curOppS,opp,ledger,prior.concat(events))"));
- assert.ok(html.includes("events=simulateHalf(opp,2,curMyS,curOppS,undefined,prior).events"));
+ // Played through the classic match screen: a first-half sending-off keeps him out of the second half,
+ // and the ban from it reaches the squad at full time.
+ const d=game({dom:true});
+ const r=JSON.parse(d(`save=()=>true;ST=freshState('Exeter');const opp=getOpp();let first,s=0;
+  do first=simulateHalf(opp,1,0,0,s++);while(!first.events.some(e=>e.side==='my'&&e.kind==='red_card'));
+  const off=first.events.find(e=>e.side==='my'&&e.kind==='red_card');
+  showMatch(opp,{kind:'classic',key:fixtureKey(opp),opp,phase:'halftime',half:1,events:first.events,prior:[],idx:first.events.length,myG:first.myG,oppG:first.oppG,used:0,removed:[],ledger:[]});
+  JSON.stringify({off:off.actorId,name:off.actorName,halftime:document.getElementById('s5-events').text()})`));
+ assert.match(r.halftime,new RegExp('Sent off: '+r.name));
+ d.press('Start second half');
+ assert.equal(d("MATCH.prior.some(e=>e.kind==='red_card'&&e.actorId===MATCH.prior.find(x=>x.kind==='red_card'&&x.side==='my').actorId)"),true,'the first half is carried into the second');
+ assert.equal(d(`MATCH.events.some(e=>e.actorId===${JSON.stringify(r.off)})`),false,'the sent-off player takes no part');
+ d(`showMatch(MATCH.opp,{...MATCH,phase:'fulltime',idx:MATCH.events.length,myG:MATCH.events.at(-1)?.ms??MATCH.myG,oppG:MATCH.events.at(-1)?.os??MATCH.oppG})`);
+ d.press('Continue');
+ assert.ok(d(`ST.players.find(p=>p.id===${JSON.stringify(r.off)}).suspension`)>0,'banned after the match');
 });
 
 test('FM16 the classic match faces the line-up and tactics the pre-match screen shows',()=>{const g=game();
- assert.ok(html.includes("const setup=opponentSetup(opp);\n return matchHalf({ours:{name:ST.teamName,players:selPlayers()},theirs:{name:opp.name,players:setup.players.filter(p=>p.selected),tactics:setup.tactics}"));
+ // Every opposition player in the match is in the eleven the pre-match screen shows, and their set-up's tactics are used.
+ assert.equal(g(`ST=freshState('Exeter');const opp=getOpp(),xi=new Set(opponentSetup(opp).players.filter(p=>p.selected).map(p=>p.id));
+  Array.from({length:40},(_,s)=>simulateHalf(opp,1,0,0,s)).every(h=>h.events.filter(e=>e.side==='opp'&&e.kind!=='red_card').every(e=>xi.has(e.actorId)))`),true);
+ assert.equal(g(`const real=opponentSetup,goals=style=>{opponentSetup=o=>({...real(o),tactics:{...real(o).tactics,style}});let t=0;for(let s=0;s<400;s++){const h=simulateHalf(getOpp(),1,0,0,s);t+=h.myG+h.oppG;}opponentSetup=real;return t;};
+  goals('attacking')>goals('defensive')`),true,'an attacking opponent makes for more goals');
  // Their tactics change the match: an attacking opponent concedes and scores more than a defensive one.
  const r=JSON.parse(g(`const side=(name)=>({name,players:['GK','D','D','D','D','M','M','M','M','A','A'].map((role,i)=>({id:name+i,name:name+' '+i,role,skill:12,energy:18,selected:true}))});
   const total=style=>{let t=0;for(let s=0;s<800;s++){const h=matchHalf({ours:side('A'),theirs:{...side('B'),tactics:{style}},seed:s});t+=h.myG+h.oppG;}return t;};
@@ -487,7 +547,15 @@ test('FM17 the hub, fixtures, pre-match and season review carry the new informat
  assert.equal(r.scout.rows.length,5);assert.match(r.scout.said,/report\. League position: /);
  assert.equal(r.rows,r.legs,'fixtures list every league match plus cup results');
  assert.match(r.line,/ · (League|League Cup|FA Cup)/);
- for(const s of ["btn('Read club status'","btn('Fixtures and results'","btn('Latest scores'".replace("btn(","add("),"btn('Final league table'","aria-label=\"Opposition report\"","aria-label=\"Honours\""])assert.ok(html.includes(s),s);
+ // On screen: the hub's new buttons, fixtures' scores and scorers, the opposition report and the season review.
+ const d=game({dom:true});d("ST=freshState('Exeter');showHub()");
+ const hub=d.screen().buttons().map(b=>b.textContent);assert.ok(hub.includes('Read club status')&&hub.includes('Fixtures and results'));
+ d.press('Read club status');assert.match(d.said.at(-1),/^Exeter, \d+(st|nd|rd|th) of 24 in Division 3/);
+ d.press('Fixtures and results');assert.match(d.screen().text(),/Match 1 · \w+/);
+ d.press('Latest scores');assert.match(d.screen().text(),/No league round has been played yet/);
+ d("showPreMatch()");assert.ok(d.screen().html().includes('aria-label="Opposition report"'));assert.match(d.screen().text(),/ report League position/);
+ d("ST.matchDay=seasonLength();for(const c of Object.values(ST.cups)){c.round=null;c.winner='Arsenal';}showHub()");
+ assert.ok(d.screen().html().includes('aria-label="Honours"'));assert.deepEqual(d.screen().buttons().map(b=>b.textContent).slice(2),['Final league table','Top scorers']);
 });
 test('FM17 season end keeps honours and scorers in the club history, then clears the season records',()=>{const g=game();
  const r=JSON.parse(g(playSeason+`const order=leagueOrder(ST.leagueTable),pos=order.findIndex(t=>t.name===ST.teamName)+1,plan=planSeasonEnd();applySeasonEnd(plan,{prize:0,bonus:0,pos,row:order[pos-1]});
@@ -528,6 +596,27 @@ test('FM18 a signing pays the fee, moves the player from his old club and takes 
  assert.ok(r.talk==='signed'||['refused','countered'].includes(r.talk.status),'a low bid is answered and remembered');
 });
 test('FM18 offers show the wage and weekly balance, current club, and keep unaffordable bids reachable with a reason',()=>{
- for(const s of ["<span class=\"lbl\">Wage with you</span>","<span class=\"lbl\">Weekly balance</span>","<span class=\"lbl\">Club</span>","'Not enough money: this deal costs '","add('Walk away'","'Read shortlist'"])assert.ok(html.includes(s),s);
- assert.ok(!/showOffer[\s\S]*?classList\.add\('disabled'\)[\s\S]*?function makeOffer/.test(html),'no bid button is hidden from the scan');
+ const d=game({dom:true});d("save=()=>true;ST=freshState('Exeter');showTransfers()");
+ assert.ok(d.screen().buttons().some(b=>b.textContent==='Read shortlist'));
+ const e=JSON.parse(d("JSON.stringify(ST.market.list[0])"));d.press(e.name);
+ const text=d.screen().text();
+ assert.match(text,/Wage with you £[\d,]+ a week/);assert.match(text,/Weekly balance -?£[\d,]+ now · -?£[\d,]+ after signing/);assert.ok(text.includes('Club '+e.team+' · Division '+e.division));
+ // Too dear: the bid stays in the scan and says why when chosen.
+ d("ST.balance=0;showOffer(ST.market.list[0].id)");
+ const bid=d.screen().button('Offer the asking price');assert.ok(d('scanItems').includes(bid),'still reachable by switch');
+ bid.click();assert.match(d.said.at(-1),/^Not enough money: this deal costs /);
+ // After a counter-offer: accept it or walk away.
+ d(`ST.balance=5000000;ST.market.talks[ST.market.list[0].id]={status:'countered',price:12345};showOffer(ST.market.list[0].id)`);
+ d.press('Walk away');assert.equal(d("ST.market.talks[ST.market.list[0].id].status"),'refused');
+});
+
+test('names are shown as text on every screen, never read as markup',()=>{const d=game({dom:true});
+ const bad='<img src=x onerror=alert(1)>';
+ d(`save=()=>true;ST=freshState('Exeter');const p=ST.players.find(q=>q.role==='GK');p.name=${JSON.stringify(bad)};p.goals=3;p.apps=4;
+  ST.scorers={Exeter:{[p.name]:3}};ST.results=[{season:1,comp:null,round:'Match 1',opp:'Bury',home:true,f:1,a:0,scorers:[p.name],oppScorers:[]}];ST.form={Exeter:'W'};
+  ensureMarket();ST.market.list[0].name=${JSON.stringify(bad)};`);
+ const screens=['showHub()','showSquad(true)','showContracts()','showPlayer(ST.players.find(q=>q.goals).id)','showTopScorers()','showFixtures()','showTransfers()','showOffer(ST.market.list[0].id)','showPreMatch()','showTable()','showFinances()'];
+ for(const show of screens){d(show);const shown=d.screen().html()+d.doc.getElementById('career-bar').html();assert.ok(!shown.includes('<img'),show+' inserts the name as markup');}
+ d('showTopScorers()');assert.ok(d.screen().html().includes('&lt;img src=x'),'the name is still shown, as text');
+ d('showSquad(true)');assert.ok(d.screen().html().includes('&lt;img src=x'),'and on the squad screen');
 });

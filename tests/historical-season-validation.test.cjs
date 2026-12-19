@@ -2,7 +2,9 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {validateHistoricalSeasons}=require('../research/validate-historical-seasons.cjs');
 
-for(const seed of [199091,947381])test('every club completes a season with its 1990/91 squad (seed '+seed+')',()=>{
+// One seed on every pull request (about 17 s); main also runs the second (FM_HISTORICAL_SEEDS=947381).
+const seeds=(process.env.FM_HISTORICAL_SEEDS||'199091').split(',').map(Number);
+for(const seed of seeds)test('every club completes a season with its 1990/91 squad (seed '+seed+')',()=>{
  const {clubs,summary}=validateHistoricalSeasons(seed);
  assert.equal(summary.clubs,92);
  assert.equal(summary.historicalPlayers,2023,'every reviewed real player is in a squad');
