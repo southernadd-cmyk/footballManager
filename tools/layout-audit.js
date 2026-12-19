@@ -14,6 +14,10 @@
   ['suggested releases',()=>showTrimPlan()],['transfer offer',()=>showOffer(ensureMarket().list[0]?.id)],
   ['season end, 20 seasons',()=>withHistory(()=>showSeasonEnd())],
   ['season league, 20 seasons',()=>withHistory(()=>{showSeasonEnd();press('Around the league');})],
+  ['settings',()=>showSettings(showStart)],['settings, reset armed',()=>{showSettings(showStart);press('Reset progress');}],
+  ['how to play',()=>showHowTo()],['how to play, page 2',()=>showHowTo(1)],['game closed',()=>{const was=window.speak;exitGame();window.speak=was;}],
+  ['start season confirm',()=>{showSeasonEnd();press('Start season '+(ST.season+1));}],
+  ['release confirm',()=>{showTrimPlan();const b=[...document.querySelectorAll('button')].find(x=>x.offsetParent&&/^Release these/.test(x.textContent));b?.click();}],
   ['pick team, 12 defenders',()=>withBigSquad(()=>{showSquad(true);press('Next: Defenders');})],
   ['pick team, 12 defenders, last part',()=>withBigSquad(()=>{showSquad(true);press('Next: Defenders');for(let i=0;i<6;i++)press('More defenders');})],
  ];
@@ -40,7 +44,7 @@
  // large text, putting the display back as it was afterwards.
  window.layoutAuditScreens=screens;
  window.layoutAudit=function(options={}){
-  if(typeof gameStore!=='undefined')gameStore.setItem=()=>{};
+  if(typeof gameStore!=='undefined'){gameStore.setItem=()=>{};gameStore.removeItem=()=>{};}
   const speakWas=window.speak;window.speak=()=>{};
   const root=document.documentElement,classWas=root.className;
   const modes=options.modes?[['standard',''],['high contrast','hc'],['large text','large-text'],['both','hc large-text']]:[[null,null]];

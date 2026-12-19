@@ -44,7 +44,7 @@
  const SPACING='*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
  window.wcagAudit=function(options={}){
   if(typeof window.layoutAuditScreens!=='function')throw Error('Load tools/layout-audit.js first');
-  if(typeof gameStore!=='undefined')gameStore.setItem=()=>{};
+  if(typeof gameStore!=='undefined'){gameStore.setItem=()=>{};gameStore.removeItem=()=>{};}
   const speakWas=window.speak;window.speak=()=>{};
   const root=document.documentElement,classWas=root.className;
   let style=null;if(options.spacing){style=document.createElement('style');style.textContent=SPACING;document.head.appendChild(style);}
