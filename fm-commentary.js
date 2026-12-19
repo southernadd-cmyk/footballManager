@@ -57,7 +57,7 @@ function commentaryWriter(teams={home:'Home',away:'Away'}){
    case 'foul':{s.fouls++;const d=yards(e.position,other(side)),danger=d!==null&&d<=30;
     return {text:'Foul by '+a+(e.targetId?' on '+name(e.targetId):'')+'. Free kick to '+teams[other(side)]+(danger?', in a dangerous position':'')+'.',priority:2};}
    case 'advantage':return {text:'The referee plays advantage.',priority:1};
-   case 'offside':s.offside++;return {text:a+' is caught offside.',priority:2};
+   case 'offside':s.offside++;return {text:pick([a+' is caught offside.','The flag goes up: '+a+' is offside.',a+' strays offside, and it\'s a free kick to '+teams[other(side)]+'.'],e),priority:2};
    case 'yellow_card':if(e.outcome==='second_yellow')return {text:'Second yellow card for '+a+'.',priority:0};
     s.yellow++;return {text:e.outcome==='reckless_tackle'?pick([a+' is booked for a reckless tackle.','The referee books '+a+' for a late challenge.',a+' goes into the book after a reckless tackle.'],e):a+' is booked.',priority:3};
    case 'red_card':{s.red++;const left=11-s.red,why=e.outcome==='second_yellow'?'a second yellow card':e.outcome==='serious_foul_play'?'serious foul play':e.outcome==='denial_of_goalscoring_opportunity'?'denying a clear goalscoring chance':'a sending-off offence';

@@ -213,7 +213,7 @@ console.log('Manager halftime substitutions: both sides, two-change cap, no reen
 
  // Discipline: direct red, two yellows, ordinary foul and denied opportunity.
  for(const side of ['home','away'])for(const period of [1,2]){
-  for(const scenario of ['ordinary','serious','second_yellow','denial']){
+  for(const scenario of ['ordinary','serious','second_yellow','denial','denial_spared']){
    const session=new SpatialSession(42,12,12,120,fixtures[0]);session.start();
    const e=(session as any).engine;e.state.period=period;
    const defender=e.state.players.find((p:any)=>p.side===side&&p.role!==Position.GK);
@@ -221,15 +221,16 @@ console.log('Manager halftime substitutions: both sides, two-change cap, no reen
    const direction=(victim.side==='home')===(period===1)?1:-1;
    const x=(d:number)=>direction===1?d:105-d;
    defender.x=x(40);defender.y=34;victim.x=x(41);victim.y=34;
-   if(scenario==='denial'){
+   if(scenario.startsWith('denial')){
     e.state.players.filter((p:any)=>p.side===side&&p!==defender).forEach((p:any)=>{p.x=x(40);p.y=10;});
     defender.x=x(90);victim.x=x(91);
    }
    if(scenario==='second_yellow')defender.yellowCards=1;
-   const rolls=scenario==='serious'?[0]:scenario==='second_yellow'?[.9,0]:[.99,.99];
+   // FM26: a denial of a clear chance is judged (second roll), so the referee can also spare the defender.
+   const rolls=scenario==='serious'?[0]:scenario==='second_yellow'?[.9,0]:scenario==='denial'?[.99,0]:[.99,.99];
    e.random=()=>rolls.shift()??.99;
    const events=e.bookingEvents(defender,victim);
-   if(scenario==='ordinary'){assert.equal(events.length,0);assert.ok(e.state.players.includes(defender));continue;}
+   if(scenario==='ordinary'||scenario==='denial_spared'){assert.ok(!events.some((ev:any)=>ev.type==='red_card'));assert.ok(e.state.players.includes(defender)&&!defender.redCard);continue;}
    assert.deepEqual(events.map((ev:any)=>ev.type),scenario==='second_yellow'?['yellow_card','red_card']:['red_card']);
    assert.equal(events.at(-1).outcome,scenario==='serious'?'serious_foul_play':scenario==='denial'?'denial_of_goalscoring_opportunity':'second_yellow');
    assert.ok(defender.redCard&&!defender.onPitch);
