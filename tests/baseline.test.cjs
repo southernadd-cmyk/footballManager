@@ -17,6 +17,8 @@ function game(options=false){
  vm.runInContext(fs.readFileSync('fm-squads.js','utf8'),ctx);
  vm.runInContext(fs.readFileSync('fm-era.js','utf8'),ctx);
  vm.runInContext(fs.readFileSync('fm-match.js','utf8'),ctx);
+ vm.runInContext(fs.readFileSync('fm-match-timeline.js','utf8'),ctx);
+ vm.runInContext(fs.readFileSync('fm-match-presentation.js','utf8'),ctx);
  if(legacy)vm.runInContext(fs.readFileSync('research/legacy-squads.js','utf8'),ctx);
  vm.runInContext(script.replace(/showStart\(\);\s*$/,''),ctx);
  if(dom){ctx.__said=said;vm.runInContext('speak=t=>{__said.push(t);}',ctx);}
@@ -903,7 +905,7 @@ test('hub shape: the main menu offers play, How to Play, Settings and Exit Game'
 test('hub shape: Settings follow the standard order, label Auto Scan by switches, and keep the highlight on a change',()=>{
  const d=game({dom:true});d("ST=freshState('Walsall');save();showSettings(showStart)");
  const order=labels(d).map(l=>l.split(':')[0]);
- assert.deepEqual(order,['Text to speech','Voice','Contrast','Text size','Auto scan','Scan speed','Reset progress','Back']);
+ assert.deepEqual(order,['Text to speech','Voice','Contrast','Text size','Match pictures','Auto scan','Scan speed','Reset progress','Back']);
  assert.ok(d.screen().button('Auto scan: Off — Two Switches'));
  d("scanIdx=scanItems.findIndex(b=>b.textContent.startsWith('Auto scan'));scanSelect()");
  assert.equal(d("scanItems[scanIdx].textContent"),'Auto scan: On — One Switch','the changed setting stays highlighted');
@@ -912,6 +914,20 @@ test('hub shape: Settings follow the standard order, label Auto Scan by switches
  assert.deepEqual([JSON.parse(d("gameStore.getItem('fm-scan-prefs')")).mode,JSON.parse(d("gameStore.getItem('fm-scan-prefs')")).interval],['auto',3000]);
  d.press('Text to speech: On');assert.ok(d.screen().button('Text to speech: Off'));
  d.press('Back');assert.equal(d.screen().id,'s-start');
+});
+test('match highlights: Match pictures in Settings cycles Goals, Key moments, Most, All, keeps the highlight and saves with the match view',()=>{
+ const d=game({dom:true});d("gameStore.setItem('fm-match-view',JSON.stringify({speed:'fast',view:'follow'}));showSettings(showStart)");
+ assert.ok(d.screen().button('Match pictures: Key moments'),'key moments is the default');
+ const seen=[];
+ for(let i=0;i<4;i++){
+  d("scanIdx=scanItems.findIndex(b=>b.textContent.startsWith('Match pictures'));scanSelect()");
+  const label=d("scanItems[scanIdx].textContent");assert.match(label,/^Match pictures: /,'the changed setting stays highlighted');seen.push(label.split(': ')[1]);
+  assert.match(d.said.at(-1),/^Match pictures: /);
+ }
+ assert.deepEqual(seen,['Most moments','All','Goals','Key moments']);
+ d.press('Match pictures: Key moments');
+ assert.deepEqual(JSON.parse(d("gameStore.getItem('fm-match-view')")),{speed:'fast',view:'follow',highlights:'most'},'speed and view are kept');
+ assert.match(d.said.at(-1),/every shot, corners and free kicks near goal/);
 });
 test('hub shape: Reset Progress arms on the first choice and deletes only on a second',()=>{
  const d=game({dom:true});d("ST=freshState('Walsall');save();showSettings(showStart)");

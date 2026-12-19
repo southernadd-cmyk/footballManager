@@ -1428,6 +1428,9 @@ function showStart() {
 // Auto Scan, Scan Speed, Reset Progress, Back. The game has no sound effects, so there is no Sound item.
 // Parking, the Space brake and Wait for Speech live only in the hub's settings.
 let settingsBack=showStart,resetArmed=false;
+// The graphical match in progress, if any, so a Match pictures change in Settings applies to it at once.
+let liveMatchPrefs=null;
+const PICTURES_SAID={goals:'Match pictures: goals. The match is told in words, and the pitch appears for goals.',key:'Match pictures: key moments. The match is told in words, and the pitch appears for goals, saves, penalties and red cards.',most:'Match pictures: most moments. The pitch also appears for every shot, corners and free kicks near goal.',all:'Match pictures: all. The pitch shows the whole match.'};
 function englishVoices(){
  const all=typeof window!=='undefined'&&window.speechSynthesis?speechSynthesis.getVoices():[];
  const en=all.filter(v=>/^en(?:[-_]|$)/i.test(v.lang));return en.length?en:all;
@@ -1451,6 +1454,12 @@ function showSettings(back=null,keep=null,say=null){
  }));
  add('contrast','Contrast: '+(highContrast()?'High':'Standard'),disarm(()=>{displayPrefs.contrast=!highContrast();saveDisplay();again('contrast',highContrast()?'High contrast on':'Standard contrast');}));
  add('text','Text size: '+(textSize()==='large'?'Large':'Standard'),disarm(()=>{displayPrefs.text=textSize()==='large'?'standard':'large';saveDisplay();again('text',textSize()==='large'?'Large text on':'Standard text size');}));
+ // Game option: which moments of the graphical match show the pitch (docs/MATCH-HIGHLIGHTS.md).
+ const mp=liveMatchPrefs?.prefs||loadMatchPrefs(gameStore,reducedMotion());
+ add('pictures','Match pictures: '+MATCH_HIGHLIGHTS[mp.highlights][0],disarm(()=>{
+  const order=Object.keys(MATCH_HIGHLIGHTS),next=order[(order.indexOf(mp.highlights)+1)%order.length];
+  mp.highlights=next;saveMatchPrefs(gameStore,mp);liveMatchPrefs?.changed();again('pictures',PICTURES_SAID[next]);
+ }));
  add('auto','Auto scan: '+(scanPrefs.mode==='auto'?'On — One Switch':'Off — Two Switches'),disarm(()=>{
   scanPrefs.mode=scanPrefs.mode==='auto'?'manual':'auto';braked=false;parked=false;saveScanPrefs();
   tellHub('narbe-scan-settings-changed',{autoScan:scanPrefs.mode==='auto'});
@@ -1474,7 +1483,7 @@ function showSettings(back=null,keep=null,say=null){
 // How to Play: two short pages, read aloud as they open.
 const HOW_TO=[
  ['Controls',['With two switches, Space moves the highlight to the next choice and Enter chooses it. Holding Space moves backwards.','With one switch, turn on Auto Scan in Settings. The highlight moves by itself and Enter chooses. Space pauses and restarts the scan.','A blank stop comes between the last choice and the first, so nothing is chosen by accident.']],
- ['The game',['You manage a Football League club in the 1990–91 season. Pick eleven players to fit your formation, set your tactics, then watch or simulate each match.','Win to climb the table and finish in the promotion places to go up. Buy, sell and renew players, and keep within your budget.','The club office is your home screen; every screen has a Back choice. The game saves as you play.']],
+ ['The game',['You manage a Football League club in the 1990–91 season. Pick eleven players to fit your formation, set your tactics, then watch or simulate each match. Matches are told in words, and the pitch appears for key moments; Match pictures in Settings changes which.','Win to climb the table and finish in the promotion places to go up. Buy, sell and renew players, and keep within your budget.','The club office is your home screen; every screen has a Back choice. The game saves as you play.']],
 ];
 function showHowTo(page=0,turned=false){
  showScreen('s-howto');
@@ -1774,9 +1783,12 @@ function showSpatialPreview(opp,career=false,resume=null){
  let client,bridge,gate='running',paused=true,closed=false,busy=false,latest='Preparing graphical match',scores=resume?{...resume.scores}:{myG:0,oppG:0},mentality=resume?.mentality||ST.tactics.style;
  const ownSide=opp.home?'home':'away',teams={home:opp.home?ST.teamName:opp.name,away:opp.home?opp.name:ST.teamName};
  const pitch=document.getElementById('s5-pitch'),canvas=pitch.querySelector('canvas');
- const prefs=loadMatchPrefs(gameStore,matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const prefs=loadMatchPrefs(gameStore,reducedMotion());
  let view=null,sizer=null,playBtn=null;
- function applyView(){document.body.classList.add('match-view');document.body.classList.toggle('match-words',prefs.view==='text');pitch.hidden=prefs.view==='text';view?.refresh();}
+ // Highlights: the pitch is shown only while the presentation says so; until then the full engine view
+ // follows the saved setting. A Settings change made from the pause menu applies here through liveMatchPrefs.
+ function applyView(){const pictures=view?view.pictures():prefs.view!=='text'&&prefs.highlights==='all';document.body.classList.add('match-view');document.body.classList.toggle('match-words',!pictures);pitch.hidden=!pictures;}
+ liveMatchPrefs={prefs,changed:()=>{view?.refresh();applyView();}};
  function controls(choices){ctrl.replaceChildren();const items=choices.map(([label,fn])=>btn(label,fn));ctrl.append(...items);startScan(items);return items;}
  function status(t){latest=t;ev.textContent=t;speak(t);}
  function draw(){
@@ -1786,7 +1798,7 @@ function showSpatialPreview(opp,career=false,resume=null){
  }
  function send(type,args={}){const at=workerTick;return client.request(type,args).then(r=>{if(type==='step')workerTick=r.total;if(career&&MUTATING.includes(type))log.push({at,type,...(Object.keys(args).length?{args}:{})});return r;});}
  function checkpoint(){if(!career||closed||applied||!kickoff)return;MATCH={kind:'spatial',key:fixtureKey(opp),opp,seed,fixture:kickoff,log,tick:gate==='running'?displayTick:workerTick,squad,tactics,ledger:[...ledger],removed:[...removed],discipline,used,mentality,scores};save();}
- function cleanup(){closed=true;view?.stop();sizer?.disconnect();client?.close();inMatch=false;pitch.hidden=true;document.body.classList.remove('match-view','match-words');}
+ function cleanup(){closed=true;liveMatchPrefs=null;view?.stop();sizer?.disconnect();client?.close();inMatch=false;pitch.hidden=true;document.body.classList.remove('match-view','match-words');}
  // A career match always ends in a result: it can be played, or simulated to full time, but not left.
  // The checkpoint is only dropped when the graphical match fails and restarts as a classic match.
  function forget(){if(career&&MATCH?.kind==='spatial'){MATCH=null;save();}}
@@ -1805,10 +1817,10 @@ function showSpatialPreview(opp,career=false,resume=null){
  // The match waits while options are open, so choosing is never timed.
  function options(resume,menu=null){
   paused=true;schedule();
-  const groups={speed:['Speed',MATCH_SPEEDS],view:['View',MATCH_VIEWS]};
+  const groups={highlights:['Pictures',MATCH_HIGHLIGHTS],speed:['Speed',MATCH_SPEEDS],view:['View',MATCH_VIEWS]};
   if(menu){
-   const set=value=>{prefs[menu]=value;saveMatchPrefs(gameStore,prefs);applyView();options(resume);};
-   controls([...Object.entries(groups[menu][1]).map(([value,[label,detail]])=>[label+(menu==='view'?' — '+detail:' — about '+Math.round(91/detail)+' minutes')+(prefs[menu]===value?' (current)':''),()=>set(value)]),['Back to match options',()=>options(resume)]]);
+   const set=value=>{prefs[menu]=value;saveMatchPrefs(gameStore,prefs);view?.refresh();applyView();options(resume);};
+   controls([...Object.entries(groups[menu][1]).map(([value,[label,detail]])=>[label+(menu==='speed'?' — about '+Math.round(91/detail)+' minutes':' — '+detail)+(prefs[menu]===value?' (current)':''),()=>set(value)]),['Back to match options',()=>options(resume)]]);
    return;
   }
   controls([['Back to match',()=>{paused=!resume;playControls();schedule();}],...Object.entries(groups).map(([key,[label,set]])=>[label+': '+set[prefs[key]][0],()=>options(resume,key)])]);
@@ -1892,7 +1904,8 @@ function showSpatialPreview(opp,career=false,resume=null){
    voice:{speak:t=>{speak(t);if(scanPrefs.wait&&speaking)stopTimer();},isSpeaking:()=>speaking,scanMark:()=>scanPrefs.mode==='auto'&&!parked&&!braked?loops+':'+scanIdx:null},
    onScore:noteEvent,
    onClock:(t,period,state)=>{ep.textContent=t+' · '+(period===1?'First half':period===2?'Second half':'Full time')+' · '+mode;if(Number.isInteger(state?.tick)){displayTick=state.tick;const slot=Math.floor(state.time/30);if(slot!==savedSlot){savedSlot=slot;checkpoint();}}},
-   onText:(lines,ball,fresh)=>{if(lines[0])latest=lines[0];if(prefs.view!=='text'){ev.textContent=fresh?lines[0]:ball;return;}ev.replaceChildren(...[ball,...lines].filter(Boolean).map(t=>{const p=document.createElement('p');p.textContent=t;return p;}));while(ev.scrollHeight>ev.clientHeight&&ev.children.length>1)ev.lastChild.remove();},
+   onPictures:applyView,
+   onText:(lines,ball,fresh)=>{if(lines[0])latest=lines[0];if(view?.pictures()){ev.textContent=fresh?lines[0]:ball;return;}ev.replaceChildren(...[ball,...lines].filter(Boolean).map(t=>{const p=document.createElement('p');p.textContent=t;return p;}));while(ev.scrollHeight>ev.clientHeight&&ev.children.length>1)ev.lastChild.remove();},
    onBoundary:g=>{gate=g;advance();},onError:fail});
   const fit=()=>{const box=pitch.getBoundingClientRect();if(box.width&&box.height)view.resize(box.width,box.height,window.devicePixelRatio);};
   sizer=new ResizeObserver(fit);sizer.observe(pitch);
