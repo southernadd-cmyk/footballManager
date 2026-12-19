@@ -399,6 +399,7 @@ tr.me td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
 .page-label{text-transform:uppercase;letter-spacing:.06em;font-size:.78rem;color:var(--dim)}
 /* FM17 results, fixtures and scorers: ruled lists in the table style, with a W/D/L letter as well as colour. */
 .dim{color:var(--dim)}
+.odds-note{margin:2px 0 6px;font-size:.85rem}
 .res-mark{display:inline-block;min-width:1.6em;text-align:center;font-weight:800;color:#0b1b36;margin-right:6px}
 .res-W{background:var(--success)}.res-D{background:var(--accent)}.res-L{background:var(--danger);color:#fff}
 .last-result{margin:4px 0 6px;line-height:1.4}
@@ -824,10 +825,16 @@ function opponentInfo(opp){
 }
 // The opponent's squad and set-up for a fixture; the pre-match screen and the match agree.
 function opponentSetup(opp){
- const players=clubSquad(opp.name,opp.division||ST.division),setup=clubSetup(opp.name,players,{opponent:squadLines(ST.players).level,home:!opp.home});
+ const players=clubSquad(opp.name,opp.division||ST.division).map(p=>({...p,energy:OPPONENT_ENERGY})),setup=clubSetup(opp.name,players,{opponent:squadLines(ST.players).level,home:!opp.home});
  if(!pickFormation(players,setup.formation)){setup.formation='4-4-2';pickFormation(players,'4-4-2');}
  return {...setup,players};
 }
+
+// FM20: who the elevens make favourites, for morale and the pre-match screen.
+function resultOdds(opp){return matchOdds(ST.players,opponentSetup(opp).players);}
+function moraleClass(m){return {High:'ok',Steady:'acc',Low:'bad'}[moraleLevel(m)];}
+function tiredXI(){return ST.players.filter(p=>p.selected&&isTired(p));}
+function tiredText(){const t=tiredXI();return t.length?t.length+': '+t.map(p=>p.name).join(', '):'None';}
 
 function nextCupOpponent(){
  if(!ST.cups)ST.cups=newCups(ST.divisions);
@@ -872,7 +879,7 @@ function substitutePlayer(players,outId,inId,used,removed){
  out.selected=false;incoming.selected=true;removed.add(outId);return true;
 }
 function recordHalf(ledger,players,tactics){
- const cost=1+(normalizeTactics(tactics).marking==='man'?.5:0);
+ const cost=1+(normalizeTactics(tactics).marking==='man'?.25:0);
  for(const p of players)if(p.selected)ledger.set(p.id,(ledger.get(p.id)||0)+cost);
 }
 // Players only recover by missing matches, so a tired squad could leave no legal eleven and end a career.
@@ -888,7 +895,7 @@ function restExhaustedSquad(){
 // Emergency academy cover goes back once the regular squad can field a team, so its wages stop.
 function returnCover(){const gone=coverNoLongerNeeded(ST.players);if(gone.length){ST.players=ST.players.filter(p=>!gone.includes(p));ST.coverLeft=(ST.coverLeft||0)+gone.length;}}
 function applyMatchFatigue(ledger,congested=false){
- const normalLoad=2+(normalizeTactics(ST.tactics).marking==='man'?1:0);
+ const normalLoad=2+(normalizeTactics(ST.tactics).marking==='man'?.5:0);
  ST.players.forEach(p=>{
   const workload=ledger?(ledger.get(p.id)||0):(p.selected?normalLoad:0);
   p.energy=recoverFitness(p,workload,congested);
@@ -899,8 +906,8 @@ function applyMatchFatigue(ledger,congested=false){
 function applyCupResult(myG,oppG,opp,ledger,discipline=[]){
  const cup=ST.cups?.[opp.competition],pair=cup?.round?.pairs.find(p=>p.includes(ST.teamName));
  if(!pair||!pair.includes(opp.name)||cup.round.label!==opp.round)throw Error('Result does not match cup fixture');
- const result=advanceCup(cup,ST.teamName,myG,oppG,Math.random,ST.divisions),won=result.winner===ST.teamName;
- ST.morale=Math.max(1,Math.min(20,ST.morale+(won?2:-2)));
+ const odds=resultOdds(opp),result=advanceCup(cup,ST.teamName,myG,oppG,Math.random,ST.divisions),won=result.winner===ST.teamName;
+ ST.morale=moraleAfter(ST.morale,won?'W':'L',odds);
  if(!ledger){ledger=new Map();recordHalf(ledger,ST.players,ST.tactics);recordHalf(ledger,ST.players,ST.tactics);}
  settleDiscipline(ST.players,discipline);
  settleInjuries(ST.players,discipline);
@@ -939,10 +946,7 @@ function resultLine(r){
 function outcome(r){return r.f>r.a||r.penalties==='won'?'W':r.f<r.a||r.penalties==='lost'?'L':'D';}
 function recordResult(myG, oppG, opp, ledger=null,discipline=[]) {
   if(opp.competition)return applyCupResult(myG,oppG,opp,ledger,discipline);
-  // Morale
-  if (myG > oppG)      ST.morale = Math.min(20, ST.morale + 2);
-  else if (myG === oppG) ST.morale = Math.min(20, ST.morale + 1);
-  else                 ST.morale = Math.max(1,  ST.morale - 2);
+  ST.morale=moraleAfter(ST.morale,myG>oppG?'W':myG<oppG?'L':'D',resultOdds(opp));
 
   const rows=new Map(ST.leagueTable.map(r=>[r.name,r]));
   const round=currentRound();
@@ -1109,7 +1113,8 @@ function showSquad(fromHub) {
     playersEl.innerHTML = '';
     actionsEl.innerHTML = '';
 
-    statusEl.innerHTML = `<span>Selected: <strong>${selCount()} / 11</strong></span>
+    const tiredNow=tiredXI().length;
+    statusEl.innerHTML = `<span>Selected: <strong>${selCount()} / 11</strong>${tiredNow?` · <span class="bad">${tiredNow} tired</span>`:''}</span>
       <span style="color:var(--dim);font-size:0.88rem">Formation ${ST.formation} · ${Object.entries(formationCounts(ST.formation)).map(([r,n])=>r+' '+ST.players.filter(p=>p.selected&&p.role===r).length+'/'+n).join(' · ')}</span>`;
 
     const roleLabel = { GK:'Goalkeepers', D: 'Defenders', M: 'Midfielders', A: 'Attackers' };
@@ -1125,7 +1130,7 @@ function showSquad(fromHub) {
         card.className = 'player-card' +
           (player.selected ? ' sel' : '') +
           (injured||suspended ? ' injured' : '') + ((injured||suspended) && !player.selected ? ' disabled' : '');
-        card.dataset.speak = `${player.name}${player.source==='academy'?', academy player':''}, ${roleLabel[role]}, skill ${player.skill}, energy ${player.energy}` +
+        card.dataset.speak = `${player.name}${player.source==='academy'?', academy player':''}, ${roleLabel[role]}, skill ${player.skill}, energy ${player.energy}${isTired(player)?', tired':''}` +
           (player.selected ? ', selected' : '') + (injured ? ', injured'+(player.injuryMatches>0?', out for '+player.injuryMatches+' matches':'') : '') + (suspended?', suspended for '+player.suspension+' matches':'') + ', '+(player.yellowCards||0)+' yellow cards, '+(player.redCards||0)+' red cards' + (player.source==='fictional reserve'?', fictional academy reserve':'');
         card.innerHTML = `
           <span class="dot"></span>
@@ -1133,7 +1138,7 @@ function showSquad(fromHub) {
           <span class="prole role-${role}">${role}</span>
           <span class="pstats">
             <span>Skill <span class="sv">${player.skill}</span></span>
-            <span>Energy <span class="sv${player.energy <= 3 ? ' bad' : ''}">${player.energy}</span></span>
+            <span>Energy <span class="sv${isTired(player) ? ' bad' : ''}">${player.energy}</span></span>
             <span>${money(player.value)}</span>
           </span>`;
 
@@ -1218,7 +1223,7 @@ function showPreMatch() {
   if(!opp){showSeasonEnd();return;}
   const el = document.getElementById('s4-content');
 
-  const myA = atk(), myM = mid(), myD = def(), theirSetup = opponentSetup(opp), scout=opponentInfo(opp);
+  const myA = atk(), myM = mid(), myD = def(), theirSetup = opponentSetup(opp), scout=opponentInfo(opp), odds=matchOdds(ST.players,theirSetup.players);
 
   el.innerHTML = `
     <div class="vs-row">
@@ -1252,7 +1257,11 @@ function showPreMatch() {
       </div>
     </div>
     <div class="box">
-      <div class="row"><span class="lbl">Morale</span><span class="val ${ST.morale>=12?'ok':ST.morale>=7?'acc':'bad'}">${ST.morale}/20</span></div>
+      <div class="row"><span class="lbl">Morale</span><span class="val ${moraleClass(ST.morale)}">${ST.morale}/20 · ${moraleLevel(ST.morale)}</span></div>
+      <div class="row"><span class="lbl">Odds</span><span class="val">${ODDS_LABEL[odds]}</span></div>
+      <p class="dim odds-note">${ODDS_NOTE[odds]}</p>
+      <div class="row"><span class="lbl">Tired in your eleven</span><span class="val${tiredXI().length?' bad':''}">${tiredXI().length?tiredXI().length+' of 11':'None'}</span></div>
+      ${tiredXI().length?`<p class="dim odds-note">${esc(tiredXI().map(p=>p.name+' ('+p.energy+')').join(', '))}. A week out of the team restores energy.</p>`:''}
       <div class="row"><span class="lbl">Competition</span><span class="val">${opp.competition?CUP_NAMES[opp.competition]+' · '+opp.round:'League · match '+(ST.matchDay+1)+' of '+seasonLength()}</span></div>
     </div>
     <section class="panel" aria-label="Opposition report"><h3 class="panel-title">${esc(opp.name)} report</h3>
@@ -1271,7 +1280,7 @@ function showPreMatch() {
   if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('spatial')==='research'&&typeof Worker!=='undefined'){
    const trial=btn('Experimental match preview (no career result)',()=>showSpatialPreview(opp));controls.insertBefore(trial,backBtn);choices.splice(4,0,trial);
   }
-  const readBtn=btn('Read match preview',()=>speak(`${ST.teamName}, ${opp.home?'home':'away'} to ${opp.name}. ${opp.competition?CUP_NAMES[opp.competition]+', '+opp.round:'League match '+(ST.matchDay+1)+' of '+seasonLength()}. Your attack ${myA} against their defence ${opp.defence}. Midfield ${myM} against ${opp.midfield}. Your defence ${myD} against their attack ${opp.attack}. Morale ${ST.morale} out of 20. ${opp.name} are expected to play ${setupSummary(theirSetup).replaceAll(' · ',', ')}. ${scout.said}`));
+  const readBtn=btn('Read match preview',()=>speak(`${ST.teamName}, ${opp.home?'home':'away'} to ${opp.name}. ${opp.competition?CUP_NAMES[opp.competition]+', '+opp.round:'League match '+(ST.matchDay+1)+' of '+seasonLength()}. Your attack ${myA} against their defence ${opp.defence}. Midfield ${myM} against ${opp.midfield}. Your defence ${myD} against their attack ${opp.attack}. Morale ${ST.morale} out of 20, ${moraleLevel(ST.morale).toLowerCase()}. ${ODDS_LABEL[odds]}. ${ODDS_NOTE[odds]} Tired in your eleven: ${tiredText()}. ${opp.name} are expected to play ${setupSummary(theirSetup).replaceAll(' · ',', ')}. ${scout.said}`));
   controls.insertBefore(readBtn,backBtn);choices.splice(-1,0,readBtn);
   startScan(choices);
 }
@@ -1565,7 +1574,7 @@ function showHub() {
   const btns = document.getElementById('s7-btns');
 
   const morPct = (ST.morale / 20) * 100;
-  const morCol = ST.morale >= 15 ? 'var(--success)' : ST.morale >= 8 ? 'var(--accent)' : 'var(--danger)';
+  const morCol = {ok:'var(--success)',acc:'var(--accent)',bad:'var(--danger)'}[moraleClass(ST.morale)];
 
   // Club office: the status bar carries club, division, season and balance; these panels carry the rest.
   const order=leagueOrder(ST.leagueTable),pos=order.findIndex(t=>t.name===ST.teamName)+1,row=order[pos-1];
@@ -1584,7 +1593,7 @@ function showHub() {
         <div class="row"><span class="lbl">League position</span><span class="val">${ord(pos)} of ${order.length}</span></div>
         <div class="row"><span class="lbl">Points · won, drawn, lost</span><span class="val">${row.pts} · ${row.w}–${row.d}–${row.l}</span></div>
         <div class="row"><span class="lbl">Squad</span><span class="val">${ST.players.length} players</span></div>
-        <div class="row"><span class="lbl">Morale</span><span class="val" style="color:${morCol}">${ST.morale}/20</span></div>
+        <div class="row"><span class="lbl">Morale</span><span class="val" style="color:${morCol}">${ST.morale}/20 · ${moraleLevel(ST.morale)}</span></div>
         <div class="mor-bar" role="img" aria-label="Morale ${ST.morale} out of 20"><div class="mor-fill" style="width:${morPct}%;background:${morCol}"></div></div>
       </section>
       <section class="panel" aria-label="Last result">
@@ -1638,7 +1647,7 @@ function clubStatusText(next,notices=[]){
   last?'Last result: '+resultLine(last).replaceAll(' · ',', ')+'.':'No matches played yet this season.',
   ST.form[ST.teamName]?'League form, latest last: '+formWords(ST.form[ST.teamName])+'.':'',
   'Next match: '+(next.competition?CUP_NAMES[next.competition]+' '+next.round:'league')+', '+(next.home?'at home to ':'away to ')+next.name+'.',
-  'Morale '+ST.morale+' out of 20. Balance '+money(ST.balance)+'. Squad '+ST.players.length+' players.',...notices].filter(Boolean).join(' ');
+  'Morale '+ST.morale+' out of 20, '+moraleLevel(ST.morale).toLowerCase()+'.'+(tiredXI().length?' '+tiredXI().length+' of your eleven tired.':'')+' Balance '+money(ST.balance)+'. Squad '+ST.players.length+' players.',...notices].filter(Boolean).join(' ');
 }
 // S11: Fixtures and results. Played matches (league and cup) then the league fixtures still to come.
 function fixtureRows(){
@@ -1740,7 +1749,7 @@ function showPlayer(id,page=0,confirm=null){
    <div class="pd-name">${esc(p.name)}</div><span class="prole role-${p.role}">${p.role}</span> <span class="pd-role">${ROLE_NAMES[p.role]}${isTemporary(p)?' · academy player':''}</span>
    ${age!==null?`<div class="row"><span class="lbl">Age</span><span class="val">${age}</span></div>`:''}
    <div class="row"><span class="lbl">Skill</span><span class="val">${p.skill}/20</span></div>
-   <div class="row"><span class="lbl">Energy</span><span class="val">${p.energy}/20</span></div>
+   <div class="row"><span class="lbl">Energy</span><span class="val${isTired(p)?' bad':''}">${p.energy}/20${isTired(p)?' · tired: a week out of the team brings him back':''}</span></div>
    <div class="row"><span class="lbl">This season</span><span class="val">${p.apps||0} appearance${p.apps===1?'':'s'} · ${p.goals||0} goal${p.goals===1?'':'s'}</span></div>
    <div class="row"><span class="lbl">Status</span><span class="val">${status}</span></div>
    <div class="row"><span class="lbl">Wage per match week</span><span class="val">${money(wage)}</span></div>
