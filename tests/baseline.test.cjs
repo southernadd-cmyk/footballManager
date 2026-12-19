@@ -569,6 +569,51 @@ test('FM16 the classic match faces the line-up and tactics the pre-match screen 
 // FM17 manager's information.
 const playSeason=`save=()=>true;ST=freshState('Exeter');for(const p of trimPlan(ST.players,ST.division))ST.players.splice(ST.players.indexOf(p),1);
  let opp,guard=0;while((opp=nextMatch())&&guard++<90){autoPickXI(ST.players);if(!formationValid(ST.players,ST.formation))Object.keys(FORMATIONS).some(f=>pickFormation(ST.players,ST.formation=f));const m=simMatch(opp);applyResult(m.myG,m.oppG,opp,null,m.events);}`;
+// Season rollover: a season played match by match through the real screens rolls into the next, which plays to its end.
+// Exeter keeps the season it played; Burnley is put top of Division 4 and Liverpool bottom of Division 1 after
+// playing theirs, so promotion and relegation are both rolled over every run.
+for(const [club,finish] of [['Exeter','played'],['Burnley','top'],['Liverpool','bottom']])test('season rollover ('+club+', '+finish+'): a played season rolls over cleanly, survives a reload and the next season plays to its end',()=>{
+ const d=game({dom:true});
+ const playOn=`{let opp,guard=0;while((opp=nextMatch())&&guard++<90){if(!opp.competition&&!ST.divisions[ST.division].includes(opp.name))throw Error('league opponent outside the division: '+opp.name);
+  autoPickXI(ST.players);if(!formationValid(ST.players,ST.formation))Object.keys(FORMATIONS).some(f=>pickFormation(ST.players,ST.formation=f));const m=simMatch(opp);applyResult(m.myG,m.oppG,opp,null,m.events);}
+  for(const p of trimPlan(ST.players,ST.division))ST.players.splice(ST.players.indexOf(p),1);}`;
+ const end=JSON.parse(d(`ST=freshState('${club}');const startDivision=ST.division;for(const p of trimPlan(ST.players,ST.division))ST.players.splice(ST.players.indexOf(p),1);${playOn}
+  const mine=ST.leagueTable.find(t=>t.name===ST.teamName),pts=ST.leagueTable.map(t=>t.pts);
+  if('${finish}'==='top')mine.pts=Math.max(...pts)+10;else if('${finish}'==='bottom')mine.pts=Math.min(...pts)-10;
+  const plan=planSeasonEnd(),order=leagueOrder(ST.leagueTable),pos=order.findIndex(t=>t.name===ST.teamName)+1;
+  const prize=prizeMoney(pos,order.length,ST.division),bonus=plan.nextDivision<ST.division?promotionBonus(plan.nextDivision):0;
+  showHub();JSON.stringify({screen:document.active().id,league:ST.results.filter(r=>!r.comp).length,season:seasonLength(),pos,prize,bonus,startDivision,balance:ST.balance,
+   next:plan.nextDivision,squad:plan.squad.map(p=>p.id),cupsDone:Object.values(ST.cups).every(c=>c.winner||!c.round||!c.round.pairs.some(p=>p.includes(ST.teamName)))})`));
+ assert.equal(end.screen,'s-season','after the last fixture the hub hands over to the season review');
+ assert.equal(end.league,end.season,'every league fixture was played');assert.ok(end.cupsDone,'no cup tie is left for the club');
+ assert.match(d.screen().text(),/Season 1 Complete/);
+ d.press('Start season 2');
+ const r=JSON.parse(d(`const teams=Object.values(ST.divisions).flat(),fresh=ST.leagueTable.every(r=>!r.p&&!r.pts&&!r.f&&!r.a);
+  JSON.stringify({screen:document.active().id,season:ST.season,matchDay:ST.matchDay,division:ST.division,sizes:[1,2,3,4].map(n=>ST.divisions[n].length),unique:new Set(teams).size,
+   inDivision:ST.divisions[ST.division].includes(ST.teamName),rows:ST.leagueTable.length,tableTeams:ST.leagueTable.every(r=>ST.divisions[ST.division].includes(r.name)),fresh,
+   cups:Object.values(ST.cups).every(c=>c.round&&!c.winner&&!c.history.length),empty:[ST.results.length,Object.keys(ST.scorers).length,Object.keys(ST.form).length,ST.news.length,ST.roundScores===null],
+   players:ST.players.every(p=>!p.apps&&!p.goals&&!p.suspension&&!p.yellowCards&&!p.injured&&p.energy===20),squad:ST.players.map(p=>p.id),balance:ST.balance,
+   history:ST.history.map(h=>[h.season,h.position,h.division]),legal:formationValid(ST.players,ST.formation),opp:nextMatch().name,current:ST.currentOpponent?.name||null})`));
+ if(finish==='top')assert.equal(end.next,end.startDivision-1,'promoted');else if(finish==='bottom')assert.equal(end.next,end.startDivision+1,'relegated');
+ assert.equal(r.screen,'s-hub');assert.equal(r.season,2);assert.equal(r.matchDay,0);assert.equal(r.division,end.next,'the club plays in the division the review promised');
+ assert.deepEqual(r.sizes,[20,24,24,24]);assert.equal(r.unique,92);assert.ok(r.inDivision);
+ assert.equal(r.rows,r.sizes[r.division-1]);assert.ok(r.tableTeams&&r.fresh,'a new, empty table for the new division');
+ assert.ok(r.cups,'cups are redrawn');assert.deepEqual(r.empty,[0,0,0,0,true],'results, scorers, form, news and latest scores start again');
+ assert.ok(r.players,'everyone starts fit with clean records');assert.deepEqual(r.squad,end.squad,'the squad is the one the review announced');
+ assert.equal(r.balance-end.balance,end.prize+end.bonus,'prize money paid once');
+ assert.deepEqual(r.history,[[1,end.pos,end.startDivision]]);assert.ok(r.legal);
+ // The new season survives a save and reload, and the first opponent is the same afterwards.
+ // load() always clears the pending opponent and re-runs its migrations, so the season's own state is compared.
+ assert.equal(d(`const keep=()=>JSON.stringify(['season','division','matchDay','leagueLegs','divisions','leagueTable','players','cups','history','balance','morale','results','clubs'].map(k=>ST[k]));save();const before=keep();ST=null;load()&&keep()===before`),true);
+ assert.equal(d('nextMatch().name'),r.opp);
+ // Season 2 plays to its end and hands over to its own review.
+ const two=JSON.parse(d(`${playOn}const row=ST.leagueTable.find(t=>t.name===ST.teamName);showHub();
+  JSON.stringify({screen:document.active().id,league:ST.results.filter(r=>!r.comp).length,season:seasonLength(),p:row.p,points:ST.leagueTable.reduce((s,t)=>s+t.p,0),clubs:ST.leagueTable.length})`));
+ assert.equal(two.screen,'s-season');assert.equal(two.league,two.season);assert.equal(two.p,two.season);
+ assert.equal(two.points,two.clubs*two.season,'every club in the new division played a full season');
+ assert.match(d.screen().text(),/Season 2 Complete/);assert.ok(d.screen().text().includes('Season 1: '),'last season is in the club history');
+ assert.ok(d.screen().button('Start season 3'));
+});
 test('FM17 every result is recorded once with its scorers, and the scorer table matches the league table',()=>{const g=game();
  const r=JSON.parse(g(playSeason+`const row=ST.leagueTable.find(r=>r.name===ST.teamName),league=ST.results.filter(r=>!r.comp);
   JSON.stringify({league:league.length,season:seasonLength(),gf:league.reduce((s,r)=>s+r.f,0),tableF:row.f,named:league.every(r=>r.scorers.length===r.f&&r.oppScorers.length===r.a),
