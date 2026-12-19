@@ -143,3 +143,24 @@ test('Simulate to full time: finish hands back every unshown event once, even wi
   assert.deepEqual(plain(bridge.score()),{myG:1,oppG:0});
  }
 });
+
+test('a scored penalty, stamped with the new score before its goal, counts once and does not stop the match',()=>{
+ const g=load();
+ // The exact sequence from a match that failed: penalty (goal) and goal share the new score, then the kick-off.
+ const was={home:1,away:1},now={home:2,away:1};
+ const bridge=g('(f)=>spatialPlayback("home",f,true)')(frame(3490,.8,{score:was}));
+ const pen=ev('penalty',3495,'home','h1',now),goal=ev('goal',3495,'home','h1',now);pen.outcome='goal';goal.outcome='penalty_goal';
+ const out=plain(bridge.consume(frame(3495,.5,{events:[pen,goal,ev('kickoff',3495,'away','a0',now)],score:now,phase:'kickoff'})));
+ assert.deepEqual(out.map(e=>e.kind),['penalty','goal','kickoff']);
+ assert.deepEqual([out[0].ms,out[0].os],[1,1],'the penalty is shown at the score before it');
+ assert.deepEqual([out[1].ms,out[1].os],[2,1],'the goal counts it');assert.equal(out[1].type,'goal');
+ assert.deepEqual(plain(bridge.score()),{myG:2,oppG:1});
+ // The same for the side you are not managing.
+ const theirs=g('(f)=>spatialPlayback("away",f,true)')(frame(3490,.8,{score:was}));
+ const away=plain(theirs.consume(frame(3495,.5,{events:[pen,goal],score:now})));assert.equal(away[1].type,'opp-goal');assert.deepEqual(plain(theirs.score()),{myG:1,oppG:2});
+ // A missed penalty leaves the score alone; a score change with no goal at all is still refused.
+ const miss=ev('penalty',3600,'home','h1',now);miss.outcome='saved';
+ assert.equal(plain(bridge.consume(frame(3600,.5,{events:[miss],score:now})))[0].kind,'penalty');
+ assert.throws(()=>bridge.consume(frame(3700,.5,{events:[ev('shot',3700,'home','h1',{home:3,away:1})],score:{home:3,away:1}})),/Score changed without goal/);
+});
+
