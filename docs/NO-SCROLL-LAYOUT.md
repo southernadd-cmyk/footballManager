@@ -29,6 +29,10 @@ Two screens split into two pages behind one button rather than scroll:
 - **Scanning:** the page button is a normal choice in the scan, placed before Back. Pressing it reads the new page aloud, and the highlight stays on it.
 - **How it works:** the page shown is a class on the container (`paged`, `show-b`), so CSS hides the other page.
 
+## Squad selection
+
+Squad selection has one page per position, and a position that doesn't fit the window splits into parts. See [WCAG-2-2-AA.md](WCAG-2-2-AA.md#squad-selection-by-position).
+
 ## Club history
 
 The season review's history panel shows the latest 8 seasons, or 6 on windows under 540 px tall. It then says how many there are in total. **Read season review** still reads every season.
@@ -56,4 +60,4 @@ The text match, graphical match and match options also fit at 700×420, 1280×42
 
 ## Not covered yet
 
-- **Larger text and browser zoom:** step 3 (WCAG) checks text resize, reflow and zoom, and any larger-text mode needs its own pass with this audit.
+- **Larger text and browser zoom:** done in step 3 ([WCAG-2-2-AA.md](WCAG-2-2-AA.md)). `layoutAudit({modes: true})` checks high contrast and large text too.
