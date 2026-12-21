@@ -6,7 +6,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const ROOT=path.join(__dirname,'..');
 // Not referenced as a script: the icon, the hub's listing and its cover, and the worker's licence.
-const ASSETS=['index.html','favicon.svg','hub.config.json','cover.svg','spatial-worker-LICENSE.txt'];
+const ASSETS=['index.html','favicon.svg','hub.config.json','cover.svg','cover.webp','spatial-worker-LICENSE.txt'];
 function siteFiles(root=ROOT){
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  const scripts=[...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"|new Worker\('([^']+)'/g)].map(m=>m[1]??m[2]);
