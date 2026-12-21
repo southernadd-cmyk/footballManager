@@ -5,7 +5,7 @@
   "description": "Manage a club in a retro 1990–91 football league scenario. Pick your squad, sign players and chase promotion.",
   "version": "1.1",
   "launchPath": "./",
-  "image": "cover.svg",
+  "image": "cover.webp",
   "standalone": true,
   "profileSaves": 1,
   "hubs": {

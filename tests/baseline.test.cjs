@@ -326,7 +326,7 @@ test('the published site holds only what the game loads',()=>{
  const os=require('node:os'),path=require('node:path'),{siteFiles,buildSite}=require('../tools/build-site.cjs');
  const files=siteFiles();
  assert.deepEqual(files.filter(f=>f.endsWith('.js')||f.endsWith('.mjs')).sort(),['fm-commentary.js','fm-data.js','fm-era.js','fm-match-presentation.js','fm-match-renderer.js','fm-match-timeline.js','fm-match.js','fm-spatial-playback.js','fm-squads.js','spatial-worker.mjs']);
- for(const f of ['index.html','favicon.svg','hub.config.json','cover.svg','spatial-worker-LICENSE.txt'])assert.ok(files.includes(f),f);
+ for(const f of ['index.html','favicon.svg','hub.config.json','cover.svg','cover.webp','spatial-worker-LICENSE.txt'])assert.ok(files.includes(f),f);
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'fm-site-root-')),out=path.join(root,'_site');
  try{
   for(const f of files)fs.writeFileSync(path.join(root,f),f==='index.html'?html:'x');
