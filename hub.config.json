@@ -11,5 +11,15 @@
   "hubs": {
     "switch": true,
     "benny": false
-  }
+  },
+  "achievements": [
+    {"id": "first-win", "title": "Three Points", "description": "Win a match."},
+    {"id": "new-signing", "title": "New Signing", "description": "Sign a player."},
+    {"id": "full-season", "title": "A Full Season", "description": "Finish a season."},
+    {"id": "promoted", "title": "Going Up", "description": "Win promotion."},
+    {"id": "champions", "title": "Champions", "description": "Finish top of any division."},
+    {"id": "league-cup", "title": "League Cup Winners", "description": "Win the League Cup."},
+    {"id": "fa-cup", "title": "FA Cup Winners", "description": "Win the FA Cup."},
+    {"id": "top-of-the-land", "title": "Top of the Land", "description": "Win Division 1."}
+  ]
 }

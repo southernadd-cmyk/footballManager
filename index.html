@@ -744,6 +744,7 @@ html.large-text,html.large-text body{font-size:20px}
 
 </div>
 
+<script src="fm-achievements.js"></script>
 <script src="fm-data.js"></script>
 <script src="fm-squads.js"></script>
 <script src="fm-era.js"></script>
@@ -1090,7 +1091,9 @@ function currentRound(){return fixtures(ST.divisions[ST.division],ST.leagueLegs=
 // never disagree. Schema 1 saves (the bare career object) still load.
 const SAVE_SCHEMA=2;
 let MATCH=null;
+function achieve(ids){if(typeof FMAchievements!=='undefined'&&typeof window!=='undefined')FMAchievements.send(ids,PROFILE,window);}
 function save() {
+  if(typeof FMAchievements!=='undefined')achieve(FMAchievements.earned(ST));
   try { gameStore.setItem(SAVE_KEY, JSON.stringify({schema:SAVE_SCHEMA,career:ST,match:MATCH})); return true; } catch(_) { return false; }
 }
 function readSave(text){
@@ -2450,7 +2453,7 @@ function completeSigning(e,fee,leaving,payoff){
   player.selected=false;player.energy=18;if(ST.players.some(p=>p.id===player.id))player.id='transfer:'+ST.season+':'+ST.matchDay+':'+player.name;
   ST.players.push(player);
   ST.market.list=ST.market.list.filter(x=>x.id!==e.id);delete ST.market.talks[e.id];
-  save();
+  save();achieve(['new-signing']);
   showTransfers(e.name+' signed from '+e.team+' for '+money(fee)+'.'+(leaving?' '+leaving.name+' released.':''));
 }
 
