@@ -1,4 +1,4 @@
-# Football Manager — Switch Edition
+# Football Manager 1990 — Switch Edition
 ## Product design and software requirements specification
 Version 0.2 — approved roadmap revision, 16 December 2026. Owner: project maintainer. Baseline: merged FM06A (PR #14). This document specifies targets, not a claim that every requirement is implemented or verified.
 

@@ -9,7 +9,7 @@ All in `index.html`.
 | Gap | Fix | WCAG |
 |---|---|---|
 | No landmark or page heading | `#app` is the `main` landmark, with one visually hidden `<h1>`. Every screen has an `<h2>`; the main menu and club office headings are visually hidden. | 1.3.1, 2.4.6 |
-| Screen changes didn't move focus or title | A new screen sets the page title to its heading ("League Table — Football Manager") and moves focus to that heading. Redrawing the same screen (a new page of a list, a changed setting) puts focus back on the button with the same label, so keyboard and screen-reader users don't lose their place. | 2.4.2, 2.4.3 |
+| Screen changes didn't move focus or title | A new screen sets the page title to its heading ("League Table — Football Manager 1990") and moves focus to that heading. Redrawing the same screen (a new page of a list, a changed setting) puts focus back on the button with the same label, so keyboard and screen-reader users don't lose their place. | 2.4.2, 2.4.3 |
 | Selected and unavailable states only shown visually | Player picks carry `aria-pressed`. Buttons drawn as unavailable carry `aria-disabled`. | 4.1.2 |
 | Game messages only spoken by the game's own voice | When the game's speech is off, messages such as "Squad full" go to a polite live region and the status line, so screen readers announce them. | 4.1.3 |
 | No reduced-motion CSS | `prefers-reduced-motion` turns off CSS animation and transitions. The match view already followed it. | 2.3.3 |
