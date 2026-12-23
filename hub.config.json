@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "football-manager",
-  "title": "Football Manager",
+  "title": "Football Manager 1990",
   "description": "Manage a club in a retro 1990–91 football league scenario. Pick your squad, sign players and chase promotion.",
   "version": "1.1",
   "launchPath": "./",

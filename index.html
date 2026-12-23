@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Football Manager</title>
+<title>Football Manager 1990</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -631,7 +631,7 @@ html.large-text,html.large-text body{font-size:20px}
 </head>
 <body>
 <div id="app" role="main">
-  <h1 class="sr">Football Manager</h1>
+  <h1 class="sr">Football Manager 1990</h1>
   <div id="scan-status" role="status" aria-live="off" style="min-height:1.5em;text-align:center;color:var(--highlight)"></div>
   <div id="announcer" class="sr" aria-live="polite" aria-atomic="true"></div>
   <div id="career-bar" hidden></div>
@@ -640,7 +640,7 @@ html.large-text,html.large-text body{font-size:20px}
   <div id="s-start" class="screen">
     <h2 class="sr">Main menu</h2>
     <div class="logo">
-      <span class="logo-t">Football Manager</span>
+      <span class="logo-t">Football Manager 1990</span>
       <span class="logo-s">1990–91 Edition</span>
     </div>
     <div id="s1-btns"></div>
@@ -1038,7 +1038,7 @@ function announceScreen(id,title,screen){
    if(!screen.classList.contains('active'))return;
    const h=screen.querySelector('h2');if(!h)return;
    const name=h.textContent.trim().replace(/\s+/g,' ');
-   document.title=name?name+' — Football Manager':'Football Manager';
+   document.title=name?name+' — Football Manager 1990':'Football Manager 1990';
    if(!h.hasAttribute('tabindex'))h.setAttribute('tabindex','-1');
    if(!document.activeElement||document.activeElement===document.body||!screen.contains(document.activeElement)||document.activeElement.tagName!=='BUTTON')h.focus({preventScroll:true});
   });
