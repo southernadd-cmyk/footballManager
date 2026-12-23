@@ -822,7 +822,16 @@ function applyDisplay(){
 function saveDisplay(){try{gameStore.setItem('fm-display',JSON.stringify(displayPrefs));}catch(_){}applyDisplay();}
 applyDisplay();
 let speechTimer=null,helpHold=false;
-function cancelSpeech(){helpHold=false;speechToken++;if(speechTimer!==null)clearTimeout(speechTimer);speechTimer=null;speaking=false;if(typeof window!=='undefined'&&window.speechSynthesis)window.speechSynthesis.cancel();}
+// The Switch Game Hub lends its games an enhanced voice: SwitchHubSpeech on the page around the game, looked
+// up afresh for each line and only on a page from this same site. hubLine is that voice while it is reading.
+let hubLine=null;
+function hubVoice(){
+ try{const host=window.parent;if(!host||host===window||host.location.origin!==window.location.origin)return null;
+  const s=host.SwitchHubSpeech;return s&&s.version===1&&typeof s.speak==='function'?s:null;}catch(_){return null;}
+}
+function cancelHubLine(){const s=hubLine;hubLine=null;if(s){try{s.cancel(window);}catch(_){}}}
+if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('pagehide',()=>{if(hubLine)cancelSpeech();});
+function cancelSpeech(){helpHold=false;speechToken++;cancelHubLine();if(speechTimer!==null)clearTimeout(speechTimer);speechTimer=null;speaking=false;if(typeof window!=='undefined'&&window.speechSynthesis)window.speechSynthesis.cancel();}
 function stopTimer(){ if(scanTimer!==null) clearTimeout(scanTimer); scanTimer=null; }
 function schedule(){
   stopTimer();
@@ -895,10 +904,24 @@ function announce(txt){
   const a=typeof document!=='undefined'&&document.getElementById('announcer');if(!a)return;
   a.textContent='';a.textContent=txt;
 }
+// True when the hub's enhanced voice took the line; false when it is off, missing or broken. The hub always
+// reports the end, after up to two of its own time limits, so the timer is only for one that never answers.
+function speakThroughHub(txt,token){
+  const hub=hubVoice();if(!hub)return false;
+  const reading=()=>token===speechToken&&hubLine===hub;
+  const finish=()=>{if(speechTimer!==null)clearTimeout(speechTimer);speechTimer=null;speaking=false;hubLine=null;};
+  hubLine=hub;speaking=true;
+  speechTimer=setTimeout(()=>{if(reading()){cancelSpeech();schedule();}},5000+2*Math.min(90000,Math.max(6000,3000+txt.length*100/Math.max(0.5,voicePrefs.rate))));
+  try{if(hub.speak(window,txt,()=>{if(reading()){finish();schedule();}})===true)return true;}catch(_){try{hub.cancel(window);}catch(_){}}
+  if(token!==speechToken)return true;
+  finish();return false;
+}
 function speak(txt){
   if(txt&&(!scanPrefs.speech||typeof window==='undefined'||!window.speechSynthesis)){announce(txt);scanStatus(txt);}
-  if(!txt||!scanPrefs.speech||!window.speechSynthesis)return;
-  cancelSpeech();const token=++speechToken; speaking=true;
+  if(!txt||!scanPrefs.speech||typeof window==='undefined')return;
+  cancelSpeech();const token=++speechToken;
+  if(speakThroughHub(txt,token)||!window.speechSynthesis)return;
+  speaking=true;
   const u=new SpeechSynthesisUtterance(txt);
   const voice=resolveVoice(speechSynthesis.getVoices());if(voice)u.voice=voice;u.rate=voicePrefs.rate;u.pitch=voicePrefs.pitch;u.volume=voicePrefs.volume;
   const finish=()=>{if(token===speechToken){if(speechTimer!==null)clearTimeout(speechTimer);speechTimer=null;speaking=false;schedule();}};
