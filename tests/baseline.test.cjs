@@ -898,8 +898,9 @@ const labels=d=>d.screen().buttons().map(b=>b.textContent);
 test('hub shape: the main menu offers play, How to Play, Settings and Exit Game',()=>{
  const d=game({dom:true});d('showStart()');assert.deepEqual(labels(d),['New game','How to Play','Settings','Exit Game']);
  d("ST=freshState('Walsall');save();showStart()");assert.deepEqual(labels(d),['New game','Continue','How to Play','Settings','Exit Game']);
- d.press('How to Play');assert.match(d.screen().text(),/Controls · page 1 of 2/);assert.match(d.said.at(-1),/^Controls\. With two switches/);
+ d.press('How to Play');assert.match(d.screen().text(),/Controls · page 1 of 2/);assert.match(d.said.at(-1),/^Controls\. Use the Next switch.*Select switch/);assert.doesNotMatch(d.said.at(-1),/\b(Space|Enter)\b/);
  d.press('Next page: The game');assert.match(d.screen().text(),/The game · page 2 of 2/);d.press('Back');assert.equal(d.screen().id,'s-start');
+ d("scanPrefs.mode='auto';showStart()");d.press('How to Play');assert.match(d.said.at(-1),/press your switch/);assert.doesNotMatch(d.said.at(-1),/Next switch|Select switch|\b(Space|Enter)\b/);d.press('Back');
  d.press('Exit Game');assert.equal(d.screen().id,'s-bye','standalone Exit Game closes to a saved message');d.press('Back to main menu');assert.equal(d.screen().id,'s-start');
 });
 test('hub shape: Settings follow the standard order, label Auto Scan by switches, and keep the highlight on a change',()=>{
