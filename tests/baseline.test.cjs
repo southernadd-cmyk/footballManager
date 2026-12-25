@@ -967,7 +967,7 @@ test('switch input: new screens open parked with Auto Scan and parking on, Enter
  const d=game({dom:true});d("ST=freshState('Walsall');showHub()");
  d("scanIdx=scanItems.findIndex(b=>b.textContent==='League table');scanSelect()");assert.equal(d.screen().id,'s-table');
  d("scanIdx=scanItems.findIndex(b=>/^Back/.test(b.textContent));scanSelect()");assert.equal(d.screen().id,'s-hub');assert.equal(d('scanItems[scanIdx].textContent'),'League table','Back lands on the choice that left');
- d("scanPrefs.mode='auto';scanPrefs.parking='chosen';showTable()");assert.equal(d('parked'),true);assert.match(d.doc.getElementById('scan-status').textContent,/^Parked\. Press Enter to start scanning\./);
+ d("scanPrefs.mode='auto';scanPrefs.parking='chosen';showTable()");assert.equal(d('parked'),true);assert.match(d.doc.getElementById('scan-status').textContent,/^Parked\. Press your switch to start scanning\./);
  d('scanSelect()');assert.equal(d('parked'),false);assert.equal(d('scanIdx'),0,'Enter resumes at the first choice without choosing');assert.equal(d.screen().id,'s-table');
 });
 test('hub shape: the hub\'s display settings are the starting point inside the hub',()=>{

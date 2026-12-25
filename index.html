@@ -644,7 +644,7 @@ html.large-text,html.large-text body{font-size:20px}
       <span class="logo-s">1990–91 Season</span>
     </div>
     <div id="s1-btns"></div>
-    <div class="hint">Space = next option &nbsp;·&nbsp; Enter = select</div>
+    <div class="hint" id="switch-role-hint">Next switch: move &nbsp;·&nbsp; Select switch: choose</div>
   </div>
 
   <!-- S2 Team Select -->
@@ -861,14 +861,19 @@ function startScan(items,keep=null,say=null){
   keepFocus(scanItems);
   hilite(kept>=0?say:null);
 }
+function updateSwitchRoleHint(){
+  const el=document.getElementById('switch-role-hint');
+  if(el)el.textContent=scanPrefs.mode==='auto'?'Wait for the highlight. Press your switch to choose.':'Next switch: move · Select switch: choose.';
+}
 function scanStatus(text){
   const el=document.getElementById('scan-status'); if(el)el.textContent=text;
 }
 function hilite(say=null){
+  updateSwitchRoleHint();
   scanItems.forEach((el,i)=>{el.classList.toggle('scan-hi',i===scanIdx);el.classList.toggle('scan-paused',i===scanIdx&&braked);});
   const el=scanItems[scanIdx];
   if(el){const label=el.dataset.speak||el.textContent.trim().replace(/\s+/g,' ');scanStatus(say||label);speak(say||label);}
-  else {scanStatus(parked?'Parked. Press Enter to start scanning.':scanPrefs.mode==='auto'?'Waiting for scan':'Space to scan');}
+  else {scanStatus(parked?'Parked. Press your switch to start scanning.':scanPrefs.mode==='auto'?'Waiting for scan':'Press Next switch to scan');}
   schedule();
 }
 // The blank stop (-1) sits between the last choice and the first in both directions. Passing it in Auto
@@ -1395,6 +1400,7 @@ function applyHubSettings(type,p){
  if(!scanPrefs.speech)cancelSpeech();
  if(scanPrefs.mode!=='auto'||!scanPrefs.brake)braked=false;
  if(scanPrefs.parking==='off'||scanPrefs.mode!=='auto')parked=false;
+ updateSwitchRoleHint();
  schedule();
 }
 function requestHubSettings(){
@@ -1489,7 +1495,7 @@ function showSettings(back=null,keep=null,say=null){
  add('auto','Auto scan: '+(scanPrefs.mode==='auto'?'On — One Switch':'Off — Two Switches'),disarm(()=>{
   scanPrefs.mode=scanPrefs.mode==='auto'?'manual':'auto';braked=false;parked=false;saveScanPrefs();
   tellHub('narbe-scan-settings-changed',{autoScan:scanPrefs.mode==='auto'});
-  again('auto',scanPrefs.mode==='auto'?'Auto scan on. One switch. The highlight moves by itself; Enter chooses.':'Auto scan off. Two switches. Space moves the highlight; Enter chooses.');
+  again('auto',scanPrefs.mode==='auto'?'Auto scan on. One switch. Wait for the highlight and press your switch to choose.':'Auto scan off. Two switches. The Next switch moves the highlight; the Select switch chooses.');
  }));
  const secs=Math.min(5,Math.max(1,Math.round((Number(scanPrefs.interval)||2000)/1000)));
  add('speed','Scan speed: '+secs+(secs===1?' second':' seconds'),disarm(()=>{const next=secs%5+1;scanPrefs.interval=next*1000;saveScanPrefs();tellHub('narbe-scan-settings-changed',{scanInterval:scanPrefs.interval});again('speed','Scan speed '+next+(next===1?' second':' seconds'));}));
@@ -1508,12 +1514,13 @@ function showSettings(back=null,keep=null,say=null){
 
 // How to Play: two short pages, read aloud as they open.
 const HOW_TO=[
- ['Controls',['With two switches, Space moves the highlight to the next choice and Enter chooses it. Holding Space moves backwards.','With one switch, turn on Auto Scan in Settings. The highlight moves by itself and Enter chooses. Space pauses and restarts the scan.','A blank stop comes between the last choice and the first, so nothing is chosen by accident.']],
+ ['Controls',[]],
  ['The game',['You manage a Football League club in the 1990–91 season. Pick eleven players to fit your formation, set your tactics, then watch or simulate each match. Matches are told in words, and the pitch appears for key moments; Match pictures in Settings changes which.','Win to climb the table and finish in the promotion places to go up. Buy, sell and renew players, and keep within your budget.','The club office is your home screen; every screen has a Back choice. The game saves as you play.']],
 ];
 function showHowTo(page=0,turned=false){
  showScreen('s-howto');
- const [title,paras]=HOW_TO[page];
+ const [title,body]=HOW_TO[page];
+ const paras=page===0?[scanPrefs.mode==='auto'?'The highlight moves by itself. Wait for the choice you want, then press your switch.':'Use the Next switch to move the highlight and the Select switch to choose. Hold Next to move backwards.','A blank stop comes between the last choice and the first, so nothing is chosen by accident.']:body;
  const box=document.getElementById('ht-content');
  box.innerHTML=`<h3 class="panel-title">${esc(title)} · page ${page+1} of ${HOW_TO.length}</h3>`+paras.map(t=>`<p>${esc(t)}</p>`).join('');
  const el=document.getElementById('ht-btns');el.replaceChildren();
