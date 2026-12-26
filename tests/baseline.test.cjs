@@ -35,7 +35,7 @@ test('match timeline agrees with final score',()=>{const g=game();assert.equal(g
 test('result updates both teams and advances matchday',()=>{const g=game();assert.equal(g("ST=freshState(DIVS[4][0]); const opp=getOpp(); applyResult(2,1,opp); ST.matchDay===1 && ST.currentOpponent===null && ST.leagueTable.find(t=>t.name===ST.teamName).pts===3 && ST.leagueTable.find(t=>t.name===opp.name).a===2 && ST.leagueTable.every(t=>t.p===1)"),true);});
 test('listed in the switch hub only; Benny flag stays off until his hub lists it',()=>{const m=JSON.parse(fs.readFileSync('hub.config.json','utf8').replace(/^\uFEFF/,''));assert.equal(m.hubs.switch,true);assert.equal(m.hubs.benny,false);assert.equal(m.profileSaves,1);});
 
-test('manual scan begins neutral, wraps through neutral and selects only highlighted items',()=>{const g=game();assert.equal(g("scanPrefs.speech=false; let clicks=0; const el={classList:{contains:()=>false,remove(){},toggle(){}},dataset:{speak:'Test'},click(){clicks++}}; startScan([el]); scanSelect(); clicks===0 && scanIdx===-1"),true);assert.equal(g("scanAdvance(); scanSelect(); clicks===1 && scanIdx===0"),true);assert.equal(g("scanAdvance(); scanIdx===-1"),true);});
+test('manual scan begins neutral, wraps through neutral and selects only highlighted items',()=>{const g=game();assert.equal(g("scanPrefs.mode='manual';scanPrefs.speech=false; let clicks=0; const el={classList:{contains:()=>false,remove(){},toggle(){}},dataset:{speak:'Test'},click(){clicks++}}; startScan([el]); scanSelect(); clicks===0 && scanIdx===-1"),true);assert.equal(g("scanAdvance(); scanSelect(); clicks===1 && scanIdx===0"),true);assert.equal(g("scanAdvance(); scanIdx===-1"),true);});
 test('auto parking and resume do not activate choices',()=>{const g=game();assert.equal(g("scanPrefs.mode='auto';scanPrefs.parking='auto';scanPrefs.parkLoops=1;scanPrefs.speech=false;scanItems=[{classList:{toggle(){}},dataset:{speak:'Test'}}];scanIdx=0;scanAdvance();parked && scanIdx===-1"),true);});
 
 test('recovered archive contains all 1700 source records, including excluded Colchester',()=>{const g=game(true);assert.equal(g('Object.keys(SQUAD_TEMPLATES).length'),85);assert.equal(g('Object.values(SQUAD_TEMPLATES).flat().length'),1700);assert.equal(g('SQUAD_TEMPLATES.Arsenal[0].name'),'David Seaman');assert.equal(g("Object.values(DIVS).flat().filter(t=>!SQUAD_TEMPLATES[t]).length"),8);});
@@ -898,7 +898,7 @@ const labels=d=>d.screen().buttons().map(b=>b.textContent);
 test('hub shape: the main menu offers play, How to Play, Settings and Exit Game',()=>{
  const d=game({dom:true});d('showStart()');assert.deepEqual(labels(d),['New game','How to Play','Settings','Exit Game']);
  d("ST=freshState('Walsall');save();showStart()");assert.deepEqual(labels(d),['New game','Continue','How to Play','Settings','Exit Game']);
- d.press('How to Play');assert.match(d.screen().text(),/Controls · page 1 of 2/);assert.match(d.said.at(-1),/^Controls\. Use the Next switch.*Select switch/);assert.doesNotMatch(d.said.at(-1),/\b(Space|Enter)\b/);
+ d("scanPrefs.mode='manual';showStart()");d.press('How to Play');assert.match(d.screen().text(),/Controls · page 1 of 2/);assert.match(d.said.at(-1),/^Controls\. Use the Next switch.*Select switch/);assert.doesNotMatch(d.said.at(-1),/\b(Space|Enter)\b/);
  d.press('Next page: The game');assert.match(d.screen().text(),/The game · page 2 of 2/);d.press('Back');assert.equal(d.screen().id,'s-start');
  d("scanPrefs.mode='auto';showStart()");d.press('How to Play');assert.match(d.said.at(-1),/press your switch/);assert.doesNotMatch(d.said.at(-1),/Next switch|Select switch|\b(Space|Enter)\b/);d.press('Back');
  d.press('Exit Game');assert.equal(d.screen().id,'s-bye','standalone Exit Game closes to a saved message');d.press('Back to main menu');assert.equal(d.screen().id,'s-start');
@@ -907,12 +907,12 @@ test('hub shape: Settings follow the standard order, label Auto Scan by switches
  const d=game({dom:true});d("ST=freshState('Walsall');save();showSettings(showStart)");
  const order=labels(d).map(l=>l.split(':')[0]);
  assert.deepEqual(order,['Text to speech','Voice','Contrast','Text size','Match pictures','Auto scan','Scan speed','Reset progress','Back']);
- assert.ok(d.screen().button('Auto scan: Off — Two Switches'));
+ assert.ok(d.screen().button('Auto scan: On — One Switch'),'first run defaults to auto scan');
  d("scanIdx=scanItems.findIndex(b=>b.textContent.startsWith('Auto scan'));scanSelect()");
- assert.equal(d("scanItems[scanIdx].textContent"),'Auto scan: On — One Switch','the changed setting stays highlighted');
- assert.match(d.said.at(-1),/^Auto scan on\. One switch\./);
+ assert.equal(d("scanItems[scanIdx].textContent"),'Auto scan: Off — Two Switches','the changed setting stays highlighted');
+ assert.match(d.said.at(-1),/^Auto scan off\. Two switches\./);
  d.press('Scan speed: 2 seconds');assert.ok(d.screen().button('Scan speed: 3 seconds'));
- assert.deepEqual([JSON.parse(d("gameStore.getItem('fm-scan-prefs')")).mode,JSON.parse(d("gameStore.getItem('fm-scan-prefs')")).interval],['auto',3000]);
+ assert.deepEqual([JSON.parse(d("gameStore.getItem('fm-scan-prefs')")).mode,JSON.parse(d("gameStore.getItem('fm-scan-prefs')")).interval],['manual',3000]);
  d.press('Text to speech: On');assert.ok(d.screen().button('Text to speech: Off'));
  d.press('Back');assert.equal(d.screen().id,'s-start');
 });
@@ -952,7 +952,7 @@ test('hub shape: one-way doors ask first, with the safe choice first',()=>{
  d.press('Stay on the season review');assert.ok(d.screen().button('Start season 2'));assert.equal(d('ST.season'),1);
 });
 test('switch input: choices act on release, the blank stop is inert, held Space goes back, and the brake freezes on press',()=>{
- const d=game({dom:true});d("showStart();scanPrefs.filter=0");
+ const d=game({dom:true});d("scanPrefs.mode='manual';showStart();scanPrefs.filter=0");
  const key=(code,type)=>d.doc.listeners[type].forEach(f=>f({code,preventDefault(){}}));
  const tap=code=>{key(code,'keydown');key(code,'keyup');};
  key('Space','keydown');assert.equal(d('scanIdx'),-1,'nothing moves until release');key('Space','keyup');assert.equal(d('scanItems[scanIdx].textContent'),'New game');
