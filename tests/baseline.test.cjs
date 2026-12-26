@@ -952,7 +952,7 @@ test('hub shape: one-way doors ask first, with the safe choice first',()=>{
  d.press('Stay on the season review');assert.ok(d.screen().button('Start season 2'));assert.equal(d('ST.season'),1);
 });
 test('switch input: choices act on release, the blank stop is inert, held Space goes back, and the brake freezes on press',()=>{
- const d=game({dom:true});d("showStart();scanPrefs.filter=0");
+ const d=game({dom:true});d("scanPrefs.mode='manual';showStart();scanPrefs.filter=0");
  const key=(code,type)=>d.doc.listeners[type].forEach(f=>f({code,preventDefault(){}}));
  const tap=code=>{key(code,'keydown');key(code,'keyup');};
  key('Space','keydown');assert.equal(d('scanIdx'),-1,'nothing moves until release');key('Space','keyup');assert.equal(d('scanItems[scanIdx].textContent'),'New game');
