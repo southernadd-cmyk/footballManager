@@ -794,7 +794,7 @@ const gameStore={
 let scanItems = [], scanIdx = -1, inMatch = false, onMatchKey = null;
 let scanTimer = null, parked = false, braked = false, loops = 0, speaking = false, speechToken = 0;
 const lastPress = {Space:-Infinity, Enter:-Infinity};
-const scanPrefs = {mode:'manual', interval:2000, brake:true, parking:'off', parkLoops:2, filter:150, speech:true, wait:true};
+const scanPrefs = {mode:'auto', interval:2000, brake:true, parking:'off', parkLoops:2, filter:150, speech:true, wait:true};
 try { Object.assign(scanPrefs, JSON.parse(gameStore.getItem('fm-scan-prefs') || '{}')); } catch (_) {}
 // Display modes (docs/WCAG-2-2-AA.md): high contrast follows the system's "more contrast" setting until
 // the player chooses; larger text is the player's choice.
