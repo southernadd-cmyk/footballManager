@@ -81,13 +81,14 @@ test('NFR06 commentary waits for speech, drops stale lines, lets goals interrupt
  v.offer('late',3,600);v.tick(6000);mark='0:3';v.tick(6100);assert.equal(said.length,2);
  busy=true;v.offer('goal',6,7000);assert.equal(said.at(-1),'goal');
 });
-test('US19 preferences validate, persist and default to still pictures for reduced motion, with key-moment highlights',()=>{
+test('US19 preferences validate, persist and default to still pictures for reduced motion, with whole-match pictures',()=>{
  const g=load(),store={v:null,getItem(){return this.v;},setItem(_,v){this.v=v;}};
- assert.deepEqual(plain(g('(s,r)=>loadMatchPrefs(s,r)')(store,true)),{speed:'standard',view:'still',highlights:'key'});
+ assert.deepEqual(plain(g('(s,r)=>loadMatchPrefs(s,r)')(store,true)),{speed:'standard',view:'still',highlights:'all'});
  g('(s,p)=>saveMatchPrefs(s,p)')(store,{speed:'fast',view:'text',highlights:'goals'});
  assert.deepEqual(plain(g('(s,r)=>loadMatchPrefs(s,r)')(store,true)),{speed:'fast',view:'text',highlights:'goals'});
- store.v='{"speed":"constructor","view":9,"highlights":"toString"}';assert.deepEqual(plain(g('(s)=>loadMatchPrefs(s)')(store)),{speed:'standard',view:'whole',highlights:'key'});
- store.v='{"speed":"fast","view":"whole"}';assert.equal(g('(s)=>loadMatchPrefs(s)')(store).highlights,'key','an older saved view gets the new default');
+ store.v='{"speed":"constructor","view":9,"highlights":"toString"}';assert.deepEqual(plain(g('(s)=>loadMatchPrefs(s)')(store)),{speed:'standard',view:'whole',highlights:'all'});
+ store.v='{"speed":"fast","view":"whole","highlights":"key"}';assert.equal(g('(s)=>loadMatchPrefs(s)')(store).highlights,'key','an explicit highlight preference is honoured');
+ store.v='{"speed":"fast","view":"whole"}';assert.equal(g('(s)=>loadMatchPrefs(s)')(store).highlights,'all','an older saved view gets the new default');
 });
 test('match clock shows stoppage time',()=>{
  const c=load()('matchClock');assert.equal(c(65,1),'1:05');assert.equal(c(2700,1),'45:00');assert.equal(c(2701,1),'45+1');assert.equal(c(2700,2),'45:00');assert.equal(c(2780,2),'46:20');assert.equal(c(5480,2),'90+2');

@@ -80,6 +80,37 @@ test('penalties count as shots, and the summary gives shots, corners and possess
  const restored=g('(f)=>spatialPlayback("home",f,true,{home:"Liverpool",away:"Everton"})')({time:1800,period:2,score:{home:2,away:0},players:KEEPERS.players,events:[],ball:{ownerId:null}});
  assert.equal(restored.summary(),'');
 });
+test('direct free kicks are shots, whether scored, saved, blocked or missed',()=>{
+ const {w,say}=writer(load());
+ // Two open-play goals plus seven other open-play attempts previously gave 9 (2 on target).
+ for(let i=1;i<=2;i++){
+  say('shot',{actor:'h9',time:100*i});
+  say('goal',{actor:'h9',time:100*i+1,score:{home:i,away:0}});
+ }
+ for(let i=0;i<7;i++){
+  say('shot',{actor:'h7',time:300+i*4});
+  say('miss',{actor:'h7',time:301+i*4});
+ }
+ say('free_kick',{outcome:'foul',time:400});
+ say('free_kick',{actor:'h8',outcome:'indirect_free_kick',time:401});
+ const kick=say('free_kick',{actor:'h8',outcome:'direct_free_kick',time:500});
+ assert.equal(kick.priority,3);assert.match(kick.text,/Barnes.*free kick/);
+ say('goal',{actor:'h8',outcome:'direct_free_kick_goal',time:501,score:{home:3,away:0}});
+ assert.match(w.summary(),/Liverpool 10 \(3 on target\), Everton 0 \(0 on target\)/);
+ for(const kind of ['save','miss','blocked_shot']){
+  say('free_kick',{actor:'a9',side:'away',outcome:'direct_free_kick',time:600});
+  say(kind,{actor:kind==='save'?'h1':kind==='miss'?'a9':'h5',side:kind==='miss'?'away':'home',time:601});
+ }
+ assert.match(w.summary(),/Everton 3 \(1 on target\)/);
+});
+test('the engine penalty save and rebound outcome names are narrated as saves, and goals are not double-counted',()=>{
+ const {w,say}=writer(load());
+ for(const outcome of ['save','save_rebound'])assert.match(say('penalty',{actor:'h9',outcome}).text,/saved!/);
+ assert.match(say('penalty',{actor:'h9',outcome:'miss'}).text,/missed!/);
+ say('penalty',{actor:'h9',outcome:'goal',score:{home:1,away:0}});
+ say('goal',{actor:'h9',outcome:'penalty_goal',score:{home:1,away:0}});
+ assert.match(w.summary(),/Liverpool 4 \(3 on target\)/);
+});
 test('the bridge hands the writer\'s lines to the presentation, said in whole minutes',()=>{
  const g=load(),frame=(time,events,score={home:0,away:0})=>({time,period:1,phase:'open_play',score,ball:{x:.5,y:.5,ownerId:null},players:[...KEEPERS.players,{id:'h9',side:'home',name:'Rush',role:'ST',x:.8,y:.5},{id:'a5',side:'away',name:'Ratcliffe',role:'CB',x:.85,y:.5}],events});
  const ev=(kind,time,side,actorId,o={})=>({kind,time,side,actorId,targetId:null,position:{x:.9,y:.5},score:{home:0,away:0},outcome:null,...o});

@@ -9,7 +9,7 @@ const HIGHLIGHT_SPEED=1,CHANCE_SPEED=2.5,REPLAY_SPEED=2,BUFFER_SECONDS=64,STEP_T
 
 function loadMatchPrefs(storage,reducedMotion=false){
  // Text commentary with pictures for key moments is the default; All is the full engine view.
- const prefs={speed:'standard',view:reducedMotion?'still':'whole',highlights:'key'};
+ const prefs={speed:'standard',view:reducedMotion?'still':'whole',highlights:'all'};
  try{const saved=JSON.parse(storage.getItem('fm-match-view')||'{}');if(Object.hasOwn(MATCH_SPEEDS,saved.speed))prefs.speed=saved.speed;if(Object.hasOwn(MATCH_VIEWS,saved.view))prefs.view=saved.view;if(Object.hasOwn(MATCH_HIGHLIGHTS,saved.highlights))prefs.highlights=saved.highlights;}catch(_){}
  return prefs;
 }

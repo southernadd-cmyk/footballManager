@@ -1,5 +1,10 @@
 // Targeted tests against pinned, patched engine in both directions.
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const commentary=vm.createContext({});
+vm.runInContext(readFileSync('../fm-commentary.js','utf8'),commentary);
+const writer=vm.runInContext('commentaryWriter',commentary);
 import {Position} from './enums/Position.ts';
 import {SpatialSession} from './spatial-adapter.ts';
 for(const period of [1,2])for(const side of ['home','away']){
@@ -52,5 +57,18 @@ for(const period of [1,2])for(const side of ['home','away']){
  assert.equal(scored[0].type,'goal');assert.ok(Math.abs(scored[0].position.y-37.1)<0.01);
  keeper.onPitch=false;assert.equal(e.goalkeeperFor(keeper.side),null,'no ghost saves from inactive keeper');
  keeper.onPitch=true;
+ // The real engine has no ordinary shot event for a direct free kick. Ensure its
+ // emitted kick + goal produce one attempt and one shot on target, in either direction.
+ place(shooter,86,34);place(keeper,103,34);
+ e.state.restart={teamSide:side,position:{x:shooter.x,y:34},freeKickKind:'direct'};
+ e.state.ball.owner=shooter;e.state.ball.x=shooter.x;e.state.ball.y=34;e.random=()=>0.1;
+ const kick=e.executeFreeKick();
+ assert.equal(kick.type,'free_kick');assert.equal(kick.outcome,'direct_free_kick');
+ e.state.ball.x=x(106);e.state.ball.y=34;e.state.ball.velocity={x:d*30,y:0};e.random=()=>0.999;
+ const result=e.detectShotOutcome(e.state.activeBallAction);
+ assert.equal(result[0].type,'goal');assert.equal(result[0].outcome,'direct_free_kick_goal');
+ const w=writer({home:'Home',away:'Away'});
+ for(const ev of [kick,...result])w.describe({kind:ev.type,time:ev.time,side:ev.teamSide,actorId:ev.playerId,targetId:ev.secondaryPlayerId,position:{x:ev.position.x/105,y:ev.position.y/68},score:ev.score,outcome:ev.outcome},(id:any)=>id,()=>side);
+ assert.equal(w.stats[side].shots,1);assert.equal(w.stats[side].onTarget,1);
 }
 console.log('Keeper angles, goal-line dribble cap, finishing, save/handling attributes, continuous shot blocks and line-crossing geometry passed in both directions');

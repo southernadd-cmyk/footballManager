@@ -102,6 +102,8 @@ function commentaryWriter(teams={home:'Home',away:'Away'}){
     if(e.outcome==='goal_line'){s.corners++;return {text:pick(['Corner to '+team+'.',team+' win a corner.','It\'s turned behind for '+(/^[AEIOU]/i.test(team)?'an ':'a ')+team+' corner.'],e),priority:2};}
     delivery={kind:'corner',side,time:t,actor:e.actorId};return {text:a+' takes the corner'+(CORNER_TAKES[e.outcome]?' '+CORNER_TAKES[e.outcome]:'')+'.',priority:0};
    case 'free_kick':
+    // The engine emits a direct restart shot as a free kick, not a second shot event.
+    if(e.outcome==='direct_free_kick'){s.shots++;shot={id:e.actorId,side,d:yards(e.position,side),time:t,headed:false,p:null,setPiece:'free kick'};return {text:a+' strikes the free kick!',priority:3};}
     if(e.outcome==='indirect_free_kick'){delivery={kind:'free kick',side,time:t,actor:e.actorId};return {text:a+' takes the free kick.',priority:0};}
     return {text:'Free kick to '+team+'.',priority:0};// said with the foul or offside it follows
    case 'foul':{s.fouls++;const d=yards(e.position,other(side)),danger=d!==null&&d<=30;
@@ -116,7 +118,7 @@ function commentaryWriter(teams={home:'Home',away:'Away'}){
    case 'penalty':
     if(e.outcome==='penalty_foul')return {text:'Penalty to '+team+'!',priority:5};
     s.shots++;if(e.outcome!=='miss')s.onTarget++;shot=null;
-    if(e.outcome==='goal')return {text:a+' steps up to take the penalty.',priority:0};return {text:a+'\'s penalty is '+(e.outcome==='saved'?'saved!':'missed!'),priority:4};
+    if(e.outcome==='goal')return {text:a+' steps up to take the penalty.',priority:0};return {text:a+'\'s penalty is '+(['saved','save','save_rebound'].includes(e.outcome)?'saved!':'missed!'),priority:4};
    case 'shot':{
     s.shots++;const d=yards(e.position,side),p=lastPass[side]&&lastPass[side].to===e.actorId&&t-lastPass[side].time<8?name(lastPass[side].from):null;
     const setPiece=delivery&&delivery.side===side&&t-delivery.time<8?delivery.kind:null,headed=aerial&&aerial.id===e.actorId&&t-aerial.time<3;
@@ -224,7 +226,8 @@ function commentaryWriter(teams={home:'Home',away:'Away'}){
     :gap>0?['{T} kick off, still in front.','{T} restart, still a goal up.']:gap<-1?['{T} kick off. A long way back now.','{T} restart. A mountain to climb.']
     :['{T} restart, a goal down.','{T} kick off, needing a reply.'],e,v);
   }
-  if(CHANCES.includes(kind)){if(kind==='goal')G.afterGoal=true;G.node=kind==='shot'?'chance':'restart';G.side=null;return null;}
+  const attempt=kind==='shot'||(kind==='free_kick'&&e.outcome==='direct_free_kick');
+  if(attempt||CHANCES.includes(kind)){if(kind==='goal')G.afterGoal=true;G.node=attempt?'chance':'restart';G.side=null;return null;}
   if(STOPS.includes(kind)){G.node='restart';G.side=kind==='free_kick'||kind==='throw_in'||kind==='goal_kick'?side:null;return null;}
   if(kind==='second_ball'||kind==='aerial_duel'||kind==='challenge'){if(kind==='second_ball'){G.node='contest';G.side=null;}return null;}
   if(!side)return null;
@@ -256,12 +259,13 @@ function commentaryWriter(teams={home:'Home',away:'Away'}){
  // Callbacks to what has happened before: said with the event, only when the count is known.
  function callback(e,out,name){
   const id=e.actorId,count=(map,k)=>{const n=(map.get(k)||0)+1;map.set(k,n);return n;},side=e.side,t=e.time||0;
-  if(e.kind==='shot'||(e.kind==='penalty'&&e.outcome!=='penalty_foul')){G.lastAttempt=t;ledger.attempts[side]?.push(t);}
+  const attempt=e.kind==='shot'||(e.kind==='free_kick'&&e.outcome==='direct_free_kick');
+  if(attempt||(e.kind==='penalty'&&e.outcome!=='penalty_foul')){G.lastAttempt=t;ledger.attempts[side]?.push(t);}
   if(e.kind==='corner'&&e.outcome==='goal_line'){G.lastAttempt=t;ledger.attempts[side]?.push(t);}
   if(e.kind==='yellow_card')ledger.booked.add(id);
   if(G.resumed)return out;
   let add='';
-  if(e.kind==='shot'){const n=count(ledger.shots,id);if(n===3||n===5)add=' His '+ORDINAL[n]+' shot of the match.';}
+  if(attempt){const n=count(ledger.shots,id);if(n===3||n===5)add=' His '+ORDINAL[n]+' shot of the match.';}
   else if(e.kind==='save'){const n=count(ledger.saves,id);if(n===3||n===5||n===7)add=' That\'s his '+ORDINAL[n]+' save.';}
   else if(e.kind==='corner'&&e.outcome==='goal_line'){const n=stats[side].corners;if(n===5||n===10)add=' Their '+ORDINAL[n]+' of the match.';}
   else if(e.kind==='foul'){const n=count(ledger.fouls,id);if(ledger.booked.has(id))add=' And he\'s already booked!';else if(n===2)add=' His second foul.';else if(n===3||n===5)add=' He\'s living dangerously.';}
