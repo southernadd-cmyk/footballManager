@@ -928,7 +928,7 @@ test('match highlights: Match pictures in Settings cycles Goals, Key moments, Mo
  assert.deepEqual(seen,['Goals','Key moments','Most moments','All']);
  d.press('Match pictures: All');
  assert.deepEqual(JSON.parse(d("gameStore.getItem('fm-match-view')")),{speed:'fast',view:'follow',highlights:'goals'},'speed and view are kept');
- assert.match(d.said.at(-1),/pictures for goals only/);
+ assert.match(d.said.at(-1),/pitch appears for goals\./);
 });
 test('hub shape: Reset Progress arms on the first choice and deletes only on a second',()=>{
  const d=game({dom:true});d("ST=freshState('Walsall');save();showSettings(showStart)");
