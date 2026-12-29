@@ -1300,7 +1300,7 @@ function matchNews(myG,oppG,opp,cup,before){
  items.push((myG>oppG?me+' beat '+opp.name+' '+myG+'–'+oppG+' '+venue:myG<oppG?me+' lose '+myG+'–'+oppG+' '+venue+' to '+opp.name:me+' draw '+myG+'–'+oppG+' '+venue+' with '+opp.name)+pens+'.'+scorers);
  if(!opp.competition){
   const order=leagueOrder(ST.leagueTable),pos=order.findIndex(t=>t.name===me)+1,top=order[0];
-  items.push((pos<before.pos?'Up to ':pos>before.pos?'Down to ':'Still ')+ordinalPos(pos)+' in Division '+ST.division+(pos!==before.pos?', from '+ordinalPos(before.pos):'')+'. '+(top.name===me?me+' are top.':'Top: '+top.name+', '+top.pts+' points.'));
+  items.push((pos<before.pos?'Up to ':pos>before.pos&&myG>oppG?'Despite the win, the full round leaves you ':pos>before.pos?'Down to ':'Still ')+ordinalPos(pos)+' in Division '+ST.division+(pos!==before.pos?', from '+ordinalPos(before.pos):'')+'. '+(top.name===me?me+' are top.':'Top: '+top.name+', '+top.pts+' points.'));
   const others=(ST.roundScores?.scores||[]).filter(([h,a])=>h!==me&&a!==me).sort((x,y)=>Math.abs(y[2]-y[3])-Math.abs(x[2]-x[3])||(y[2]+y[3])-(x[2]+x[3]));
   if(others.length&&Math.abs(others[0][2]-others[0][3])>=3){const [h,a,hg,ag]=others[0];items.push('Around the division: '+h+' '+hg+'–'+ag+' '+a+'.');}
  }else{
@@ -1597,6 +1597,13 @@ function showSquad(fromHub) {
 
     const roleLabel = { GK:'Goalkeepers', D: 'Defenders', M: 'Midfielders', A: 'Attackers' };
     const allCards = [];let keepCard=null;
+    const confirmBtn = btn('Confirm squad', () => {
+      if (!validSquad()) { speak('Select 11 fit players matching the chosen formation'); return; }
+      showPreMatch();
+    }, validSquad() ? '' : 'disabled');
+    // The default eleven is usually ready. Put confirmation first in both
+    // DOM and scan order without moving focus away from a player being edited.
+    if(validSquad()){actionsEl.appendChild(confirmBtn);allCards.push(confirmBtn);}
 
     page=Math.max(0,Math.min(page,roles.length-1));
     const pageRole=roles[page],inRole=ST.players.filter(p=>p.role===pageRole);
@@ -1644,11 +1651,6 @@ function showSquad(fromHub) {
         playersEl.appendChild(card);
     });
 
-    const confirmBtn = btn('Confirm squad', () => {
-      if (!validSquad()) { speak('Select 11 fit players matching the chosen formation'); return; }
-      showPreMatch();
-    }, validSquad() ? '' : 'disabled');
-
     const backBtn = btn('Back to club', () => showHub());
 
     const nav=(label,action)=>{const b=btn(label,action);actionsEl.appendChild(b);allCards.push(b);};
@@ -1662,15 +1664,19 @@ function showSquad(fromHub) {
     const autoBtn=btn('Auto pick starting eleven',()=>{if(!pickFormation(ST.players,ST.formation)){speak('Not enough fit players for this formation. Choose another formation.');return;}render();});
     actionsEl.appendChild(autoBtn);
     allCards.push(autoBtn);
-    actionsEl.appendChild(confirmBtn);
+    if(!validSquad()){actionsEl.appendChild(confirmBtn);allCards.push(confirmBtn);}
     actionsEl.appendChild(backBtn);
 
-    allCards.push(confirmBtn);
     allCards.push(backBtn);
     const say=chosen&&`${chosen.name} ${chosen.selected?'selected':'removed'}. ${selCount()} of 11 picked`+(validSquad()?'. Squad ready to confirm':'');
     // Too tall for the window: show fewer of this position per part and draw again.
     const root=typeof document!=='undefined'&&document.documentElement;
     if(root&&typeof root.scrollHeight==='number'&&typeof window!=='undefined'&&root.scrollHeight>window.innerHeight&&size>1){fit[pageRole]=size-1;render(chosen);return;}
+    // After a player edit, the next step should confirm a complete eleven.
+    if(keepCard&&allCards[0]===confirmBtn){
+      allCards.shift();
+      allCards.splice(allCards.indexOf(keepCard)+1,0,confirmBtn);
+    }
     startScan(allCards,keepCard,say);
   }
 
