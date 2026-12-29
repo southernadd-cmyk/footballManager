@@ -1,13 +1,13 @@
 # Match highlights
 
-The graphical match ("Play match") is now told in text commentary, and the pitch picture appears only for highlights. **Match pictures** sets which moments count as highlights. It's a game option in Settings, after Text size, and it's also in the match's own Match options as **Pictures**.
+The graphical match ("Play match") is told in text commentary alongside pitch pictures for the whole match by default. You can choose pictures only for highlights. **Match pictures** sets which moments count as highlights. It's a game option in Settings, after Text size, and it's also in the match's own Match options as **Pictures**.
 
 | Level | The pitch appears for |
 |---|---|
 | **Goals** | goals, including scored penalties |
-| **Key moments** *(the default)* | goals, plus saves (shots on target), penalties (the award and the kick) and red cards |
+| **Key moments** | goals, plus saves (shots on target), penalties (the award and the kick) and red cards |
 | **Most moments** | key moments, plus every shot (missed and blocked as well), corner deliveries, and fouls and free kicks within about 30 yards of goal |
-| **All** | the whole match: the full engine view, as before |
+| **All** *(the default)* | the whole match: the full engine view, as before |
 
 **Not highlights at any level below All:** passes, possession, winning a corner (the delivery is shown), fouls and free kicks further out, offsides, yellow cards, injuries and substitutions. They're still in the commentary.
 
@@ -24,7 +24,7 @@ The rankings are `highlightRank` in `fm-match-timeline.js`. The presentation (`f
 
 ## Saving
 
-The level is saved with speed and view in the `fm-match-view` record (`STORE_RECORDS`), as `highlights: 'goals' | 'key' | 'most' | 'all'`. A saved view without a level, or with an unknown one, gets Key moments. A match saved where it stands resumes with the current level.
+The level is saved with speed and view in the `fm-match-view` record (`STORE_RECORDS`), as `highlights: 'goals' | 'key' | 'most' | 'all'`. A saved view without a level, or with an unknown one, gets All. A match saved where it stands resumes with the current level.
 
 ## Access
 

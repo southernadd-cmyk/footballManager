@@ -918,17 +918,17 @@ test('hub shape: Settings follow the standard order, label Auto Scan by switches
 });
 test('match highlights: Match pictures in Settings cycles Goals, Key moments, Most, All, keeps the highlight and saves with the match view',()=>{
  const d=game({dom:true});d("gameStore.setItem('fm-match-view',JSON.stringify({speed:'fast',view:'follow'}));showSettings(showStart)");
- assert.ok(d.screen().button('Match pictures: Key moments'),'key moments is the default');
+ assert.ok(d.screen().button('Match pictures: All'),'whole-match pictures are the default');
  const seen=[];
  for(let i=0;i<4;i++){
   d("scanIdx=scanItems.findIndex(b=>b.textContent.startsWith('Match pictures'));scanSelect()");
   const label=d("scanItems[scanIdx].textContent");assert.match(label,/^Match pictures: /,'the changed setting stays highlighted');seen.push(label.split(': ')[1]);
   assert.match(d.said.at(-1),/^Match pictures: /);
  }
- assert.deepEqual(seen,['Most moments','All','Goals','Key moments']);
- d.press('Match pictures: Key moments');
- assert.deepEqual(JSON.parse(d("gameStore.getItem('fm-match-view')")),{speed:'fast',view:'follow',highlights:'most'},'speed and view are kept');
- assert.match(d.said.at(-1),/every shot, corners and free kicks near goal/);
+ assert.deepEqual(seen,['Goals','Key moments','Most moments','All']);
+ d.press('Match pictures: All');
+ assert.deepEqual(JSON.parse(d("gameStore.getItem('fm-match-view')")),{speed:'fast',view:'follow',highlights:'goals'},'speed and view are kept');
+ assert.match(d.said.at(-1),/pitch appears for goals\./);
 });
 test('hub shape: Reset Progress arms on the first choice and deletes only on a second',()=>{
  const d=game({dom:true});d("ST=freshState('Walsall');save();showSettings(showStart)");
