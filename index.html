@@ -1902,9 +1902,21 @@ function showSpatialPreview(opp,career=false,resume=null){
  // through noteEvent, so cards, injuries and the score reach the career exactly as if watched.
  function simulateChoice(){return career?[['Simulate to full time',confirmSimulate]]:[];}
  function confirmSimulate(){
-  const wasPaused=paused;paused=true;schedule();
-  status('Simulate the rest of the match? You cannot make substitutions or change mentality after this.');
-  controls([['Yes, simulate to full time',simulateRest],['Back to match',()=>{if(gate!=='running')return boundary();paused=wasPaused;playControls();schedule();}]]);
+  if(busy||closed||gate==='ended')return;
+  const wasPaused=paused,commentary=latest;
+  paused=true;schedule();
+  const warning=ST.teamName+' '+scores.myG+' – '+scores.oppG+' '+opp.name+'. Simulate to full time? No more substitutions or changes of mentality.';
+  status(warning);
+  // New choices start neutral; the first stop is safe. Detached handlers cannot
+  // commit after Back, a new menu, or a deliberate confirmation.
+  const active=()=>!closed&&ctrl.contains(cancel);
+  const back=()=>{
+   if(!active())return;
+   if(gate!=='running')return boundary();
+   paused=wasPaused;playControls();status(commentary);schedule();
+  };
+  const [cancel]=controls([['Back to match',back],['Repeat warning',()=>{if(active())speak(warning);}],
+   ['Yes, simulate to full time',()=>{if(active())return simulateRest();}]]);
  }
  async function resumeGate(){
   const opts=await send('substitutions',{side:ownSide});await send('resume',{mentality,side:ownSide});

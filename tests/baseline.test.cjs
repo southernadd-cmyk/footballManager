@@ -227,7 +227,7 @@ test('A career match cannot be abandoned: it can be simulated to full time inste
  assert.ok(!html.includes('Abandon match'),'no abandon option');
  assert.match(html,/const exitChoice=\(\)=>career\?\[\]:\[\['Exit experimental preview',leave\]\]/,'only the research preview can be left');
  assert.match(html,/function simulateChoice\(\)\{return career\?\[\['Simulate to full time',confirmSimulate\]\]:\[\];\}/);
- assert.ok(html.includes("['Yes, simulate to full time',simulateRest]"),'asks before simulating');
+ assert.ok(html.includes("['Back to match',back],['Repeat warning'"),'safe choice precedes explicit simulation');
  assert.ok(html.includes('const rest=await view.finish();'),'events already fetched but not shown are counted');
  assert.ok(html.includes('for(const f of r.frames)bridge.consume(f).forEach(noteEvent);'),'simulated events reach the career like watched ones');
  assert.ok(html.includes("onScore:noteEvent,"),'watched and simulated events share one path');
@@ -976,3 +976,53 @@ test('hub shape: the hub\'s display settings are the starting point inside the h
  assert.equal(d("window.parent={};localStorage.setItem('switch-hub-v1',JSON.stringify({highContrast:true,largeText:true,reducedMotion:true,highlight:'pink'}));applyDisplay();document.documentElement.className"),'hc large-text reduced-motion');
  assert.equal(d("displayPrefs.contrast=false;applyDisplay();document.documentElement.classList.contains('hc')"),false,'a choice made in the game wins');
 });
+test('simulation review cancels safely, repeats details and ignores detached confirmation buttons',async()=>{
+ for(const paused of [false,true])for(const stoppage of ['running','halftime','substitution']){
+  const g=game({dom:true});
+  g(`ST=freshState('Exeter');scanPrefs.mode='manual';scanPrefs.speech=false;
+   globalThis.Worker=function(){};
+   globalThis.ResizeObserver=function(){this.observe=()=>{};this.disconnect=()=>{};};
+   globalThis.loadMatchPrefs=()=>({view:'text',highlights:'all',speed:'standard'});
+   globalThis.matchClock=()=> '0:00';
+   globalThis.calls={finish:0,play:0,pause:0,closed:0};
+   globalThis.spatialWorkerClient=()=>({request:async(type)=>type==='init'?{score:{home:0,away:0}}:type==='replay'?{total:0,gate:'running',frame:{score:{home:0,away:0}}}:{forced:[]},close(){calls.closed++;}});
+   globalThis.spatialPlayback=()=>({initial:[],consume:()=>[],summary:()=>''});
+   globalThis.matchPresentation=o=>{globalThis.presentation=o;return {pictures:()=>false,resize(){},start(){},play(){calls.play++;},pause(){calls.pause++;},stop(){},finish:async()=>{calls.finish++;return {gate:'ended',commentary:[]};}};};
+   showSpatialPreview(getOpp(),true);`);
+  for(let i=0;i<10;i++)await Promise.resolve();
+  if(paused&&stoppage==='running'){
+   g('showSpatialPreview(MATCH.opp,true,MATCH)');
+   for(let i=0;i<10;i++)await Promise.resolve();
+  }
+  if(stoppage!=='running')g(`presentation.onBoundary('${stoppage}')`);
+  if(stoppage==='substitution'){
+   // Simulation is intentionally unavailable at a forced substitution.
+   assert.ok(!g.screen().buttons().some(b=>b.textContent==='Simulate to full time'));
+   continue;
+  }
+  const before=g('JSON.stringify(ST)'),saved=g('JSON.stringify(MATCH)');
+  g.press('Simulate to full time');
+  const review=g.screen().buttons();
+  assert.deepEqual(review.map(b=>b.textContent),['Back to match','Repeat warning','Yes, simulate to full time']);
+  const stale=review[2];
+  assert.equal(g('scanIdx'),-1);
+  g('scanSelect();scanSelect();');
+  assert.equal(g('calls.finish'),0,'repeated Select on a fresh menu is inert');
+  g.press('Repeat warning');assert.match(g.said.at(-1),/Exeter 0.*Simulate to full time/);
+  g.press('Back to match');stale.click();
+  assert.equal(g('calls.finish'),0,'cancel invalidates the old confirm');
+  assert.equal(g('JSON.stringify(ST)'),before);
+  assert.equal(g('JSON.stringify(MATCH)'),saved);
+  assert.match(g.doc.getElementById('s5-events').textContent,stoppage==='halftime'?/Half time/:paused?/Match restored/:/Kick off/);
+  if(stoppage==='running')assert.ok(g.screen().buttons().some(b=>b.textContent===(paused?'Resume match':'Pause match')));
+  g.press('Simulate to full time');const confirm=g.screen().button('Yes, simulate to full time');
+  confirm.click();confirm.click();
+  for(let i=0;i<10;i++)await Promise.resolve();
+  assert.equal(g('calls.finish'),1,'one deliberate confirmation finishes once');
+  assert.equal(g('ST.matchDay'),0,'result awaits the normal record-result action');
+  g.press('Continue and record result');
+  assert.equal(g('ST.matchDay'),1);
+  confirm.click();assert.equal(g('ST.matchDay'),1,'stale confirm cannot record a second result');
+ }
+});
+
