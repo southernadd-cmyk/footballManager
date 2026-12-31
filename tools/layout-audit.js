@@ -17,7 +17,7 @@
   ['settings',()=>showSettings(showStart)],['settings, reset armed',()=>{showSettings(showStart);press('Reset progress');}],
   ['how to play',()=>showHowTo()],['how to play, page 2',()=>showHowTo(1)],['game closed',()=>{const was=window.speak;exitGame();window.speak=was;}],
   ['start season confirm',()=>{showSeasonEnd();press('Start season '+(ST.season+1));}],
-  ['release confirm',()=>{showTrimPlan();const b=[...document.querySelectorAll('button')].find(x=>x.offsetParent&&/^Release these/.test(x.textContent));b?.click();}],
+  ['release confirm',()=>{showTrimPlan();const b=[...document.querySelectorAll('button')].find(x=>x.offsetParent&&/^Release (this player|these)/.test(x.textContent));b?.click();}],
   ['pick team, 12 defenders',()=>withBigSquad(()=>{showSquad(true);press('Next: Defenders');})],
   ['pick team, 12 defenders, last part',()=>withBigSquad(()=>{showSquad(true);press('Next: Defenders');for(let i=0;i<6;i++)press('More defenders');})],
  ];
