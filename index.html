@@ -2428,6 +2428,8 @@ function showTrimPlan(){
 }
 // Who makes room in a full squad for a new player of `role`: an unselected temporary academy player first,
 // then the least skilled unselected player, never the new arrival, keeping two keepers and a playable formation.
+// Preserve the career-side helper; the read-only brief and offer use the same release policy.
+function releaseCandidate(role){return transferReleaseCandidate(ST.players,ST.division,role);}
 // S8: Transfer market (FM18). A fixed shortlist each match week; clubs accept, counter or refuse bids.
 function ensureMarket(){
  const key=shortlistKey(ST.season,ST.matchDay);
@@ -2472,7 +2474,7 @@ function showOffer(id){
   const market=ensureMarket(),e=market.list.find(x=>x.id===id);if(!e){showTransfers();return;}
   const talk=market.talks[e.id],age=e.dateOfBirth?ageOn(e.dateOfBirth,seasonCutoff(ST.season)):null,wage=weeklyWage(e,ST.division);
   const before=clubFinance(ST.players,ST.division).net,after=clubFinance([...ST.players,e],ST.division).net;
-  const full=ST.players.length>=MAX_SQUAD,leaving=full?transferReleaseCandidate(ST.players,ST.division,e.role):null,payoff=leaving?releaseCost(leaving,ST.division):0;
+  const full=ST.players.length>=MAX_SQUAD,leaving=full?releaseCandidate(e.role):null,payoff=leaving?releaseCost(leaving,ST.division):0;
   const after2=leaving?clubFinance([...ST.players.filter(p=>p!==leaving),e],ST.division).net:after;
   const consequence=full?(leaving?'Squad full: signing releases '+leaving.name+', '+ROLE_NAMES[leaving.role].toLowerCase()+', skill '+leaving.skill+(payoff?', paying up his contract for '+money(payoff):', free as an academy player')+'.':'Squad full: no player can be released.'):'';
   const keepers=e.role==='GK'&&ST.players.filter(p=>p.role==='GK').length>=MAX_KEEPERS&&!(leaving&&leaving.role==='GK');
