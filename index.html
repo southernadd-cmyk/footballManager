@@ -145,6 +145,7 @@
   .sel .dot { background: var(--success); border-color: var(--success); }
 
   /* ---- Info boxes ---- */
+  .transfer-brief p{margin:4px 0;line-height:1.25;overflow-wrap:anywhere}
   .box {
     background: var(--surface);
     border: 1px solid var(--surface2);
@@ -2427,10 +2428,8 @@ function showTrimPlan(){
 }
 // Who makes room in a full squad for a new player of `role`: an unselected temporary academy player first,
 // then the least skilled unselected player, never the new arrival, keeping two keepers and a playable formation.
-function releaseCandidate(role){
- const arrival={role,id:'arrival'},squad=[...ST.players,arrival];
- return leaveOrder(squad,ST.division).filter(p=>p!==arrival).sort((a,b)=>Number(a.selected)-Number(b.selected))[0]||null;
-}
+// Preserve the career-side helper; the read-only brief and offer use the same release policy.
+function releaseCandidate(role){return transferReleaseCandidate(ST.players,ST.division,role);}
 // S8: Transfer market (FM18). A fixed shortlist each match week; clubs accept, counter or refuse bids.
 function ensureMarket(){
  const key=shortlistKey(ST.season,ST.matchDay);
@@ -2445,18 +2444,25 @@ function embargoScreen(contentEl,actEl){
  const text=embargoText();contentEl.innerHTML=`<div class="box board-warning"><p>${esc(text)}</p></div>`;actEl.replaceChildren();
  const sq=btn('Squad and contracts',()=>showContracts()),back=btn('Back to club',showHub);actEl.append(sq,back);startScan([sq,back]);speak(text);
 }
+function transferBriefLine(s){
+ const reason=s.shortage?'fills a starting gap':s.cover?'adds reserve cover':'raises available starting skill';
+ return s.entry.name+', '+ROLE_NAMES[s.entry.role].toLowerCase()+': '+reason+' ('+s.before+' available, '+s.required+' needed). '+pounds(s.cost)+' up front'+(s.payoff?' including '+pounds(s.payoff)+' to release '+s.leaving.name:'')+', '+pounds(s.wage)+' a week; weekly balance '+pounds(s.net)+' after signing.';
+}
 function showTransfers(said=null) {
   showScreen('s-transfers','Transfer Market');
   const contentEl = document.getElementById('s8-content');
   const actEl     = document.getElementById('s8-actions');
   if(ST.balance<0){embargoScreen(contentEl,actEl);return;}
   const market=ensureMarket();save();
+  const brief=transferBrief({players:ST.players,division:ST.division,balance:ST.balance,formation:ST.formation,market});
+  const briefLines=brief.map(transferBriefLine);
+  const briefNote=briefLines.length?'Transfer brief — individual options within the current balance and weekly budget: '+briefLines.join(' '):'Transfer brief — no clear squad improvement on this list meets the squad limits, balance and weekly budget.';
   contentEl.innerHTML=`<p class="page-label">Shortlist for match week ${ST.matchDay+1} · a new list after your next league match</p>
    <div class="box"><div class="row"><span class="lbl">Club balance</span><span class="val ${ST.balance>=0?'ok':'bad'}">${money(ST.balance)}</span></div><div class="row"><span class="lbl">Weekly balance</span><span class="val ${clubFinance(ST.players,ST.division).net>=0?'ok':'bad'}">${pounds(clubFinance(ST.players,ST.division).net)}</span></div></div>
-   ${market.list.length?'':'<p class="box">Every player on this week\'s list has gone. A new list comes after your next league match.</p>'}`;
+   ${market.list.length?`<div class="box transfer-brief"><strong>Transfer brief · assess each option separately</strong>${briefLines.length?briefLines.map(line=>`<p>${esc(line)}</p>`).join(''):'<p>No clear squad improvement meets the squad limits, balance and weekly budget.</p>'}</div>`:'<p class="box">Every player on this week\'s list has gone. A new list comes after your next league match.</p>'}`;
   actEl.replaceChildren();
   const items=market.list.map(e=>btn(entryLine(e),()=>showOffer(e.id)));
-  const read=btn('Read shortlist',()=>speak(market.list.length?market.list.map((e,i)=>(i+1)+'. '+entryLine(e).replaceAll(' · ',', ')).join('. ')+'.':'The shortlist is empty this week.'));
+  const read=btn('Read shortlist',()=>speak(market.list.length?briefNote+' Full shortlist. '+market.list.map((e,i)=>(i+1)+'. '+entryLine(e).replaceAll(' · ',', ')).join('. ')+'.':'The shortlist is empty this week.'));
   const back=btn('Back to club',showHub);
   actEl.append(...items,read,back);startScan([...items,read,back]);
   if(said)speak(said);

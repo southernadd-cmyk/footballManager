@@ -1026,3 +1026,29 @@ test('simulation review cancels safely, repeats details and ignores detached con
  }
 });
 
+
+
+test('transfer brief ranks up to three current market options without changing career or talks',()=>{const g=game();
+ assert.equal(g("ST=freshState('Barnsley'); const market=ensureMarket(); const before=JSON.stringify(ST); const brief=transferBrief({...ST,market}); brief.length===3&&JSON.stringify(ST)===before&&brief.every(s=>market.list.includes(s.entry)&&s.cost<=ST.balance&&s.net>=0&&s.wage===weeklyWage(s.entry,ST.division)&&(s.shortage>0||s.cover>0||s.gain>0))"),true);
+ assert.equal(g("market.talks[brief[0].entry.id]={status:'refused'};transferBrief({...ST,market}).every(s=>s.entry!==brief[0].entry)"),true);
+ assert.equal(g("ST.balance=0;transferBrief({...ST,market}).length"),0);
+ assert.equal(g("ST.balance=10000000;ST.players.forEach(p=>p.skill=20);clubFinance(ST.players,ST.division).net<0&&transferBrief({...ST,market}).length===0"),true);
+});
+test('transfer brief accounts for full-squad release costs and counter-offer price',()=>{const g=game();
+ assert.equal(g("ST=freshState('Blackburn');const market=ensureMarket();const brief=transferBrief({...ST,market});brief.length>0&&ST.players.length===MAX_SQUAD&&brief.every(s=>s.leaving===transferReleaseCandidate(ST.players,ST.division,s.entry.role)&&s.payoff===releaseCost(s.leaving,ST.division)&&s.cost===s.fee+s.payoff&&s.net===clubFinance([...ST.players.filter(p=>p!==s.leaving),s.entry],ST.division).net)"),true);
+ assert.equal(g("const target=brief[0];market.talks[target.entry.id]={status:'countered',price:ST.balance+100000};transferBrief({...ST,market}).every(s=>s.entry!==target.entry)"),true);
+});
+test('transfer brief recognises current formation selection and unavailable players',()=>{const g=game();
+ assert.equal(g("ST=freshState('Barnsley');ST.players.filter(p=>p.role==='D').slice(3).forEach(p=>p.injuryMatches=2);const market=ensureMarket();const shortlist=transferBrief({...ST,market});shortlist[0].entry.role==='D'&&shortlist[0].shortage===1&&shortlist[0].before===3&&shortlist[0].required===4"),true);
+});
+test('transfer market brief is informational and spoken by the existing Read shortlist action',()=>{const g=game({dom:true});
+ g("ST=freshState('Barnsley');showTransfers()");
+ assert.match(g.screen().text(),/Transfer brief/);
+ assert.equal(g('scanItems.length===ST.market.list.length+2'),true);
+ assert.deepEqual(g.screen().buttons().slice(-2).map(b=>b.textContent),['Read shortlist','Back to club']);
+ const list=g('JSON.stringify(ST.market)');
+ g.press('Read shortlist');
+ assert.match(g.said.at(-1),/Transfer brief.*Full shortlist/);
+ assert.equal(g('JSON.stringify(ST.market)'),list);
+ g('showTransfers()');assert.equal(g('JSON.stringify(ST.market)'),list);
+});
