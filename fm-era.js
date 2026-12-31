@@ -442,6 +442,38 @@ function marketShortlist({team,division,divisions,players,season,matchDay,squadO
  return chosen.map(({p,team:club,division:d})=>({id:p.id,name:p.name,role:p.role,skill:p.skill,...(p.dateOfBirth?{dateOfBirth:p.dateOfBirth}:{}),secondaryRoles:p.secondaryRoles||[],
   team:club,division:d,starter:!!p.selected,asking:askingPrice(p,d)}));
 }
+// Transfer brief is read-only advisory context for the existing weekly list. Ask-price (or
+// current counter-offer), any registration release, and projected weekly net must all fit.
+function transferReleaseCandidate(players,division,role){
+ const arrival={role,id:'arrival'},squad=[...players,arrival];
+ return leaveOrder(squad,division).filter(p=>p!==arrival).sort((a,b)=>Number(a.selected)-Number(b.selected))[0]||null;
+}
+function transferBrief({players,division,balance,formation,market}){
+ const needs=formationCounts(formation);
+ const available=(squad,r)=>squad.filter(p=>p.role===r&&eligiblePlayer(p));
+ const level=(squad,r)=>available(squad,r).map(p=>p.skill).sort((a,b)=>b-a).slice(0,needs[r]).reduce((a,b)=>a+b,0);
+ const suggestions=[];
+ for(const entry of market.list){
+  const role=entry.role,talk=market.talks?.[entry.id];if(!needs[role]||talk?.status==='refused')continue;
+  const fee=talk?.status==='countered'?talk.price:entry.asking;
+  if(!Number.isFinite(fee)||fee<0)continue;
+  const full=players.length>=MAX_SQUAD,leaving=full?transferReleaseCandidate(players,division,role):null;
+  if(full&&!leaving)continue;
+  const payoff=leaving?releaseCost(leaving,division):0,cost=fee+payoff;
+  const next=[...players.filter(p=>p!==leaving),{...entry,energy:18,injured:false,injuryMatches:0,suspension:0}];
+  const excess=squadExcess(next),net=clubFinance(next,division).net;
+  if(balance<cost||net<0||excess.players||excess.keepers)continue;
+  // A proposed release must not worsen an existing starter shortage or create a new one.
+  if(Object.keys(needs).some(r=>available(next,r).length<Math.min(needs[r],available(players,r).length)))continue;
+  const before=available(players,role).length,after=available(next,role).length,required=needs[role];
+  const shortage=before<required?(after-before):0;
+  const cover=before===required?(after-before):0;
+  const gain=level(next,role)-level(players,role);
+  if(shortage<=0&&cover<=0&&gain<=0)continue;
+  suggestions.push({entry,fee,payoff,cost,wage:weeklyWage(entry,division),net,leaving,before,required,shortage,cover,gain});
+ }
+ return suggestions.sort((a,b)=>b.shortage-a.shortage||b.cover-a.cover||b.gain-a.gain||a.cost-b.cost).slice(0,3);
+}
 // The selling club's answer. Deterministic for a given week, player and offer, so asking again changes nothing.
 function sellerResponse(entry,offer,key){
  if(offer>=entry.asking)return {answer:'accept'};
