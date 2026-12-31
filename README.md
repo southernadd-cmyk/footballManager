@@ -24,6 +24,10 @@ Choose Continue to return to your saved career. The game saves as you play, incl
 
 The opening-squad research and estimated data support a playable historical scenario rather than a claim to recreate every real fixture or player statistic. Existing careers retain their own squads.
 
+### Transfer brief
+
+In the club office, open **Transfer market** to see the weekly shortlist and the optional **Transfer brief**. The brief suggests up to three individual signings based on available players for your chosen formation: filling a starting gap, adding reserve cover or improving available starting skill. It accounts for the current asking price or counter-offer, any required release payment, wages, the available cash balance and projected weekly finances. Each option is assessed separately, not as a package of purchases; a suggested deal is not a guarantee that the selling club will accept it. If no suitable signing fits the budget and squad limits, the brief says so. Choose **Read shortlist** to hear the brief and the complete list. You still choose whether to open and negotiate an offer; nothing is signed or spent by reading the brief.
+
 ## Accessible play
 
 | Mode | How to play |
