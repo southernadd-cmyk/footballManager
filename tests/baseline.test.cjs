@@ -829,6 +829,36 @@ test('no-scroll: compact pre-match and season review page with one button, wide 
  d.press('Your season');assert.ok(!content.classList.contains('show-b'));
  size(1280,720);d('showSeasonEnd()');assert.equal(content.className,'','a fresh render on a wide screen is not paged');
 });
+test('club office: only an offscreen scan choice scrolls, and scan order is unchanged',()=>{
+ const d=game({dom:true});
+ d("ST=freshState('Burnley');scanPrefs.mode='manual';showHub();window.innerHeight=667;let scrolls=0;scanItems.forEach(b=>{b.getBoundingClientRect=()=>({top:0,bottom:50});b.scrollIntoView=()=>{scrolls++;}});");
+ const labelsBefore=d('scanItems.map(b=>b.textContent).join("|")');
+ d('scanAdvance()');assert.equal(d('scrolls'),0);
+ d('scanItems.at(-1).getBoundingClientRect=()=>({top:700,bottom:745});scanIdx=scanItems.length-2;scanAdvance()');
+ assert.equal(d('scrolls'),1);assert.equal(d('scanItems[scanIdx].textContent'),'Return to main menu');
+ d('scanAdvance()');assert.equal(d('scrolls'),1);assert.equal(d('scanIdx'),-1);
+ assert.equal(d('scanItems.map(b=>b.textContent).join("|")'),labelsBefore);
+});
+test('suggested releases: singular and plural wording, safe option first and exact player count',()=>{
+ for(const [club,count] of [['Burnley',1],['Burnley',3]]){
+  const d=game({dom:true});d("ST=freshState('"+club+"');");
+  // Create a deterministic, valid trim of the requested size.
+  d("while(trimPlan(ST.players,ST.division).length<"+count+")ST.players.push({...ST.players.find(p=>p.role==='D'),id:'extra-'+ST.players.length,selected:false});");
+  const actual=d('trimPlan(ST.players,ST.division).length');
+  assert.equal(actual,count);
+  d('showTrimPlan()');
+  const first=count===1?'Release this player':'Release these '+count+' players';
+  assert.equal(labels(d)[0],first);
+  d.press(first);
+  const noun=count+' player'+(count===1?'':'s');
+  assert.deepEqual(labels(d),['No, keep them','Yes, release '+noun]);
+  assert.match(d.doc.getElementById('s10-content').text(),new RegExp('Release '+noun+' for'));
+  d.press('No, keep them');assert.equal(d('trimPlan(ST.players,ST.division).length'),count);
+  d.press(first);d.press('Yes, release '+noun);
+  assert.match(d.said.at(-1),new RegExp(noun+' released for'));
+  assert.equal(d('trimPlan(ST.players,ST.division).length'),0);
+ }
+});
 test('no-scroll: the club history shows the latest seasons that fit and the review reads them all',()=>{
  const d=game({dom:true});
  d("ST=freshState('Exeter');ST.history=Array.from({length:12},(_,i)=>({season:i+1,division:4,position:i+1,points:50,honours:[]}));window.innerWidth=1280;window.innerHeight=720;showSeasonEnd()");
@@ -942,6 +972,7 @@ test('hub shape: the match pause menu has Continue, Settings, I Need Help, Main 
  const d=game({dom:true});d("ST=freshState('Walsall');showMatch(getOpp())");
  d.press('Pause match');assert.deepEqual(labels(d).filter(l=>!/Repeat/.test(l)),['Continue match','Settings','I Need Help','Main menu','Exit Game']);
  d("scanPrefs.speech=false");d.press('I Need Help');assert.equal(d.doc.getElementById('announcer').textContent,'I need help, please! I need help, please!','heard even with speech off');
+ assert.equal(d.doc.getElementById('scan-status').textContent,'I need help, please!','one visible plea when speech is unavailable');
  assert.equal(d.screen().id,'s-match','help keeps the menu open');
  d.press('Settings');assert.equal(d.screen().id,'s-settings');d.press('Back');assert.equal(d.screen().id,'s-match');assert.ok(d.screen().button('Continue match'));
  d.press('Main menu');assert.equal(d.screen().id,'s-start');assert.equal(d('MATCH.kind'),'classic');assert.ok(d.screen().button('Continue'));

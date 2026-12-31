@@ -49,7 +49,7 @@ test('hub voice: cancelling or leaving the game stops it',()=>{
 });
 test('hub voice: muted speech stays muted, and I Need Help is still called out by the browser',()=>{
  const r=game();r.g("scanPrefs.speech=false;speak('quiet')");assert.deepEqual(r.hub.lines,[]);assert.deepEqual(r.said(),[]);
- r.g('helpCall()');assert.deepEqual(r.hub.lines,[]);assert.equal(r.browser.length,1);assert.ok(r.browser[0].volume>=0.8);
+ r.g('helpCall()');assert.deepEqual(r.hub.lines,[]);assert.equal(r.browser.length,1);assert.ok(r.browser[0].volume>=0.8);assert.equal(r.browser[0].text,'I need help, please! I need help, please!');
 });
 test('hub voice: the browser speaks when it is off, missing, broken or on another site, or the game is alone',()=>{
  const off=hubPage();off.on=false;const missing=hubPage();missing.api=undefined;const broken=hubPage();broken.api.speak=()=>{throw Error('broken');};
