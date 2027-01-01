@@ -19,11 +19,11 @@ function hubPage(){
   cancel(caller){if(caller!==hub.game||!hub.current)return false;hub.cancels++;drop();return true;}};
  return hub;
 }
-function game({hub=hubPage(),parentOrigin=ORIGIN,synth=true}={}){
+function game({hub=hubPage(),parentOrigin=ORIGIN,synth=true,offline=false,voices=[]}={}){
  let now=0,id=0;const timers=new Map(),browser=[],listeners={},storage=new Map();
  const tick=ms=>{const end=now+ms;for(;;){const next=[...timers].filter(([,t])=>t.at<=end).sort((a,b)=>a[1].at-b[1].at)[0];if(!next)break;timers.delete(next[0]);now=next[1].at;next[1].f();}now=end;};
- const engine=synth?{getVoices:()=>[],cancel(){},speak:u=>browser.push(u)}:undefined;
- const window={location:{origin:ORIGIN,search:''},scrollTo(){},addEventListener:(t,f)=>{(listeners[t]??=[]).push(f);},innerHeight:800,innerWidth:1024,speechSynthesis:engine};
+ const engine=synth?{getVoices:()=>voices,cancel(){},speak:u=>browser.push(u)}:undefined;
+ const window={location:{origin:ORIGIN,search:offline?'?hubOffline=1':''},scrollTo(){},addEventListener:(t,f)=>{(listeners[t]??=[]).push(f);},innerHeight:800,innerWidth:1024,speechSynthesis:engine};
  window.parent=hub?{location:{origin:parentOrigin,pathname:'/switch/'},SwitchHubSpeech:hub.api,postMessage(){},document:{documentElement:{dataset:{}}}}:window;
  if(hub)hub.game=window;
  const ctx=vm.createContext({URLSearchParams,URL,setTimeout:(f,ms)=>{timers.set(++id,{at:now+ms,f});return id;},clearTimeout:i=>timers.delete(i),document:fakeDocument(html),window,location:window.location,
@@ -62,4 +62,24 @@ test('hub voice: the browser speaks when it is off, missing, broken or on anothe
 test('hub voice: works without browser speech, and a hub that never answers cannot stop the scan for good',()=>{
  const r=game({synth:false});r.g("speak('hello')");assert.deepEqual(r.hub.lines,['hello']);
  r.tick(16000);assert.equal(r.g('speaking'),true);r.tick(3000);assert.equal(r.g('speaking'),false);assert.equal(r.g('steps'),1);assert.equal(r.hub.cancels,1);
+});
+
+const cloud={name:'Cloud',lang:'en-GB',localService:false},device={name:'Device',lang:'en-GB',localService:true},other={name:'Other',lang:'fr-FR',localService:true};
+test('offline: saved cloud voice stays selected, but local output and forced help never call the Hub',()=>{
+ const r=game({offline:true,voices:[cloud,other,device]});
+ r.g("voicePrefs.voiceName='Cloud';voicePrefs.voiceIndex=0;speak('Next match');schedule()");
+ assert.equal(r.browser[0].voice,device);assert.deepEqual(r.hub.lines,[]);assert.equal(r.g('voicePrefs.voiceName'),'Cloud');assert.match(r.g('offlineSpeechNotice()'),/device voice/);
+ r.tick(2000);assert.equal(r.g('steps'),0);r.browser[0].onerror();r.tick(1000);assert.equal(r.g('steps'),1);
+ r.g('scanPrefs.speech=false;helpCall()');assert.equal(r.browser[1].voice,device);assert.equal(r.browser[1].text,'I need help, please! I need help, please!');assert.equal(r.g('helpHold'),true);
+ r.tick(12000);assert.equal(r.g('helpHold'),false);r.tick(1000);assert.equal(r.g('steps'),2);assert.equal(r.g('voicePrefs.voiceName'),'Cloud');
+});
+test('offline: no known local voice means text and immediate scanning; Help never claims it called aloud',()=>{
+ const r=game({offline:true,voices:[cloud]});r.g("voicePrefs.voiceName='Cloud';speak('Match');schedule()");
+ assert.equal(r.browser.length,0);assert.deepEqual(r.hub.lines,[]);assert.equal(r.g('speaking'),false);assert.equal(r.g("document.getElementById('announcer').textContent"),'Match');
+ assert.match(r.g('offlineSpeechNotice()'),/unavailable/);r.tick(1000);assert.equal(r.g('steps'),1);
+ r.g('scanPrefs.speech=false;helpCall()');assert.equal(r.g('helpHold'),false);assert.equal(r.g('speaking'),false);assert.match(r.g("document.getElementById('announcer').textContent"),/I need help/);assert.doesNotMatch(r.g("document.getElementById('scan-status').textContent"),/Calling aloud/);r.tick(1000);assert.equal(r.g('steps'),2);assert.equal(r.browser.length,0);assert.equal(r.g('voicePrefs.voiceName'),'Cloud');
+});
+test('offline: explicitly saved local voice remains preferred and a stalled device voice releases scan',()=>{
+ const r=game({offline:true,voices:[cloud,device,other]});r.g("voicePrefs.voiceName='Other';speak('A very long line '.repeat(100));schedule()");
+ assert.equal(r.browser[0].voice,other);r.tick(9999);assert.equal(r.g('speaking'),true);r.tick(1001);assert.equal(r.g('speaking'),false);assert.equal(r.g('steps'),1);
 });

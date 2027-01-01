@@ -34,3 +34,19 @@ jobs:
       # The graphical match engine: every spatial test, then the shipped bundle.
       - run: node tools/build-spatial-worker.cjs --test
       - run: test -s spatial-worker.mjs && test -s spatial-worker-LICENSE.txt
+      - run: node tools/build-offline.cjs _site
+      - run: node tools/check-offline-manifest.cjs _site
+  offline-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/build-spatial-worker.cjs
+      - run: node tools/build-offline.cjs _site
+      - run: node tools/check-offline-manifest.cjs _site
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/check-offline.cjs
