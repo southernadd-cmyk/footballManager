@@ -1119,3 +1119,32 @@ test('tactical preset forecasts honestly handle a missing fixture or invalid sta
  d('ST.players.forEach(p=>p.selected=false)');
  assert.equal(d('presetEffect(TACTICAL_PRESETS[0],fixture)'),null);
 });
+
+test('pre-match readiness reflects the launch gate, role shortages and unavailable selections without changing the squad',()=>{
+ const d=game({dom:true});
+ d("ST=freshState('Exeter');save();var savedXI=JSON.stringify(ST.players);showPreMatch()");
+ assert.match(d.screen().text(),/Starting eleven Ready · 11 of 11 selected/);
+ d.press('Read match preview');assert.match(d.said.at(-1),/Starting eleven: ready, 11 of 11 selected/);
+ assert.equal(d("JSON.stringify(ST.players)===savedXI"),true);
+ d("var removed=ST.players.find(p=>p.selected&&p.role==='D');removed.selected=false;var ill=ST.players.find(p=>p.selected&&p.role==='M');ill.injuryMatches=2;var banned=ST.players.find(p=>p.selected&&p.role==='A');banned.suspension=1;var invalid=JSON.stringify(ST.players);showPreMatch()");
+ assert.match(d.screen().text(),/Starting eleven Not ready · 10 of 11 selected/);
+ assert.match(d.screen().text(),/Select 1 defender/);
+ assert.match(d.screen().text(),/injured/);
+ assert.match(d.screen().text(),/suspended/);
+ d.press('Read match preview');assert.match(d.said.at(-1),/Starting eleven: not ready, 10 of 11 selected/);
+ assert.ok(d.said.at(-1).includes(d('ill.name')+' (injured)'));
+ assert.ok(d.said.at(-1).includes(d('banned.name')+' (suspended)'));
+ assert.equal(d("JSON.stringify(ST.players)===invalid"),true);
+ assert.equal(d("formationValid(ST.players,ST.formation)"),false);
+ d.press('Play match');assert.match(d.screen().text(),/Selected:/);
+ d('showPreMatch()');d.press('Classic text match');assert.match(d.screen().text(),/Selected:/);
+});
+test('readiness uses existing formation and eligibility rules for old saves and all supported formations',()=>{
+ const g=game();g("ST=freshState('Exeter')");
+ assert.equal(g("Object.keys(FORMATIONS).every(f=>{pickFormation(ST.players,f);return startingElevenReadiness(ST.players,f).ready===formationValid(ST.players,f)})"),true);
+ assert.equal(g("ST.formation='4-4-2';pickFormation(ST.players,ST.formation);ST.players.forEach(p=>{delete p.injuryMatches;delete p.suspension;delete p.injured;});startingElevenReadiness(ST.players,ST.formation).ready"),true);
+ assert.equal(g("ST.players.find(p=>p.selected).energy=0;startingElevenReadiness(ST.players,ST.formation).ready"),false);
+ assert.match(g("startingElevenReadiness(ST.players,ST.formation).speech"),/no usable energy/);
+ assert.equal(g("pickFormation(ST.players,'4-4-2');startingElevenReadiness(ST.players,'4-3-3').ready"),false);
+ assert.match(g("startingElevenReadiness(ST.players,'4-3-3').speech"),/Deselect 1 midfielder.*Select 1 attacker/);
+});
