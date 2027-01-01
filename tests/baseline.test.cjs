@@ -1148,3 +1148,18 @@ test('readiness uses existing formation and eligibility rules for old saves and 
  assert.equal(g("pickFormation(ST.players,'4-4-2');startingElevenReadiness(ST.players,'4-3-3').ready"),false);
  assert.match(g("startingElevenReadiness(ST.players,'4-3-3').speech"),/Deselect 1 midfielder.*Select 1 attacker/);
 });
+
+test('compact readiness keeps one summary row and uses the existing report choice for full visible details',()=>{
+ const d=game({dom:true});
+ d("window.innerHeight=390;window.innerWidth=844;ST=freshState('Exeter');ST.players.find(p=>p.selected&&p.role==='D').selected=false;var ill=ST.players.find(p=>p.selected&&p.role==='M');ill.injuryMatches=2;showPreMatch()");
+ assert.match(d.screen().text(),/Starting eleven Not ready · 10\/11/);
+ assert.match(d.screen().html(),/pm-squad-readiness.*Squad changes needed:.*Select 1 defender/s);
+ assert.ok(d.screen().html().includes('pm-report'));
+ assert.equal(d('scanItems.length'),7);
+ d.press('Squad and opposition report');
+ assert.equal(d.doc.getElementById('s4-content').classList.contains('show-b'),true);
+ assert.match(d.said.at(-1),/Starting eleven: not ready/);
+ assert.ok(d.said.at(-1).includes(d('ill.name')+' (injured)'));
+ d.press('Match overview'); assert.equal(d.doc.getElementById('s4-content').classList.contains('show-b'),false);
+ d.press('Read match preview');assert.match(d.said.at(-1),/Select 1 defender/);
+});
