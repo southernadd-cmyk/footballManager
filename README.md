@@ -48,11 +48,17 @@ The Hub's individual player profile keeps career and match progress separate fro
 
 The Hub guide records maintainer-reported one- and two-switch checks of the then-current listed games on 23 December 2026. Browser regression checks use keyboard-emulated switches and do not establish physical hardware or speech quality for every later release. The game is in ongoing development, not formally accessibility-certified.
 
+### Optional offline play
+
+When offered in the Switch Game Hub, download this game while connected before trying to play offline. The download includes the complete stamped release and graphical match worker; it does not copy any career, profile or preference. Offline play temporarily uses a known local device voice where available, without changing the selected voice preference. If speech is unavailable, the game's visible text and live region remain available; the Help call cannot summon assistance aloud without a working device voice. Normal online play is unchanged.
+
 ## Development
 
 No installation is needed to play the published static website. To work locally, serve the repository over HTTP (for example, `python3 -m http.server 8000`) and open `http://localhost:8000/`.
 
 The browser loads the game from `index.html`, with separate data, era, squad, match engine, commentary, playback and presentation scripts. The original recovered database is preserved in `fm-data.js`; new career squad data is generated in `fm-squads.js`. See [Match highlights](docs/MATCH-HIGHLIGHTS.md) for the timing and presentation contract.
+
+The Pages build runs `node tools/build-spatial-worker.cjs --test`, then `node tools/build-offline.cjs _site` and `node tools/check-offline-manifest.cjs _site`. The offline manifest hashes the *stamped* files, including the built worker, and a game-scoped service worker serves only the verified version selected by the Hub. The offline browser suite (`node tools/check-offline.cjs` with Playwright installed) uses isolated profiles and tests both switch modes with networking disabled.
 
 The Hub manifest declares eight optional achievements, including first win, first signing, promotion and cup victories. These are for personal enjoyment, not assessment.
 

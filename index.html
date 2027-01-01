@@ -672,6 +672,7 @@ html.large-text,html.large-text body{font-size:20px}
       <span class="logo-t">Football Manager 1990</span>
       <span class="logo-s">1990–91 Season</span>
     </div>
+    <p id="offline-speech-note" class="hint" hidden></p>
     <div id="s1-btns"></div>
     <div class="hint" id="switch-role-hint">Next switch: move &nbsp;·&nbsp; Select switch: choose</div>
   </div>
@@ -806,6 +807,7 @@ function storageProfile(search,win){
  return hosted&&/^[0-9a-f]{32}$/.test(id)?{mode:'profile',id}:{mode:'invalid'};
 }
 const PROFILE=typeof window!=='undefined'&&typeof location!=='undefined'?storageProfile(location.search,window):{mode:'standalone'};
+const OFFLINE_PLAY=typeof location!=='undefined'&&new URLSearchParams(location.search).get('hubOffline')==='1';
 function storeKey(key){
  if(!Object.hasOwn(STORE_RECORDS,key))throw Error('Unknown game record');
  return PROFILE.mode==='profile'?'switch-hub-save-v1:'+PROFILE.id+':'+GAME_ID+':'+STORE_RECORDS[key]:key;
@@ -855,6 +857,7 @@ let speechTimer=null,helpHold=false;
 // up afresh for each line and only on a page from this same site. hubLine is that voice while it is reading.
 let hubLine=null;
 function hubVoice(){
+ if(OFFLINE_PLAY)return null; // offline play must never borrow a potentially network-dependent voice
  try{const host=window.parent;if(!host||host===window||host.location.origin!==window.location.origin)return null;
   const s=host.SwitchHubSpeech;return s&&s.version===1&&typeof s.speak==='function'?s:null;}catch(_){return null;}
 }
@@ -960,15 +963,17 @@ function speakThroughHub(txt,token){
   finish();return false;
 }
 function speak(txt){
-  if(txt&&(!scanPrefs.speech||typeof window==='undefined'||!window.speechSynthesis)){announce(txt);scanStatus(txt);}
+  if(txt&&(!scanPrefs.speech||typeof window==='undefined'||!window.speechSynthesis||OFFLINE_PLAY)){announce(txt);scanStatus(txt);}
   if(!txt||!scanPrefs.speech||typeof window==='undefined')return;
   cancelSpeech();const token=++speechToken;
   if(speakThroughHub(txt,token)||!window.speechSynthesis)return;
+  const voice=OFFLINE_PLAY?offlineVoice():resolveVoice(speechSynthesis.getVoices());
+  if(OFFLINE_PLAY&&!voice){updateOfflineSpeechNotice();schedule();return;}
   speaking=true;
   const u=new SpeechSynthesisUtterance(txt);
-  const voice=resolveVoice(speechSynthesis.getVoices());if(voice)u.voice=voice;u.rate=voicePrefs.rate;u.pitch=voicePrefs.pitch;u.volume=voicePrefs.volume;
+  if(voice)u.voice=voice;u.rate=voicePrefs.rate;u.pitch=voicePrefs.pitch;u.volume=voicePrefs.volume;
   const finish=()=>{if(token===speechToken){if(speechTimer!==null)clearTimeout(speechTimer);speechTimer=null;speaking=false;schedule();}};
-  speechTimer=setTimeout(finish,Math.min(30000,Math.max(4000,txt.length*120/voicePrefs.rate)));
+  speechTimer=setTimeout(finish,Math.min(OFFLINE_PLAY?10000:30000,Math.max(4000,txt.length*120/voicePrefs.rate)));
   u.onend=finish;u.onerror=finish;
   try{speechSynthesis.speak(u);}catch(_){finish();}
 }
@@ -1020,12 +1025,14 @@ function keyUp(e){
 const HELP_CALL='I need help, please! I need help, please!';
 function helpCall(){
   announce(HELP_CALL);
-  const canCall=typeof window!=='undefined'&&window.speechSynthesis;
+  const synth=typeof window!=='undefined'&&window.speechSynthesis;
+  const voice=synth?(OFFLINE_PLAY?offlineVoice():resolveVoice(speechSynthesis.getVoices())):null;
+  const canCall=!!synth&&(!OFFLINE_PLAY||!!voice);
   scanStatus(canCall?'I need help, please! Calling aloud twice.':'I need help, please!');
-  if(!canCall)return;
+  if(!canCall){if(OFFLINE_PLAY){cancelSpeech();updateOfflineSpeechNotice();schedule();}return;}
   cancelSpeech();const token=++speechToken;speaking=true;helpHold=true;stopTimer();
   const u=new SpeechSynthesisUtterance(HELP_CALL);
-  const voice=resolveVoice(speechSynthesis.getVoices());if(voice)u.voice=voice;u.rate=voicePrefs.rate;u.pitch=voicePrefs.pitch;u.volume=Math.max(voicePrefs.volume,0.8);
+  if(voice)u.voice=voice;u.rate=voicePrefs.rate;u.pitch=voicePrefs.pitch;u.volume=Math.max(voicePrefs.volume,0.8);
   const finish=()=>{if(token!==speechToken)return;if(speechTimer!==null)clearTimeout(speechTimer);speechTimer=null;speaking=false;helpHold=false;schedule();};
   speechTimer=setTimeout(finish,12000);u.onend=finish;u.onerror=finish;
   try{speechSynthesis.speak(u);}catch(_){finish();}
@@ -1486,6 +1493,21 @@ function resolveVoice(voices){
  const list=english.length?english:voices;
  return list.find(v=>v.name===voicePrefs.voiceName)||list[voicePrefs.voiceIndex]||list[0];
 }
+// Offline selection is only a temporary output choice: keep the saved and shared voice preference.
+function offlineVoice(){
+ if(typeof SpeechSynthesisUtterance!=='function')return null;
+ let local=[];try{local=Array.from(window.speechSynthesis?.getVoices()||[]).filter(v=>v.localService===true);}catch(_){}
+ return local.find(v=>v.name===voicePrefs.voiceName)||local.find(v=>/^en(?:[-_]|$)/i.test(v.lang))||local[0]||null;
+}
+function offlineSpeechNotice(){
+ return offlineVoice()?'Offline device voice (may vary). Text remains available.':'Offline speech unavailable. Text remains available.';
+}
+function updateOfflineSpeechNotice(){
+ if(!OFFLINE_PLAY)return;
+ const note=document.getElementById('offline-speech-note');if(note){note.hidden=false;note.textContent=offlineSpeechNotice();}
+ const settings=document.getElementById('st-note');if(settings)settings.textContent=offlineSpeechNotice()+' Your saved voice is unchanged.';
+}
+if(OFFLINE_PLAY&&typeof window!=='undefined')window.speechSynthesis?.addEventListener?.('voiceschanged',updateOfflineSpeechNotice);
 function exitGame(){
  if(ST)save();
  stopTimer();cancelSpeech();
@@ -1504,6 +1526,7 @@ if(embedded){
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopTimer();cancelSpeech();}else{requestHubSettings();schedule();}});
 function showStart() {
   showScreen('s-start');
+  updateOfflineSpeechNotice();
   const el = document.getElementById('s1-btns');
   el.innerHTML = '';
   const items = [];
@@ -1539,14 +1562,15 @@ function showSettings(back=null,keep=null,say=null){
  if(back){settingsBack=back;resetArmed=false;}
  showScreen('s-settings');
  document.getElementById('st-note').textContent=embedded?'Text to speech, voice, Auto Scan and scan speed are shared with the hub.':'';
+ if(OFFLINE_PLAY)updateOfflineSpeechNotice();
  const el=document.getElementById('st-btns');el.replaceChildren();
  const items=[],keys=[];
  const add=(key,label,fn)=>{const b=btn(label,fn);el.appendChild(b);items.push(b);keys.push(key);};
  const again=(key,said)=>showSettings(null,key,said);
  const disarm=fn=>()=>{resetArmed=false;fn();};
  add('tts','Text to speech: '+(scanPrefs.speech?'On':'Off'),disarm(()=>{scanPrefs.speech=!scanPrefs.speech;if(!scanPrefs.speech)cancelSpeech();saveScanPrefs();tellHub('narbe-voice-settings-changed',{ttsEnabled:scanPrefs.speech});again('tts',scanPrefs.speech?'Text to speech on':'Text to speech off');}));
- const voices=englishVoices(),current=resolveVoice(voices);
- add('voice','Voice: '+(current?current.name:'system default'),disarm(()=>{
+ const voices=OFFLINE_PLAY?[]:englishVoices(),current=resolveVoice(voices);
+ if(!OFFLINE_PLAY)add('voice','Voice: '+(current?current.name:'system default'),disarm(()=>{
   if(voices.length<2){again('voice','No other voices on this device');return;}
   const i=(Math.max(0,voices.indexOf(current))+1)%voices.length;
   voicePrefs.voiceName=voices[i].name;voicePrefs.voiceIndex=i;scanPrefs.voiceName=voices[i].name;scanPrefs.voiceIndex=i;saveScanPrefs();

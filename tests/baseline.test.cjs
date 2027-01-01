@@ -318,7 +318,8 @@ test('Deploy tags every script and the worker with a hash of its contents',()=>{
   fs.writeFileSync(path.join(dir,'index.html'),html.replace('src="fm-era.js"','src="https://cdn.test/fm-era.js"'));
   assert.throws(()=>stamp(dir),/Not a local script/);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
- assert.match(fs.readFileSync('.github/workflows/pages.yml','utf8'),/build-spatial-worker\.cjs --test\r?\n(?:.*\r?\n)*?\s+- run: node tools\/build-site\.cjs _site\r?\n\s+- run: node tools\/stamp-assets\.cjs _site\r?\n\s+- uses: actions\/configure-pages[\s\S]*?path: _site/,'deploy builds the worker, copies the site, then stamps it');
+ assert.match(fs.readFileSync('.github/workflows/pages.yml','utf8'),/build-spatial-worker\.cjs --test\r?\n(?:.*\r?\n)*?\s+- run: node tools\/build-offline\.cjs _site\r?\n\s+- run: node tools\/check-offline-manifest\.cjs _site\r?\n\s+- uses: actions\/configure-pages[\s\S]*?path: _site/,'deploy builds the worker, then builds and verifies the offline package');
+ assert.match(fs.readFileSync('tools/build-offline.cjs','utf8'),/const files=buildSite\(site\);stamp\(site\);[\s\S]*execFileSync\(process\.execPath,\[path\.join\(__dirname,'generate-offline-manifest\.cjs'\)/,'manifest generated after stamping the copied site');
  assert.ok(!/\?v=/.test(html),'committed page keeps plain addresses');
 });
 
