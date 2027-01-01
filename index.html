@@ -1225,6 +1225,34 @@ function moraleClass(m){return {High:'ok',Steady:'acc',Low:'bad'}[moraleLevel(m)
 function tiredXI(){return ST.players.filter(p=>p.selected&&isTired(p));}
 function tiredText(){const t=tiredXI();return t.length?t.length+': '+t.map(p=>p.name).join(', '):'None';}
 
+ // Report the same launch gate used by both match actions; never select or drop players here.
+function startingElevenReadiness(players,formation){
+ const selected=players.filter(p=>p.selected),ready=formationValid(players,formation);
+ const roles=Object.entries(formationCounts(formation)).flatMap(([role,need])=>{
+  const count=selected.filter(p=>p.role===role).length,missing=need-count;
+  const label=ROLE_NAMES[role].toLowerCase();
+  return missing?[((missing>0?'Select ':'Deselect ')+Math.abs(missing)+' '+label+(Math.abs(missing)===1?'':'s'))]:[];
+ });
+ const unavailable=selected.filter(p=>!eligiblePlayer(p)).map(p=>{
+  const causes=[];
+  if(p.injured||p.injuryMatches>0)causes.push('injured');
+  if(p.suspension>0)causes.push('suspended');
+  if(!(p.energy>0))causes.push('no usable energy');
+  return p.name+' ('+causes.join(', ')+')';
+ });
+ const unknown=selected.filter(p=>!Object.hasOwn(formationCounts(formation),p.role)).length;
+ if(unknown)roles.push('Deselect '+unknown+' player'+(unknown===1?'':'s')+' with an invalid role');
+ const selectedText=selected.length+' of 11 selected';
+ const shortParts=[...roles];
+ if(unavailable.length)shortParts.push(unavailable.length+' unavailable: '+unavailable.slice(0,2).join(', ')+(unavailable.length>2?' and '+(unavailable.length-2)+' more':''));
+ const spokenParts=[...roles];
+ if(unavailable.length)spokenParts.push('Unavailable: '+unavailable.join(', '));
+ const detail=ready?'':shortParts.join('. ')+'.';
+ const speech='Starting eleven: '+(ready?'ready, ':'not ready, ')+selectedText+'. '+(ready?'':spokenParts.join('. ')+'. Change squad before playing.');
+ return {ready,selectedText,detail,speech};
+}
+
+
 function nextCupOpponent(){
  if(!ST.cups)ST.cups=newCups(ST.divisions);
  for(const key of Object.keys(CUP_NAMES)){
@@ -1830,7 +1858,7 @@ function showPreMatch() {
   if(!opp){showSeasonEnd();return;}
   const el = document.getElementById('s4-content');el.className='prematch-grid wide-layout';
 
-  const myA = atk(), myM = mid(), myD = def(), theirSetup = opponentSetup(opp), scout=opponentInfo(opp), odds=matchOdds(ST.players,theirSetup.players);
+  const myA = atk(), myM = mid(), myD = def(), theirSetup = opponentSetup(opp), scout=opponentInfo(opp), odds=matchOdds(ST.players,theirSetup.players), readiness=startingElevenReadiness(ST.players,ST.formation);
 
   el.innerHTML = `
     <div class="vs-row">
@@ -1860,6 +1888,8 @@ function showPreMatch() {
       <div class="row"><span class="lbl">Morale</span><span class="val ${moraleClass(ST.morale)}">${ST.morale}/20 · ${moraleLevel(ST.morale)}</span></div>
       <div class="row"><span class="lbl">Odds</span><span class="val">${ODDS_LABEL[odds]}</span></div>
       <p class="dim odds-note">${ODDS_NOTE[odds]}</p>
+      <div class="row"><span class="lbl">Starting eleven</span><span class="val ${readiness.ready?'ok':'bad'}">${readiness.ready?'Ready':'Not ready'} · ${esc(readiness.selectedText)}</span></div>
+      ${readiness.detail?`<p class="dim odds-note">${esc(readiness.detail)}</p>`:''}
       <div class="row"><span class="lbl">Tired in your eleven</span><span class="val${tiredXI().length?' bad':''}">${tiredXI().length?tiredXI().length+' of 11':'None'}</span></div>
       ${tiredXI().length?`<p class="dim odds-note">${esc(tiredXI().map(p=>p.name+' ('+p.energy+')').join(', '))}. A week out of the team restores energy.</p>`:''}
       <div class="row"><span class="lbl">Competition</span><span class="val">${opp.competition?CUP_NAMES[opp.competition]+' · '+opp.round:'League · match '+(ST.matchDay+1)+' of '+seasonLength()}</span></div>
@@ -1880,12 +1910,12 @@ function showPreMatch() {
   if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('spatial')==='research'&&typeof Worker!=='undefined'){
    const trial=btn('Experimental match preview (no career result)',()=>showSpatialPreview(opp));controls.insertBefore(trial,backBtn);choices.splice(4,0,trial);
   }
-  const readBtn=btn('Read match preview',()=>speak(`${ST.teamName}, ${opp.home?'home':'away'} to ${opp.name}. ${opp.competition?CUP_NAMES[opp.competition]+', '+opp.round:'League match '+(ST.matchDay+1)+' of '+seasonLength()}. Your attack ${myA} against their defence ${opp.defence}. Midfield ${myM} against ${opp.midfield}. Your defence ${myD} against their attack ${opp.attack}. Morale ${ST.morale} out of 20, ${moraleLevel(ST.morale).toLowerCase()}. ${ODDS_LABEL[odds]}. ${ODDS_NOTE[odds]} Tired in your eleven: ${tiredText()}. ${opp.name} are expected to play ${setupSummary(theirSetup).replaceAll(' · ',', ')}. ${scout.said}`));
+  const readBtn=btn('Read match preview',()=>speak(`${ST.teamName}, ${opp.home?'home':'away'} to ${opp.name}. ${opp.competition?CUP_NAMES[opp.competition]+', '+opp.round:'League match '+(ST.matchDay+1)+' of '+seasonLength()}. Your attack ${myA} against their defence ${opp.defence}. Midfield ${myM} against ${opp.midfield}. Your defence ${myD} against their attack ${opp.attack}. Morale ${ST.morale} out of 20, ${moraleLevel(ST.morale).toLowerCase()}. ${ODDS_LABEL[odds]}. ${ODDS_NOTE[odds]} ${readiness.speech} Tired in your eleven: ${tiredText()}. ${opp.name} are expected to play ${setupSummary(theirSetup).replaceAll(' · ',', ')}. ${scout.said}`));
   controls.insertBefore(readBtn,backBtn);choices.splice(-1,0,readBtn);
   // Compact screens: the opposition report is a second page, so nothing has to scroll.
   if(compactView()){
    el.classList.add('paged');
-   const flip=btn('Opposition report',()=>{const onReport=el.classList.toggle('show-b');flip.textContent=onReport?'Match overview':'Opposition report';const said=onReport?opp.name+' report. '+scout.rows.map(([l,v])=>l+': '+v).join('. '):'Match overview: '+ODDS_LABEL[odds]+'.';if(scanItems[scanIdx]===flip)hilite(said);else speak(said);});
+   const flip=btn('Opposition report',()=>{const onReport=el.classList.toggle('show-b');flip.textContent=onReport?'Match overview':'Opposition report';const said=onReport?opp.name+' report. '+scout.rows.map(([l,v])=>l+': '+v).join('. '):'Match overview: '+ODDS_LABEL[odds]+'. '+readiness.speech;if(scanItems[scanIdx]===flip)hilite(said);else speak(said);});
    controls.insertBefore(flip,backBtn);choices.splice(-1,0,flip);
   }
   startScan(choices);
