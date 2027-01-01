@@ -904,7 +904,7 @@ function hilite(say=null){
   if(el){
     // On narrow or enlarged-text club offices and tactics pages, retain the highlight
     // if the layout cannot fit all actions. Do not move a fitted screen.
-    const followsHighlight=shownScreen==='s-hub|'||/^s-prematch\|(Match Tactics|Tactical presets|Review (Balanced|Protect the Lead|Chase the Game))$/.test(shownScreen||'');
+    const followsHighlight=shownScreen==='s-hub|'||shownScreen==='s-prematch|'||/^s-prematch\|(Match Tactics|Tactical presets|Review (Balanced|Protect the Lead|Chase the Game))$/.test(shownScreen||'');
     if(followsHighlight&&typeof el.getBoundingClientRect==='function'&&typeof el.scrollIntoView==='function'){
       const rect=el.getBoundingClientRect();
       if(rect.top<0||rect.bottom>window.innerHeight)el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
@@ -1890,7 +1890,7 @@ function showPreMatch() {
       <p class="dim odds-note">${ODDS_NOTE[odds]}</p>
       <div class="row"><span class="lbl">Starting eleven</span><span class="val ${readiness.ready?'ok':'bad'}">${readiness.ready?'Ready':'Not ready'} · ${esc(readiness.selectedText)}</span></div>
       ${readiness.detail?`<p class="dim odds-note">${esc(readiness.detail)}</p>`:''}
-      <div class="row"><span class="lbl">Tired in your eleven</span><span class="val${tiredXI().length?' bad':''}">${tiredXI().length?tiredXI().length+' of 11':'None'}</span></div>
+      ${(!compactView()||tiredXI().length)?`<div class="row"><span class="lbl">Tired in your eleven</span><span class="val${tiredXI().length?' bad':''}">${tiredXI().length?tiredXI().length+' of 11':'None'}</span></div>`:''}
       ${tiredXI().length?`<p class="dim odds-note">${esc(tiredXI().map(p=>p.name+' ('+p.energy+')').join(', '))}. A week out of the team restores energy.</p>`:''}
       <div class="row"><span class="lbl">Competition</span><span class="val">${opp.competition?CUP_NAMES[opp.competition]+' · '+opp.round:'League · match '+(ST.matchDay+1)+' of '+seasonLength()}</span></div>
     </div>
