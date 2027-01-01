@@ -422,6 +422,7 @@ tr.me td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
 .dim{color:var(--dim)}
 .news-list{margin:4px 0;padding-left:18px}.news-list li{margin:3px 0}
 .tactic-help{margin:0 0 8px}
+@media(max-width:600px){#s4-content:has(>.tactic-help)>.btn{margin:4px 0}}
 .odds-note{margin:2px 0 6px;font-size:.85rem}
 .res-mark{display:inline-block;min-width:1.6em;text-align:center;font-weight:800;color:#0b1b36;margin-right:6px}
 .res-W{background:var(--success)}.res-D{background:var(--accent)}.res-L{background:var(--danger);color:#fff}
@@ -901,9 +902,10 @@ function hilite(say=null){
   scanItems.forEach((el,i)=>{el.classList.toggle('scan-hi',i===scanIdx);el.classList.toggle('scan-paused',i===scanIdx&&braked);});
   const el=scanItems[scanIdx];
   if(el){
-    // On narrow or unusually crowded club offices, retain a visible highlight even
-    // if the fixed-frame layout cannot fit all actions. Do not move a fitted screen.
-    if(shownScreen==='s-hub|'&&typeof el.getBoundingClientRect==='function'&&typeof el.scrollIntoView==='function'){
+    // On narrow or enlarged-text club offices and tactics pages, retain the highlight
+    // if the layout cannot fit all actions. Do not move a fitted screen.
+    const followsHighlight=shownScreen==='s-hub|'||/^s-prematch\|(Match Tactics|Tactical presets|Review (Balanced|Protect the Lead|Chase the Game))$/.test(shownScreen||'');
+    if(followsHighlight&&typeof el.getBoundingClientRect==='function'&&typeof el.scrollIntoView==='function'){
       const rect=el.getBoundingClientRect();
       if(rect.top<0||rect.bottom>window.innerHeight)el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
     }
@@ -1753,6 +1755,49 @@ function effectText(e,key,value){
  if(key==='marking'&&value==='man')parts.push('more tiredness');
  return 'Against '+e.opp+': '+(parts.length?parts.join(', '):'no change');
 }
+// Presets are ordinary tactical settings, not new match rules. Review the combined
+// classic-model effect against the manager's actual current settings and selected XI.
+const TACTICAL_PRESETS=[
+ {name:'Balanced',tactics:{...DEFAULT_TACTICS},purpose:'Neutral playing style and passing, with zonal marking.'},
+ {name:'Protect the Lead',tactics:{...DEFAULT_TACTICS,style:'defensive',marking:'man'},purpose:'Stay back and mark tightly. Man-to-man marking costs extra energy.'},
+ {name:'Chase the Game',tactics:{...DEFAULT_TACTICS,style:'attacking',length:'long',height:'high'},purpose:'Commit players forward and play more direct balls. This can leave gaps, and direct passing may not suit every opponent.'}
+];
+function presetEffect(preset,opp){
+ if(!opp||!validXI(ST.players))return null;
+ const setup=opponentSetup(opp);
+ if(!validXI(setup.players))return null;
+ const ours=ST.players.filter(p=>p.selected),theirs=setup.players.filter(p=>p.selected);
+ const current=normalizeTactics(ST.tactics),shape=t=>classicShape(ours,t,theirs,setup.tactics);
+ const before=shape(current),after=shape(preset.tactics);
+ return {made:Math.round((after.own/before.own-1)*100),allowed:Math.round((after.allow/before.allow-1)*100),fatigue:Number(after.man)-Number(before.man)};
+}
+function presetForecast(preset,opp){
+ const e=presetEffect(preset,opp);
+ if(!e)return 'Forecast unavailable without a fixture and valid starting elevens.';
+ const change=n=>n===0?'unchanged':Math.abs(n)+'% '+(n>0?'more':'fewer');
+ return 'Chances made: '+change(e.made)+'. Chances allowed: '+change(e.allowed)+'.'+(e.fatigue>0?' More tiredness.':e.fatigue<0?' Less tiredness.':'');
+}
+function showTacticalPresets(opp,preset=null){
+ showScreen('s-prematch',preset?'Review '+preset.name:'Tactical presets');
+ const el=document.getElementById('s4-content');el.replaceChildren();
+ const intro=document.createElement('p');intro.className='dim tactic-help';
+ const forecastIntro='Classic text match estimates '+(opp?'against '+opp.name+' ':'')+'with your selected eleven, compared with your current tactics; not guaranteed results.';
+ if(preset){
+  intro.textContent=preset.purpose+' Proposed: '+tacticalSummary(preset.tactics)+'. '+forecastIntro+' '+presetForecast(preset,opp)+' Your squad and formation will not change.';
+  const back=btn('Back without applying',()=>showTacticalPresets(opp));
+  const apply=btn('Apply '+preset.name,()=>{ST.tactics={...preset.tactics};save();showTactics();});
+  apply.dataset.speak='Apply '+preset.name+'. '+tacticalSummary(preset.tactics)+'. '+preset.purpose+' '+forecastIntro+' '+presetForecast(preset,opp)+' Changes tactics only.';
+  el.append(intro,back,apply);startScan([back,apply]);return;
+ }
+ intro.textContent='Choose a preset to review it before applying. '+forecastIntro;
+ el.appendChild(intro);
+ const items=TACTICAL_PRESETS.map(preset=>{
+  const label=preset.name+' — '+presetForecast(preset,opp),b=btn(label,()=>showTacticalPresets(opp,preset));
+  b.dataset.speak=preset.name+'. '+forecastIntro+' '+presetForecast(preset,opp);return b;
+ });
+ items.push(btn('Back to tactics',()=>showTactics()));
+ el.append(...items);startScan(items);
+}
 function showTactics(key=null){
  showScreen('s-prematch','Match Tactics');
  const el=document.getElementById('s4-content');el.replaceChildren();
@@ -1773,6 +1818,7 @@ function showTactics(key=null){
  }else{
   for(const [k,group] of Object.entries(TACTIC_OPTIONS)){const v=ST.tactics[k],e=effectText(tacticEffect(k,v,opp),k,v);
    add(group.label+': '+group.choices[v][0]+' — '+group.help+(e&&v!==DEFAULT_TACTICS[k]?' '+e:''),()=>showTactics(k));}
+  add('Tactical presets',()=>showTacticalPresets(opp));
   add('Reset to balanced defaults',()=>{ST.tactics=normalizeTactics();save();showTactics();});
   add('Back to match preview',showPreMatch);
  }
