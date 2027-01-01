@@ -1083,3 +1083,39 @@ test('transfer market brief is informational and spoken by the existing Read sho
  assert.equal(g('JSON.stringify(ST.market)'),list);
  g('showTransfers()');assert.equal(g('JSON.stringify(ST.market)'),list);
 });
+
+test('tactical presets forecast combined changes against the actual current tactics and only commit after review',()=>{
+ const d=game({dom:true});
+ d("ST=freshState('Exeter');ST.tactics={style:'attacking',length:'short',height:'ground',marking:'zonal'};var fixture=nextMatch();save();var beforePreset=JSON.stringify(ST),beforeSave=gameStore.getItem(SAVE_KEY)");
+ const result=JSON.parse(d("JSON.stringify(TACTICAL_PRESETS.map(p=>{const e=presetEffect(p,fixture),setup=opponentSetup(fixture),ours=ST.players.filter(x=>x.selected),theirs=setup.players.filter(x=>x.selected),a=classicShape(ours,ST.tactics,theirs,setup.tactics),b=classicShape(ours,p.tactics,theirs,setup.tactics);return {e,expected:{made:Math.round((b.own/a.own-1)*100),allowed:Math.round((b.allow/a.allow-1)*100),fatigue:Number(b.man)-Number(a.man)}}}))"));
+ for(const {e,expected} of result)assert.deepEqual(e,expected);
+ assert.ok(result[1].e.allowed<0&&result[1].e.fatigue===1);
+ d('showTactics()');d.press('Tactical presets');
+ assert.match(d.screen().text(),/Compared with your current tactics|compared with your current tactics/);
+ for(const name of ['Balanced','Protect the Lead','Chase the Game'])assert.ok(d.screen().button(name).textContent.includes('Chances allowed:'));
+ assert.equal(d('JSON.stringify(ST)===beforePreset&&gameStore.getItem(SAVE_KEY)===beforeSave'),true);
+ d.press('Protect the Lead');assert.match(d.screen().text(),/Man-to-man marking costs extra energy/);
+ assert.equal(d('scanItems[0].textContent'),'Back without applying');
+ assert.equal(d('scanIdx'),-1,'review opens at the neutral stop');
+ assert.match(d.screen().button('Apply Protect the Lead').dataset.speak,/Defensive.*Man-to-man.*Chances allowed/);
+ d('scanSelect()');assert.match(d.screen().text(),/Apply Protect the Lead/);
+ d.press('Back without applying');assert.equal(d('JSON.stringify(ST)===beforePreset&&gameStore.getItem(SAVE_KEY)===beforeSave'),true);
+ d.press('Protect the Lead');d.press('Apply Protect the Lead');
+ assert.equal(d("JSON.stringify(ST.tactics)===JSON.stringify(TACTICAL_PRESETS[1].tactics)"),true);
+ assert.equal(d("JSON.stringify({...ST,tactics:JSON.parse(beforePreset).tactics})===beforePreset"),true);
+ assert.equal(d("load()&&ST.tactics.style==='defensive'&&ST.tactics.marking==='man'"),true);
+ d('showTactics()');d.press('Tactical presets');d.press('Chase the Game');d.press('Apply Chase the Game');
+ assert.equal(d("ST.tactics.style==='attacking'&&ST.tactics.length==='long'&&ST.tactics.height==='high'&&ST.tactics.marking==='zonal'"),true);
+ d.press('Tactical presets');d.press('Balanced');d.press('Apply Balanced');
+ assert.equal(d('JSON.stringify(ST.tactics)===JSON.stringify(DEFAULT_TACTICS)'),true);
+ d.press('Passing length');d.press('Short');
+ assert.equal(d("ST.tactics.length==='short'"),true,'individual editor remains available');
+ d.press('Reset to balanced defaults');assert.equal(d('JSON.stringify(ST.tactics)===JSON.stringify(DEFAULT_TACTICS)'),true);
+});
+test('tactical preset forecasts honestly handle a missing fixture or invalid starting XI',()=>{
+ const d=game();d("ST=freshState('Exeter');var fixture=nextMatch()");
+ assert.match(d('presetForecast(TACTICAL_PRESETS[0],null)'),/Forecast unavailable/);
+ assert.deepEqual(JSON.parse(d('JSON.stringify(presetEffect(TACTICAL_PRESETS[0],fixture))')),{made:0,allowed:0,fatigue:0});
+ d('ST.players.forEach(p=>p.selected=false)');
+ assert.equal(d('presetEffect(TACTICAL_PRESETS[0],fixture)'),null);
+});
